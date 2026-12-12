@@ -50,20 +50,36 @@ class Games(unittest.TestCase):
             self.assertNotEqual(page.locator("#gJp").evaluate("(e) => getComputedStyle(e).userSelect"), "none")
             session = context.new_cdp_session(page)
             button = page.locator("#gDraw")
+            page.evaluate("""() => {
+                window.drawInputEvents = [];
+                const drawButton = document.querySelector("#gDraw");
+                for (const name of ["click", "contextmenu"]) {
+                    drawButton.addEventListener(name, () => window.drawInputEvents.push(name));
+                }
+            }""")
             box = button.bounding_box()
             point = {"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2}
             session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [point]})
             page.wait_for_timeout(800)  # Cross the long-press threshold in the touch emulator.
             self.assertEqual(page.evaluate("window.getSelection().toString()"), "")
+            self.assertEqual(page.locator("#gCount").inner_text(), "0/200")
+            self.assertEqual(page.evaluate("window.drawInputEvents"), [])
             session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            # Chromium's emulated press still activates once upon release, and does not
+            # open a DOM context menu or dispatch a duplicate click.
+            page.wait_for_function("window.drawInputEvents.includes('click')")
+            page.wait_for_timeout(350)  # Catch a delayed duplicate after the first activation.
             self.assertEqual(page.evaluate("window.getSelection().toString()"), "")
-
-            page.locator("#gReset").tap()
-            button.tap()
+            self.assertEqual(page.evaluate("window.drawInputEvents"), ["click"])
             self.assertEqual(page.locator("#gCount").inner_text(), "1/200")
+
+            button.tap()
+            self.assertEqual(page.locator("#gCount").inner_text(), "2/200")
             button.focus()
             page.keyboard.press("Enter")
-            self.assertEqual(page.locator("#gCount").inner_text(), "2/200")
+            self.assertEqual(page.locator("#gCount").inner_text(), "3/200")
+            page.keyboard.press("Space")
+            self.assertEqual(page.locator("#gCount").inner_text(), "4/200")
             page.select_option("#gameSelect", "leftright")
             self.assertEqual(page.locator("#gameSelect").input_value(), "leftright")
             self.assertEqual(page.locator("#lAnswers button span").first.evaluate(
@@ -82,13 +98,26 @@ class Games(unittest.TestCase):
         self.assertEqual(manifest["display"], "standalone")
         for key in ("start_url", "scope"):
             self.assertEqual(urljoin(href, manifest[key]), root)
-        self.assertTrue(self.page.request.get(urljoin(href, manifest["start_url"])).ok)
+        session = self.page.context.new_cdp_session(self.page)
+        parsed = session.send("Page.getAppManifest")
+        self.assertEqual(parsed["url"], href)
+        self.assertEqual(parsed["errors"], [])
+        self.assertEqual(parsed["parsed"]["scope"], root)
+        self.assertEqual(session.send("Page.getInstallabilityErrors")["installabilityErrors"], [])
+        self.page.goto(urljoin(href, manifest["start_url"]))
+        self.page.click("#gDraw")
+        self.assertEqual(self.page.locator("#gCount").inner_text(), "1/200")
         icons = {(icon["sizes"], icon["purpose"]): urljoin(href, icon["src"]) for icon in manifest["icons"]}
         self.assertEqual(set(icons), {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")})
-        apple = self.page.locator('link[rel="apple-touch-icon"]').evaluate("(e) => e.href")
+        apple = self.page.locator('link[rel="apple-touch-icon"][sizes="180x180"]').evaluate("(e) => e.href")
+        shortcut = self.page.locator('link[rel="icon"][sizes="192x192"][type="image/png"]')
+        self.assertEqual(shortcut.evaluate("(e) => e.href"), icons[("192x192", "any")])
         icons[("180x180", "apple")] = apple
         for (size, _), url in icons.items():
             self.assertTrue(url.startswith(root + "icons/"))
+            icon_response = self.page.request.get(url)
+            self.assertTrue(icon_response.ok)
+            self.assertTrue(icon_response.headers["content-type"].startswith("image/png"))
             dimensions = self.page.evaluate("""async (url) => {
                 const icon = new Image();
                 icon.src = url;
@@ -96,6 +125,38 @@ class Games(unittest.TestCase):
                 return `${icon.naturalWidth}x${icon.naturalHeight}`;
             }""", url)
             self.assertEqual(dimensions, size)
+
+    def test_home_screen_maskable_icon_does_not_clip_the_hamster(self):
+        self.page.goto(urljoin(self.url, "/gesture-game-poc/"))
+        manifest_href = self.page.locator('link[rel="manifest"]').evaluate("(e) => e.href")
+        manifest = self.page.request.get(manifest_href).json()
+        mask = next(i for i in manifest["icons"] if i["purpose"] == "maskable")
+        result = self.page.evaluate("""async (url) => {
+            const icon = new Image();
+            icon.src = url;
+            await icon.decode();
+            const size = icon.naturalWidth;
+            const ctx = new OffscreenCanvas(size, size).getContext("2d");
+            ctx.drawImage(icon, 0, 0);
+            const pixels = ctx.getImageData(0, 0, size, size).data;
+            const safeRadius = size * .4;
+            let hamsterPixels = 0;
+            let unsafePixels = 0;
+            let transparentPixels = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+                if (pixels[i + 3] !== 255) transparentPixels++;
+                // The solid outer background is sampled at the upper left corner.
+                if (Math.max(...[0, 1, 2].map(c => Math.abs(pixels[i+c] - pixels[c]))) < 8) continue;
+                hamsterPixels++;
+                const x = (i / 4) % size + .5;
+                const y = Math.floor(i / 4 / size) + .5;
+                if (Math.hypot(x - size / 2, y - size / 2) > safeRadius) unsafePixels++;
+            }
+            return {hamsterPixels, unsafePixels, transparentPixels};
+        }""", urljoin(manifest_href, mask["src"]))
+        self.assertGreater(result["hamsterPixels"], 100)
+        self.assertEqual(result["unsafePixels"], 0)
+        self.assertEqual(result["transparentPixels"], 0)
 
     def test_story_reshuffle(self):
         self.page.select_option("#gameSelect", "story")
