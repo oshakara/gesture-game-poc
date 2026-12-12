@@ -151,11 +151,28 @@ function figureSvg(ch, base, back) {
   return `<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${parts.join("")}</svg>`;
 }
 
-// Builds the picture of a character in a pose, seen from the front or from
-// behind: the drawn figure first, replaced by the PNG as soon as that file loads.
+function describeFigure(pose, back) {
+  const view = back ? "後ろ姿" : "正面";
+  // The character's right appears on our right from behind, reversed when flipped.
+  const rightOnScreen = back !== pose.flip;
+  const side = rightOnScreen ? "右" : "左";
+  const opposite = rightOnScreen ? "左" : "右";
+  const base = POSE_BASES[pose.base];
+  if (base.flag) return `${view}。画面の${side}側に旗があります。`;
+  if (pose.symmetric) return `${view}。両手を上げています。`;
+  const raised = [];
+  if (base.rightArm) raised.push(`${side}側の手`);
+  if (base.rightLeg) raised.push(`${side}側の足`);
+  if (base.leftLeg) raised.push(`${opposite}側の足`);
+  return `${view}。画面の${raised.join("と")}を上げています。`;
+}
+
+// Keep the accessible name on the wrapper when the PNG replaces the SVG.
 function figureEl(ch, pose, back) {
   const el = document.createElement("div");
   el.className = "fig" + (pose.flip ? " flip" : "");
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", describeFigure(pose, back));
   el.innerHTML = figureSvg(ch, pose.base, back);
   const img = new Image();
   img.alt = "";

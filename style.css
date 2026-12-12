@@ -228,6 +228,13 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 
 .cardCount { position: absolute; top: 12px; right: 18px; font-size: 0.9rem; font-weight: bold; color: #b0bec5; }
 
+@container (max-width: 300px) {
+  #gBadge {
+    align-self: flex-start;
+    max-width: calc(100% - 4.5rem);
+  }
+}
+
 /* ---------- Story-making game ---------- */
 .storyGrid {
   --cols: 3;

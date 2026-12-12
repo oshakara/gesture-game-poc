@@ -287,8 +287,10 @@ function showMark(el, correct) {
       const btn = document.createElement("button");
       btn.className = "option";
       btn.dataset.pose = p.id;
-      btn.setAttribute("aria-label", `${i + 1}`);
-      btn.appendChild(figureEl(ch, p, false));
+      const number = document.createElement("span");
+      number.className = "srOnly";
+      number.textContent = `${i + 1}番。`;
+      btn.append(number, figureEl(ch, p, false));
       options.appendChild(btn);
     });
     replay(card, "pop");
