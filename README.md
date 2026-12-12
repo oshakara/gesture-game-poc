@@ -28,6 +28,8 @@
 かがみに どう うつるかを 3つの中から えらびます。
 かた手、りょう手、かた足、手と足など 11の ポーズが あります。
 
+みぎ？ ひだり？ と かがみゲームは 10もんで けっかが でます。「もういちど」で、また 10もん あそべます。
+
 ## あそびかた
 
 てもとで うごかす ばあいは、この フォルダを ひらいて `index.html` を
@@ -49,34 +51,15 @@ The source and loading rules for each game are listed below.
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 144 dedicated + 56 reused | `js/story-cards.js` |
-| Left/right, mirror | `images/people/<character>_<base>.png` (front), `..._<base>_back.png` (back) | 24 × 6 × 2 = 288 | `js/people.js` |
+| Left/right, mirror | `images/people/portraits/<id>.webp` (front), `<id>_back.webp` (back) | 24 × 2 = 48 | `js/people.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
 
-People pictures, e.g. `images/people/kid_f_ea_flag.png` and `kid_f_ea_flag_back.png`:
-
-- `<character>` is `<age>_<gender>_<group>`: age `kid` / `adult` / `elder`,
-  gender `m` / `f`, group `ea` / `sa` / `af` / `eu`.
-- `<base>` is one of `flag`, `hand`, `hands`, `leg`, `same`, `cross`.
-- Draw the whole body on a transparent or white background, portrait (about
-  10:13), once from the front and once from behind, always raising the
-  character's **own right** side. That is on the **viewer's left** in the front
-  view and on the **viewer's right** in the back view:
-
-| Base | Pose to draw |
-| --- | --- |
-| `flag` | Right hand up, holding a flag |
-| `hand` | Right hand up |
-| `hands` | Both hands up |
-| `leg` | Right leg up |
-| `same` | Right hand and right leg up |
-| `cross` | Right hand and left leg up |
-
-The left-side poses are the same pictures flipped in the browser, so do not draw
-them. The mirror game shows the back view in front of the mirror and the front
-view as the reflection. For the same reason, avoid text or anything
-else that reads wrongly when flipped.
+The quiz games place paired front/back portraits on a shared pose rig.
+`js/people.js` defines the characters and keeps the raised side consistent
+between the two views. It flips the same drawing for the opposite-side pose.
+A simple drawn figure is shown if a portrait cannot be loaded.
 
 ## Tests
 

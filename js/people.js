@@ -1,16 +1,13 @@
 // Characters and poses shared by the left/right game and the mirror game.
 //
-// Art: images/people/<character id>_<pose base>.png for the front view and
-// ..._<pose base>_back.png for the back view, e.g. kid_f_ea_flag_back.png.
-// Every picture shows the character raising THEIR OWN RIGHT side: on the
-// viewer's left in a front view, on the viewer's right in a back view. The
-// "left" poses are the same picture flipped in the browser, so they need no art.
-// Until a picture exists, a simple drawn figure stands in for it.
+// Art: images/people/portraits/<character id>.webp (front) or <id>_back.webp.
+// The rig raises the character's own right side: viewer's left in front and
+// viewer's right from behind. The opposite pose flips the same picture.
 
 const PEOPLE_GROUPS = [
   { id: "ea", skin: "#f3cfa6", hair: "#2b2623" }, // East Asian
   { id: "sa", skin: "#c58c5c", hair: "#1f1a17" }, // South Asian
-  { id: "af", skin: "#7b4b2a", hair: "#17120f" }, // Black
+  { id: "af", skin: "#9b6042", hair: "#17120f" }, // Black
   { id: "eu", skin: "#fbe0cb", hair: "#b0743a" }, // White
 ];
 
@@ -23,7 +20,7 @@ const PEOPLE_TYPES = [
   { age: "elder", gender: "f" },
 ];
 
-const SHIRT_COLORS = ["#42a5f5", "#ef5350", "#66bb6a", "#ffa726", "#ab47bc", "#26a69a"];
+const SHIRT_COLORS = ["#65b5df", "#ed795e", "#8da85e", "#f6b849", "#b98dc0", "#70b4a0"];
 
 // 6 types x 4 groups = 24 characters.
 const CHARACTERS = [];
@@ -151,6 +148,102 @@ function figureSvg(ch, base, back) {
   return `<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${parts.join("")}</svg>`;
 }
 
+// Match the soft, enclosed outlines and simple colour blocks of the gesture art.
+// Generated front/back portraits share one registration point on a 200 × 260
+// canvas. Limbs are drawn separately so the quiz's own-side rules cannot drift
+// between generated images: the same geometry is reflected in every view.
+function portraitFigureSvg(ch, base, back, portrait) {
+  const pose = POSE_BASES[base], R = back ? 1 : -1;
+  const kid = ch.age === "kid";
+  const G = kid
+    ? { sy: 115, hip: 176, foot: 224, body: 54, head: [49, 26, 102, 94] }
+    : { sy: 107, hip: 171, foot: 231, body: 60, head: [53, 23, 94, 88] };
+  const ink = "#29363b", pants = "#4e7593", shirt = ch.shirt;
+  const skin = ch.skin;
+  const parts = [];
+  const stroke = (d, colour, width) =>
+    `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const blob = (d, colour, width = 4.5) =>
+    `<path d="${d}" fill="${colour}" stroke="${ink}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const edged = (d, colour, width) => stroke(d, ink, width + 8) + stroke(d, colour, width);
+  const oval = (x, y, rx, ry, colour) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${colour}" stroke="${ink}" stroke-width="4.2"/>`;
+
+  // Curved outlines and visibly separated feet preserve the lifted side at small sizes.
+  function leg(side, up) {
+    const x = 100 + side * 14, h = G.hip;
+    const sx = (d) => x + side * d;
+    if (up) {
+      const d = `M${sx(-9)},${h} Q${sx(16)},${h-14} ${sx(31)},${h-12}
+        Q${sx(38)},${h-11} ${sx(41)},${h+5} L${sx(48)},${h+15}
+        Q${sx(42)},${h+26} ${sx(32)},${h+22} Q${sx(27)},${h+17} ${sx(24)},${h+9}
+        Q${sx(10)},${h+18} ${sx(-7)},${h+18} Z`;
+      return blob(d, pants) + oval(sx(42), h+20, 14, 9, "#efb96e");
+    }
+    const f=G.foot;
+    const d = `M${sx(-10)},${h} Q${sx(-12)},${f-17} ${sx(-7)},${f-6}
+      Q${sx(4)},${f+1} ${sx(15)},${f-7} Q${sx(14)},${f-25} ${sx(12)},${h} Z`;
+    return blob(d, pants) + oval(sx(7), f, 15, 8, "#efb96e");
+  }
+  let flag = null;
+  function arm(side, up) {
+    const s = G.sy, x = 100 + side * (G.body/2-4);
+    const ax = 100 + side * (up ? 61 : 47), ay = up ? s-33 : s+48;
+    const ac = 100 + side * (up ? 56 : 40), cy = up ? s+3 : s+26;
+    // The broad joined upper arm narrows toward the wrist and ends in a soft palm.
+    const q = (d) => x+side*d;
+    const t = (v) => ax+side*v;
+    if (up && pose.flag && side === R) flag = { x: ax, y: ay, side };
+    if (!up) {
+      const limb = `M${q(-4)},${s+16}
+        Q${q(4)},${s+14} ${q(12)},${s+24}
+        Q${q(17)},${s+30} ${q(24)},${s+43}
+        Q${q(28)},${s+54} ${q(21)},${s+58}
+        Q${q(13)},${s+61} ${q(10)},${s+50}
+        Q${q(6)},${s+39} ${q(-3)},${s+31} Z`;
+      const sleeve = `M${q(-6)},${s+12} Q${q(7)},${s+6} ${q(13)},${s+18}
+        L${q(16)},${s+27} Q${q(6)},${s+35} ${q(-4)},${s+33} Z`;
+      return blob(limb, skin) + blob(sleeve, shirt, 4);
+    }
+    const limb = `M${q(-7)},${s+13}
+      Q${100+side*33},${cy+4} ${t(-9)},${ay+6}
+      Q${t(-10)},${ay-11} ${t(1)},${ay-11}
+      Q${t(10)},${ay-9} ${t(9)},${ay+3}
+      Q${ac+side*7},${cy+14} ${q(9)},${s+22} Z`;
+    const sleeve = `M${q(-7)},${s+8}
+      Q${q(3)},${s+1} ${q(14)},${s+(up?-2:21)}
+      Q${q(11)},${s+(up?13:30)} ${q(5)},${s+25}
+      Q${q(-5)},${s+24} ${q(-7)},${s+8} Z`;
+    return blob(limb, skin) + blob(sleeve, shirt, 4);
+  }
+  parts.push(leg(R, pose.rightLeg), leg(-R, pose.leftLeg));
+  parts.push(arm(R, pose.rightArm), arm(-R, pose.leftArm));
+  const w = G.body/2, y = G.sy-3, h = G.hip;
+  const torso = `M${100-w+8},${y+10}
+    Q100,${y-10} ${100+w-8},${y+10}
+    Q${100+w-4},${y+24} ${100+w+1},${h-17}
+    Q${100+w+3},${h-4} ${100+w-7},${h+2}
+    Q100,${h+12} ${100-w+7},${h+2}
+    Q${100-w-3},${h-4} ${100-w-1},${h-17}
+    Q${100-w+4},${y+24} ${100-w+8},${y+10} Z`;
+  parts.push(blob(torso, shirt));
+  parts.push(`<path d="M${100-w+9},${h-6} Q101,${h+3} ${100+w-9},${h-6}" fill="none" stroke="${ink}" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/>`);
+  if (!back) {
+    parts.push(`<circle cx="116" cy="${G.sy + 18}" r="4.5" fill="#fff0bd" stroke="${ink}" stroke-width="1.7"/>`);
+  }
+  // Neutral neck is short enough for the generated chin to always overlap.
+  parts.push(`<rect x="93" y="${y - 6}" width="14" height="11" rx="4" fill="${skin}"/>`);
+  const [hx, hy, hw, hh] = G.head;
+  parts.push(`<image x="${hx}" y="${hy}" width="${hw}" height="${hh}" href="${portrait}"/>`);
+  if (flag) {
+    const { x: px, y: py, side } = flag, a = px + side * 33, top = py - 44;
+    parts.push(edged(`M${px},${py + 9} L${px},${top}`, "#e0aa70", 2.8));
+    parts.push(blob(`M${px},${top} Q${px + side * 14},${top - 4} ${a},${top + 2} L${a},${top + 24} Q${px + side * 14},${top + 18} ${px},${top + 22} Z`, "#e95d4e", 4));
+    parts.push(oval(px, py + 2, 8, 9, skin));
+  }
+  return `<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-portrait-rig="">${parts.join("")}</svg>`;
+}
+
 function describeFigure(pose, back) {
   const view = back ? "後ろ姿" : "正面";
   // The character's right appears on our right from behind, reversed when flipped.
@@ -167,16 +260,16 @@ function describeFigure(pose, back) {
   return `${view}。画面の${raised.join("と")}を上げています。`;
 }
 
-// Keep the accessible name on the wrapper when the PNG replaces the SVG.
+// Keep the accessible name on the wrapper even if the portrait is unavailable.
 function figureEl(ch, pose, back) {
   const el = document.createElement("div");
   el.className = "fig" + (pose.flip ? " flip" : "");
   el.setAttribute("role", "img");
   el.setAttribute("aria-label", describeFigure(pose, back));
-  el.innerHTML = figureSvg(ch, pose.base, back);
-  const img = new Image();
-  img.alt = "";
-  img.onload = () => { el.replaceChildren(img); };
-  img.src = `images/people/${ch.id}_${pose.base}${back ? "_back" : ""}.png`;
+  const portrait = `images/people/portraits/${ch.id}${back ? "_back" : ""}.webp`;
+  el.innerHTML = portraitFigureSvg(ch, pose.base, back, portrait);
+  el.querySelector("image").addEventListener("error", () => {
+    el.innerHTML = figureSvg(ch, pose.base, back);
+  }, { once: true });
   return el;
 }

@@ -127,29 +127,115 @@ class Games(unittest.TestCase):
             self.wait_for_next_question("#lMark")
         self.assertEqual(self.page.inner_text("#lCount"), "⭐ 4/4")
 
-    def test_loaded_picture_keeps_its_description(self):
-        # Simulate the future art files with a PNG already in the repo.
-        self.page.route("**/images/people/**", lambda route: route.fulfill(path="images/dog.png"))
+    def test_missing_quiz_portrait_keeps_its_description(self):
+        # setUp blocks images to exercise the fallback without altering the deployed files.
         self.page.select_option("#gameSelect", "leftright")
         self.page.click("#lReset")
-        self.page.locator("#lFig img").wait_for()
+        self.page.wait_for_function(
+            "document.querySelector('#lFig .fig svg:not([data-portrait-rig])') !== null"
+        )
         self.assertEqual(self.page.locator("#lFig").get_by_role("img", name=re.compile("旗")).count(), 1)
+
+    def test_quiz_portraits_follow_view_and_flip(self):
+        self.page.route("**/images/people/portraits/**", lambda route: route.continue_())
+        cues = self.page.evaluate("""() => {
+          const sample = document.createElement('div');
+          sample.id = 'portraitSamples';
+          for (const back of [false, true]) {
+            for (const pose of POSES.filter(p => p.base === 'flag')) {
+              sample.append(figureEl(CHARACTERS[0], pose, back));
+            }
+          }
+          document.body.append(sample);
+          return [...sample.children].map(el => el.getAttribute('aria-label'));
+        }""")
+        self.assertEqual(cues, [
+            "正面。画面の左側に旗があります。", "正面。画面の右側に旗があります。",
+            "後ろ姿。画面の右側に旗があります。", "後ろ姿。画面の左側に旗があります。",
+        ])
+        self.page.wait_for_function(
+            "document.querySelectorAll('#portraitSamples [data-portrait-rig]').length === 4"
+        )
+        sprites = self.page.locator("#portraitSamples .fig").evaluate_all("""els =>
+          els.map(el => [
+            new URL(el.querySelector('image').getAttribute('href'), document.baseURI).pathname.split('/').pop(),
+            el.classList.contains('flip')
+          ])
+        """)
+        self.assertEqual(sprites, [
+            ["kid_m_ea.webp", False], ["kid_m_ea.webp", True],
+            ["kid_m_ea_back.webp", False], ["kid_m_ea_back.webp", True],
+        ])
+
+    def test_every_quiz_portrait_decodes(self):
+        self.page.route("**/images/people/portraits/**", lambda route: route.continue_())
+        decoded = self.page.evaluate("""async () => {
+          const subjects = CHARACTERS.flatMap(character => [
+            character.id, character.id + '_back',
+          ]);
+          const results = await Promise.all(subjects.map(async name => {
+            const img = new Image();
+            img.src = `images/people/portraits/${name}.webp`;
+            try {
+              await img.decode();
+              return [name, img.naturalWidth > 0 && img.naturalHeight > 0];
+            } catch {
+              return [name, false];
+            }
+          }));
+          return results;
+        }""")
+        self.assertEqual(len({name for name, _ in decoded}), 48)
+        self.assertEqual([name for name, loaded in decoded if not loaded], [])
+
+    def mirror_answer(self, correct=True):
+        clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
+        options = self.page.locator("#mOptions")
+        label = "正面。" + clue
+        if correct:
+            return options.get_by_role("button", name=label)
+        return next(btn for btn in options.locator("button").all()
+                    if btn.locator(".fig").get_attribute("aria-label") != label)
+
+    def test_quiz_rounds_load_portraits_without_failed_requests(self):
+        self.page.unroute("**/images/**")
+        images = []
+        self.page.on("response", lambda res: images.append((res.url, res.status))
+                     if "/images/" in res.url else None)
+        self.page.reload()
+        self.page.clock.install()
+        for game, prefix, selector in [
+            ("leftright", "l", "#lAnswers button"),
+            ("mirror", "m", "#mOptions button"),
+        ]:
+            with self.subTest(game=game):
+                self.page.select_option("#gameSelect", game)
+                self.page.click(f"#{prefix}Reset")
+                for _ in range(10):
+                    self.page.locator(selector).first.click()
+                    self.page.clock.run_for(1100)
+                self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
+        portraits = [(url, status) for url, status in images if "/images/people/" in url]
+        self.assertTrue(any("/portraits/" in url and status == 200 for url, status in portraits))
+        self.assertTrue(all("/portraits/" in url for url, _ in portraits), portraits)
+        self.assertEqual([(url, status) for url, status in images if status >= 400], [])
 
     def test_mirror_names_and_scoring(self):
         self.page.select_option("#gameSelect", "mirror")
         self.quick_advance()
-        for _ in range(11):
+        for i in range(10):
             prompt = self.page.locator("#mFig").get_by_role("img", name=re.compile("^後ろ姿。"))
             self.assertEqual(prompt.count(), 1)
             choices = self.page.locator("#mOptions")
             self.assertEqual(choices.get_by_role("button", name=re.compile("正面。")).count(), 3)
             # A reflection keeps the raised limbs on the same side of the screen.
-            clue = prompt.get_attribute("aria-label").split("。", 1)[1]
-            answer = choices.get_by_role("button", name="正面。" + clue)
+            answer = self.mirror_answer()
             self.assertEqual(answer.count(), 1)
             answer.click()
-            self.wait_for_next_question("#mMark")
-        self.assertEqual(self.page.inner_text("#mCount"), "⭐ 11/11")
+            if i < 9:
+                self.wait_for_next_question("#mMark")
+        self.page.locator("#mResult").wait_for()
+        self.assertEqual(self.page.inner_text("#mResultScore"), "10もん ちゅう 10もん せいかい！")
 
     def test_gesture_counter_at_320px(self):
         self.page.click("#gDraw")
@@ -355,14 +441,14 @@ class Games(unittest.TestCase):
     # ---------- Quiz games ----------
 
     def quick_advance(self, ms=30):
-        """Shortens the pause before the next question, which is 2-3 seconds for players."""
+        """Shortens the pause before the next question, which depends on whether the answer was correct."""
         self.page.evaluate("ms => { ADVANCE_MS.right = ADVANCE_MS.wrong = ms; }", ms)
 
     def wait_for_next_question(self, mark):
         self.page.wait_for_function("mark => document.querySelector(mark).textContent === ''", arg=mark)
 
     def test_next_question_comes_by_itself(self):
-        self.assertEqual(self.page.evaluate("[ADVANCE_MS.right, ADVANCE_MS.wrong]"), [2000, 3000])
+        self.assertEqual(self.page.evaluate("[ADVANCE_MS.right, ADVANCE_MS.wrong]"), [650, 1000])
         self.assertEqual(self.page.locator("#lNext, #mNext").count(), 0)
         self.quick_advance(600)  # Long enough to look at the result before it goes
         for game, answer, mark, fig in [("leftright", '[data-side="left"]', "#lMark", "#lFig .fig"),
@@ -384,6 +470,61 @@ class Games(unittest.TestCase):
             self.assertEqual(self.page.inner_text(mark), "")
             self.page.wait_for_timeout(800)
             self.assertTrue(fresh.evaluate("el => el.isConnected"))
+
+    def test_ten_answer_round_and_restart(self):
+        self.page.clock.install()
+        self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
+        def flag_answer(correct):
+            side = "right" if correct else "left"
+            return self.page.locator(f'[data-side="{side}"]')
+
+        for game, prefix, choose_answer in [
+            ("leftright", "l", flag_answer), ("mirror", "m", self.mirror_answer)
+        ]:
+            with self.subTest(game=game):
+                self.page.select_option("#gameSelect", game)
+                self.page.click(f"#{prefix}Reset")
+                for i in range(10):
+                    answer = choose_answer(correct=i < 6)
+                    answer.focus()
+                    self.page.keyboard.press("Enter")
+                    self.page.keyboard.press("Enter")  # Can't count a second press during feedback
+                    self.assertEqual(self.page.inner_text(f"#{prefix}Count"), f"⭐ {min(i + 1, 6)}/{i + 1}")
+                    self.assertTrue(self.page.is_hidden(f"#{prefix}Result"))
+                    self.page.clock.fast_forward(1010)
+                self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
+                self.assertEqual(self.page.inner_text(f"#{prefix}ResultScore"), "10もん ちゅう 6もん せいかい！")
+                self.assertEqual(self.page.evaluate("document.activeElement.id"), prefix + "Result")
+                self.page.clock.fast_forward(10000)
+                self.assertEqual(self.page.inner_text(f"#{prefix}Reset"), "もういちど")
+                self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
+                self.page.click(f"#{prefix}Reset")
+                self.assertTrue(self.page.is_hidden(f"#{prefix}Result"))
+                self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "⭐ 0/0")
+                self.assertEqual(self.page.inner_text(f"#{prefix}Mark"), "")
+
+    def test_mirror_overlaps_and_choices_are_large_touch_targets(self):
+        touch = self.browser.new_page(viewport={"width": 320, "height": 568},
+                                      has_touch=True, is_mobile=True)
+        self.addCleanup(touch.close)
+        touch.goto(self.url)
+        touch.add_style_tag(content="* { animation: none !important }")
+        touch.select_option("#gameSelect", "mirror")
+        mirror = touch.locator("#mMirror").bounding_box()
+        person = touch.locator("#mFig").bounding_box()
+        self.assertAlmostEqual(mirror["x"] + mirror["width"] * .5,
+                               person["x"] + person["width"] * .5, delta=1)
+        overlap = mirror["y"] + mirror["height"] - person["y"]
+        self.assertGreater(overlap, person["height"] * .4)
+        self.assertGreater(person["y"] + person["height"], mirror["y"] + mirror["height"])
+        options = touch.locator("#mOptions button").all()
+        for button in options:
+            box = button.bounding_box()
+            self.assertGreaterEqual(box["width"], 90)
+            self.assertGreaterEqual(box["height"], 104)
+            self.assertLessEqual(box["y"] + box["height"], 568)
+        options[1].tap()
+        self.assertIn(touch.inner_text("#mMark"), ("⭕", "❌"))
 
     def test_results_are_announced_and_keyboard_focus_stays(self):
         self.quick_advance(600)
@@ -514,6 +655,8 @@ class Games(unittest.TestCase):
           const out = {};
           for (const pose of POSES) for (const back of [false, true]) {
             const el = figureEl(CHARACTERS[0], pose, back);
+            // Inspect the procedural fallback directly, without waiting for a failed request.
+            el.innerHTML = figureSvg(CHARACTERS[0], pose.base, back);
             el.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:260px';
             document.body.append(el);
             const middle = el.getBoundingClientRect().left + 100;

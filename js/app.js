@@ -193,13 +193,52 @@ function makeDeck(items) {
 })();
 
 // ==================== Shared by the two quiz games ====================
-function makeScore(el) {
-  let score = 0, total = 0;
-  const show = () => { el.textContent = `⭐ ${score}/${total}`; };
-  show();
+const QUIZ_LENGTH = 10;
+
+function makeQuizRound({ prefix, card, answers, ask }) {
+  const count = $(prefix + "Count");
+  const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
+  const reset = $(prefix + "Reset"), status = $(prefix + "Status");
+  let score = 0, total = 0, answered = null;
+  const showCount = () => { count.textContent = `⭐ ${score}/${total}`; };
+  const advance = makeAdvance(() => {
+    if (total < QUIZ_LENGTH) {
+      const previous = answered;
+      answered = null;
+      return ask(previous);
+    }
+    const moveFocus = focusStillOnAnswer(answered);
+    card.classList.add("quizFinished");
+    answers.hidden = true;
+    result.hidden = false;
+    summary.textContent = `${QUIZ_LENGTH}もん ちゅう ${score}もん せいかい！`;
+    reset.textContent = "もういちど";
+    if (moveFocus) result.focus();
+    else status.textContent = summary.textContent;
+  });
+
+  function start() {
+    advance.cancel();
+    score = total = 0;
+    showCount();
+    result.hidden = true;
+    answers.hidden = false;
+    card.classList.remove("quizFinished");
+    reset.textContent = "リセット";
+    answered = null;
+    ask(null);
+  }
+
+  reset.addEventListener("click", start);
   return {
-    add(correct) { total++; if (correct) score++; show(); },
-    reset() { score = 0; total = 0; show(); },
+    start,
+    answer(button, correct) {
+      answered = document.activeElement === button ? button : null;
+      total++;
+      if (correct) score++;
+      showCount();
+      advance.after(correct);
+    },
   };
 }
 
@@ -212,7 +251,7 @@ function showMark(el, status, correct, detail = "") {
 
 // After an answer the next question comes up by itself: sooner when it was right,
 // later when it was wrong so there is time to look at the correct answer.
-const ADVANCE_MS = { right: 2000, wrong: 3000 };
+const ADVANCE_MS = { right: 650, wrong: 1000 };
 
 function makeAdvance(ask) {
   let timer = null;
@@ -236,7 +275,6 @@ function focusStillOnAnswer(answered) {
   const card = $("lCard"), figBox = $("lFig"), mark = $("lMark");
   const jpEl = $("lJp"), enEl = $("lEn"), answers = $("lAnswers");
   const buttons = [...answers.querySelectorAll("button")];
-  const score = makeScore($("lCount"));
   const dealChar = makeDeck(CHARACTERS);
   const flagPoses = POSES.filter(p => p.base === "flag");
   const ANSWER = {
@@ -244,9 +282,9 @@ function focusStillOnAnswer(answered) {
     right: { jp: [["右手","みぎて"]],   en: "Right hand" },
   };
   const status = $("lStatus");
-  let pose = null, answered = null;
+  let pose = null;
 
-  function ask() {
+  function ask(answered) {
     pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
     figBox.replaceChildren(figureEl(dealChar(), pose, Math.random() < 0.5));
     showMark(mark, status, null);
@@ -254,7 +292,6 @@ function focusStillOnAnswer(answered) {
     enEl.textContent = "";
     buttons.forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); });
     if (focusStillOnAnswer(answered)) answered.focus();
-    answered = null;
     replay(card, "pop");
   }
 
@@ -262,22 +299,19 @@ function focusStillOnAnswer(answered) {
     const btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
-    answered = document.activeElement === btn ? btn : null;
+    round.answer(btn, correct);
     buttons.forEach(b => {
       b.disabled = true;
       if (b.dataset.side === pose.side) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
-    score.add(correct);
     showMark(mark, status, correct, `こたえは${pose.side === "right" ? "みぎて" : "ひだりて"}。`);
     jpEl.innerHTML = rubyHtml(ANSWER[pose.side].jp);
     enEl.textContent = ANSWER[pose.side].en;
-    advance.after(correct);
   });
 
-  const advance = makeAdvance(ask);
-  $("lReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
-  ask();
+  const round = makeQuizRound({ prefix: "l", card, answers, ask });
+  round.start();
 })();
 
 // ==================== Mirror game ====================
@@ -286,13 +320,12 @@ function focusStillOnAnswer(answered) {
 (function mirrorGame() {
   const card = $("mCard"), figBox = $("mFig"), mirror = $("mMirror"), mark = $("mMark");
   const options = $("mOptions");
-  const score = makeScore($("mCount"));
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
   const status = $("mStatus");
-  let ch = null, answer = null, answered = null;
+  let ch = null, answer = null;
 
-  function ask() {
+  function ask(answered) {
     ch = dealChar();
     const pose = dealPose();
     // Front-view pictures put the character's right on the viewer's left, so the
@@ -311,7 +344,6 @@ function focusStillOnAnswer(answered) {
     mirror.innerHTML = `<span class="mirrorQ">？</span>`;
     showMark(mark, status, null);
     const refocus = focusStillOnAnswer(answered); // Checked before the old buttons go
-    answered = null;
     options.innerHTML = "";
     shuffled(picks).forEach((p, i) => {
       const btn = document.createElement("button");
@@ -331,21 +363,18 @@ function focusStillOnAnswer(answered) {
     const btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     const correct = btn.dataset.pose === answer.id;
-    answered = document.activeElement === btn ? btn : null;
+    round.answer(btn, correct);
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
       if (b.dataset.pose === answer.id) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
     mirror.replaceChildren(figureEl(ch, answer, false));
-    score.add(correct);
     showMark(mark, status, correct);
-    advance.after(correct);
   });
 
-  const advance = makeAdvance(ask);
-  $("mReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
-  ask();
+  const round = makeQuizRound({ prefix: "m", card, answers: options, ask });
+  round.start();
 })();
 
 // ==================== Game switcher ====================

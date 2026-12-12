@@ -324,7 +324,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 
 /* ---------- Quiz games: left/right and mirror ---------- */
-.mark { position: absolute; top: 8px; left: 14px; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1; }
+.mark { position: absolute; z-index: 3; top: 8px; left: 14px; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1; }
 
 .figBox { height: clamp(130px, 30dvh, 320px); aspect-ratio: 10 / 13; }
 .fig { width: 100%; height: 100%; }
@@ -353,11 +353,22 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .btn.answer.right { opacity: 1; background: linear-gradient(180deg, #81c784, #43a047); box-shadow: 0 6px 0 #2e7d32; }
 .btn.answer.wrong { opacity: 1; background: linear-gradient(180deg, #e57373, #e53935); box-shadow: 0 6px 0 #b71c1c; }
 
-/* Mirror game: the mirror on the wall, the person standing in front of it with their back to us. */
+/* Round results stay on screen until the player starts another round. */
+.quizFinished [data-quiz-question],
+.quizFinished .cardCount,
+.quizFinished .mark { display: none; }
+.quizResult { padding: clamp(22px, 5dvh, 50px) 0; }
+.quizResult h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); margin-bottom: 0.5em; }
+.quizResult p { font-size: clamp(1.05rem, 5vw, 1.5rem); font-weight: bold; }
+.quizResult:focus-visible { outline: 3px solid #42a5f5; outline-offset: 6px; border-radius: 12px; }
+
+/* Mirror and person share a stage; the foreground overlaps the bottom of the glass. */
 #mCard { gap: 0; }
+.mirrorScene { position: relative; display: grid; justify-items: center; padding-bottom: clamp(56px, 11dvh, 120px); }
+#mCard .cardCount { z-index: 3; }
 .mirrorFrame {
-  height: clamp(100px, 20dvh, 250px);
-  aspect-ratio: 10 / 13;
+  height: clamp(116px, 25dvh, 250px);
+  aspect-ratio: 11 / 13;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -367,19 +378,20 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   box-shadow: inset 0 0 0 2px #eceff1;
   padding: 2px;
 }
-.mirrorQ { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: bold; color: #fff; text-shadow: 0 2px 0 #4fc3f7; }
-#game-mirror .figBox { position: relative; height: clamp(110px, 22dvh, 275px); margin-top: -10px; }
+.mirrorFrame .fig { width: 100%; height: 68%; align-self: flex-start; margin-top: 4%; }
+.mirrorQ { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: bold; color: #fff; text-shadow: 0 2px 0 #4fc3f7; transform: translateY(-35%); }
+#mFig { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: clamp(114px, 26dvh, 264px); }
 
-.options { display: flex; justify-content: center; gap: clamp(8px, 3vw, 18px); width: 100%; }
+.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.5vw, 16px); width: 100%; max-width: 544px; }
 .option {
-  flex: 1;
-  max-width: 150px;
-  height: clamp(88px, 15dvh, 190px);
+  min-width: 0;
+  height: clamp(104px, 21dvh, 210px);
   background: #fff;
   border: 4px solid #cfd8dc;
   border-radius: 18px;
   box-shadow: 0 5px 0 #b0bec5;
-  padding: 4px;
+  padding: 2px;
+  overflow: hidden;
   transition: transform 0.1s, box-shadow 0.1s;
 }
 .option:active { transform: translateY(3px); box-shadow: 0 2px 0 #b0bec5; }
