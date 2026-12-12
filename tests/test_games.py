@@ -244,6 +244,21 @@ class Games(unittest.TestCase):
         self.wait_for_next_question("#mMark")
         self.assertEqual(self.page.evaluate("document.activeElement.id"), "gameSelect")
 
+    def test_auto_advance_respects_moved_focus(self):
+        self.page.clock.install()
+        for game, answer, reset in [
+            ("leftright", "#lAnswers button", "lReset"),
+            ("mirror", "#mOptions button", "mReset"),
+        ]:
+            with self.subTest(game=game):
+                self.page.select_option("#gameSelect", game)
+                self.page.locator(answer).first.focus()
+                self.page.keyboard.press("Enter")
+                self.page.keyboard.press("Tab")
+                self.assertEqual(self.page.evaluate("document.activeElement.id"), reset)
+                self.page.clock.fast_forward(3100)
+                self.assertEqual(self.page.evaluate("document.activeElement.id"), reset)
+
     def story_rows(self, width, height, n=3):
         self.page.set_viewport_size({"width": width, "height": height})
         self.page.select_option("#gameSelect", "story")
@@ -260,9 +275,17 @@ class Games(unittest.TestCase):
         for size in [(820, 1180), (1440, 900)]:
             self.assertEqual(self.story_rows(*size, n=4), [4], size)
             self.assertEqual(self.story_rows(*size, n=5), [5], size)
-        # Three cards sideways fit the screen, as they did before the triangle.
-        self.story_rows(667, 375)
-        self.assertEqual(self.page_size(), [667, 375])
+
+    def test_three_story_cards_with_furigana_fit(self):
+        self.page.evaluate("""() => {
+          const cards = STORY_CARDS.filter(c => ["fire", "tree", "flower"].includes(c.id));
+          STORY_CARDS.splice(0, STORY_CARDS.length, ...cards);
+        }""")
+        self.story_rows(320, 568)
+        for width, height in [(320, 568), (667, 375), (812, 375)]:
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.assertEqual(self.page_size(), [width, height])
 
     def test_three_story_cards_make_a_triangle(self):
         self.page.select_option("#gameSelect", "story")
