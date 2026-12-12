@@ -437,25 +437,39 @@ function focusStillOnAnswer(answered) {
   const round = makeQuizRound({ prefix: "m", card, answers: options, ask });
 })();
 
-// ==================== Game switcher ====================
+// ==================== Game picker ====================
 (function switcher() {
-  const select = $("gameSelect");
-  const ids = [...select.options].map(o => o.value);
+  const picker = $("gamePicker");
+  const home = $("gameHome");
+  const tiles = new Map([...picker.querySelectorAll(".gameTile")].map(tile => [tile.dataset.game, tile]));
+  let shown = null;
 
-  function show(id) {
-    if (!ids.includes(id)) id = ids[0];
-    ids.forEach(g => { $(`game-${g}`).hidden = g !== id; });
-    select.value = id;
-    const isQuiz = id === "leftright" || id === "mirror";
-    document.body.toggleAttribute("data-quiz-ui", isQuiz);
-    document.body.dataset.game = id;
+  function show(moveFocus) {
+    const fragment = location.hash.slice(1);
+    const id = tiles.has(fragment) ? fragment : "";
+    const previous = shown;
+    shown = id;
+
+    tiles.forEach((_, game) => { $(`game-${game}`).hidden = game !== id; });
+    picker.hidden = Boolean(id);
+    home.hidden = !id;
+    document.body.toggleAttribute("data-quiz-ui", id === "leftright" || id === "mirror");
+    if (id) document.body.dataset.game = id;
+    else delete document.body.dataset.game;
     document.querySelector('meta[name="theme-color"]').content =
       getComputedStyle(document.body).getPropertyValue("--paper").trim();
-    document.title = select.selectedOptions[0].textContent;
-    if (location.hash.slice(1) !== id) history.replaceState(null, "", `#${id}`);
+    document.title = id ? tiles.get(id).textContent.trim() : "あそびカード";
+
+    // A native fragment link keeps the same document and participates in browser history.
+    // If the return link produced an empty fragment, remove the trailing # in place.
+    if (location.href.endsWith("#")) history.replaceState(history.state, "", location.href.slice(0, -1));
+    if (moveFocus && previous !== id) {
+      const target = id ? $(`game-${id}`) : tiles.get(previous) ?? $("pickerTitle");
+      target.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }
 
-  select.addEventListener("change", () => show(select.value));
-  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-  show(location.hash.slice(1));
+  window.addEventListener("hashchange", () => show(true));
+  show(false);
 })();
