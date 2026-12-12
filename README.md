@@ -28,47 +28,38 @@
 かがみに どう うつるかを 3つの中から えらびます。
 かた手、りょう手、かた足、手と足など 11の ポーズが あります。
 
+みぎ？ ひだり？ と かがみゲームは 10もんで けっかが でます。「もういちど」で、また 10もん あそべます。
+
 ## あそびかた
 
 てもとで うごかす ばあいは、この フォルダを ひらいて `index.html` を
 ダブルクリックしてください。
 
+### ホーム画面に 追加する（おこのみで）
+
+公開ページ（HTTPS）を スマートフォンの ブラウザで ひらきます。
+
+- iPhone / iPad：Safari の 共有メニュー →「ホーム画面に追加」。表示されたら「Webアプリとして開く」をオンにします。
+- Android：Chrome の メニュー →「ホーム画面に追加」→「インストール」（表示は バージョンによって 異なります）。
+
+ホーム画面の ハムスターの アイコンから ひらけます。あそぶには インターネット接続が 必要です。
+
 ## Images
 
-The gesture cards have art. The story game shows dedicated story art first, then
-reuses the existing gesture PNG for a small set of visually reviewed cards, and
-otherwise keeps the emoji. The two quiz games use drawn figures until their art
-is added. Drop a dedicated PNG at the path below to replace the fallback
-automatically, with no code change.
+The source and loading rules for each game are listed below.
 
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
-| Story | `images/story/<id>.png` | 200 | `js/story-cards.js` |
-| Left/right, mirror | `images/people/<character>_<base>.png` (front), `..._<base>_back.png` (back) | 24 × 6 × 2 = 288 | `js/people.js` |
+| Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 144 dedicated + 56 reused | `js/story-cards.js` |
+| Left/right, mirror | `images/people/portraits/<id>.webp` (front), `<id>_back.webp` (back) | 24 × 2 = 48 | `js/people.js` |
 
-People pictures, e.g. `images/people/kid_f_ea_flag.png` and `kid_f_ea_flag_back.png`:
+To add a dedicated illustration for a story card that reuses gesture art,
+remove its `art` entry from `js/story-cards.js` when you add the PNG.
 
-- `<character>` is `<age>_<gender>_<group>`: age `kid` / `adult` / `elder`,
-  gender `m` / `f`, group `ea` / `sa` / `af` / `eu`.
-- `<base>` is one of `flag`, `hand`, `hands`, `leg`, `same`, `cross`.
-- Draw the whole body on a transparent or white background, portrait (about
-  10:13), once from the front and once from behind, always raising the
-  character's **own right** side. That is on the **viewer's left** in the front
-  view and on the **viewer's right** in the back view:
-
-| Base | Pose to draw |
-| --- | --- |
-| `flag` | Right hand up, holding a flag |
-| `hand` | Right hand up |
-| `hands` | Both hands up |
-| `leg` | Right leg up |
-| `same` | Right hand and right leg up |
-| `cross` | Right hand and left leg up |
-
-The left-side poses are the same pictures flipped in the browser, so do not draw
-them. The mirror game shows the back view in front of the mirror and the front
-view as the reflection. For the same reason, avoid text or anything
-else that reads wrongly when flipped.
+The quiz games place paired front/back portraits on a shared pose rig.
+`js/people.js` defines the characters and keeps the raised side consistent
+between the two views. It flips the same drawing for the opposite-side pose.
+A simple drawn figure is shown if a portrait cannot be loaded.
 
 ## Tests
 

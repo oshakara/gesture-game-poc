@@ -1,17 +1,13 @@
 // Characters and poses shared by the left/right game and the mirror game.
 //
-// Art: images/people/<character id>_<pose base>.png for the front view and
-// ..._<pose base>_back.png for the back view, e.g. kid_f_ea_flag_back.png.
-// Every picture shows the character raising THEIR OWN RIGHT side: on the
-// viewer's left in a front view, on the viewer's right in a back view. The
-// "left" poses are the same picture flipped in the browser, so they need no art.
-// Shipped art uses generated front/back portraits with a shared illustration rig.
-// Optional full-pose PNGs take precedence; the original figure is the load fallback.
+// Art: images/people/portraits/<character id>.webp (front) or <id>_back.webp.
+// The rig raises the character's own right side: viewer's left in front and
+// viewer's right from behind. The opposite pose flips the same picture.
 
 const PEOPLE_GROUPS = [
   { id: "ea", skin: "#f3cfa6", hair: "#2b2623" }, // East Asian
   { id: "sa", skin: "#c58c5c", hair: "#1f1a17" }, // South Asian
-  { id: "af", skin: "#7b4b2a", hair: "#17120f" }, // Black
+  { id: "af", skin: "#9b6042", hair: "#17120f" }, // Black
   { id: "eu", skin: "#fbe0cb", hair: "#b0743a" }, // White
 ];
 
@@ -24,7 +20,7 @@ const PEOPLE_TYPES = [
   { age: "elder", gender: "f" },
 ];
 
-const SHIRT_COLORS = ["#42a5f5", "#ef5350", "#66bb6a", "#ffa726", "#ab47bc", "#26a69a"];
+const SHIRT_COLORS = ["#65b5df", "#ed795e", "#8da85e", "#f6b849", "#b98dc0", "#70b4a0"];
 
 // 6 types x 4 groups = 24 characters.
 const CHARACTERS = [];
@@ -156,18 +152,14 @@ function figureSvg(ch, base, back) {
 // Generated front/back portraits share one registration point on a 200 × 260
 // canvas. Limbs are drawn separately so the quiz's own-side rules cannot drift
 // between generated images: the same geometry is reflected in every view.
-const PORTRAIT_SHIRTS = {
-  "#42a5f5": "#65b5df", "#ef5350": "#ed795e", "#66bb6a": "#8da85e",
-  "#ffa726": "#f6b849", "#ab47bc": "#b98dc0", "#26a69a": "#70b4a0",
-};
 function portraitFigureSvg(ch, base, back, portrait) {
   const pose = POSE_BASES[base], R = back ? 1 : -1;
   const kid = ch.age === "kid";
   const G = kid
     ? { sy: 115, hip: 176, foot: 224, body: 54, head: [49, 26, 102, 94] }
     : { sy: 107, hip: 171, foot: 231, body: 60, head: [53, 23, 94, 88] };
-  const ink = "#29363b", pants = "#4e7593", shirt = PORTRAIT_SHIRTS[ch.shirt] || ch.shirt;
-  const skin = ch.skin === "#7b4b2a" ? "#9b6042" : ch.skin;
+  const ink = "#29363b", pants = "#4e7593", shirt = ch.shirt;
+  const skin = ch.skin;
   const parts = [];
   const stroke = (d, colour, width) =>
     `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -268,25 +260,16 @@ function describeFigure(pose, back) {
   return `${view}。画面の${raised.join("と")}を上げています。`;
 }
 
-// Keep the accessible name on the wrapper when the PNG replaces the SVG.
+// Keep the accessible name on the wrapper even if the portrait is unavailable.
 function figureEl(ch, pose, back) {
   const el = document.createElement("div");
   el.className = "fig" + (pose.flip ? " flip" : "");
   el.setAttribute("role", "img");
   el.setAttribute("aria-label", describeFigure(pose, back));
-  el.innerHTML = figureSvg(ch, pose.base, back);
-  const img = new Image();
-  img.alt = "";
-  let fullPoseLoaded = false;
-  img.onload = () => {
-    fullPoseLoaded = true;
-    el.replaceChildren(img);
-  };
-  const portrait = new Image();
-  portrait.onload = () => {
-    if (!fullPoseLoaded) el.innerHTML = portraitFigureSvg(ch, pose.base, back, portrait.src);
-  };
-  portrait.src = `images/people/portraits/${ch.id}${back ? "_back" : ""}.webp`;
-  img.src = `images/people/${ch.id}_${pose.base}${back ? "_back" : ""}.png`;
+  const portrait = `images/people/portraits/${ch.id}${back ? "_back" : ""}.webp`;
+  el.innerHTML = portraitFigureSvg(ch, pose.base, back, portrait);
+  el.querySelector("image").addEventListener("error", () => {
+    el.innerHTML = figureSvg(ch, pose.base, back);
+  }, { once: true });
   return el;
 }
