@@ -213,9 +213,31 @@ function makeScore(el) {
   };
 }
 
-function showMark(el, correct) {
+// Shows ⭕ or ❌ on the card and announces the result to screen readers; null clears both.
+function showMark(el, status, correct, detail = "") {
   el.textContent = correct === null ? "" : correct ? "⭕" : "❌";
+  status.textContent = correct === null ? "" : (correct ? "せいかい。" : "ざんねん。") + detail;
   if (correct !== null) replay(el, "pop");
+}
+
+// After an answer the next question comes up by itself: sooner when it was right,
+// later when it was wrong so there is time to look at the correct answer.
+const ADVANCE_MS = { right: 2000, wrong: 3000 };
+
+function makeAdvance(ask) {
+  let timer = null;
+  return {
+    after(correct) { timer = setTimeout(ask, correct ? ADVANCE_MS.right : ADVANCE_MS.wrong); },
+    cancel() { clearTimeout(timer); },
+  };
+}
+
+// A keyboard player who answered should find focus on the answers again at the next
+// question, unless they have since moved it somewhere else. `answered` is the button
+// they answered with while it had focus, if any.
+function focusStillOnAnswer(answered) {
+  const now = document.activeElement;
+  return !!answered && (now === answered || now === document.body);
 }
 
 // ==================== Left or right game ====================
@@ -231,15 +253,18 @@ function showMark(el, correct) {
     left:  { jp: [["左手","ひだりて"]], en: "Left hand" },
     right: { jp: [["右手","みぎて"]],   en: "Right hand" },
   };
-  let pose = null;
+  const status = $("lStatus");
+  let pose = null, answered = null;
 
   function ask() {
     pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
     figBox.replaceChildren(figureEl(dealChar(), pose, Math.random() < 0.5));
-    showMark(mark, null);
+    showMark(mark, status, null);
     jpEl.innerHTML = "";
     enEl.textContent = "";
     buttons.forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); });
+    if (focusStillOnAnswer(answered)) answered.focus();
+    answered = null;
     replay(card, "pop");
   }
 
@@ -247,19 +272,21 @@ function showMark(el, correct) {
     const btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
+    answered = document.activeElement === btn ? btn : null;
     buttons.forEach(b => {
       b.disabled = true;
       if (b.dataset.side === pose.side) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
     score.add(correct);
-    showMark(mark, correct);
+    showMark(mark, status, correct, `こたえは${pose.side === "right" ? "みぎて" : "ひだりて"}。`);
     jpEl.innerHTML = rubyHtml(ANSWER[pose.side].jp);
     enEl.textContent = ANSWER[pose.side].en;
+    advance.after(correct);
   });
 
-  $("lNext").addEventListener("click", ask);
-  $("lReset").addEventListener("click", () => { score.reset(); ask(); });
+  const advance = makeAdvance(ask);
+  $("lReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
   ask();
 })();
 
@@ -272,7 +299,8 @@ function showMark(el, correct) {
   const score = makeScore($("mCount"));
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
-  let ch = null, answer = null;
+  const status = $("mStatus");
+  let ch = null, answer = null, answered = null;
 
   function ask() {
     ch = dealChar();
@@ -291,7 +319,9 @@ function showMark(el, correct) {
 
     figBox.replaceChildren(figureEl(ch, pose, true));
     mirror.innerHTML = `<span class="mirrorQ">？</span>`;
-    showMark(mark, null);
+    showMark(mark, status, null);
+    const refocus = focusStillOnAnswer(answered); // Checked before the old buttons go
+    answered = null;
     options.innerHTML = "";
     shuffled(picks).forEach((p, i) => {
       const btn = document.createElement("button");
@@ -303,6 +333,7 @@ function showMark(el, correct) {
       btn.append(number, figureEl(ch, p, false));
       options.appendChild(btn);
     });
+    if (refocus) options.firstElementChild.focus();
     replay(card, "pop");
   }
 
@@ -310,6 +341,7 @@ function showMark(el, correct) {
     const btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     const correct = btn.dataset.pose === answer.id;
+    answered = document.activeElement === btn ? btn : null;
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
       if (b.dataset.pose === answer.id) b.classList.add("right");
@@ -317,11 +349,12 @@ function showMark(el, correct) {
     });
     mirror.replaceChildren(figureEl(ch, answer, false));
     score.add(correct);
-    showMark(mark, correct);
+    showMark(mark, status, correct);
+    advance.after(correct);
   });
 
-  $("mNext").addEventListener("click", ask);
-  $("mReset").addEventListener("click", () => { score.reset(); ask(); });
+  const advance = makeAdvance(ask);
+  $("mReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
   ask();
 })();
 

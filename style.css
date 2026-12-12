@@ -246,6 +246,12 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   gap: var(--g);
 }
 .storyGrid[data-n="4"] { --cols: 2; }
+/* Three cards on an upright phone make a triangle: the first sits alone, centred,
+   above the other two. Sideways there is no height for two rows, so they stay in one. */
+@media (orientation: portrait) {
+  .storyGrid[data-n="3"] { --cols: 2; }
+  .storyGrid[data-n="3"] .storyCard:first-child { margin-inline: calc((100% + var(--g)) / 4); }
+}
 
 .storyCard {
   width: calc((100% - var(--g) * (var(--cols) - 1)) / var(--cols));
@@ -284,9 +290,14 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   align-items: center;
   justify-content: center;
   font-size: min(15vw, 11dvh, 5.2rem);
+  font-size: min(55cqi, 11dvh); /* Sized to the card, whichever layout it is in */
   line-height: 1;
 }
-.storyGrid[data-n="4"] .art { font-size: min(20vw, 11dvh, 5.2rem); }
+
+@media (max-height: 600px) {
+  .storyGrid[data-n="3"] .art,
+  .storyGrid[data-n="4"] .art { width: min(78%, 13dvh); }
+}
 .storyCard .art img { width: 100%; height: 100%; object-fit: contain; }
 .storyCard .jp {
   font-size: clamp(0.95rem, 4.3vw, 1.5rem);
@@ -296,8 +307,13 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .storyCard .en { font-size: clamp(0.7rem, 3vw, 1rem); letter-spacing: 0; }
 
 @media (min-width: 700px) {
-  .storyGrid, .storyGrid[data-n="4"] { --cols: 5; }
-  .storyCard .art, .storyGrid[data-n="4"] .art { font-size: min(11dvh, 5.2rem); }
+  /* Room for one row: as many columns as cards, so fewer cards are larger. */
+  .storyGrid[data-n="3"] { --cols: 3; }
+  .storyGrid[data-n="4"] { --cols: 4; }
+  .storyGrid[data-n="5"] { --cols: 5; }
+  .storyGrid[data-n="3"] .storyCard:first-child { margin-inline: 0; }
+  .storyCard { max-width: 240px; }
+  .storyCard .jp { font-size: clamp(0.7rem, 88cqi / var(--len, 5), 2rem); }
 }
 
 /* ---------- Quiz games: left/right and mirror ---------- */
