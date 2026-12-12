@@ -68,3 +68,14 @@ The left-side poses are the same pictures flipped in the browser, so do not draw
 them. The mirror game shows the back view in front of the mirror and the front
 view as the reflection. For the same reason, avoid text or anything
 else that reads wrongly when flipped.
+
+## Tests
+
+The tests drive the page in Chromium and are only needed for development. They
+need Python and a Japanese font.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/test_games.py -v
+```

@@ -98,6 +98,238 @@ class Games(unittest.TestCase):
         self.assertTrue(badge["x"] + badge["width"] <= count["x"] or
                         count["y"] + count["height"] <= badge["y"], (badge, count))
 
+    # ---------- Card data ----------
+
+    def test_card_data_is_complete(self):
+        for name, total in [("CARDS", 200), ("STORY_CARDS", 200)]:
+            cards = self.page.evaluate(name + ".map(c => ({id: c.id, en: c.en, jp: plainJp(c.jp),"
+                                       " cat: c.cat, emoji: c.emoji || null}))")
+            self.assertEqual(len(cards), total, name)
+            for field in ("id", "en", "jp"):
+                values = [c[field] for c in cards]
+                self.assertTrue(all(values), (name, field))
+                self.assertEqual(len(set(values)), total, (name, field))
+            if name == "CARDS":  # Gesture cards ship with art; story cards use emoji until theirs exists
+                missing = [c["id"] for c in cards if not os.path.exists(f"images/{c['id']}.png")]
+                self.assertEqual(missing, [])
+            else:
+                self.assertTrue(all(c["emoji"] for c in cards))
+        people = self.page.evaluate("CHARACTERS.map(c => [c.age, c.gender, c.id.split('_')[2]])")
+        self.assertEqual(len(people), 24)
+        self.assertEqual(len({tuple(p) for p in people}), 24)  # 3 ages x 2 genders x 4 groups
+
+    # ---------- Game picker ----------
+
+    def visible_games(self):
+        return self.page.evaluate("[...document.querySelectorAll('.game')].filter(g => !g.hidden).map(g => g.id)")
+
+    def test_picker_shows_one_game(self):
+        self.assertEqual(self.visible_games(), ["game-gesture"])
+        for game in ["story", "leftright", "mirror", "gesture"]:
+            self.page.select_option("#gameSelect", game)
+            self.assertEqual(self.visible_games(), ["game-" + game])
+            self.assertTrue(self.page.url.endswith("#" + game))
+        # A link straight to a game opens it; an unknown one falls back to the first game.
+        for fragment, game in [("#mirror", "mirror"), ("#nope", "gesture")]:
+            page = self.browser.new_page()
+            self.addCleanup(page.close)
+            page.goto(self.url + fragment)
+            self.assertEqual(page.input_value("#gameSelect"), game)
+            self.assertFalse(page.evaluate(f"document.querySelector('#game-{game}').hidden"))
+
+    # ---------- Gesture game ----------
+
+    def test_gesture_category_round(self):
+        self.page.click('#gFilters [data-cat="どうぶつ"]')
+        total = self.page.evaluate("CARDS.filter(c => c.cat === 'どうぶつ').length")
+        self.assertEqual(self.page.inner_text("#gCount"), f"0/{total}")
+        seen = []
+        for _ in range(total):
+            self.page.click("#gDraw")
+            self.assertEqual(self.page.inner_text("#gBadge"), "どうぶつ")
+            seen.append(self.page.inner_text("#gEn"))
+        self.assertEqual(len(set(seen)), total)  # Every card once before any repeats
+        self.assertEqual(self.page.inner_text("#gCount"), f"{total}/{total}")
+        self.page.click("#gDraw")
+        self.assertEqual(self.page.inner_text("#gCount"), f"1/{total}")
+        self.assertNotEqual(self.page.inner_text("#gEn"), seen[-1])
+
+        self.assertEqual(self.page.inner_text("#gHintText"), "")
+        self.page.click("#gHintBtn")
+        self.assertNotEqual(self.page.inner_text("#gHintText"), "")
+        self.page.click("#gReset")
+        self.assertEqual(self.page.inner_text("#gCount"), f"0/{total}")
+        self.assertEqual(self.page.inner_text("#gEn"), "")
+
+    # ---------- Story game ----------
+
+    def test_story_card_counts_and_reset(self):
+        self.page.select_option("#gameSelect", "story")
+        for n in (3, 4, 5):
+            self.page.click(f'#sCounts [data-n="{n}"]')
+            self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), n)
+            self.page.click("#sDraw")
+            self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), 0)
+            cards = self.page.evaluate("[...document.querySelectorAll('#sGrid .storyCard')].map(c =>"
+                                       " [c.querySelector('.jp').textContent, c.querySelector('.en').textContent])")
+            self.assertEqual(len(cards), n)
+            self.assertTrue(all(jp and en for jp, en in cards), cards)
+        self.page.click("#sReset")
+        self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), 5)
+
+    # ---------- Quiz games ----------
+
+    def test_wrong_answers_do_not_score(self):
+        self.page.select_option("#gameSelect", "leftright")
+        self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
+        self.page.click("#lNext")
+        self.page.click('[data-side="left"]')
+        self.assertEqual(self.page.inner_text("#lCount"), "⭐ 0/1")
+        self.assertEqual(self.page.inner_text("#lMark"), "❌")
+        self.assertEqual(self.page.inner_text("#lEn"), "Right hand")
+        self.assertIn("右手", self.page.inner_text("#lJp"))
+        self.assertTrue(self.page.is_disabled('[data-side="left"]'))
+        self.assertTrue(self.page.is_disabled('[data-side="right"]'))
+        self.page.click("#lReset")
+        self.assertEqual(self.page.inner_text("#lCount"), "⭐ 0/0")
+        self.assertEqual(self.page.inner_text("#lMark"), "")
+        self.assertEqual(self.page.inner_text("#lEn"), "")
+
+        self.page.select_option("#gameSelect", "mirror")
+        self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)  # Hidden until answered
+        clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
+        wrong = [b for b in self.page.locator("#mOptions .option").all()
+                 if clue not in b.locator(".fig").get_attribute("aria-label")]
+        self.assertEqual(len(wrong), 2)  # Exactly one of the three is the reflection
+        wrong[0].click()
+        self.assertEqual(self.page.inner_text("#mCount"), "⭐ 0/1")
+        self.assertEqual(self.page.inner_text("#mMark"), "❌")
+        self.assertEqual(self.page.locator("#mOptions .wrong").count(), 1)
+        self.assertEqual(self.page.locator("#mOptions .right").count(), 1)
+        self.assertEqual(self.page.locator("#mMirror .fig").get_attribute("aria-label"), "正面。" + clue)
+        self.page.click("#mReset")
+        self.assertEqual(self.page.inner_text("#mCount"), "⭐ 0/0")
+        self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)
+
+    def test_drawn_figures_raise_the_right_side(self):
+        # Which of the character's own limbs each pose raises, written out independently of the code.
+        poses = {
+            "flagR": ("R", ""), "flagL": ("L", ""), "handR": ("R", ""), "handL": ("L", ""),
+            "hands": ("LR", ""), "legR": ("", "R"), "legL": ("", "L"),
+            "sameR": ("R", "R"), "sameL": ("L", "L"), "crossR": ("R", "L"), "crossL": ("L", "R"),
+        }
+        # Reads back from the drawing which side of the screen each raised arm, leg and the flag is on.
+        drawn = self.page.evaluate("""() => {
+          const out = {};
+          for (const pose of POSES) for (const back of [false, true]) {
+            const el = figureEl(CHARACTERS[0], pose, back);
+            el.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:260px';
+            document.body.append(el);
+            const middle = el.getBoundingClientRect().left + 100;
+            const side = part => { const r = part.getBoundingClientRect(); return r.left + r.width / 2 < middle ? 'left' : 'right'; };
+            out[pose.id + (back ? ' back' : ' front')] = {
+              arms: [...el.querySelectorAll('line[stroke-width="13"]')]
+                .filter(a => +a.getAttribute('y2') < +a.getAttribute('y1')).map(side).sort(),
+              legs: [...el.querySelectorAll('path[stroke="#546e7a"]')]
+                .filter(l => l.getAttribute('d').split('L').length > 2).map(side).sort(),
+              flag: [...el.querySelectorAll('path[fill="#e53935"]')].map(side),
+              face: el.querySelectorAll('circle[fill="#3e2723"]').length > 0,
+            };
+            el.remove();
+          }
+          return out;
+        }""")
+        self.assertEqual(len(drawn), 22)
+        for name, (arms, legs) in poses.items():
+            for view in ("front", "back"):
+                # Someone facing us has their right on our left; seen from behind it is on our right.
+                screen = {"R": "left", "L": "right"} if view == "front" else {"R": "right", "L": "left"}
+                figure = drawn[f"{name} {view}"]
+                self.assertEqual(figure["arms"], sorted(screen[a] for a in arms), (name, view))
+                self.assertEqual(figure["legs"], sorted(screen[l] for l in legs), (name, view))
+                self.assertEqual(figure["flag"], [screen[arms]] if name.startswith("flag") else [], (name, view))
+                self.assertEqual(figure["face"], view == "front", (name, view))
+
+    # ---------- Layout ----------
+
+    # Splits an element's text into the lines it is drawn on; "|" marks an allowed break point.
+    LINES = """el => {
+      const lines = []; let top = null, line = '';
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node; (node = walker.nextNode());) {
+        if (node.parentElement.closest('rt')) continue;
+        for (let i = 0; i < node.length; i++) {
+          if (node.data[i] === '\u200b') { line += '|'; continue; }
+          const range = document.createRange();
+          range.setStart(node, i); range.setEnd(node, i + 1);
+          const y = Math.round(range.getBoundingClientRect().top);
+          if (top !== null && Math.abs(y - top) > 6) { lines.push(line); line = ''; }
+          top = y; line += node.data[i];
+        }
+      }
+      return [...lines, line];
+    }"""
+
+    def assert_natural_breaks(self, selector, allow_wrap=True):
+        for element in self.page.locator(selector).all():
+            lines = element.evaluate(self.LINES)
+            if not allow_wrap:
+                self.assertEqual(len(lines), 1, lines)
+            for line in lines[:-1]:  # "・" between counted numbers is also a fine place to wrap
+                self.assertRegex(line, r"[|・]$", lines)
+
+    def test_japanese_never_breaks_inside_a_word(self):
+        # The 320px viewport is the tightest case.
+        for _ in range(200):
+            self.page.click("#gDraw")
+            if self.page.is_visible("#gHintBtn"):
+                self.page.click("#gHintBtn")
+            self.assert_natural_breaks("#gJp", allow_wrap=False)
+            self.assert_natural_breaks("#gHintText")
+        self.page.select_option("#gameSelect", "story")
+        for n, hands in [(3, 67), (5, 40)]:  # Enough hands to see all 200 words in each layout
+            self.page.click(f'#sCounts [data-n="{n}"]')
+            for _ in range(hands):
+                self.page.click("#sDraw")
+                self.assert_natural_breaks("#sGrid .jp")
+
+    def test_furigana_sits_clear_of_the_kanji(self):
+        self.page.select_option("#gameSelect", "leftright")
+        self.page.click('[data-side="left"]')  # The answer is 右手 or 左手, with furigana
+        gap = self.page.evaluate("""() => {
+          const box = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect(); };
+          const ruby = document.querySelector('#lJp ruby');
+          return box(ruby.firstChild).top - box(ruby.querySelector('rt').firstChild).bottom;
+        }""")
+        self.assertGreaterEqual(gap, 2)
+
+    def play_every_game(self, check):
+        """Calls check() after each state a player can reach in a few taps."""
+        self.page.click("#gDraw")
+        self.page.click("#gHintBtn")
+        check("gesture")
+        self.page.select_option("#gameSelect", "story")
+        for n in (3, 4, 5):
+            self.page.click(f'#sCounts [data-n="{n}"]')
+            self.page.click("#sDraw")
+            check(f"story {n}")
+        self.page.select_option("#gameSelect", "leftright")
+        self.page.click('[data-side="left"]')
+        check("leftright")
+        self.page.select_option("#gameSelect", "mirror")
+        self.page.locator("#mOptions .option").first.click()
+        check("mirror")
+
+    def page_size(self):
+        return self.page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
+
+    def test_fits_a_phone_screen_without_scrolling(self):
+        self.page.set_viewport_size({"width": 375, "height": 667})
+        self.play_every_game(lambda game: self.assertEqual(self.page_size(), [375, 667], game))
+
+    def test_never_scrolls_sideways_at_320px(self):
+        self.play_every_game(lambda game: self.assertEqual(self.page_size()[0], 320, game))
+
 
 if __name__ == "__main__":
     unittest.main()
