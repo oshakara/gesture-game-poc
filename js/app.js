@@ -38,12 +38,16 @@ function replay(el, cls) {
   el.classList.add(cls);
 }
 
-// A deck that deals every item once before reshuffling.
+// A deck that deals every item once before reshuffling. A reshuffle never
+// repeats the previous item or anything in `avoid` (the hand being dealt).
 function makeDeck(items) {
-  let pile = [];
-  return () => {
+  let pile = [], last = null;
+  return (avoid = []) => {
     if (pile.length === 0) pile = shuffled(items);
-    return pile.pop();
+    let i = pile.length - 1;
+    while (i > 0 && (pile[i] === last || avoid.includes(pile[i]))) i--;
+    last = pile.splice(i, 1)[0];
+    return last;
   };
 }
 
@@ -68,7 +72,11 @@ function makeDeck(items) {
   img.addEventListener("load", () => { img.style.display = "block"; });
 
   function draw() {
-    if (deck.length === 0) deck = shuffled(activeCards());
+    if (deck.length === 0) {
+      deck = shuffled(activeCards());
+      // Do not open the new round with the card just shown.
+      if (deck.length > 1 && deck[deck.length - 1] === current) deck.unshift(deck.pop());
+    }
     current = deck.pop();
 
     badge.hidden = false;
@@ -141,8 +149,10 @@ function makeDeck(items) {
   function draw() {
     grid.dataset.n = n;
     grid.innerHTML = "";
+    const hand = [];
     for (let i = 0; i < n; i++) {
-      const c = deal();
+      const c = deal(hand);
+      hand.push(c);
       const el = document.createElement("div");
       el.className = "card storyCard pop";
       el.dataset.cat = c.cat;
@@ -266,7 +276,7 @@ function showMark(el, correct) {
     if (!pose.symmetric) picks.push(pose);
     for (const p of shuffled(POSES)) {
       if (picks.length === 3) break;
-      if (!picks.includes(p)) picks.push(p);
+      if (!picks.some(q => q.id === p.id)) picks.push(p);
     }
 
     figBox.replaceChildren(figureEl(ch, pose, true));

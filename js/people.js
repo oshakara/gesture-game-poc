@@ -8,19 +8,19 @@
 // Until a picture exists, a simple drawn figure stands in for it.
 
 const PEOPLE_GROUPS = [
-  { id: "ea", en: "East Asian",  skin: "#f3cfa6", hair: "#2b2623" },
-  { id: "sa", en: "South Asian", skin: "#c58c5c", hair: "#1f1a17" },
-  { id: "af", en: "Black",       skin: "#7b4b2a", hair: "#17120f" },
-  { id: "eu", en: "White",       skin: "#fbe0cb", hair: "#b0743a" },
+  { id: "ea", skin: "#f3cfa6", hair: "#2b2623" }, // East Asian
+  { id: "sa", skin: "#c58c5c", hair: "#1f1a17" }, // South Asian
+  { id: "af", skin: "#7b4b2a", hair: "#17120f" }, // Black
+  { id: "eu", skin: "#fbe0cb", hair: "#b0743a" }, // White
 ];
 
 const PEOPLE_TYPES = [
-  { age: "kid",   gender: "m", en: "Boy",     jp: [["男","おとこ"],["の",null],["子","こ"]] },
-  { age: "kid",   gender: "f", en: "Girl",    jp: [["女","おんな"],["の",null],["子","こ"]] },
-  { age: "adult", gender: "m", en: "Man",     jp: [["男","おとこ"],["の",null],["人","ひと"]] },
-  { age: "adult", gender: "f", en: "Woman",   jp: [["女","おんな"],["の",null],["人","ひと"]] },
-  { age: "elder", gender: "m", en: "Grandpa", jp: [["おじいさん",null]] },
-  { age: "elder", gender: "f", en: "Grandma", jp: [["おばあさん",null]] },
+  { age: "kid",   gender: "m" },
+  { age: "kid",   gender: "f" },
+  { age: "adult", gender: "m" },
+  { age: "adult", gender: "f" },
+  { age: "elder", gender: "m" },
+  { age: "elder", gender: "f" },
 ];
 
 const SHIRT_COLORS = ["#42a5f5", "#ef5350", "#66bb6a", "#ffa726", "#ab47bc", "#26a69a"];
@@ -33,9 +33,6 @@ PEOPLE_TYPES.forEach((type, t) => {
       id: `${type.age}_${type.gender}_${group.id}`,
       age: type.age,
       gender: type.gender,
-      group: group.id,
-      jp: type.jp,
-      en: type.en,
       skin: group.skin,
       hair: type.age === "elder" ? "#d5d5d5" : group.hair,
       shirt: SHIRT_COLORS[(t + g) % SHIRT_COLORS.length],
@@ -53,27 +50,26 @@ const POSE_BASES = {
   cross: { rightArm: true, leftLeg: true },
 };
 
-const R_HAND = ["右手","みぎて"], L_HAND = ["左手","ひだりて"];
-const R_LEG  = ["右足","みぎあし"], L_LEG = ["左足","ひだりあし"];
-
-// A pose is a base, optionally flipped. `side` is the hand that is up, for the left/right game.
+// A pose is a base, optionally flipped. R/L name the character's own side that is up;
+// `side` is the hand holding the flag, for the left/right game.
 const POSES = [
-  { id: "flagR",  base: "flag",  flip: false, side: "right", en: "Flag in the right hand",    jp: [R_HAND, ["で はたを あげる",null]] },
-  { id: "flagL",  base: "flag",  flip: true,  side: "left",  en: "Flag in the left hand",     jp: [L_HAND, ["で はたを あげる",null]] },
-  { id: "handR",  base: "hand",  flip: false, side: "right", en: "Right hand up",             jp: [R_HAND, ["を あげる",null]] },
-  { id: "handL",  base: "hand",  flip: true,  side: "left",  en: "Left hand up",              jp: [L_HAND, ["を あげる",null]] },
-  { id: "hands",  base: "hands", flip: false, symmetric: true, en: "Both hands up",           jp: [["りょう",null], ["手","て"], ["を あげる",null]] },
-  { id: "legR",   base: "leg",   flip: false, en: "Right leg up",                 jp: [R_LEG, ["を あげる",null]] },
-  { id: "legL",   base: "leg",   flip: true,  en: "Left leg up",                  jp: [L_LEG, ["を あげる",null]] },
-  { id: "sameR",  base: "same",  flip: false, en: "Right hand and right leg up",  jp: [R_HAND, ["と ",null], R_LEG, ["を あげる",null]] },
-  { id: "sameL",  base: "same",  flip: true,  en: "Left hand and left leg up",    jp: [L_HAND, ["と ",null], L_LEG, ["を あげる",null]] },
-  { id: "crossR", base: "cross", flip: false, en: "Right hand and left leg up",   jp: [R_HAND, ["と ",null], L_LEG, ["を あげる",null]] },
-  { id: "crossL", base: "cross", flip: true,  en: "Left hand and right leg up",   jp: [L_HAND, ["と ",null], R_LEG, ["を あげる",null]] },
+  { id: "flagR",  base: "flag",  flip: false, side: "right" },
+  { id: "flagL",  base: "flag",  flip: true,  side: "left" },
+  { id: "handR",  base: "hand",  flip: false },
+  { id: "handL",  base: "hand",  flip: true },
+  { id: "hands",  base: "hands", flip: false, symmetric: true },
+  { id: "legR",   base: "leg",   flip: false },
+  { id: "legL",   base: "leg",   flip: true },
+  { id: "sameR",  base: "same",  flip: false }, // Right hand and right leg
+  { id: "sameL",  base: "same",  flip: true },
+  { id: "crossR", base: "cross", flip: false }, // Right hand and left leg
+  { id: "crossL", base: "cross", flip: true },
 ];
 
-// The same pose on the other side of the body.
+// The same pose on the other side of the body. A symmetric pose stays the same
+// pose, but its picture is still flipped so that details such as the badge move.
 function mirrorPose(pose) {
-  if (pose.symmetric) return pose;
+  if (pose.symmetric) return { ...pose, flip: !pose.flip };
   return POSES.find(p => p.base === pose.base && p.flip !== pose.flip);
 }
 
@@ -130,7 +126,7 @@ function figureSvg(ch, base, back) {
     // The back of the head: hair all over, or a fringe round a bald top.
     parts.push(baldTop
       ? `<path d="M${cx - r},${G.hy - 2} Q${cx},${G.hy - 12} ${cx + r},${G.hy - 2} A${r},${r} 0 0 1 ${cx - r},${G.hy - 2} Z" fill="${ch.hair}"/>`
-      : `<path d="M${cx - r},${G.hy + r * 0.3} A${r},${r} 0 1 1 ${cx + r},${G.hy + r * 0.3} Q${cx},${G.hy + r * 1.05} ${cx - r},${G.hy + r * 0.3} Z" fill="${ch.hair}"/>`);
+      : `<circle cx="${cx}" cy="${G.hy}" r="${r}" fill="${ch.hair}"/>`);
     parts.push(longHair);
   } else {
     // A badge on the character's left chest, so a flipped picture is recognisable.
