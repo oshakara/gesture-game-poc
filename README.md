@@ -20,10 +20,12 @@
 
 ### 🚩 みぎ？ ひだり？
 はたを あげている 人を 見て、右手か 左手かを こたえます。
+人は まえむきの ときと、うしろむきの ときが あります。
 こども・おとな・おとしより、男女、4つの ルーツの 24人が でてきます。
 
 ### 🪞 かがみゲーム
-ポーズを とっている 人が、かがみに どう うつるかを 3つの中から えらびます。
+かがみの まえに 立っている 人の うしろすがたを 見て、
+かがみに どう うつるかを 3つの中から えらびます。
 かた手、りょう手、かた足、手と足など 11の ポーズが あります。
 
 ## あそびかた
@@ -41,16 +43,17 @@ no code change.
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
 | Story | `images/story/<id>.png` | 200 | `js/story-cards.js` |
-| Left/right, mirror | `images/people/<character>_<base>.png` | 24 × 6 = 144 | `js/people.js` |
+| Left/right, mirror | `images/people/<character>_<base>.png` (front), `..._<base>_back.png` (back) | 24 × 6 × 2 = 288 | `js/people.js` |
 
-People pictures, e.g. `images/people/kid_f_ea_flag.png`:
+People pictures, e.g. `images/people/kid_f_ea_flag.png` and `kid_f_ea_flag_back.png`:
 
 - `<character>` is `<age>_<gender>_<group>`: age `kid` / `adult` / `elder`,
   gender `m` / `f`, group `ea` / `sa` / `af` / `eu`.
 - `<base>` is one of `flag`, `hand`, `hands`, `leg`, `same`, `cross`.
-- Draw the whole body from the front, on a transparent or white background,
-  portrait (about 10:13), always raising the character's **own right** side,
-  which is on the **viewer's left**:
+- Draw the whole body on a transparent or white background, portrait (about
+  10:13), once from the front and once from behind, always raising the
+  character's **own right** side. That is on the **viewer's left** in the front
+  view and on the **viewer's right** in the back view:
 
 | Base | Pose to draw |
 | --- | --- |
@@ -61,6 +64,7 @@ People pictures, e.g. `images/people/kid_f_ea_flag.png`:
 | `same` | Right hand and right leg up |
 | `cross` | Right hand and left leg up |
 
-The left-side poses and the mirror reflections are the same picture flipped in
-the browser, so do not draw them. For the same reason, avoid text or anything
+The left-side poses are the same pictures flipped in the browser, so do not draw
+them. The mirror game shows the back view in front of the mirror and the front
+view as the reflection. For the same reason, avoid text or anything
 else that reads wrongly when flipped.

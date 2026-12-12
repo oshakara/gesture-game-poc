@@ -103,9 +103,19 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   100% { transform: scale(1) rotate(0); }
 }
 
-.jp { font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: bold; line-height: 1.5; }
+/* Japanese never wraps inside a word: only at the break points the data or phrased() marks. */
+.jp, .tip, .hintText { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Card words shrink to stay on one line; --len is the character count. */
+.bigCard { container-type: inline-size; }
+.jp {
+  font-size: clamp(1.6rem, 7vw, 2.6rem);
+  font-size: clamp(1.2rem, 88cqi / var(--len, 7), 2.6rem);
+  font-weight: bold;
+  line-height: 1.5;
+}
 .en { font-size: clamp(0.95rem, 4vw, 1.4rem); color: var(--soft); font-weight: bold; letter-spacing: 0.04em; }
-.tip { font-size: clamp(0.9rem, 3.6vw, 1.1rem); color: #78909c; text-align: center; line-height: 1.6; max-width: 34em; word-break: keep-all; text-wrap: balance; }
+.tip { font-size: clamp(0.9rem, 3.6vw, 1.1rem); color: #78909c; text-align: center; line-height: 1.6; max-width: 34em; text-wrap: balance; }
 .bigCard .tip { color: #b0bec5; }
 
 /* ---------- Chips: category filter, card count ---------- */
@@ -170,19 +180,6 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   box-shadow: 0 5px 0 #455a64;
 }
 .btn.secondary:active { transform: translateY(3px); box-shadow: 0 2px 0 #455a64; }
-.btn.waiting { visibility: hidden; }
-
-.miniBtn {
-  font-size: 0.85rem;
-  font-weight: bold;
-  color: #78909c;
-  background: #fff;
-  border: 2px solid #cfd8dc;
-  border-radius: 999px;
-  min-height: 36px;
-  padding: 4px 14px;
-}
-
 /* ---------- Gesture game ---------- */
 .badge {
   font-size: 1rem;
@@ -208,7 +205,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .visual img { max-width: 100%; max-height: 100%; display: none; }
 
 .hintText {
-  font-size: 0.95rem;
+  font-size: clamp(0.8rem, 3.9vw, 0.95rem);
   color: #f57f17;
   background: #fff8e1;
   border-radius: 12px;
@@ -284,12 +281,10 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .storyGrid[data-n="4"] .art { font-size: min(20vw, 11dvh, 5.2rem); }
 .storyCard .art img { width: 100%; height: 100%; object-fit: contain; }
-/* Shrink long words to fit the card on one line; --len is the character count. */
 .storyCard .jp {
   font-size: clamp(0.95rem, 4.3vw, 1.5rem);
-  font-size: clamp(0.8rem, 90cqi / var(--len, 5), 1.5rem);
+  font-size: clamp(0.7rem, 88cqi / var(--len, 5), 1.5rem);
   line-height: 1.7;
-  overflow-wrap: anywhere;
 }
 .storyCard .en { font-size: clamp(0.7rem, 3vw, 1rem); letter-spacing: 0; }
 
@@ -299,35 +294,17 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 
 /* ---------- Quiz games: left/right and mirror ---------- */
-.scoreBar { display: flex; align-items: center; gap: 14px; }
-.score { font-size: 1.15rem; font-weight: bold; color: #f57f17; background: #fff; border-radius: 999px; padding: 5px 16px; }
+.mark { position: absolute; top: 8px; left: 14px; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1; }
 
-.who { font-size: clamp(1rem, 4.4vw, 1.3rem); font-weight: bold; line-height: 1.7; }
-.whoEn { font-size: 0.8em; color: var(--soft); margin-left: 4px; }
-.question { font-size: clamp(1.1rem, 5vw, 1.5rem); font-weight: bold; line-height: 1.6; }
-.question + .en { font-size: clamp(0.8rem, 3.4vw, 1.1rem); }
-
-.figBox { height: clamp(120px, 25dvh, 300px); aspect-ratio: 10 / 13; }
+.figBox { height: clamp(130px, 30dvh, 320px); aspect-ratio: 10 / 13; }
 .fig { width: 100%; height: 100%; }
 .fig > * { width: 100%; height: 100%; display: block; object-fit: contain; }
 .fig.flip > * { transform: scaleX(-1); }
 
-.feedback {
-  min-height: 3.2em;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(0.9rem, 3.8vw, 1.05rem);
-  line-height: 1.5;
-  border-radius: 14px;
-  padding: 2px 14px;
-}
-.feedback strong { font-size: 1.25em; }
-.feedback.good { color: #2e7d32; background: #e8f5e9; }
-.feedback.bad  { color: #c62828; background: #ffebee; }
+/* The answer appears here; keep the room so the card does not jump. */
+#lJp { min-height: 1.5em; }
+#lEn { min-height: 1.3em; }
 
-.answers { gap: 14px; }
 .btn.answer {
   flex: 1;
   max-width: 210px;
@@ -346,11 +323,10 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .btn.answer.right { opacity: 1; background: linear-gradient(180deg, #81c784, #43a047); box-shadow: 0 6px 0 #2e7d32; }
 .btn.answer.wrong { opacity: 1; background: linear-gradient(180deg, #e57373, #e53935); box-shadow: 0 6px 0 #b71c1c; }
 
-/* Mirror game: the person, then the mirror standing beside them. */
-.mirrorScene { display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 4vw, 24px); }
-#game-mirror .figBox { height: clamp(100px, 18dvh, 240px); }
+/* Mirror game: the mirror on the wall, the person standing in front of it with their back to us. */
+#mCard { gap: 0; }
 .mirrorFrame {
-  height: clamp(108px, 19.5dvh, 256px);
+  height: clamp(100px, 20dvh, 250px);
   aspect-ratio: 10 / 13;
   display: flex;
   align-items: center;
@@ -362,12 +338,13 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   padding: 2px;
 }
 .mirrorQ { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: bold; color: #fff; text-shadow: 0 2px 0 #4fc3f7; }
+#game-mirror .figBox { position: relative; height: clamp(110px, 22dvh, 275px); margin-top: -10px; }
 
 .options { display: flex; justify-content: center; gap: clamp(8px, 3vw, 18px); width: 100%; }
 .option {
   flex: 1;
   max-width: 150px;
-  height: clamp(88px, 14dvh, 190px);
+  height: clamp(88px, 15dvh, 190px);
   background: #fff;
   border: 4px solid #cfd8dc;
   border-radius: 18px;

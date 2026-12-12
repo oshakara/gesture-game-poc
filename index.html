@@ -51,7 +51,7 @@
 
     <!-- ============ Story-making game ============ -->
     <section class="game wide" id="game-story" hidden>
-      <div class="chips" id="sCounts" role="group" aria-label="カードのかず">
+      <div class="chips" id="sCounts">
         <button data-n="3" class="active">3まい</button>
         <button data-n="4">4まい</button>
         <button data-n="5">5まい</button>
@@ -59,63 +59,51 @@
 
       <div class="stage">
         <div class="storyGrid" id="sGrid"></div>
-        <p class="tip" id="sTip"></p>
       </div>
 
       <div class="actions">
         <button class="btn primary" id="sDraw">カードをひく！</button>
+        <button class="btn secondary" id="sReset">リセット</button>
       </div>
     </section>
 
     <!-- ============ Left or right game ============ -->
     <section class="game" id="game-leftright" hidden>
-      <div class="scoreBar">
-        <span class="score">⭐ <b id="lScore">0</b> / <span id="lTotal">0</span></span>
-        <button class="miniBtn" id="lReset">リセット</button>
-      </div>
-
       <div class="stage">
         <div class="card bigCard" id="lCard">
-          <div class="who" id="lWho"></div>
+          <span class="cardCount" id="lCount"></span>
+          <span class="mark" id="lMark"></span>
           <div class="figBox" id="lFig"></div>
-          <div class="question">はたは どっちの <ruby>手<rt>て</rt></ruby>？</div>
-          <div class="en">Which hand is holding the flag?</div>
-          <div class="feedback" id="lFeedback"></div>
+          <div class="jp" id="lJp"></div>
+          <div class="en" id="lEn"></div>
         </div>
       </div>
 
-      <div class="actions answers" id="lAnswers">
+      <div class="actions" id="lAnswers">
         <button class="btn answer" data-side="left"><span>ひだり</span><small>Left</small></button>
         <button class="btn answer" data-side="right"><span>みぎ</span><small>Right</small></button>
       </div>
       <div class="actions">
         <button class="btn primary" id="lNext">つぎへ</button>
+        <button class="btn secondary" id="lReset">リセット</button>
       </div>
     </section>
 
     <!-- ============ Mirror game ============ -->
     <section class="game" id="game-mirror" hidden>
-      <div class="scoreBar">
-        <span class="score">⭐ <b id="mScore">0</b> / <span id="mTotal">0</span></span>
-        <button class="miniBtn" id="mReset">リセット</button>
-      </div>
-
       <div class="stage">
         <div class="card bigCard" id="mCard">
-          <div class="who" id="mWho"></div>
-          <div class="mirrorScene">
-            <div class="figBox" id="mFig"></div>
-            <div class="mirrorFrame" id="mMirror"></div>
-          </div>
-          <div class="question">かがみには どう うつるかな？</div>
-          <div class="en">How does it look in the mirror?</div>
-          <div class="feedback" id="mFeedback"></div>
+          <span class="cardCount" id="mCount"></span>
+          <span class="mark" id="mMark"></span>
+          <div class="mirrorFrame" id="mMirror"></div>
+          <div class="figBox" id="mFig"></div>
         </div>
         <div class="options" id="mOptions"></div>
       </div>
 
       <div class="actions">
         <button class="btn primary" id="mNext">つぎへ</button>
+        <button class="btn secondary" id="mReset">リセット</button>
       </div>
     </section>
   </main>

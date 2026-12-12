@@ -11,8 +11,25 @@ function shuffled(list) {
   return a;
 }
 
+// Card text may hold \u200b where a long word is allowed to wrap.
 function plainJp(segments) {
-  return segments.map(([text]) => text).join("");
+  return segments.map(([text]) => text).join("").replace(/\u200b/g, "");
+}
+
+// Length of the longest piece that has to stay on one line; sizes the text to fit.
+function fitLen(segments) {
+  const pieces = segments.map(([text]) => text).join("").split("\u200b");
+  return Math.max(...pieces.map(p => p.length));
+}
+
+// Kana sentences have no spaces, so mark the natural places to wrap: after を and
+// punctuation, after a quoting と, and before a katakana word or an opening quote.
+// Everywhere else the text is kept together by CSS (word-break: keep-all).
+function phrased(text) {
+  return text
+    .replace(/([」！？〜]と)(?=[ぁ-んァ-ヴ])/g, "$1\u200b")
+    .replace(/([を、。！？…」〜]+)(?=[^と)）\u200b])/g, "$1\u200b")
+    .replace(/([ぁ-ん])(?=[ァ-ヴ「(（])/g, "$1\u200b");
 }
 
 function rubyHtml(segments) {
@@ -64,6 +81,7 @@ function makeDeck(items) {
     badge.textContent = current.cat;
     badge.dataset.cat = current.cat;
     jpEl.innerHTML = rubyHtml(current.jp);
+    jpEl.style.setProperty("--len", fitLen(current.jp));
     enEl.textContent = current.en;
     hintTxt.textContent = "";
     hintBtn.hidden = !current.hint;
@@ -81,10 +99,11 @@ function makeDeck(items) {
     badge.hidden = true;
     img.style.display = "none";
     jpEl.innerHTML = "ジェスチャーで<br>あそぼう！";
+    jpEl.style.setProperty("--len", 7);
     enEl.textContent = "";
     hintTxt.textContent = "";
     hintBtn.hidden = true;
-    tip.textContent = "ボタンをおしてカードをひいてね";
+    tip.textContent = phrased("ボタンをおしてカードをひいてね");
     updateCount();
     replay(card, "pop");
   }
@@ -98,25 +117,21 @@ function makeDeck(items) {
   });
 
   hintBtn.addEventListener("click", () => {
-    hintTxt.textContent = current.hint;
+    hintTxt.textContent = phrased(current.hint);
     hintBtn.hidden = true;
   });
 
   $("gDraw").addEventListener("click", draw);
   $("gReset").addEventListener("click", reset);
 
-  deck = shuffled(activeCards());
-  updateCount();
+  reset();
 })();
 
 // ==================== Story-making game ====================
 (function storyGame() {
-  const grid = $("sGrid"), tip = $("sTip"), counts = $("sCounts");
+  const grid = $("sGrid"), counts = $("sCounts");
   const deal = makeDeck(STORY_CARDS);
   let n = 3;
-
-  const TIP_BEFORE = "カードを ひいて、でてきた えを ぜんぶ つかって おはなしを つくろう";
-  const TIP_AFTER  = "えを ぜんぶ つかって おはなしを つくってね。きいている みんなが しんぱんだよ！";
 
   function showBacks() {
     grid.dataset.n = n;
@@ -127,7 +142,6 @@ function makeDeck(items) {
       el.textContent = "？";
       grid.appendChild(el);
     }
-    tip.textContent = TIP_BEFORE;
   }
 
   function draw() {
@@ -151,7 +165,7 @@ function makeDeck(items) {
       const jp = document.createElement("div");
       jp.className = "jp";
       jp.innerHTML = rubyHtml(c.jp);
-      jp.style.setProperty("--len", plainJp(c.jp).length);
+      jp.style.setProperty("--len", fitLen(c.jp));
       const en = document.createElement("div");
       en.className = "en";
       en.textContent = c.en;
@@ -159,7 +173,6 @@ function makeDeck(items) {
       el.append(art, jp, en);
       grid.appendChild(el);
     }
-    tip.textContent = TIP_AFTER;
   }
 
   counts.addEventListener("click", (e) => {
@@ -171,51 +184,48 @@ function makeDeck(items) {
   });
 
   $("sDraw").addEventListener("click", draw);
+  $("sReset").addEventListener("click", showBacks);
   showBacks();
 })();
 
 // ==================== Shared by the two quiz games ====================
-function whoHtml(ch) {
-  return `${rubyHtml(ch.jp)} <span class="whoEn">${ch.en}</span>`;
-}
-
-function makeScore(scoreEl, totalEl) {
+function makeScore(el) {
   let score = 0, total = 0;
-  const show = () => { scoreEl.textContent = score; totalEl.textContent = total; };
+  const show = () => { el.textContent = `⭐ ${score}/${total}`; };
+  show();
   return {
     add(correct) { total++; if (correct) score++; show(); },
     reset() { score = 0; total = 0; show(); },
   };
 }
 
-function showFeedback(el, correct, detailHtml) {
-  el.className = "feedback " + (correct ? "good" : "bad");
-  el.innerHTML = `<strong>${correct ? "⭕ せいかい！" : "❌ ざんねん…"}</strong><span>${detailHtml}</span>`;
+function showMark(el, correct) {
+  el.textContent = correct === null ? "" : correct ? "⭕" : "❌";
+  if (correct !== null) replay(el, "pop");
 }
 
 // ==================== Left or right game ====================
+// The character is seen from the front or from behind, flag in one hand.
 (function leftRightGame() {
-  const card = $("lCard"), figBox = $("lFig"), who = $("lWho");
-  const feedback = $("lFeedback"), answers = $("lAnswers"), next = $("lNext");
+  const card = $("lCard"), figBox = $("lFig"), mark = $("lMark");
+  const jpEl = $("lJp"), enEl = $("lEn"), answers = $("lAnswers");
   const buttons = [...answers.querySelectorAll("button")];
-  const score = makeScore($("lScore"), $("lTotal"));
+  const score = makeScore($("lCount"));
   const dealChar = makeDeck(CHARACTERS);
   const flagPoses = POSES.filter(p => p.base === "flag");
-  const SIDE = {
-    left:  `<ruby>左手<rt>ひだりて</rt></ruby> (Left hand)`,
-    right: `<ruby>右手<rt>みぎて</rt></ruby> (Right hand)`,
+  const ANSWER = {
+    left:  { jp: [["左手","ひだりて"]], en: "Left hand" },
+    right: { jp: [["右手","みぎて"]],   en: "Right hand" },
   };
   let pose = null;
 
   function ask() {
-    const ch = dealChar();
     pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
-    who.innerHTML = whoHtml(ch);
-    figBox.replaceChildren(figureEl(ch, pose));
-    feedback.className = "feedback";
-    feedback.innerHTML = "";
+    figBox.replaceChildren(figureEl(dealChar(), pose, Math.random() < 0.5));
+    showMark(mark, null);
+    jpEl.innerHTML = "";
+    enEl.textContent = "";
     buttons.forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); });
-    next.classList.add("waiting");
     replay(card, "pop");
   }
 
@@ -229,55 +239,54 @@ function showFeedback(el, correct, detailHtml) {
       else if (b === btn) b.classList.add("wrong");
     });
     score.add(correct);
-    showFeedback(feedback, correct, `こたえは ${SIDE[pose.side]}`);
-    next.classList.remove("waiting");
+    showMark(mark, correct);
+    jpEl.innerHTML = rubyHtml(ANSWER[pose.side].jp);
+    enEl.textContent = ANSWER[pose.side].en;
   });
 
-  next.addEventListener("click", ask);
+  $("lNext").addEventListener("click", ask);
   $("lReset").addEventListener("click", () => { score.reset(); ask(); });
   ask();
 })();
 
 // ==================== Mirror game ====================
+// The character stands facing the mirror, so we see their back and the mirror
+// shows their front. A raised limb stays on the same side of the picture.
 (function mirrorGame() {
-  const card = $("mCard"), figBox = $("mFig"), who = $("mWho"), mirror = $("mMirror");
-  const feedback = $("mFeedback"), options = $("mOptions"), next = $("mNext");
-  const score = makeScore($("mScore"), $("mTotal"));
+  const card = $("mCard"), figBox = $("mFig"), mirror = $("mMirror"), mark = $("mMark");
+  const options = $("mOptions");
+  const score = makeScore($("mCount"));
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
-  let ch = null, pose = null, answer = null;
+  let ch = null, answer = null;
 
-  // The reflection, the unflipped pose (the classic mistake), and other poses.
-  function buildOptions() {
+  function ask() {
+    ch = dealChar();
+    const pose = dealPose();
+    // Front-view pictures put the character's right on the viewer's left, so the
+    // reflection is the front view of the opposite-side pose.
+    answer = mirrorPose(pose);
+
+    // The reflection, the un-mirrored front view (the classic mistake), then other poses.
     const picks = [answer];
     if (!pose.symmetric) picks.push(pose);
     for (const p of shuffled(POSES)) {
       if (picks.length === 3) break;
       if (!picks.includes(p)) picks.push(p);
     }
-    return shuffled(picks);
-  }
 
-  function ask() {
-    ch = dealChar();
-    pose = dealPose();
-    answer = mirrorPose(pose);
-
-    who.innerHTML = whoHtml(ch);
-    figBox.replaceChildren(figureEl(ch, pose));
+    figBox.replaceChildren(figureEl(ch, pose, true));
     mirror.innerHTML = `<span class="mirrorQ">？</span>`;
-    feedback.className = "feedback";
-    feedback.innerHTML = "";
+    showMark(mark, null);
     options.innerHTML = "";
-    buildOptions().forEach((p, i) => {
+    shuffled(picks).forEach((p, i) => {
       const btn = document.createElement("button");
       btn.className = "option";
       btn.dataset.pose = p.id;
-      btn.setAttribute("aria-label", `こたえ ${i + 1}`);
-      btn.appendChild(figureEl(ch, p));
+      btn.setAttribute("aria-label", `${i + 1}`);
+      btn.appendChild(figureEl(ch, p, false));
       options.appendChild(btn);
     });
-    next.classList.add("waiting");
     replay(card, "pop");
   }
 
@@ -290,13 +299,12 @@ function showFeedback(el, correct, detailHtml) {
       if (b.dataset.pose === answer.id) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
-    mirror.replaceChildren(figureEl(ch, answer));
+    mirror.replaceChildren(figureEl(ch, answer, false));
     score.add(correct);
-    showFeedback(feedback, correct, `ポーズ: ${rubyHtml(pose.jp)} (${pose.en})`);
-    next.classList.remove("waiting");
+    showMark(mark, correct);
   });
 
-  next.addEventListener("click", ask);
+  $("mNext").addEventListener("click", ask);
   $("mReset").addEventListener("click", () => { score.reset(); ask(); });
   ask();
 })();
