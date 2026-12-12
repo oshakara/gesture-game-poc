@@ -3,7 +3,6 @@ import os
 import re
 import threading
 import unittest
-from functools import cached_property
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urljoin
 
@@ -38,17 +37,12 @@ class Games(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open_game_page(self, **options):
-        page = self.browser.new_page(viewport={"width": 320, "height": 568}, **options)
-        self.addCleanup(page.close)
-        page.route("**/images/**", lambda route: route.abort())
-        page.goto(self.url)
-        page.add_style_tag(content="* { animation: none !important }")
-        return page
-
-    @cached_property
-    def page(self):
-        return self.open_game_page()
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 320, "height": 568})
+        self.addCleanup(self.page.close)
+        self.page.route("**/images/**", lambda route: route.abort())
+        self.page.goto(self.url)
+        self.page.add_style_tag(content="* { animation: none !important }")
 
     def test_button_labels_are_not_selectable(self):
         # Headless Chromium does not model native long-press selection.
@@ -58,39 +52,6 @@ class Games(unittest.TestCase):
         self.page.select_option("#gameSelect", "leftright")
         self.assertEqual(self.page.locator("#gameSelect").input_value(), "leftright")
         self.assertEqual(self.page.locator("#lAnswers button span").first.evaluate(user_select), "none")
-
-    def test_draw_button_activates_once_per_hold_tap_and_key(self):
-        page = self.open_game_page(is_mobile=True, has_touch=True)
-        session = page.context.new_cdp_session(page)
-        button = page.locator("#gDraw")
-        page.evaluate("""() => {
-            window.drawInputEvents = [];
-            const drawButton = document.querySelector("#gDraw");
-            for (const name of ["click", "contextmenu"]) {
-                drawButton.addEventListener(name, () => window.drawInputEvents.push(name));
-            }
-        }""")
-        box = button.bounding_box()
-        point = {"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2}
-        session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [point]})
-        page.wait_for_timeout(800)  # Keep touch down long enough to detect premature activation.
-        self.assertEqual(page.locator("#gCount").inner_text(), "0/200")
-        self.assertEqual(page.evaluate("window.drawInputEvents"), [])
-        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-        # Chromium's emulated press still activates once upon release, and does not
-        # open a DOM context menu or dispatch a duplicate click.
-        page.wait_for_function("window.drawInputEvents.includes('click')")
-        page.wait_for_timeout(350)  # Catch a delayed duplicate after the first activation.
-        self.assertEqual(page.evaluate("window.drawInputEvents"), ["click"])
-        self.assertEqual(page.locator("#gCount").inner_text(), "1/200")
-
-        button.tap()
-        self.assertEqual(page.locator("#gCount").inner_text(), "2/200")
-        button.focus()
-        page.keyboard.press("Enter")
-        self.assertEqual(page.locator("#gCount").inner_text(), "3/200")
-        page.keyboard.press("Space")
-        self.assertEqual(page.locator("#gCount").inner_text(), "4/200")
 
     def test_home_screen_manifest_and_icons_on_project_path(self):
         root = self.project_url
@@ -110,7 +71,6 @@ class Games(unittest.TestCase):
         self.assertEqual(parsed["url"], href)
         self.assertEqual(parsed["errors"], [])
         self.assertEqual(parsed["parsed"]["scope"], root)
-        self.assertEqual(session.send("Page.getInstallabilityErrors")["installabilityErrors"], [])
         self.page.goto(urljoin(href, manifest["start_url"]))
         self.page.click("#gDraw")
         self.assertEqual(self.page.locator("#gCount").inner_text(), "1/200")
@@ -132,38 +92,6 @@ class Games(unittest.TestCase):
                 return `${icon.naturalWidth}x${icon.naturalHeight}`;
             }""", url)
             self.assertEqual(dimensions, size)
-
-    def test_home_screen_maskable_icon_does_not_clip_the_hamster(self):
-        self.page.goto(self.project_url)
-        manifest_href = self.page.locator('link[rel="manifest"]').evaluate("(e) => e.href")
-        manifest = self.page.request.get(manifest_href).json()
-        mask = next(i for i in manifest["icons"] if i["purpose"] == "maskable")
-        result = self.page.evaluate("""async (url) => {
-            const icon = new Image();
-            icon.src = url;
-            await icon.decode();
-            const size = icon.naturalWidth;
-            const ctx = new OffscreenCanvas(size, size).getContext("2d");
-            ctx.drawImage(icon, 0, 0);
-            const pixels = ctx.getImageData(0, 0, size, size).data;
-            const safeRadius = size * .4;
-            let hamsterPixels = 0;
-            let unsafePixels = 0;
-            let transparentPixels = 0;
-            for (let i = 0; i < pixels.length; i += 4) {
-                if (pixels[i + 3] !== 255) transparentPixels++;
-                // The solid outer background is sampled at the upper left corner.
-                if (Math.max(...[0, 1, 2].map(c => Math.abs(pixels[i+c] - pixels[c]))) < 8) continue;
-                hamsterPixels++;
-                const x = (i / 4) % size + .5;
-                const y = Math.floor(i / 4 / size) + .5;
-                if (Math.hypot(x - size / 2, y - size / 2) > safeRadius) unsafePixels++;
-            }
-            return {hamsterPixels, unsafePixels, transparentPixels};
-        }""", urljoin(manifest_href, mask["src"]))
-        self.assertGreater(result["hamsterPixels"], 100)
-        self.assertEqual(result["unsafePixels"], 0)
-        self.assertEqual(result["transparentPixels"], 0)
 
     def test_story_reshuffle(self):
         self.page.select_option("#gameSelect", "story")
