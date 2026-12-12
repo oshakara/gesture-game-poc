@@ -1,0 +1,15 @@
+{
+  "name": "あそびカード",
+  "short_name": "あそびカード",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffe9a8",
+  "theme_color": "#ffe9a8",
+  "icons": [
+    { "src": "icons/hamster-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/hamster-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/hamster-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

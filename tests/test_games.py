@@ -4,11 +4,21 @@ import re
 import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urljoin
 
 from playwright.sync_api import sync_playwright
 
 
+PROJECT_PATH = "/gesture-game-poc/"
+
+
 class StaticFiles(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        # Also simulate a GitHub Pages project hosted below the origin root.
+        if path.startswith(PROJECT_PATH):
+            path = "/" + path.removeprefix(PROJECT_PATH)
+        return super().translate_path(path)
+
     def log_message(self, *args):
         pass
 
@@ -21,6 +31,7 @@ class Games(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.shutdown)
         cls.url = f"http://127.0.0.1:{server.server_port}/index.html"
+        cls.project_url = urljoin(cls.url, PROJECT_PATH)
         pw = sync_playwright().start()
         cls.addClassCleanup(pw.stop)
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
@@ -32,6 +43,55 @@ class Games(unittest.TestCase):
         self.page.route("**/images/**", lambda route: route.abort())
         self.page.goto(self.url)
         self.page.add_style_tag(content="* { animation: none !important }")
+
+    def test_button_labels_are_not_selectable(self):
+        # Headless Chromium does not model native long-press selection.
+        user_select = "(e) => getComputedStyle(e).userSelect"
+        self.assertEqual(self.page.locator("#gDraw").evaluate(user_select), "none")
+        self.assertNotEqual(self.page.locator("#gJp").evaluate(user_select), "none")
+        self.page.select_option("#gameSelect", "leftright")
+        self.assertEqual(self.page.locator("#gameSelect").input_value(), "leftright")
+        self.assertEqual(self.page.locator("#lAnswers button span").first.evaluate(user_select), "none")
+
+    def test_home_screen_manifest_and_icons_on_project_path(self):
+        root = self.project_url
+        self.page.goto(root)
+        href = self.page.locator('link[rel="manifest"]').evaluate("(e) => e.href")
+        self.assertEqual(href, root + "manifest.webmanifest")
+        response = self.page.request.get(href)
+        self.assertTrue(response.ok)
+        self.assertTrue(response.headers["content-type"].startswith("application/manifest+json"))
+        manifest = response.json()
+        self.assertEqual(manifest["name"], "あそびカード")
+        self.assertEqual(manifest["display"], "standalone")
+        for key in ("start_url", "scope"):
+            self.assertEqual(urljoin(href, manifest[key]), root)
+        session = self.page.context.new_cdp_session(self.page)
+        parsed = session.send("Page.getAppManifest")
+        self.assertEqual(parsed["url"], href)
+        self.assertEqual(parsed["errors"], [])
+        self.assertEqual(parsed["parsed"]["scope"], root)
+        self.page.goto(urljoin(href, manifest["start_url"]))
+        self.page.click("#gDraw")
+        self.assertEqual(self.page.locator("#gCount").inner_text(), "1/200")
+        icons = {(icon["sizes"], icon["purpose"]): urljoin(href, icon["src"]) for icon in manifest["icons"]}
+        self.assertEqual(set(icons), {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")})
+        apple = self.page.locator('link[rel="apple-touch-icon"][sizes="180x180"]').evaluate("(e) => e.href")
+        shortcut = self.page.locator('link[rel="icon"][sizes="192x192"][type="image/png"]')
+        self.assertEqual(shortcut.evaluate("(e) => e.href"), icons[("192x192", "any")])
+        icons[("180x180", "apple")] = apple
+        for (size, _), url in icons.items():
+            self.assertTrue(url.startswith(root + "icons/"))
+            icon_response = self.page.request.get(url)
+            self.assertTrue(icon_response.ok)
+            self.assertTrue(icon_response.headers["content-type"].startswith("image/png"))
+            dimensions = self.page.evaluate("""async (url) => {
+                const icon = new Image();
+                icon.src = url;
+                await icon.decode();
+                return `${icon.naturalWidth}x${icon.naturalHeight}`;
+            }""", url)
+            self.assertEqual(dimensions, size)
 
     def test_story_reshuffle(self):
         self.page.select_option("#gameSelect", "story")
