@@ -35,10 +35,11 @@
 
 ## Images
 
-The gesture cards have art. The three new games run on placeholders until art is
-added: an emoji for each story word, and a simple drawn figure for each person.
-Drop a PNG at the path below and it replaces the placeholder automatically, with
-no code change.
+The gesture cards have art. The story game shows dedicated story art first, then
+reuses the existing gesture PNG for a small set of visually reviewed cards, and
+otherwise keeps the emoji. The two quiz games use drawn figures until their art
+is added. Drop a dedicated PNG at the path below to replace the fallback
+automatically, with no code change.
 
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |

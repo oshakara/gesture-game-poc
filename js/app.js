@@ -133,6 +133,10 @@ function makeDeck(items) {
 (function storyGame() {
   const grid = $("sGrid"), counts = $("sCounts");
   const deal = makeDeck(STORY_CARDS);
+  // Only reuse gesture art reviewed as a clear illustration of the story word.
+  const sharedArt = new Set([
+    "dog", "cat", "rabbit", "elephant", "frog", "turtle", "fish", "butterfly", "tree", "flower",
+  ]);
   let n = 3;
 
   function showBacks() {
@@ -160,10 +164,16 @@ function makeDeck(items) {
 
       const art = document.createElement("div");
       art.className = "art";
-      art.textContent = c.emoji; // Stands in until images/story/<id>.png exists
+      art.textContent = c.emoji; // Keep the placeholder unless an image loads.
       const img = new Image();
       img.alt = plainJp(c.jp);
       img.onload = () => art.replaceChildren(img);
+      if (sharedArt.has(c.id)) {
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = `images/${c.id}.png`;
+        };
+      }
       img.src = `images/story/${c.id}.png`;
 
       const jp = document.createElement("div");

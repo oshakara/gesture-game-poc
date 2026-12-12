@@ -167,6 +167,49 @@ class Games(unittest.TestCase):
 
     # ---------- Story game ----------
 
+    def test_story_prefers_dedicated_art_then_reviewed_art_then_emoji(self):
+        self.page.unroute("**/images/**")
+        requested = []
+        self.page.on("request", lambda req: requested.append(req.url))
+
+        def serve_image(route):
+            path = route.request.url.split("/images/", 1)[1]
+            if path == "story/dog.png":
+                route.fulfill(path="images/dog.png")
+            elif path.startswith("story/") or path == "turtle.png":
+                route.fulfill(status=404, body="")
+            else:
+                route.continue_()
+
+        self.page.route("**/images/**", serve_image)
+        self.page.select_option("#gameSelect", "story")
+        self.page.click('#sCounts [data-n="4"]')
+        self.page.evaluate("""() => {
+          const ids = ["dog", "cat", "turtle", "monkey"];
+          const hand = ids.map(id => STORY_CARDS.find(c => c.id === id));
+          STORY_CARDS.splice(0, STORY_CARDS.length,
+            ...STORY_CARDS.filter(c => !ids.includes(c.id)), ...hand.reverse());
+          Math.random = () => 0.99999;
+        }""")
+        with self.page.expect_response("**/images/turtle.png") as missing:
+            self.page.click("#sDraw")
+        self.assertEqual(missing.value.status, 404)
+        cards = self.page.locator("#sGrid .storyCard")
+        self.assertEqual(cards.locator(".en").all_text_contents(),
+                         ["Dog", "Cat", "Turtle", "Monkey"])
+        for i, src in [(0, "images/story/dog.png"), (1, "images/cat.png")]:
+            picture = cards.nth(i).locator("img")
+            picture.wait_for()
+            self.assertEqual(picture.get_attribute("src"), src)
+            self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
+
+        # Turtle's reviewed image is unavailable, while Monkey is not approved for reuse.
+        self.assertEqual(cards.nth(2).locator(".art").inner_text(), "🐢")
+        self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🐵")
+        self.assertTrue(any(url.endswith("/images/turtle.png") for url in requested))
+        self.assertFalse(any(url.endswith(("/images/dog.png", "/images/monkey.png"))
+                             for url in requested))
+
     def test_story_card_counts_and_reset(self):
         self.page.select_option("#gameSelect", "story")
         for n in (3, 4, 5):
