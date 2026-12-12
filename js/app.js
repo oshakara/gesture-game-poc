@@ -222,6 +222,14 @@ function makeAdvance(ask) {
   };
 }
 
+// A keyboard player who answered should find focus on the answers again at the next
+// question, unless they have since moved it somewhere else. `answered` is the button
+// they answered with while it had focus, if any.
+function focusStillOnAnswer(answered) {
+  const now = document.activeElement;
+  return !!answered && (now === answered || now === document.body);
+}
+
 // ==================== Left or right game ====================
 // The character is seen from the front or from behind, flag in one hand.
 (function leftRightGame() {
@@ -236,7 +244,7 @@ function makeAdvance(ask) {
     right: { jp: [["右手","みぎて"]],   en: "Right hand" },
   };
   const status = $("lStatus");
-  let pose = null, refocus = null;
+  let pose = null, answered = null;
 
   function ask() {
     pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
@@ -245,8 +253,8 @@ function makeAdvance(ask) {
     jpEl.innerHTML = "";
     enEl.textContent = "";
     buttons.forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); });
-    if (refocus) refocus.focus(); // A keyboard player stays on the answers
-    refocus = null;
+    if (focusStillOnAnswer(answered)) answered.focus();
+    answered = null;
     replay(card, "pop");
   }
 
@@ -254,7 +262,7 @@ function makeAdvance(ask) {
     const btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
-    if (document.activeElement === btn) refocus = btn;
+    answered = document.activeElement === btn ? btn : null;
     buttons.forEach(b => {
       b.disabled = true;
       if (b.dataset.side === pose.side) b.classList.add("right");
@@ -268,7 +276,7 @@ function makeAdvance(ask) {
   });
 
   const advance = makeAdvance(ask);
-  $("lReset").addEventListener("click", () => { advance.cancel(); refocus = null; score.reset(); ask(); });
+  $("lReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
   ask();
 })();
 
@@ -282,7 +290,7 @@ function makeAdvance(ask) {
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
   const status = $("mStatus");
-  let ch = null, answer = null, refocus = false;
+  let ch = null, answer = null, answered = null;
 
   function ask() {
     ch = dealChar();
@@ -302,6 +310,8 @@ function makeAdvance(ask) {
     figBox.replaceChildren(figureEl(ch, pose, true));
     mirror.innerHTML = `<span class="mirrorQ">？</span>`;
     showMark(mark, status, null);
+    const refocus = focusStillOnAnswer(answered); // Checked before the old buttons go
+    answered = null;
     options.innerHTML = "";
     shuffled(picks).forEach((p, i) => {
       const btn = document.createElement("button");
@@ -313,8 +323,7 @@ function makeAdvance(ask) {
       btn.append(number, figureEl(ch, p, false));
       options.appendChild(btn);
     });
-    if (refocus) options.firstElementChild.focus(); // A keyboard player stays on the answers
-    refocus = false;
+    if (refocus) options.firstElementChild.focus();
     replay(card, "pop");
   }
 
@@ -322,7 +331,7 @@ function makeAdvance(ask) {
     const btn = e.target.closest("button");
     if (!btn || btn.disabled) return;
     const correct = btn.dataset.pose === answer.id;
-    refocus = document.activeElement === btn;
+    answered = document.activeElement === btn ? btn : null;
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
       if (b.dataset.pose === answer.id) b.classList.add("right");
@@ -335,7 +344,7 @@ function makeAdvance(ask) {
   });
 
   const advance = makeAdvance(ask);
-  $("mReset").addEventListener("click", () => { advance.cancel(); refocus = false; score.reset(); ask(); });
+  $("mReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
   ask();
 })();
 

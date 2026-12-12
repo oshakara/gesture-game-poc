@@ -227,7 +227,11 @@ class Games(unittest.TestCase):
         self.wait_for_next_question("#lMark")
         self.assertEqual(status.inner_text(), "")
         self.assertEqual(self.page.evaluate("document.activeElement.dataset.side"), "left")
-        self.page.keyboard.press("Enter")  # The same key answers the next question
+        # A player who moves on during the pause is not pulled back to the answers.
+        self.page.keyboard.press("Enter")
+        self.page.focus("#lReset")
+        self.wait_for_next_question("#lMark")
+        self.assertEqual(self.page.evaluate("document.activeElement.id"), "lReset")
 
         self.page.select_option("#gameSelect", "mirror")
         self.page.focus("#mOptions .option >> nth=1")
@@ -235,11 +239,10 @@ class Games(unittest.TestCase):
         self.assertRegex(self.page.inner_text("#mStatus"), "^(せいかい|ざんねん)。$")
         self.wait_for_next_question("#mMark")
         self.assertTrue(self.page.evaluate("document.activeElement === document.querySelector('#mOptions .option')"))
-
-        # A tap or click elsewhere is not pulled back to the answers.
-        self.page.click("#mOptions .option >> nth=0")
-        self.page.click("#mReset")
-        self.assertEqual(self.page.evaluate("document.activeElement.id"), "mReset")
+        self.page.keyboard.press("Enter")
+        self.page.focus("#gameSelect")
+        self.wait_for_next_question("#mMark")
+        self.assertEqual(self.page.evaluate("document.activeElement.id"), "gameSelect")
 
     def story_rows(self, width, height, n=3):
         self.page.set_viewport_size({"width": width, "height": height})
