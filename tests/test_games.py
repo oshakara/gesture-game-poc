@@ -167,16 +167,31 @@ class Games(unittest.TestCase):
 
     # ---------- Story game ----------
 
-    def test_story_prefers_dedicated_art_then_reviewed_art_then_emoji(self):
+    def deal_story_hand(self, ids):
+        """Make the next draw return these story cards in the specified order."""
+        self.page.evaluate("""ids => {
+          const hand = ids.map(id => STORY_CARDS.find(c => c.id === id));
+          if (hand.some(card => !card)) throw new Error('Unknown story card');
+          STORY_CARDS.splice(0, STORY_CARDS.length,
+            ...STORY_CARDS.filter(c => !ids.includes(c.id)), ...hand.reverse());
+          Math.random = () => 0.99999;
+        }""", ids)
+
+    def assert_story_pictures(self, cards, indexed_paths):
+        for index, src in indexed_paths:
+            picture = cards.nth(index).locator("img")
+            picture.wait_for()
+            self.assertEqual(picture.get_attribute("src"), src)
+            self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
+
+    def test_story_loads_configured_art_and_keeps_emoji_if_missing(self):
         self.page.unroute("**/images/**")
         requested = []
         self.page.on("request", lambda req: requested.append(req.url))
 
         def serve_image(route):
             path = route.request.url.split("/images/", 1)[1]
-            if path == "story/dog.png":
-                route.fulfill(path="images/dog.png")
-            elif path.startswith("story/") or path == "turtle.png":
+            if path in {"story/apple.png", "turtle.png"}:
                 route.fulfill(status=404, body="")
             else:
                 route.continue_()
@@ -184,31 +199,84 @@ class Games(unittest.TestCase):
         self.page.route("**/images/**", serve_image)
         self.page.select_option("#gameSelect", "story")
         self.page.click('#sCounts [data-n="4"]')
-        self.page.evaluate("""() => {
-          const ids = ["dog", "cat", "turtle", "monkey"];
-          const hand = ids.map(id => STORY_CARDS.find(c => c.id === id));
-          STORY_CARDS.splice(0, STORY_CARDS.length,
-            ...STORY_CARDS.filter(c => !ids.includes(c.id)), ...hand.reverse());
-          Math.random = () => 0.99999;
-        }""")
+        self.deal_story_hand(["icecream", "cat", "turtle", "apple"])
         with self.page.expect_response("**/images/turtle.png") as missing:
             self.page.click("#sDraw")
         self.assertEqual(missing.value.status, 404)
         cards = self.page.locator("#sGrid .storyCard")
         self.assertEqual(cards.locator(".en").all_text_contents(),
-                         ["Dog", "Cat", "Turtle", "Monkey"])
-        for i, src in [(0, "images/story/dog.png"), (1, "images/cat.png")]:
-            picture = cards.nth(i).locator("img")
-            picture.wait_for()
-            self.assertEqual(picture.get_attribute("src"), src)
-            self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
+                         ["Ice cream", "Cat", "Turtle", "Apple"])
+        self.assert_story_pictures(cards, [(0, "images/story/icecream.png"), (1, "images/cat.png")])
 
-        # Turtle's reviewed image is unavailable, while Monkey is not approved for reuse.
+        # Turtle's reviewed image is unavailable, while Apple is not approved for reuse.
         self.assertEqual(cards.nth(2).locator(".art").inner_text(), "🐢")
-        self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🐵")
+        self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🍎")
         self.assertTrue(any(url.endswith("/images/turtle.png") for url in requested))
-        self.assertFalse(any(url.endswith(("/images/dog.png", "/images/monkey.png"))
+        self.assertFalse(any(url.endswith(("/images/story/cat.png", "/images/story/turtle.png",
+                                           "/images/icecream.png", "/images/apple.png"))
                              for url in requested))
+
+    def test_story_uses_new_art_and_cross_id_cook_match(self):
+        self.page.unroute("**/images/**")
+        self.page.select_option("#gameSelect", "story")
+        self.deal_story_hand(["icecream", "cook", "rocket"])
+        self.page.click("#sDraw")
+        cards = self.page.locator("#sGrid .storyCard")
+        self.assertEqual(cards.locator(".en").all_text_contents(),
+                         ["Ice cream", "Cook", "Rocket"])
+        self.assert_story_pictures(cards, enumerate([
+            "images/story/icecream.png", "images/chef.png", "images/story/rocket.png",
+        ]))
+
+    def test_all_story_cards_load_published_art(self):
+        self.page.unroute("**/images/**")
+        self.page.select_option("#gameSelect", "story")
+        self.page.click('#sCounts [data-n="5"]')
+        ids = self.page.evaluate("STORY_CARDS.map(card => card.id)")
+        self.assertEqual(len(set(ids)), 200)
+        self.page.evaluate("Math.random = () => 0.99999")
+        cards = self.page.locator("#sGrid .storyCard")
+        responses = []
+        self.page.on("response", lambda response: responses.append((response.url, response.status))
+                     if "/images/" in response.url and "/images/people/" not in response.url
+                     else None)
+        seen = {}
+        for group_start in range(0, len(ids), 5):
+            hand = list(reversed(ids))[group_start:group_start + 5]
+            self.page.locator("#sDraw").evaluate("button => button.click()")
+            pictures = cards.locator("img")
+            pictures.nth(4).wait_for()
+            actual = cards.evaluate_all("""cards => cards.map(card => {
+              const img = card.querySelector('img');
+              return img && img.naturalWidth > 0 ? img.getAttribute('src') : null;
+            })""")
+            self.assertTrue(all(actual), hand)
+            seen.update(zip(hand, actual))
+        self.assertEqual(len(seen), 200)
+        self.assertEqual(len(set(seen.values())), 200)
+        self.assertEqual([(url, code) for url, code in responses if code >= 400], [])
+        self.assertCountEqual([url.split("/images/", 1)[1] for url, _ in responses],
+                              [src.removeprefix("images/") for src in seen.values()])
+
+    def test_dedicated_story_art_has_transparent_corners(self):
+        self.page.unroute("**/images/**")
+        off_limits = self.page.evaluate("""async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 512;
+          const ctx = canvas.getContext('2d', {willReadFrequently: true});
+          const points = [[0, 0], [511, 0], [0, 511], [511, 511]];
+          const bad = [];
+          for (const {id} of STORY_CARDS.filter(card => !card.art)) {
+            const image = new Image();
+            image.src = 'images/story/' + id + '.png';
+            await image.decode();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            if (points.some(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] > 0)) bad.push(id);
+          }
+          return bad;
+        }""")
+        self.assertEqual(off_limits, [])
 
     def test_story_card_counts_and_reset(self):
         self.page.select_option("#gameSelect", "story")
