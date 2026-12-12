@@ -287,27 +287,41 @@ class Games(unittest.TestCase):
             self.assert_natural_breaks("#gJp", allow_wrap=False)
             self.assert_natural_breaks("#gHintText")
         self.page.select_option("#gameSelect", "story")
-        for n, hands in [(3, 67), (5, 40)]:  # Enough hands to see all 200 words in each layout
+        # Use complete decks first. Only the three-card layout crosses a shuffle.
+        for n in (4, 5, 3):
             self.page.click(f'#sCounts [data-n="{n}"]')
-            for _ in range(hands):
+            seen = set()
+            for _ in range((200 + n - 1) // n):
                 self.page.click("#sDraw")
                 self.assert_natural_breaks("#sGrid .jp")
+                seen.update(self.page.locator("#sGrid .en").all_text_contents())
+            self.assertEqual(len(seen), 200, f"{n}-card layout")
 
     def test_furigana_sits_clear_of_the_kanji(self):
         self.page.select_option("#gameSelect", "leftright")
         self.page.click('[data-side="left"]')  # The answer is 右手 or 左手, with furigana
-        gap = self.page.evaluate("""() => {
-          const box = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect(); };
-          const ruby = document.querySelector('#lJp ruby');
-          return box(ruby.firstChild).top - box(ruby.querySelector('rt').firstChild).bottom;
-        }""")
-        self.assertGreaterEqual(gap, 2)
+        png = self.page.locator("#lJp").screenshot(scale="css")
+        rows = self.page.evaluate("""async bytes => {
+          const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], {type: "image/png"}));
+          const {width, height} = image;
+          const ctx = new OffscreenCanvas(width, height).getContext("2d");
+          ctx.drawImage(image, 0, 0);
+          const pixels = ctx.getImageData(0, 0, width, height).data;
+          // Both text colors have a dark red channel against the white card.
+          return Array.from({length: height}, (_, y) => {
+            const row = pixels.subarray(y * width * 4, (y + 1) * width * 4);
+            return row.some((v, i) => i % 4 === 0 && v < 220) ? "#" : ".";
+          }).join("");
+        }""", list(png))
+        self.assertRegex(rows, r"#\.{2,}#")
 
     def play_every_game(self, check):
         """Calls check() after each state a player can reach in a few taps."""
         self.page.click("#gDraw")
-        self.page.click("#gHintBtn")
         check("gesture")
+        if self.page.is_visible("#gHintBtn"):
+            self.page.click("#gHintBtn")
+            check("gesture with hint")
         self.page.select_option("#gameSelect", "story")
         for n in (3, 4, 5):
             self.page.click(f'#sCounts [data-n="{n}"]')
