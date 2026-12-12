@@ -245,9 +245,13 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   justify-content: center;
   gap: var(--g);
 }
-.storyGrid[data-n="3"], .storyGrid[data-n="4"] { --cols: 2; }
-/* Three cards make a triangle: the first sits alone, centred, above the other two. */
-.storyGrid[data-n="3"] .storyCard:first-child { margin-inline: calc((100% + var(--g)) / 4); }
+.storyGrid[data-n="4"] { --cols: 2; }
+/* Three cards on an upright phone make a triangle: the first sits alone, centred,
+   above the other two. Sideways there is no height for two rows, so they stay in one. */
+@media (orientation: portrait) {
+  .storyGrid[data-n="3"] { --cols: 2; }
+  .storyGrid[data-n="3"] .storyCard:first-child { margin-inline: calc((100% + var(--g)) / 4); }
+}
 
 .storyCard {
   width: calc((100% - var(--g) * (var(--cols) - 1)) / var(--cols));
