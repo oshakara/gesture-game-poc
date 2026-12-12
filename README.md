@@ -50,16 +50,17 @@ The source and loading rules for each game are listed below.
 
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
-| Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 144 dedicated + 56 reused | `js/story-cards.js` |
-| Left/right, mirror | `images/people/portraits/<id>.webp` (front), `<id>_back.webp` (back) | 24 × 2 = 48 | `js/people.js` |
+| Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
+| Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
 
-The quiz games place paired front/back portraits on a shared pose rig.
-`js/people.js` defines the characters and keeps the raised side consistent
-between the two views. It flips the same drawing for the opposite-side pose.
-A simple drawn figure is shown if a portrait cannot be loaded.
+The quiz games use full-body illustrations for six canonical poses from the
+front and from behind. The pictured right hand is on the viewer’s left in
+front and on the viewer’s right in back. The browser mirrors the same PNG
+for the opposite-side pose. The roster lists only complete sets. If an
+image fails to load, the accessible pose description remains available.
 
 ## Tests
 
@@ -71,3 +72,23 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/test_games.py -v
 ```
+
+
+### UI references
+
+- [すくすくプラス](https://www.piyolog.com/sukusuku_plus/): short kana labels and one visible task at a time.
+- [ScratchJr Interface Guide](https://www.scratchjr.org/learn/interface): solid color groups and recognizable controls with separate roles.
+- [PBS KIDS Games](https://pbskids.org/games): let illustrations lead rather than adding decoration to the controls.
+- [デジタル庁デザインシステム：ボタン](https://design.digital.go.jp/dads/components/button/accessibility/): at least 44 CSS px for touch targets and visibly distinct primary and secondary buttons.
+
+The four games use coral, yellow, teal, and purple accents on warm card surfaces. Scoring, the round length, image assets, and game interactions are unchanged by the styling. All Japanese text, including controls and furigana, uses BIZ UDPGothic. A small hand-drawn SVG is used for the mirror glass in both states. See [the self-hosted font notes](fonts/README.md) for licenses and regeneration.
+
+
+### Before play and role-based colors
+
+All games wait for `はじめる`. Gesture uses a static jump example and story shows fixed examples (tiger, apple, rocket, ice cream, pencil; the first 3–5 according to the selected count). Not one of the examples is consumed from the decks. Left/right and mirror have a static explanation; no question, answer targets or score appears until Start. The game first uses randomness at the first action.
+
+Normal screens use three color roles, not a fixed count of hexadecimal swatches: a warm/neutral card surface, the current game's identity color, and a shared deep-blue primary action. Secondary buttons are outlined, and equal quiz answer choices all have the same outline before a choice. Red/green appear only as feedback and are paired with text. [Material 3 color roles](https://m3.material.io/styles/color/the-color-system/) describes surface vs. emphasis, and [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) sets contrast criteria rather than a number of colors. The start action uses white text on `#234b9b`. The browser suite measures it against the text and each mode's background.
+
+
+Mirror sprites retain their original drawings. For the main glass/figure (not the answer tiles), `js/mirror-anchors.js` records the torso x-axis and opaque y extents of each authored view. The question character's feet are visually on the floor in front of the glass; the answer uses one ink height and ground baseline for both views, constrained by the card width. Left/right feedback reserves a gap beneath the drawing at all times.

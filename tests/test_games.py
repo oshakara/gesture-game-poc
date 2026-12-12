@@ -116,28 +116,197 @@ class Games(unittest.TestCase):
         # Force the hand and viewing direction independently for each question.
         questions = [(0, 0, "後ろ姿。画面の右"), (0, 1, "正面。画面の左"),
                      (1, 0, "後ろ姿。画面の左"), (1, 1, "正面。画面の右")]
-        self.page.evaluate("values => { Math.random = () => values.length ? values.shift() * 0.75 : 0; }",
-                           [value for hand, view, _ in questions for value in (hand, view)])
-        self.page.click("#lReset")
+        self.page.evaluate("""values => {
+          const shuffle = shuffled;
+          shuffled = items => items === CHARACTERS ? items.slice() : shuffle(items);
+          Math.random = () => values.length ? values.shift() * 0.75 : 0;
+        }""", [value for hand, view, _ in questions for value in (hand, view)])
+        self.page.click("#lStart")
         for hand, view, clue in questions:
             label = clue + "側に旗があります。"
             prompt = self.page.locator("#lFig").get_by_role("img", name=label, exact=True)
             self.assertEqual(prompt.count(), 1)
             self.page.click('[data-side="left"]' if hand else '[data-side="right"]')
             self.wait_for_next_question("#lMark")
-        self.assertEqual(self.page.inner_text("#lCount"), "⭐ 4/4")
+        self.assertEqual(self.page.inner_text("#lCount"), "4 / 4")
+
+    def test_all_modes_keep_distinct_flat_colors_and_load_japanese_fonts(self):
+        self.page.goto(self.project_url)
+        self.page.evaluate("document.fonts.ready")
+        fonts = self.page.evaluate("""() => Array.from(document.fonts)
+            .filter(f => f.status === 'loaded')
+            .map(f => [f.family, f.weight])""")
+        for face in [["BIZ UDPGothic", "400"], ["BIZ UDPGothic", "700"]]:
+            self.assertIn(face, fonts)
+        for name in ["biz-udp-400", "biz-udp-700"]:
+            file = self.page.request.get(urljoin(self.project_url, f"fonts/{name}.woff2"))
+            self.assertTrue(file.ok)
+            self.assertEqual(file.body()[:4], b"wOF2")
+
+        backgrounds = {}
+        for game in ["gesture", "story", "leftright", "mirror"]:
+            self.page.select_option("#gameSelect", game)
+            backgrounds[game] = self.page.evaluate("getComputedStyle(document.body).backgroundColor")
+            self.assertEqual(self.page.evaluate("getComputedStyle(document.body).backgroundImage"), "none")
+            self.assertEqual(self.page.evaluate("document.body.dataset.game"), game)
+            self.assertEqual(self.page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"), [320, 568])
+            for control in self.page.locator(f"#game-{game} button:visible").all():
+                self.assertGreaterEqual(control.bounding_box()["height"], 44)
+        self.assertEqual(len(set(backgrounds.values())), 4)
+        self.page.select_option("#gameSelect", "story")
+        backs = self.page.locator("#sGrid .storyCard.back")
+        self.assertEqual(backs.count(), 3)
+        for card in backs.all():
+            self.assertEqual(card.evaluate("c=>getComputedStyle(c).backgroundColor"), "rgb(255, 254, 250)")
+        self.page.get_by_role("button", name="4まい").click()
+        self.assertEqual(self.page.get_by_role("button", name="4まい").get_attribute("aria-pressed"), "true")
+        self.assertEqual(self.page.get_by_role("button", name="3まい").get_attribute("aria-pressed"), "false")
+
+    def test_every_mode_waits_for_start_and_illustrations_are_examples(self):
+        self.page.unroute("**/images/**")
+        self.page.add_init_script("""
+          window.randomCalls = 0;
+          const nativeRandom = Math.random;
+          Math.random = () => { window.randomCalls++; return nativeRandom(); };
+        """)
+        self.page.reload()
+        cases = [
+            ("gesture", "#gDraw", "#gIntro", "#gCount", "#gReset"),
+            ("story", "#sDraw", "#sIntro", "#sGrid .storyCard:not(.back)", "#sReset"),
+            ("leftright", "#lStart", "#lIntro", "#lCount", "#lAnswers"),
+            ("mirror", "#mStart", "#mIntro", "#mCount", "#mOptions"),
+        ]
+        for game, start, intro, *hidden in cases:
+            self.page.select_option("#gameSelect", game)
+            self.assertTrue(self.page.is_visible(intro), game)
+            self.assertEqual(self.page.inner_text(start), "はじめる")
+            self.assertTrue(self.page.is_visible(start), game)
+            self.assertTrue(all(self.page.is_hidden(selector) for selector in hidden), game)
+        self.assertEqual(self.page.evaluate("randomCalls"), 0)
+        self.page.select_option("#gameSelect", "gesture")
+        self.assertEqual(self.page.locator("#gImg").get_attribute("src"), "images/jump.png")
+        self.page.click("#gDraw")
+        self.assertEqual(self.page.inner_text("#gCount"), "1/200")
+        self.page.select_option("#gameSelect", "story")
+        covers = self.page.locator("#sGrid img").evaluate_all("els=>els.map(i=>i.getAttribute('src'))")
+        self.assertEqual(covers, [f"images/story/{id}.png" for id in ["tiger", "apple", "rocket"]])
+        self.page.click("#sDraw")
+        self.assertFalse(self.page.is_visible("#sIntro"))
+        self.assertEqual(self.page.locator("#sGrid .storyCard:not(.back)").count(), 3)
+        for mode, prefix, buttons in [("leftright", "l", "#lAnswers button"), ("mirror", "m", "#mOptions button")]:
+            self.page.select_option("#gameSelect", mode)
+            self.page.locator(f"#{prefix}Start").press("Enter")
+            self.assertTrue(self.page.is_hidden(f"#{prefix}Intro"))
+            self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
+            answer = self.page.locator(buttons).first
+            self.assertTrue(answer.is_visible())
+            self.assertTrue(answer.evaluate("el=>document.activeElement===el"))
+
+    def test_start_button_contrast_with_label_page_and_card(self):
+        self.page.goto(self.project_url)
+        for game in ("gesture", "story", "leftright", "mirror"):
+            self.page.select_option("#gameSelect", game)
+            button = self.page.get_by_role("button", name="はじめる", exact=True)
+            ratios = button.evaluate("""button => {
+              const lum = color => {
+                const channels = color.match(/[\\d.]+/g).slice(0,3).map(v => +v/255);
+                return channels.reduce((a, x, i) => a + [.2126,.7152,.0722][i] *
+                       (x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4), 0);
+              };
+              const ratio = (a,b) => (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+              const style = getComputedStyle(button), fill = lum(style.backgroundColor);
+              const page = lum(getComputedStyle(document.body).backgroundColor);
+              return [ratio(fill,lum(style.color)), ratio(fill,page)];
+            }""")
+            self.assertGreaterEqual(ratios[0], 4.5, game)
+            self.assertGreaterEqual(ratios[1], 3, game)
+
+    def test_quizzes_share_flat_theme_with_drawn_star_and_numeric_score(self):
+        for mode, prefix in (("leftright", "l"), ("mirror", "m")):
+            self.page.select_option("#gameSelect", mode)
+            self.page.click(f"#{prefix}Start")
+            self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
+            style = self.page.evaluate("""prefix => {
+              const count = document.getElementById(prefix + 'Count');
+              const card = document.getElementById(prefix + 'Card');
+              return [
+                document.body.hasAttribute('data-quiz-ui'),
+                getComputedStyle(document.body).backgroundImage,
+                getComputedStyle(card).boxShadow,
+                getComputedStyle(count, '::before').backgroundImage.includes('data:image/svg+xml'),
+              ];
+            }""", prefix)
+            self.assertEqual(style, [True, "none", "none", True])
+            self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth"), 320)
+        self.page.select_option("#gameSelect", "story")
+        self.assertFalse(self.page.evaluate("document.body.hasAttribute('data-quiz-ui')"))
+
+    def test_left_right_body_centers_and_feedback_stays_below(self):
+        self.page.route("**/images/people/full/**", lambda route: route.continue_())
+        self.page.select_option("#gameSelect", "leftright")
+        self.page.click("#lStart")
+        checks = self.page.evaluate("""() => {
+          const target = document.querySelector('#lFig');
+          const centered = r => [r.x + r.width / 2, r.y + r.height / 2];
+          const [cardX, cardY] = centered(document.querySelector('#lCard').getBoundingClientRect());
+          const results = [];
+          for (const character of CHARACTERS) {
+            for (const back of [false, true]) {
+              for (const pose of POSES.filter(p => p.base === 'flag')) {
+                const node = flagFigureEl(character, pose, back);
+                target.replaceChildren(node);
+                const box = node.getBoundingClientRect();
+                const authored = character.flagBodyX[back ? 1 : 0] / 400;
+                const bodyX = box.left + box.width * (pose.flip ? 1 - authored : authored);
+                results.push([bodyX - cardX, centered(box)[1] - cardY]);
+              }
+            }
+          }
+          return results;
+        }""")
+        self.assertEqual(len(checks), 24)
+        for dx, dy in checks:
+            self.assertAlmostEqual(dx, 0, delta=1)
+            self.assertAlmostEqual(dy, 0, delta=1)
+        self.page.click("#lReset")
+        self.page.locator("#lFig img").evaluate("img => img.decode()")
+        before = self.page.locator("#lFig").bounding_box()
+        self.page.evaluate("document.querySelector('#lAnswers button').click()")
+        self.assertNotEqual(self.page.inner_text("#lEn"), "")
+        after = self.page.locator("#lFig").bounding_box()
+        self.assertEqual(before, after)
+        art_bottom = self.page.locator("#lFig img").evaluate("""async img => {
+          await img.decode();
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+          for (let y = c.height - 1; y >= 0; y--) {
+            for (let x = 0; x < c.width; x++) {
+              if (data[(y * c.width + x) * 4 + 3] < 32) continue;
+              const r = img.getBoundingClientRect();
+              return r.top + (y + 1) * r.height / c.height;
+            }
+          }
+          throw new Error('Missing visible sprite');
+        }""")
+        answer = self.page.locator("#lFeedback").bounding_box()
+        self.assertGreaterEqual(answer["y"] - art_bottom, 13)
+        self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth"), 320)
 
     def test_missing_quiz_portrait_keeps_its_description(self):
         # setUp blocks images to exercise the fallback without altering the deployed files.
         self.page.select_option("#gameSelect", "leftright")
-        self.page.click("#lReset")
+        self.page.click("#lStart")
         self.page.wait_for_function(
-            "document.querySelector('#lFig .fig svg:not([data-portrait-rig])') !== null"
+            "document.querySelector('#lFig .fig .figFallback') !== null"
         )
         self.assertEqual(self.page.locator("#lFig").get_by_role("img", name=re.compile("旗")).count(), 1)
 
     def test_quiz_portraits_follow_view_and_flip(self):
-        self.page.route("**/images/people/portraits/**", lambda route: route.continue_())
+        self.page.route("**/images/people/full/**", lambda route: route.continue_())
         cues = self.page.evaluate("""() => {
           const sample = document.createElement('div');
           sample.id = 'portraitSamples';
@@ -154,39 +323,35 @@ class Games(unittest.TestCase):
             "後ろ姿。画面の右側に旗があります。", "後ろ姿。画面の左側に旗があります。",
         ])
         self.page.wait_for_function(
-            "document.querySelectorAll('#portraitSamples [data-portrait-rig]').length === 4"
+            "[...document.querySelectorAll('#portraitSamples img')].filter(i => i.naturalWidth > 0).length === 4"
         )
         sprites = self.page.locator("#portraitSamples .fig").evaluate_all("""els =>
           els.map(el => [
-            new URL(el.querySelector('image').getAttribute('href'), document.baseURI).pathname.split('/').pop(),
+            new URL(el.querySelector('img').src).pathname.split('/').pop(),
             el.classList.contains('flip')
           ])
         """)
         self.assertEqual(sprites, [
-            ["kid_m_ea.webp", False], ["kid_m_ea.webp", True],
-            ["kid_m_ea_back.webp", False], ["kid_m_ea_back.webp", True],
+            ["kid_m_ea_flag.png", False], ["kid_m_ea_flag.png", True],
+            ["kid_m_ea_flag_back.png", False], ["kid_m_ea_flag_back.png", True],
         ])
 
-    def test_every_quiz_portrait_decodes(self):
-        self.page.route("**/images/people/portraits/**", lambda route: route.continue_())
+    def test_all_roster_poses_decode(self):
+        self.page.route("**/images/people/full/**", lambda route: route.continue_())
         decoded = self.page.evaluate("""async () => {
-          const subjects = CHARACTERS.flatMap(character => [
-            character.id, character.id + '_back',
-          ]);
-          const results = await Promise.all(subjects.map(async name => {
+          const names = CHARACTERS.flatMap(ch => Object.keys(POSE_BASES).flatMap(pose => [
+            ch.id + '_' + pose, ch.id + '_' + pose + '_back',
+          ]));
+          return Promise.all(names.map(async name => {
             const img = new Image();
-            img.src = `images/people/portraits/${name}.webp`;
-            try {
-              await img.decode();
-              return [name, img.naturalWidth > 0 && img.naturalHeight > 0];
-            } catch {
-              return [name, false];
-            }
+            img.src = 'images/people/full/' + name + '.png';
+            await img.decode();
+            return [name + '.png', img.naturalWidth, img.naturalHeight];
           }));
-          return results;
         }""")
-        self.assertEqual(len({name for name, _ in decoded}), 48)
-        self.assertEqual([name for name, loaded in decoded if not loaded], [])
+        self.assertEqual({name for name, _, _ in decoded}, set(os.listdir("images/people/full")))
+        self.assertEqual(len(decoded), len(self.page.evaluate("CHARACTERS")) * 12)
+        self.assertTrue(all((w, h) == (400, 520) for _, w, h in decoded))
 
     def mirror_answer(self, correct=True):
         clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
@@ -210,18 +375,19 @@ class Games(unittest.TestCase):
         ]:
             with self.subTest(game=game):
                 self.page.select_option("#gameSelect", game)
-                self.page.click(f"#{prefix}Reset")
+                self.page.click(f"#{prefix}Start")
                 for _ in range(10):
                     self.page.locator(selector).first.click()
                     self.page.clock.run_for(1100)
                 self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
         portraits = [(url, status) for url, status in images if "/images/people/" in url]
-        self.assertTrue(any("/portraits/" in url and status == 200 for url, status in portraits))
-        self.assertTrue(all("/portraits/" in url for url, _ in portraits), portraits)
+        self.assertTrue(any("/full/" in url and status == 200 for url, status in portraits))
+        self.assertTrue(all("/full/" in url for url, _ in portraits), portraits)
         self.assertEqual([(url, status) for url, status in images if status >= 400], [])
 
     def test_mirror_names_and_scoring(self):
         self.page.select_option("#gameSelect", "mirror")
+        self.page.click("#mStart")
         self.quick_advance()
         for i in range(10):
             prompt = self.page.locator("#mFig").get_by_role("img", name=re.compile("^後ろ姿。"))
@@ -253,20 +419,20 @@ class Games(unittest.TestCase):
     def test_card_data_is_complete(self):
         for name, total in [("CARDS", 200), ("STORY_CARDS", 200)]:
             cards = self.page.evaluate(name + ".map(c => ({id: c.id, en: c.en, jp: plainJp(c.jp),"
-                                       " cat: c.cat, emoji: c.emoji || null}))")
+                                       " cat: c.cat}))")
             self.assertEqual(len(cards), total, name)
             for field in ("id", "en", "jp"):
                 values = [c[field] for c in cards]
                 self.assertTrue(all(values), (name, field))
                 self.assertEqual(len(set(values)), total, (name, field))
-            if name == "CARDS":  # Gesture cards ship with art; story cards use emoji until theirs exists
+            if name == "CARDS":  # Gesture cards ship with art.
                 missing = [c["id"] for c in cards if not os.path.exists(f"images/{c['id']}.png")]
                 self.assertEqual(missing, [])
             else:
-                self.assertTrue(all(c["emoji"] for c in cards))
-        people = self.page.evaluate("CHARACTERS.map(c => [c.age, c.gender, c.id.split('_')[2]])")
-        self.assertEqual(len(people), 24)
-        self.assertEqual(len({tuple(p) for p in people}), 24)  # 3 ages x 2 genders x 4 groups
+                self.assertFalse(self.page.evaluate("STORY_CARDS.some(c => 'emoji' in c)"))
+        roster = self.page.evaluate("CHARACTERS.map(c => c.id)")
+        self.assertTrue(roster)
+        self.assertEqual(len(set(roster)), len(roster))
 
     # ---------- Game picker ----------
 
@@ -292,7 +458,7 @@ class Games(unittest.TestCase):
     def test_gesture_category_round(self):
         self.page.click('#gFilters [data-cat="どうぶつ"]')
         total = self.page.evaluate("CARDS.filter(c => c.cat === 'どうぶつ').length")
-        self.assertEqual(self.page.inner_text("#gCount"), f"0/{total}")
+        self.assertTrue(self.page.is_hidden("#gCount"))
         seen = []
         for _ in range(total):
             self.page.click("#gDraw")
@@ -308,7 +474,7 @@ class Games(unittest.TestCase):
         self.page.click("#gHintBtn")
         self.assertNotEqual(self.page.inner_text("#gHintText"), "")
         self.page.click("#gReset")
-        self.assertEqual(self.page.inner_text("#gCount"), f"0/{total}")
+        self.assertTrue(self.page.is_hidden("#gCount"))
         self.assertEqual(self.page.inner_text("#gEn"), "")
 
     # ---------- Story game ----------
@@ -330,7 +496,53 @@ class Games(unittest.TestCase):
             self.assertEqual(picture.get_attribute("src"), src)
             self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
 
-    def test_story_loads_configured_art_and_keeps_emoji_if_missing(self):
+    def test_story_delayed_images_stay_neutral_and_cannot_replace_a_new_hand(self):
+        self.page.unroute("**/images/**")
+        held = []
+        first_paths = {"story/icecream.png", "story/rocket.png", "story/apple.png"}
+
+        def hold_first_hand(route):
+            path = route.request.url.split("/images/", 1)[1]
+            if path in first_paths:
+                held.append(route)
+            else:
+                route.continue_()
+
+        self.page.route("**/images/**", hold_first_hand)
+        self.page.select_option("#gameSelect", "story")
+        self.deal_story_hand(["icecream", "rocket", "apple", "dog", "cat", "cook"])
+        with self.page.expect_request("**/images/story/apple.png"):
+            self.page.click("#sDraw")
+        cards = self.page.locator("#sGrid .storyCard")
+        self.assertEqual(cards.locator(".en").all_text_contents(), ["Ice cream", "Rocket", "Apple"])
+        pending_text = cards.locator(".art").all_text_contents()
+        pending_count = cards.locator('.art[aria-busy="true"]').count()
+        pending_images = cards.locator(".art img").count()
+        pending_status = self.page.locator("#sImageStatus").text_content()
+
+        self.page.click("#sDraw")
+        expected = list(enumerate(["images/story/dog.png", "images/cat.png", "images/story/cook.png"]))
+        self.assert_story_pictures(cards, expected)
+        self.page.select_option("#gameSelect", "gesture")
+        self.assertEqual(len(held), 3)
+        for route in held:
+            path = route.request.url.split("/images/", 1)[1]
+            with self.page.expect_response(route.request.url):
+                if path == "story/rocket.png":
+                    route.fulfill(status=404, body="")
+                else:
+                    route.fulfill(path="images/" + path)
+        self.page.select_option("#gameSelect", "story")
+        self.assertEqual(cards.locator(".en").all_text_contents(), ["Dog", "Cat", "Cook"])
+        self.assert_story_pictures(cards, expected)
+        self.assertEqual(cards.locator(".art[aria-busy]").count(), 0)
+        self.assertEqual(pending_text, ["", "", ""])
+        self.assertEqual(pending_count, 3)
+        self.assertEqual(pending_images, 0)
+        self.assertEqual(pending_status, "")
+        self.assertEqual(self.page.locator("#sImageStatus").text_content(), "")
+
+    def test_story_loads_configured_art_and_reports_missing_images_once(self):
         self.page.unroute("**/images/**")
         requested = []
         self.page.on("request", lambda req: requested.append(req.url))
@@ -354,15 +566,22 @@ class Games(unittest.TestCase):
                          ["Ice cream", "Cat", "Turtle", "Apple"])
         self.assert_story_pictures(cards, [(0, "images/story/icecream.png"), (1, "images/cat.png")])
 
-        # Turtle's reviewed image is unavailable, while Apple is not approved for reuse.
-        self.assertEqual(cards.nth(2).locator(".art").inner_text(), "🐢")
-        self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🍎")
+        # Both failed files stay blank; one shared message covers the hand.
+        self.page.wait_for_function("!document.querySelector('#sGrid .art[aria-busy]')")
+        self.assertEqual(cards.locator(".art").all_text_contents(), ["", "", "", ""])
+        self.assertEqual(cards.locator(".art img").count(), 2)
+        status = self.page.locator("#sImageStatus")
+        message = "えが ひらけませんでした。ページを よみこみなおしてね。"
+        self.assertEqual(status.inner_text(), message)
+        self.assertEqual(self.page.get_by_text(message, exact=True).count(), 1)
+        self.page.click("#sReset")
+        self.assertEqual(status.text_content(), "")
         self.assertTrue(any(url.endswith("/images/turtle.png") for url in requested))
         self.assertFalse(any(url.endswith(("/images/story/cat.png", "/images/story/turtle.png",
                                            "/images/icecream.png", "/images/apple.png"))
                              for url in requested))
 
-    def test_story_uses_new_art_and_cross_id_cook_match(self):
+    def test_story_displays_dedicated_card_art(self):
         self.page.unroute("**/images/**")
         self.page.select_option("#gameSelect", "story")
         self.deal_story_hand(["icecream", "cook", "rocket"])
@@ -371,7 +590,7 @@ class Games(unittest.TestCase):
         self.assertEqual(cards.locator(".en").all_text_contents(),
                          ["Ice cream", "Cook", "Rocket"])
         self.assert_story_pictures(cards, enumerate([
-            "images/story/icecream.png", "images/chef.png", "images/story/rocket.png",
+            "images/story/icecream.png", "images/story/cook.png", "images/story/rocket.png",
         ]))
 
     def test_all_story_cards_load_published_art(self):
@@ -401,8 +620,10 @@ class Games(unittest.TestCase):
         self.assertEqual(len(seen), 200)
         self.assertEqual(len(set(seen.values())), 200)
         self.assertEqual([(url, code) for url, code in responses if code >= 400], [])
-        self.assertCountEqual([url.split("/images/", 1)[1] for url, _ in responses],
-                              [src.removeprefix("images/") for src in seen.values()])
+        # The deck uses some of the same files as the covers; the browser may cache them.
+        observed = {url.split("/images/", 1)[1] for url, _ in responses}
+        self.assertTrue(observed)
+        self.assertLessEqual(observed, {src.removeprefix("images/") for src in seen.values()})
 
     def test_dedicated_story_art_has_transparent_corners(self):
         self.page.unroute("**/images/**")
@@ -423,6 +644,28 @@ class Games(unittest.TestCase):
           return bad;
         }""")
         self.assertEqual(off_limits, [])
+
+    def test_illustrated_covers_do_not_draw_cards(self):
+        self.page.unroute("**/images/**")
+        self.page.reload()
+        cover = self.page.locator("#gImg")
+        self.page.wait_for_function("document.querySelector('#gImg').naturalWidth > 0")
+        self.assertTrue(cover.is_visible())
+        self.assertEqual(cover.get_attribute("src"), "images/jump.png")
+        self.assertTrue(self.page.is_hidden("#gCount"))
+        self.page.click("#gDraw")
+        self.assertEqual(self.page.inner_text("#gCount"), "1/200")
+        self.page.click("#gReset")
+        self.assertTrue(self.page.is_hidden("#gCount"))
+        self.page.select_option("#gameSelect", "story")
+        self.page.wait_for_function("""() => {
+          const covers = [...document.querySelectorAll('#sGrid .storyCover')];
+          return covers.length === 3 && covers.every(cover => cover.naturalWidth > 0);
+        }""")
+        self.assertEqual(self.page.locator("#sGrid .storyCard:not(.back)").count(), 0)
+        self.page.click("#sDraw")
+        self.assertEqual(self.page.locator("#sGrid .storyCover").count(), 0)
+        self.assertEqual(self.page.locator("#sGrid .storyCard:not(.back)").count(), 3)
 
     def test_story_card_counts_and_reset(self):
         self.page.select_option("#gameSelect", "story")
@@ -454,6 +697,7 @@ class Games(unittest.TestCase):
         for game, answer, mark, fig in [("leftright", '[data-side="left"]', "#lMark", "#lFig .fig"),
                                         ("mirror", "#mOptions .option >> nth=0", "#mMark", "#mFig .fig")]:
             self.page.select_option("#gameSelect", game)
+            self.page.click("#lStart" if game == "leftright" else "#mStart")
             question = self.page.locator(fig).element_handle()
             self.page.click(answer)
             self.assertNotEqual(self.page.inner_text(mark), "")  # The result stays up during the pause
@@ -483,13 +727,13 @@ class Games(unittest.TestCase):
         ]:
             with self.subTest(game=game):
                 self.page.select_option("#gameSelect", game)
-                self.page.click(f"#{prefix}Reset")
+                self.page.click(f"#{prefix}Start")
                 for i in range(10):
                     answer = choose_answer(correct=i < 6)
                     answer.focus()
                     self.page.keyboard.press("Enter")
                     self.page.keyboard.press("Enter")  # Can't count a second press during feedback
-                    self.assertEqual(self.page.inner_text(f"#{prefix}Count"), f"⭐ {min(i + 1, 6)}/{i + 1}")
+                    self.assertEqual(self.page.inner_text(f"#{prefix}Count"), f"{min(i + 1, 6)} / {i + 1}")
                     self.assertTrue(self.page.is_hidden(f"#{prefix}Result"))
                     self.page.clock.fast_forward(1010)
                 self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
@@ -500,37 +744,98 @@ class Games(unittest.TestCase):
                 self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
                 self.page.click(f"#{prefix}Reset")
                 self.assertTrue(self.page.is_hidden(f"#{prefix}Result"))
-                self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "⭐ 0/0")
+                self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
                 self.assertEqual(self.page.inner_text(f"#{prefix}Mark"), "")
 
-    def test_mirror_overlaps_and_choices_are_large_touch_targets(self):
+    def test_mirror_layers_the_question_then_shows_both_figures_side_by_side(self):
         touch = self.browser.new_page(viewport={"width": 320, "height": 568},
-                                      has_touch=True, is_mobile=True)
+                                      has_touch=True, is_mobile=True, reduced_motion="reduce")
         self.addCleanup(touch.close)
         touch.goto(self.url)
         touch.add_style_tag(content="* { animation: none !important }")
         touch.select_option("#gameSelect", "mirror")
-        mirror = touch.locator("#mMirror").bounding_box()
+        touch.locator("#mStart").tap()
+        visible_figures = """async () => {
+          function visible(img) {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const bytes = ctx.getImageData(0, 0, c.width, c.height).data;
+            let left = c.width, right = 0, top = c.height, bottom = 0;
+            for (let p = 3; p < bytes.length; p += 4) {
+              if (bytes[p] < 112) continue;
+              const x = (p >> 2) % c.width, y = Math.floor((p >> 2) / c.width);
+              left = Math.min(left, x); right = Math.max(right, x + 1);
+              top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+            }
+            const r = img.getBoundingClientRect();
+            const scale = Math.min(r.width/c.width, r.height/c.height);
+            const ix = r.left + (r.width - c.width*scale)/2;
+            const iy = r.top + (r.height - c.height*scale)/2;
+            return {left: ix + left*scale, right: ix + right*scale,
+                    top: iy + top*scale, bottom: iy + bottom*scale};
+          }
+          const imgs = [...document.querySelectorAll('#mFig img, #mMirror img')];
+          await Promise.all(imgs.map(i => i.decode()));
+          return Object.fromEntries(imgs.map(i => [i.closest('#mFig, #mMirror').id, visible(i)]));
+        }"""
+        glass = touch.locator("#mMirror").bounding_box()
         person = touch.locator("#mFig").bounding_box()
-        self.assertAlmostEqual(mirror["x"] + mirror["width"] * .5,
+        scene = touch.locator("#mScene").bounding_box()
+        self.assertAlmostEqual(glass["x"] + glass["width"] * .5,
                                person["x"] + person["width"] * .5, delta=1)
-        overlap = mirror["y"] + mirror["height"] - person["y"]
-        self.assertGreater(overlap, person["height"] * .4)
-        self.assertGreater(person["y"] + person["height"], mirror["y"] + mirror["height"])
+        question = touch.evaluate(visible_figures)
+        front = question["mFig"]
+        visible_height = front["bottom"] - front["top"]
+        painted_overlap = min(front["bottom"], glass["y"] + glass["height"]) - max(front["top"], glass["y"])
+        self.assertGreaterEqual(visible_height, scene["height"] * .54)
+        self.assertLessEqual(visible_height, scene["height"] * .74)
+        self.assertGreater(front["left"], scene["x"] + 18)
+        self.assertLess(front["right"], scene["x"] + scene["width"] - 18)
+        self.assertEqual(touch.inner_text("#mMirror"), "")
+        mirror_background = touch.locator("#mMirror").evaluate("el => getComputedStyle(el).backgroundImage")
+        self.assertIn("/images/ui/mirror.svg", mirror_background)
+        drawing = touch.request.get(urljoin(self.url, "images/ui/mirror.svg"))
+        self.assertTrue(drawing.ok)
+        self.assertIn("image/svg+xml", drawing.headers["content-type"])
+        self.assertGreaterEqual(painted_overlap, visible_height * .65)
+        self.assertGreaterEqual(front["bottom"] - glass["y"] - glass["height"], 17)
+        self.assertTrue(touch.locator(".mirrorFloor").is_visible())
+        self.assertNotIn("mMirror", question)
+        self.assertFalse(touch.locator(".mirrorLabel").first.is_visible())
         options = touch.locator("#mOptions button").all()
+        options_before = touch.locator("#mOptions").bounding_box()
+        card_before = touch.locator("#mCard").bounding_box()
         for button in options:
             box = button.bounding_box()
             self.assertGreaterEqual(box["width"], 90)
             self.assertGreaterEqual(box["height"], 104)
             self.assertLessEqual(box["y"] + box["height"], 568)
+        touch.evaluate("ADVANCE_MS.right = ADVANCE_MS.wrong = 10000")
         options[1].tap()
-        self.assertIn(touch.inner_text("#mMark"), ("⭕", "❌"))
+        self.assertIn(touch.inner_text("#mMark"), ("せいかい", "おしい"))
+        self.assertTrue(touch.locator(".mirrorLabel").first.is_visible())
+        self.assertEqual(card_before, touch.locator("#mCard").bounding_box())
+        self.assertEqual(options_before, touch.locator("#mOptions").bounding_box())
+        reveal = touch.evaluate(visible_figures)
+        back, glass = reveal["mFig"], reveal["mMirror"]
+        self.assertGreaterEqual(glass["left"] - back["right"], 10)
+        self.assertAlmostEqual(back["bottom"], glass["bottom"], delta=1)
+        self.assertAlmostEqual(back["bottom"] - back["top"],
+                               glass["bottom"] - glass["top"], delta=1)
+        self.assertFalse(touch.locator(".mirrorFloor").is_visible())
+        for figure in (back, glass):
+            self.assertGreaterEqual(figure["bottom"] - figure["top"], 85)
+        touch.locator("#mReset").tap()
+        self.assertFalse(touch.locator(".mirrorLabel").first.is_visible())
+        self.assertEqual(touch.locator("#mMirror .fig").count(), 0)
 
     def test_results_are_announced_and_keyboard_focus_stays(self):
         self.quick_advance(600)
         self.page.select_option("#gameSelect", "leftright")
         self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
-        self.page.click("#lReset")
+        self.page.click("#lStart")
         status = self.page.get_by_role("status").and_(self.page.locator("#lStatus"))
         self.assertEqual(status.inner_text(), "")
         self.page.focus('[data-side="left"]')
@@ -546,6 +851,7 @@ class Games(unittest.TestCase):
         self.assertEqual(self.page.evaluate("document.activeElement.id"), "lReset")
 
         self.page.select_option("#gameSelect", "mirror")
+        self.page.click("#mStart")
         self.page.focus("#mOptions .option >> nth=1")
         self.page.keyboard.press("Enter")
         self.assertRegex(self.page.inner_text("#mStatus"), "^(せいかい|ざんねん)。$")
@@ -564,6 +870,7 @@ class Games(unittest.TestCase):
         ]:
             with self.subTest(game=game):
                 self.page.select_option("#gameSelect", game)
+                self.page.click("#lStart" if game == "leftright" else "#mStart")
                 self.page.locator(answer).first.focus()
                 self.page.keyboard.press("Enter")
                 self.page.keyboard.press("Tab")
@@ -614,75 +921,63 @@ class Games(unittest.TestCase):
     def test_wrong_answers_do_not_score(self):
         self.page.select_option("#gameSelect", "leftright")
         self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
-        self.page.click("#lReset")
+        self.page.click("#lStart")
         self.page.click('[data-side="left"]')
-        self.assertEqual(self.page.inner_text("#lCount"), "⭐ 0/1")
-        self.assertEqual(self.page.inner_text("#lMark"), "❌")
+        self.assertEqual(self.page.inner_text("#lCount"), "0 / 1")
+        self.assertEqual(self.page.inner_text("#lMark"), "おしい")
         self.assertEqual(self.page.inner_text("#lEn"), "Right hand")
         self.assertIn("右手", self.page.inner_text("#lJp"))
         self.assertTrue(self.page.is_disabled('[data-side="left"]'))
         self.assertTrue(self.page.is_disabled('[data-side="right"]'))
         self.page.click("#lReset")
-        self.assertEqual(self.page.inner_text("#lCount"), "⭐ 0/0")
+        self.assertEqual(self.page.inner_text("#lCount"), "0 / 0")
         self.assertEqual(self.page.inner_text("#lMark"), "")
         self.assertEqual(self.page.inner_text("#lEn"), "")
 
         self.page.select_option("#gameSelect", "mirror")
+        self.page.click("#mStart")
         self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)  # Hidden until answered
         clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
         wrong = [b for b in self.page.locator("#mOptions .option").all()
                  if clue not in b.locator(".fig").get_attribute("aria-label")]
         self.assertEqual(len(wrong), 2)  # Exactly one of the three is the reflection
         wrong[0].click()
-        self.assertEqual(self.page.inner_text("#mCount"), "⭐ 0/1")
-        self.assertEqual(self.page.inner_text("#mMark"), "❌")
+        self.assertEqual(self.page.inner_text("#mCount"), "0 / 1")
+        self.assertEqual(self.page.inner_text("#mMark"), "おしい")
         self.assertEqual(self.page.locator("#mOptions .wrong").count(), 1)
         self.assertEqual(self.page.locator("#mOptions .right").count(), 1)
         self.assertEqual(self.page.locator("#mMirror .fig").get_attribute("aria-label"), "正面。" + clue)
         self.page.click("#mReset")
-        self.assertEqual(self.page.inner_text("#mCount"), "⭐ 0/0")
+        self.assertEqual(self.page.inner_text("#mCount"), "0 / 0")
         self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)
 
-    def test_drawn_figures_raise_the_right_side(self):
-        # Which of the character's own limbs each pose raises, written out independently of the code.
-        poses = {
-            "flagR": ("R", ""), "flagL": ("L", ""), "handR": ("R", ""), "handL": ("L", ""),
-            "hands": ("LR", ""), "legR": ("", "R"), "legL": ("", "L"),
-            "sameR": ("R", "R"), "sameL": ("L", "L"), "crossR": ("R", "L"), "crossL": ("L", "R"),
-        }
-        # Reads back from the drawing which side of the screen each raised arm, leg and the flag is on.
-        drawn = self.page.evaluate("""() => {
-          const out = {};
-          for (const pose of POSES) for (const back of [false, true]) {
-            const el = figureEl(CHARACTERS[0], pose, back);
-            // Inspect the procedural fallback directly, without waiting for a failed request.
-            el.innerHTML = figureSvg(CHARACTERS[0], pose.base, back);
-            el.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:260px';
-            document.body.append(el);
-            const middle = el.getBoundingClientRect().left + 100;
-            const side = part => { const r = part.getBoundingClientRect(); return r.left + r.width / 2 < middle ? 'left' : 'right'; };
-            out[pose.id + (back ? ' back' : ' front')] = {
-              arms: [...el.querySelectorAll('line[stroke-width="13"]')]
-                .filter(a => +a.getAttribute('y2') < +a.getAttribute('y1')).map(side).sort(),
-              legs: [...el.querySelectorAll('path[stroke="#546e7a"]')]
-                .filter(l => l.getAttribute('d').split('L').length > 2).map(side).sort(),
-              flag: [...el.querySelectorAll('path[fill="#e53935"]')].map(side),
-              face: el.querySelectorAll('circle[fill="#3e2723"]').length > 0,
+    def test_mirror_anchors_cover_every_canonical_view(self):
+        data = self.page.evaluate("""() => CHARACTERS.flatMap(ch =>
+            Object.keys(POSE_BASES).flatMap(base => ['', '_back'].map(suffix =>
+              MIRROR_ANCHORS[ch.id + '_' + base + suffix])))""")
+        self.assertEqual(len(data), 72)
+        for x, top, bottom in data:
+            self.assertTrue(0 < x < 400 and 0 <= top < bottom <= 520)
+
+    def test_quiz_visual_facing_and_flips_match_accessible_pose(self):
+        cues = self.page.evaluate("""() => {
+          const ch = CHARACTERS[0];
+          return POSES.flatMap(pose => [false, true].map(back => {
+            const fig = figureEl(ch, pose, back);
+            const asset = fig.querySelector('img').getAttribute('src').split('/').pop();
+            return {
+              id: pose.id, back, asset, flipped: fig.classList.contains('flip'),
+              description: fig.getAttribute('aria-label')
             };
-            el.remove();
-          }
-          return out;
+          }));
         }""")
-        self.assertEqual(len(drawn), 22)
-        for name, (arms, legs) in poses.items():
-            for view in ("front", "back"):
-                # Someone facing us has their right on our left; seen from behind it is on our right.
-                screen = {"R": "left", "L": "right"} if view == "front" else {"R": "right", "L": "left"}
-                figure = drawn[f"{name} {view}"]
-                self.assertEqual(figure["arms"], sorted(screen[a] for a in arms), (name, view))
-                self.assertEqual(figure["legs"], sorted(screen[l] for l in legs), (name, view))
-                self.assertEqual(figure["flag"], [screen[arms]] if name.startswith("flag") else [], (name, view))
-                self.assertEqual(figure["face"], view == "front", (name, view))
+        self.assertEqual(len(cues), 22)  # 11 poses × 2 views
+        for cue in cues:
+            self.assertEqual(cue["flipped"], cue["id"].endswith("L"), cue)
+            self.assertTrue(cue["description"].startswith("後ろ姿。" if cue["back"] else "正面。"), cue)
+            self.assertTrue(cue["asset"].endswith("_back.png" if cue["back"] else ".png"), cue)
+            if not cue["back"]:
+                self.assertFalse(cue["asset"].endswith("_back.png"), cue)
 
     # ---------- Layout ----------
 
@@ -733,6 +1028,7 @@ class Games(unittest.TestCase):
 
     def test_furigana_sits_clear_of_the_kanji(self):
         self.page.select_option("#gameSelect", "leftright")
+        self.page.click("#lStart")
         self.page.click('[data-side="left"]')  # The answer is 右手 or 左手, with furigana
         png = self.page.locator("#lJp").screenshot(scale="css")
         rows = self.page.evaluate("""async bytes => {
@@ -762,9 +1058,11 @@ class Games(unittest.TestCase):
             self.page.click("#sDraw")
             check(f"story {n}")
         self.page.select_option("#gameSelect", "leftright")
+        self.page.click("#lStart")
         self.page.click('[data-side="left"]')
         check("leftright")
         self.page.select_option("#gameSelect", "mirror")
+        self.page.click("#mStart")
         self.page.locator("#mOptions .option").first.click()
         check("mirror")
 

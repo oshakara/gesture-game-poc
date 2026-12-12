@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffe9a8">
+<meta name="theme-color" content="#ffeadf">
 <title>あそびカード</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/hamster-192.png">
@@ -12,12 +12,13 @@
 </head>
 <body>
   <header class="top">
+    <span class="appName">あそびカード</span>
     <label class="srOnly" for="gameSelect">ゲームをえらぶ</label>
     <select id="gameSelect">
-      <option value="gesture">🎭 ジェスチャーゲーム</option>
-      <option value="story">📖 おはなしづくり</option>
-      <option value="leftright">🚩 みぎ？ ひだり？</option>
-      <option value="mirror">🪞 かがみゲーム</option>
+      <option value="gesture">ジェスチャー</option>
+      <option value="story">おはなしづくり</option>
+      <option value="leftright">みぎ？ ひだり？</option>
+      <option value="mirror">かがみゲーム</option>
     </select>
   </header>
 
@@ -25,48 +26,54 @@
     <!-- ============ Gesture game ============ -->
     <section class="game" id="game-gesture" hidden>
       <div class="chips" id="gFilters">
-        <button data-cat="all" class="active">ぜんぶ</button>
-        <button data-cat="どうぶつ">どうぶつ</button>
-        <button data-cat="うごき">うごき</button>
-        <button data-cat="スポーツ・あそび">スポーツ・あそび</button>
-        <button data-cat="なりきり">なりきり</button>
-        <button data-cat="もの・きもち">もの・きもち</button>
+        <button data-cat="all" aria-pressed="true">ぜんぶ</button>
+        <button data-cat="どうぶつ" aria-pressed="false">どうぶつ</button>
+        <button data-cat="うごき" aria-pressed="false">うごき</button>
+        <button data-cat="スポーツ・あそび" aria-pressed="false">スポーツ・あそび</button>
+        <button data-cat="なりきり" aria-pressed="false">なりきり</button>
+        <button data-cat="もの・きもち" aria-pressed="false">もの・きもち</button>
       </div>
 
       <div class="stage">
         <div class="card bigCard" id="gCard">
-          <span class="cardCount" id="gCount"></span>
+          <span class="cardCount" id="gCount" hidden></span>
+          <span class="introTag" id="gIntro">あそびかた</span>
           <span class="badge" id="gBadge" hidden></span>
           <div class="visual"><img id="gImg" alt=""></div>
           <div class="jp" id="gJp">ジェスチャーで<br>あそぼう！</div>
           <div class="en" id="gEn"></div>
           <button class="hintBtn" id="gHintBtn" hidden>ヒントをみる</button>
           <div class="hintText" id="gHintText"></div>
-          <div class="tip" id="gTip">ボタンをおしてカードをひいてね</div>
+          <div class="tip" id="gTip">カードの まねを してみよう。</div>
         </div>
       </div>
 
       <div class="actions">
-        <button class="btn primary" id="gDraw">カードをひく！</button>
-        <button class="btn secondary" id="gReset">リセット</button>
+        <button class="btn primary" id="gDraw">はじめる</button>
+        <button class="btn secondary" id="gReset" hidden>リセット</button>
       </div>
     </section>
 
     <!-- ============ Story-making game ============ -->
     <section class="game wide" id="game-story" hidden>
       <div class="chips" id="sCounts">
-        <button data-n="3" class="active">3まい</button>
-        <button data-n="4">4まい</button>
-        <button data-n="5">5まい</button>
+        <button data-n="3" aria-pressed="true">3まい</button>
+        <button data-n="4" aria-pressed="false">4まい</button>
+        <button data-n="5" aria-pressed="false">5まい</button>
       </div>
 
       <div class="stage">
+        <div class="storyIntro" id="sIntro">
+          <span class="introTag">カードの みほん</span>
+          <p>カードを つかって おはなしを つくろう。</p>
+        </div>
         <div class="storyGrid" id="sGrid"></div>
+        <p class="storyImageStatus" id="sImageStatus" role="status"></p>
       </div>
 
       <div class="actions">
-        <button class="btn primary" id="sDraw">カードをひく！</button>
-        <button class="btn secondary" id="sReset">リセット</button>
+        <button class="btn primary" id="sDraw">はじめる</button>
+        <button class="btn secondary" id="sReset" hidden>リセット</button>
       </div>
     </section>
 
@@ -74,12 +81,19 @@
     <section class="game" id="game-leftright" hidden>
       <div class="stage">
         <div class="card bigCard" id="lCard">
-          <span class="cardCount" id="lCount"></span>
+          <div class="quizIntro" id="lIntro">
+            <span class="introTag">あそびかた</span>
+            <img src="images/people/full/kid_m_ea_flag.png" alt="" loading="lazy" decoding="async">
+            <h2>はたを もつ ては<br>みぎ？ ひだり？</h2>
+          </div>
+          <span class="cardCount" id="lCount" hidden></span>
           <span class="mark" id="lMark" aria-hidden="true"></span>
           <p class="srOnly" id="lStatus" role="status"></p>
-          <div class="figBox" id="lFig" data-quiz-question></div>
-          <div class="jp" id="lJp" data-quiz-question></div>
-          <div class="en" id="lEn" data-quiz-question></div>
+          <div class="figBox" id="lFig" data-quiz-question hidden></div>
+          <div id="lFeedback" data-quiz-question hidden>
+            <div class="jp" id="lJp"></div>
+            <div class="en" id="lEn"></div>
+          </div>
           <div class="quizResult" id="lResult" tabindex="-1" role="group" aria-labelledby="lResultTitle" aria-describedby="lResultScore" hidden>
             <h2 id="lResultTitle">けっか</h2>
             <p id="lResultScore"></p>
@@ -87,12 +101,13 @@
         </div>
       </div>
 
-      <div class="actions" id="lAnswers">
+      <div class="actions" id="lAnswers" hidden>
         <button class="btn answer" data-side="left"><span>ひだり</span><small>Left</small></button>
         <button class="btn answer" data-side="right"><span>みぎ</span><small>Right</small></button>
       </div>
       <div class="actions">
-        <button class="btn secondary" id="lReset">リセット</button>
+        <button class="btn secondary" id="lReset" hidden>リセット</button>
+        <button class="btn primary" id="lStart">はじめる</button>
       </div>
     </section>
 
@@ -100,23 +115,33 @@
     <section class="game" id="game-mirror" hidden>
       <div class="stage">
         <div class="card bigCard" id="mCard">
-          <span class="cardCount" id="mCount"></span>
+          <div class="quizIntro" id="mIntro">
+            <span class="introTag">あそびかた</span>
+            <div class="introMirror"><span class="introGround" aria-hidden="true"></span><img src="images/people/full/kid_f_ea_hand_back.png" alt="" loading="lazy" decoding="async"></div>
+            <h2>かがみに うつる<br>ポーズを えらぼう。</h2>
+          </div>
+          <span class="cardCount" id="mCount" hidden></span>
           <span class="mark" id="mMark" aria-hidden="true"></span>
           <p class="srOnly" id="mStatus" role="status"></p>
-          <div class="mirrorScene" data-quiz-question>
+          <div class="mirrorScene" id="mScene" data-quiz-question hidden>
+            <div class="mirrorFloor" aria-hidden="true"></div>
             <div class="mirrorFrame" id="mMirror"></div>
+            <div class="mirrorFootShadow" aria-hidden="true"></div>
             <div class="figBox" id="mFig"></div>
+            <span class="mirrorLabel" data-part="person" aria-hidden="true">うしろ</span>
+            <span class="mirrorLabel" data-part="reflection" aria-hidden="true">かがみ</span>
           </div>
           <div class="quizResult" id="mResult" tabindex="-1" role="group" aria-labelledby="mResultTitle" aria-describedby="mResultScore" hidden>
             <h2 id="mResultTitle">けっか</h2>
             <p id="mResultScore"></p>
           </div>
         </div>
-        <div class="options" id="mOptions"></div>
+        <div class="options" id="mOptions" hidden></div>
       </div>
 
       <div class="actions">
-        <button class="btn secondary" id="mReset">リセット</button>
+        <button class="btn secondary" id="mReset" hidden>リセット</button>
+        <button class="btn primary" id="mStart">はじめる</button>
       </div>
     </section>
   </main>
@@ -124,6 +149,7 @@
 <script src="js/gesture-cards.js"></script>
 <script src="js/story-cards.js"></script>
 <script src="js/people.js"></script>
+<script src="js/mirror-anchors.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
