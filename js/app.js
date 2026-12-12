@@ -16,12 +16,6 @@ function plainJp(segments) {
   return segments.map(([text]) => text).join("").replace(/\u200b/g, "");
 }
 
-// Length of the longest piece that has to stay on one line; sizes the text to fit.
-function fitLen(segments) {
-  const pieces = segments.map(([text]) => text).join("").split("\u200b");
-  return Math.max(...pieces.map(p => p.length));
-}
-
 // Kana sentences have no spaces, so mark the natural places to wrap: after を and
 // punctuation, after a quoting と, and before a katakana word or an opening quote.
 // Everywhere else the text is kept together by CSS (word-break: keep-all).
@@ -81,7 +75,7 @@ function makeDeck(items) {
     badge.textContent = current.cat;
     badge.dataset.cat = current.cat;
     jpEl.innerHTML = rubyHtml(current.jp);
-    jpEl.style.setProperty("--len", fitLen(current.jp));
+    jpEl.style.setProperty("--len", plainJp(current.jp).length);
     enEl.textContent = current.en;
     hintTxt.textContent = "";
     hintBtn.hidden = !current.hint;
@@ -165,7 +159,7 @@ function makeDeck(items) {
       const jp = document.createElement("div");
       jp.className = "jp";
       jp.innerHTML = rubyHtml(c.jp);
-      jp.style.setProperty("--len", fitLen(c.jp));
+      jp.style.setProperty("--len", plainJp(c.jp).length);
       const en = document.createElement("div");
       en.className = "en";
       en.textContent = c.en;
