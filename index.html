@@ -2,319 +2,115 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ジェスチャーゲーム</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    padding: 24px;
-    background: linear-gradient(160deg, #ffe9a8 0%, #ffd3e0 50%, #c8ecff 100%);
-    overflow-x: hidden;
-  }
-
-  h1 {
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    color: #ff7043;
-    text-shadow: 2px 2px 0 #fff;
-    letter-spacing: 0.1em;
-  }
-
-  /* Category filter */
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    max-width: 560px;
-  }
-  .filters button {
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: bold;
-    color: #78909c;
-    background: #fff;
-    border: 3px solid #cfd8dc;
-    border-radius: 999px;
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  .filters button:active { transform: scale(0.95); }
-  .filters button.active { color: #fff; }
-  .filters button.active[data-cat="all"]              { background: #ff7043; border-color: #ff7043; }
-  .filters button.active[data-cat="どうぶつ"]         { background: #66bb6a; border-color: #66bb6a; }
-  .filters button.active[data-cat="うごき"]           { background: #ff7043; border-color: #ff7043; }
-  .filters button.active[data-cat="スポーツ・あそび"] { background: #42a5f5; border-color: #42a5f5; }
-  .filters button.active[data-cat="なりきり"]         { background: #ab47bc; border-color: #ab47bc; }
-  .filters button.active[data-cat="もの・きもち"]     { background: #ffa726; border-color: #ffa726; }
-
-  .card {
-    position: relative;
-    width: min(90vw, 420px);
-    min-height: 500px;
-    background: #fff;
-    border: 6px solid #ffb74d;
-    border-radius: 32px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 28px 20px;
-    text-align: center;
-  }
-
-  .card.pop { animation: pop 0.45s ease; }
-  @keyframes pop {
-    0%   { transform: scale(0.6) rotate(-6deg); opacity: 0; }
-    60%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
-    100% { transform: scale(1) rotate(0); }
-  }
-
-  .badge {
-    font-size: 1rem;
-    font-weight: bold;
-    color: #fff;
-    background: #4fc3f7;
-    border-radius: 999px;
-    padding: 6px 20px;
-  }
-  .badge[data-cat="どうぶつ"]         { background: #66bb6a; }
-  .badge[data-cat="うごき"]           { background: #ff7043; }
-  .badge[data-cat="スポーツ・あそび"] { background: #42a5f5; }
-  .badge[data-cat="なりきり"]         { background: #ab47bc; }
-  .badge[data-cat="もの・きもち"]     { background: #ffa726; }
-
-  .visual {
-    width: 210px;
-    height: 210px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .visual img { max-width: 100%; max-height: 100%; display: none; }
-
-  .jp {
-    font-size: clamp(1.7rem, 6vw, 2.6rem);
-    font-weight: bold;
-    color: #37474f;
-  }
-  .jp rt { font-size: 0.35em; color: #78909c; }
-
-  .en {
-    font-size: clamp(1.1rem, 4vw, 1.5rem);
-    color: #90a4ae;
-    font-weight: bold;
-    letter-spacing: 0.05em;
-  }
-
-  .hint { font-size: 1.1rem; color: #b0bec5; }
-
-  .hintText {
-    font-size: 0.95rem;
-    color: #f57f17;
-    background: #fff8e1;
-    border-radius: 12px;
-    padding: 6px 14px;
-    max-width: 340px;
-  }
-  .hintText:empty { display: none; }
-
-  .hintBtn {
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #f57f17;
-    background: #fff;
-    border: 2px dashed #ffca28;
-    border-radius: 999px;
-    padding: 6px 16px;
-    cursor: pointer;
-  }
-  .hintBtn:active { transform: scale(0.95); }
-
-  .actions { display: flex; gap: 16px; align-items: center; }
-
-  .actions button {
-    font-family: inherit;
-    font-weight: bold;
-    color: #fff;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s;
-  }
-
-  #drawBtn {
-    font-size: 1.6rem;
-    background: linear-gradient(180deg, #ff8a65, #ff5722);
-    padding: 18px 56px;
-    box-shadow: 0 6px 0 #d84315;
-  }
-  #drawBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d84315; }
-
-  #resetBtn {
-    font-size: 1.1rem;
-    background: linear-gradient(180deg, #90a4ae, #607d8b);
-    padding: 14px 28px;
-    box-shadow: 0 5px 0 #455a64;
-  }
-  #resetBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #455a64; }
-
-  .cardCount {
-    position: absolute;
-    top: 14px;
-    right: 20px;
-    font-size: 0.95rem;
-    font-weight: bold;
-    color: #b0bec5;
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffe9a8">
+<title>あそびカード</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>🎭 ジェスチャーゲーム 🎭</h1>
+  <header class="top">
+    <label class="srOnly" for="gameSelect">ゲームをえらぶ</label>
+    <select id="gameSelect">
+      <option value="gesture">🎭 ジェスチャーゲーム</option>
+      <option value="story">📖 おはなしづくり</option>
+      <option value="leftright">🚩 みぎ？ ひだり？</option>
+      <option value="mirror">🪞 かがみゲーム</option>
+    </select>
+  </header>
 
-  <div class="filters" id="filters">
-    <button data-cat="all" class="active">ぜんぶ</button>
-    <button data-cat="どうぶつ">どうぶつ</button>
-    <button data-cat="うごき">うごき</button>
-    <button data-cat="スポーツ・あそび">スポーツ・あそび</button>
-    <button data-cat="なりきり">なりきり</button>
-    <button data-cat="もの・きもち">もの・きもち</button>
-  </div>
+  <main>
+    <!-- ============ Gesture game ============ -->
+    <section class="game" id="game-gesture" hidden>
+      <div class="chips" id="gFilters">
+        <button data-cat="all" class="active">ぜんぶ</button>
+        <button data-cat="どうぶつ">どうぶつ</button>
+        <button data-cat="うごき">うごき</button>
+        <button data-cat="スポーツ・あそび">スポーツ・あそび</button>
+        <button data-cat="なりきり">なりきり</button>
+        <button data-cat="もの・きもち">もの・きもち</button>
+      </div>
 
-  <div class="card" id="card">
-    <span class="cardCount" id="count"></span>
-    <span class="badge" id="badge" hidden></span>
-    <div class="visual">
-      <img id="cardImg" alt="">
-    </div>
-    <div class="jp" id="cardJp">ジェスチャーで<br>あそぼう！</div>
-    <div class="en" id="cardEn"></div>
-    <button class="hintBtn" id="hintBtn" hidden>ヒントをみる</button>
-    <div class="hintText" id="cardHint"></div>
-    <div class="hint" id="hint">ボタンをおしてカードをひいてね</div>
-  </div>
+      <div class="stage">
+        <div class="card bigCard" id="gCard">
+          <span class="cardCount" id="gCount"></span>
+          <span class="badge" id="gBadge" hidden></span>
+          <div class="visual"><img id="gImg" alt=""></div>
+          <div class="jp" id="gJp">ジェスチャーで<br>あそぼう！</div>
+          <div class="en" id="gEn"></div>
+          <button class="hintBtn" id="gHintBtn" hidden>ヒントをみる</button>
+          <div class="hintText" id="gHintText"></div>
+          <div class="tip" id="gTip">ボタンをおしてカードをひいてね</div>
+        </div>
+      </div>
 
-  <div class="actions">
-    <button id="drawBtn">カードをひく！</button>
-    <button id="resetBtn">リセット</button>
-  </div>
+      <div class="actions">
+        <button class="btn primary" id="gDraw">カードをひく！</button>
+        <button class="btn secondary" id="gReset">リセット</button>
+      </div>
+    </section>
 
-<script src="cards.js"></script>
-<script>
-  const card    = document.getElementById("card");
-  const badge   = document.getElementById("badge");
-  const img     = document.getElementById("cardImg");
-  const jpEl    = document.getElementById("cardJp");
-  const enEl    = document.getElementById("cardEn");
-  const hintEl  = document.getElementById("hint");
-  const hintTxt = document.getElementById("cardHint");
-  const hintBtn = document.getElementById("hintBtn");
-  const countEl = document.getElementById("count");
-  const filters = document.getElementById("filters");
+    <!-- ============ Story-making game ============ -->
+    <section class="game wide" id="game-story" hidden>
+      <div class="chips" id="sCounts">
+        <button data-n="3" class="active">3まい</button>
+        <button data-n="4">4まい</button>
+        <button data-n="5">5まい</button>
+      </div>
 
-  let filter = "all";
-  let deck = [];
-  let current = null;
+      <div class="stage">
+        <div class="storyGrid" id="sGrid"></div>
+      </div>
 
-  function activeCards() {
-    return filter === "all" ? CARDS : CARDS.filter(c => c.cat === filter);
-  }
+      <div class="actions">
+        <button class="btn primary" id="sDraw">カードをひく！</button>
+        <button class="btn secondary" id="sReset">リセット</button>
+      </div>
+    </section>
 
-  function shuffle() {
-    deck = [...activeCards()];
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-  }
+    <!-- ============ Left or right game ============ -->
+    <section class="game" id="game-leftright" hidden>
+      <div class="stage">
+        <div class="card bigCard" id="lCard">
+          <span class="cardCount" id="lCount"></span>
+          <span class="mark" id="lMark"></span>
+          <div class="figBox" id="lFig"></div>
+          <div class="jp" id="lJp"></div>
+          <div class="en" id="lEn"></div>
+        </div>
+      </div>
 
-  function updateCount() {
-    const total = activeCards().length;
-    countEl.textContent = `${total - deck.length}/${total}`;
-  }
+      <div class="actions" id="lAnswers">
+        <button class="btn answer" data-side="left"><span>ひだり</span><small>Left</small></button>
+        <button class="btn answer" data-side="right"><span>みぎ</span><small>Right</small></button>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="lNext">つぎへ</button>
+        <button class="btn secondary" id="lReset">リセット</button>
+      </div>
+    </section>
 
-  function plainJp(segments) {
-    return segments.map(([text]) => text).join("");
-  }
+    <!-- ============ Mirror game ============ -->
+    <section class="game" id="game-mirror" hidden>
+      <div class="stage">
+        <div class="card bigCard" id="mCard">
+          <span class="cardCount" id="mCount"></span>
+          <span class="mark" id="mMark"></span>
+          <div class="mirrorFrame" id="mMirror"></div>
+          <div class="figBox" id="mFig"></div>
+        </div>
+        <div class="options" id="mOptions"></div>
+      </div>
 
-  function rubyHtml(segments) {
-    return segments
-      .map(([text, furi]) => furi ? `<ruby>${text}<rt>${furi}</rt></ruby>` : text)
-      .join("");
-  }
+      <div class="actions">
+        <button class="btn primary" id="mNext">つぎへ</button>
+        <button class="btn secondary" id="mReset">リセット</button>
+      </div>
+    </section>
+  </main>
 
-  img.addEventListener("load", () => {
-    img.style.display = "block";
-  });
-
-  function draw() {
-    if (deck.length === 0) shuffle();
-    current = deck.pop();
-
-    badge.hidden = false;
-    badge.textContent = current.cat;
-    badge.dataset.cat = current.cat;
-    jpEl.innerHTML = rubyHtml(current.jp);
-    enEl.textContent = current.en;
-    hintTxt.textContent = "";
-    hintBtn.hidden = !current.hint;
-    hintEl.textContent = "";
-    updateCount();
-    img.style.display = "none";
-    img.alt = plainJp(current.jp);
-    img.src = `images/${current.id}.png`;
-
-    card.classList.remove("pop");
-    void card.offsetWidth; // Retrigger the pop animation
-    card.classList.add("pop");
-  }
-
-  function reset() {
-    shuffle();
-    current = null;
-    badge.hidden = true;
-    img.style.display = "none";
-    jpEl.innerHTML = "ジェスチャーで<br>あそぼう！";
-    enEl.textContent = "";
-    hintTxt.textContent = "";
-    hintBtn.hidden = true;
-    hintEl.textContent = "ボタンをおしてカードをひいてね";
-    updateCount();
-
-    card.classList.remove("pop");
-    void card.offsetWidth;
-    card.classList.add("pop");
-  }
-
-  filters.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn || btn.dataset.cat === filter) return;
-    filter = btn.dataset.cat;
-    filters.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
-    reset(); // Changing category rebuilds the deck
-  });
-
-  hintBtn.addEventListener("click", () => {
-    hintTxt.textContent = current.hint;
-    hintBtn.hidden = true;
-  });
-
-  document.getElementById("drawBtn").addEventListener("click", draw);
-  document.getElementById("resetBtn").addEventListener("click", reset);
-
-  shuffle();
-  updateCount();
-</script>
+<script src="js/gesture-cards.js"></script>
+<script src="js/story-cards.js"></script>
+<script src="js/people.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,374 @@
+/* Phone-first: everything fits one portrait screen, then grows on tablets and desktops. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gap: clamp(8px, 1.6dvh, 18px);
+  --ink: #37474f;
+  --soft: #90a4ae;
+  --accent: #ff7043;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  background: linear-gradient(160deg, #ffe9a8 0%, #ffd3e0 50%, #c8ecff 100%) fixed;
+  overflow-x: hidden;
+}
+
+button, select { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Lift furigana clear of the kanji. */
+ruby rt { font-size: 0.4em; color: #78909c; position: relative; top: -0.4em; }
+
+/* ---------- Game picker ---------- */
+.top { width: 100%; display: flex; justify-content: center; }
+
+#gameSelect {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: 100%;
+  font-size: clamp(1.2rem, 5vw, 1.7rem);
+  font-weight: bold;
+  color: var(--accent);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M2 2l8 8 8-8' fill='none' stroke='%23ff7043' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center / 16px;
+  border: 3px solid #ffb74d;
+  border-radius: 999px;
+  padding: 10px 48px 10px 22px;
+  box-shadow: 0 4px 0 #ffb74d;
+  cursor: pointer;
+}
+#gameSelect:focus-visible, button:focus-visible { outline: 3px solid #42a5f5; outline-offset: 2px; }
+
+/* ---------- Layout shared by every game ---------- */
+main { flex: 1; width: 100%; display: flex; justify-content: center; }
+
+.game {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+}
+.game.wide { max-width: 980px; }
+
+.stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.card {
+  background: #fff;
+  border: 5px solid #ffb74d;
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.13);
+  text-align: center;
+}
+
+.bigCard {
+  position: relative;
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.2dvh, 12px);
+  padding: clamp(14px, 2.6dvh, 28px) 16px;
+}
+
+.pop { animation: pop 0.45s ease backwards; }
+@keyframes pop {
+  0%   { transform: scale(0.6) rotate(-6deg); opacity: 0; }
+  60%  { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Japanese never wraps inside a word: only at the break points the data or phrased() marks. */
+.jp, .tip, .hintText { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Card words shrink to stay on one line; --len is the character count. */
+.bigCard { container-type: inline-size; }
+.jp {
+  font-size: clamp(1.6rem, 7vw, 2.6rem);
+  font-size: clamp(1.2rem, 88cqi / var(--len, 7), 2.6rem);
+  font-weight: bold;
+  line-height: 1.5;
+}
+.en { font-size: clamp(0.95rem, 4vw, 1.4rem); color: var(--soft); font-weight: bold; letter-spacing: 0.04em; }
+.tip { font-size: clamp(0.9rem, 3.6vw, 1.1rem); color: #b0bec5; text-align: center; line-height: 1.6; max-width: 34em; text-wrap: balance; }
+
+/* ---------- Chips: category filter, card count ---------- */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+.chips button {
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #78909c;
+  background: #fff;
+  border: 3px solid #cfd8dc;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 6px 16px;
+  white-space: nowrap;
+  transition: transform 0.1s;
+}
+.chips button:active { transform: scale(0.95); }
+.chips button.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+.chips button.active[data-cat="どうぶつ"]         { background: #66bb6a; border-color: #66bb6a; }
+.chips button.active[data-cat="スポーツ・あそび"] { background: #42a5f5; border-color: #42a5f5; }
+.chips button.active[data-cat="なりきり"]         { background: #ab47bc; border-color: #ab47bc; }
+.chips button.active[data-cat="もの・きもち"]     { background: #ffa726; border-color: #ffa726; }
+
+/* On a phone the six categories scroll sideways in one row instead of taking three. */
+@media (max-width: 599px) {
+  #gFilters {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-self: stretch;
+    overflow-x: auto;
+    margin: 0 -14px;
+    padding: 2px 14px;
+    max-width: none;
+    scrollbar-width: none;
+  }
+  #gFilters::-webkit-scrollbar { display: none; }
+}
+
+/* ---------- Buttons ---------- */
+.actions { display: flex; gap: 12px; align-items: center; justify-content: center; width: 100%; }
+
+.btn {
+  font-weight: bold;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  min-height: 52px;
+  white-space: nowrap;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.btn.primary {
+  font-size: clamp(1.25rem, 5.5vw, 1.6rem);
+  background: linear-gradient(180deg, #ff8a65, #ff5722);
+  padding: clamp(10px, 1.8dvh, 14px) clamp(24px, 9vw, 56px);
+  box-shadow: 0 6px 0 #d84315;
+}
+.btn.primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #d84315; }
+.btn.secondary {
+  font-size: clamp(0.95rem, 4vw, 1.1rem);
+  background: linear-gradient(180deg, #90a4ae, #607d8b);
+  padding: 12px clamp(16px, 5vw, 28px);
+  box-shadow: 0 5px 0 #455a64;
+}
+.btn.secondary:active { transform: translateY(3px); box-shadow: 0 2px 0 #455a64; }
+/* ---------- Gesture game ---------- */
+.badge {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #fff;
+  background: #4fc3f7;
+  border-radius: 999px;
+  padding: 5px 18px;
+}
+.badge[data-cat="どうぶつ"]         { background: #66bb6a; }
+.badge[data-cat="うごき"]           { background: #ff7043; }
+.badge[data-cat="スポーツ・あそび"] { background: #42a5f5; }
+.badge[data-cat="なりきり"]         { background: #ab47bc; }
+.badge[data-cat="もの・きもち"]     { background: #ffa726; }
+
+.visual {
+  width: clamp(110px, min(56vw, 27dvh), 250px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.visual img { max-width: 100%; max-height: 100%; display: none; }
+
+.hintText {
+  font-size: clamp(0.8rem, 3.9vw, 0.95rem);
+  color: #f57f17;
+  background: #fff8e1;
+  border-radius: 12px;
+  padding: 6px 14px;
+  max-width: 340px;
+}
+.hintText:empty, .tip:empty { display: none; }
+
+.hintBtn {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #f57f17;
+  background: #fff;
+  border: 2px dashed #ffca28;
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 6px 16px;
+}
+.hintBtn:active { transform: scale(0.95); }
+
+.cardCount { position: absolute; top: 12px; right: 18px; font-size: 0.9rem; font-weight: bold; color: #b0bec5; }
+
+@container (max-width: 300px) {
+  #gBadge {
+    align-self: flex-start;
+    max-width: calc(100% - 4.5rem);
+  }
+}
+
+/* ---------- Story-making game ---------- */
+.storyGrid {
+  --cols: 3;
+  --g: clamp(8px, 2vw, 16px);
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--g);
+}
+.storyGrid[data-n="4"] { --cols: 2; }
+
+.storyCard {
+  width: calc((100% - var(--g) * (var(--cols) - 1)) / var(--cols));
+  max-width: 190px;
+  border-width: 4px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: clamp(8px, 1.6dvh, 16px) 4px;
+  min-height: clamp(130px, 22dvh, 230px);
+  container-type: inline-size;
+}
+.storyCard[data-cat="どうぶつ"] { border-color: #81c784; }
+.storyCard[data-cat="ひと"]     { border-color: #ba68c8; }
+.storyCard[data-cat="たべもの"] { border-color: #ff8a65; }
+.storyCard[data-cat="のりもの"] { border-color: #64b5f6; }
+.storyCard[data-cat="ばしょ"]   { border-color: #4db6ac; }
+.storyCard[data-cat="もの"]     { border-color: #ffb74d; }
+.storyCard[data-cat="しぜん"]   { border-color: #aed581; }
+
+.storyCard.back {
+  font-size: clamp(2.2rem, 10vw, 3.4rem);
+  font-weight: bold;
+  color: #fff;
+  border-color: #fff;
+  background: repeating-linear-gradient(45deg, #ffb74d 0 14px, #ffa726 14px 28px);
+}
+
+.storyCard .art {
+  width: min(78%, 17dvh);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(15vw, 11dvh, 5.2rem);
+  line-height: 1;
+}
+.storyGrid[data-n="4"] .art { font-size: min(20vw, 11dvh, 5.2rem); }
+.storyCard .art img { width: 100%; height: 100%; object-fit: contain; }
+.storyCard .jp {
+  font-size: clamp(0.95rem, 4.3vw, 1.5rem);
+  font-size: clamp(0.7rem, 88cqi / var(--len, 5), 1.5rem); /* Longer words wrap at their marked point */
+  line-height: 1.7;
+}
+.storyCard .en { font-size: clamp(0.7rem, 3vw, 1rem); letter-spacing: 0; }
+
+@media (min-width: 700px) {
+  .storyGrid, .storyGrid[data-n="4"] { --cols: 5; }
+  .storyCard .art, .storyGrid[data-n="4"] .art { font-size: min(11dvh, 5.2rem); }
+}
+
+/* ---------- Quiz games: left/right and mirror ---------- */
+.mark { position: absolute; top: 8px; left: 14px; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1; }
+
+.figBox { height: clamp(130px, 30dvh, 320px); aspect-ratio: 10 / 13; }
+.fig { width: 100%; height: 100%; }
+.fig > * { width: 100%; height: 100%; display: block; object-fit: contain; }
+.fig.flip > * { transform: scaleX(-1); }
+
+/* The answer appears here; keep the room so the card does not jump. */
+#lJp { min-height: 1.5em; }
+#lEn { min-height: 1.3em; }
+
+.btn.answer {
+  flex: 1;
+  max-width: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(1.3rem, 6vw, 1.7rem);
+  line-height: 1.2;
+  background: linear-gradient(180deg, #64b5f6, #1e88e5);
+  padding: 10px 8px;
+  box-shadow: 0 6px 0 #1565c0;
+}
+.btn.answer small { font-size: 0.55em; opacity: 0.9; }
+.btn.answer:active { transform: translateY(4px); box-shadow: 0 2px 0 #1565c0; }
+.btn.answer:disabled { cursor: default; opacity: 0.45; transform: none; }
+.btn.answer.right { opacity: 1; background: linear-gradient(180deg, #81c784, #43a047); box-shadow: 0 6px 0 #2e7d32; }
+.btn.answer.wrong { opacity: 1; background: linear-gradient(180deg, #e57373, #e53935); box-shadow: 0 6px 0 #b71c1c; }
+
+/* Mirror game: the mirror on the wall, the person standing in front of it with their back to us. */
+#mCard { gap: 0; }
+.mirrorFrame {
+  height: clamp(100px, 20dvh, 250px);
+  aspect-ratio: 10 / 13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 45%, #e1f5fe 55%, #81d4fa 100%);
+  border: 6px solid #b0bec5;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px #eceff1;
+  padding: 2px;
+}
+.mirrorQ { font-size: clamp(2.4rem, 12vw, 4rem); font-weight: bold; color: #fff; text-shadow: 0 2px 0 #4fc3f7; }
+#game-mirror .figBox { position: relative; height: clamp(110px, 22dvh, 275px); margin-top: -10px; }
+
+.options { display: flex; justify-content: center; gap: clamp(8px, 3vw, 18px); width: 100%; }
+.option {
+  flex: 1;
+  max-width: 150px;
+  height: clamp(88px, 15dvh, 190px);
+  background: #fff;
+  border: 4px solid #cfd8dc;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 #b0bec5;
+  padding: 4px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.option:active { transform: translateY(3px); box-shadow: 0 2px 0 #b0bec5; }
+.option:disabled { cursor: default; transform: none; }
+.option:disabled:not(.right):not(.wrong) { opacity: 0.45; }
+.option.right { border-color: #43a047; box-shadow: 0 5px 0 #2e7d32; background: #e8f5e9; }
+.option.wrong { border-color: #e53935; box-shadow: 0 5px 0 #b71c1c; background: #ffebee; }
+
+/* ---------- Tablets and desktops: centre the game instead of pinning buttons to the bottom ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  body { justify-content: center; }
+  main { flex: 0 1 auto; }
+  .stage { flex: 0 1 auto; }
+  .bigCard { width: min(100%, 480px); }
+}
