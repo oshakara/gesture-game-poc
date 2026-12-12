@@ -185,7 +185,7 @@ class Games(unittest.TestCase):
         self.page.select_option("#gameSelect", "story")
         self.page.click('#sCounts [data-n="4"]')
         self.page.evaluate("""() => {
-          const ids = ["dog", "cat", "turtle", "monkey"];
+          const ids = ["dog", "cat", "turtle", "apple"];
           const hand = ids.map(id => STORY_CARDS.find(c => c.id === id));
           STORY_CARDS.splice(0, STORY_CARDS.length,
             ...STORY_CARDS.filter(c => !ids.includes(c.id)), ...hand.reverse());
@@ -196,19 +196,40 @@ class Games(unittest.TestCase):
         self.assertEqual(missing.value.status, 404)
         cards = self.page.locator("#sGrid .storyCard")
         self.assertEqual(cards.locator(".en").all_text_contents(),
-                         ["Dog", "Cat", "Turtle", "Monkey"])
+                         ["Dog", "Cat", "Turtle", "Apple"])
         for i, src in [(0, "images/story/dog.png"), (1, "images/cat.png")]:
             picture = cards.nth(i).locator("img")
             picture.wait_for()
             self.assertEqual(picture.get_attribute("src"), src)
             self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
 
-        # Turtle's reviewed image is unavailable, while Monkey is not approved for reuse.
+        # Turtle's reviewed image is unavailable, while Apple is not approved for reuse.
         self.assertEqual(cards.nth(2).locator(".art").inner_text(), "🐢")
-        self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🐵")
+        self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🍎")
         self.assertTrue(any(url.endswith("/images/turtle.png") for url in requested))
-        self.assertFalse(any(url.endswith(("/images/dog.png", "/images/monkey.png"))
+        self.assertFalse(any(url.endswith(("/images/dog.png", "/images/apple.png"))
                              for url in requested))
+
+    def test_story_uses_new_art_and_cross_id_cook_match(self):
+        self.page.unroute("**/images/**")
+        self.page.select_option("#gameSelect", "story")
+        self.page.evaluate("""() => {
+          const ids = ["icecream", "cook", "rocket"];
+          const hand = ids.map(id => STORY_CARDS.find(c => c.id === id));
+          STORY_CARDS.splice(0, STORY_CARDS.length,
+            ...STORY_CARDS.filter(c => !ids.includes(c.id)), ...hand.reverse());
+          Math.random = () => 0.99999;
+        }""")
+        self.page.click("#sDraw")
+        cards = self.page.locator("#sGrid .storyCard")
+        self.assertEqual(cards.locator(".en").all_text_contents(),
+                         ["Ice cream", "Cook", "Rocket"])
+        for i, src in enumerate(["images/story/icecream.png", "images/chef.png",
+                                 "images/story/rocket.png"]):
+            picture = cards.nth(i).locator("img")
+            picture.wait_for()
+            self.assertEqual(picture.get_attribute("src"), src)
+            self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
 
     def test_story_card_counts_and_reset(self):
         self.page.select_option("#gameSelect", "story")

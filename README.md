@@ -36,7 +36,8 @@
 ## Images
 
 The gesture cards have art. The story game shows dedicated story art first, then
-reuses the existing gesture PNG for a small set of visually reviewed cards, and
+reuses the existing gesture PNG for visually reviewed cards when the story
+word is also the clear subject of the gesture illustration, and
 otherwise keeps the emoji. The two quiz games use drawn figures until their art
 is added. Drop a dedicated PNG at the path below to replace the fallback
 automatically, with no code change.
