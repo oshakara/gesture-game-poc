@@ -231,6 +231,33 @@ class Games(unittest.TestCase):
             self.assertEqual(picture.get_attribute("src"), src)
             self.assertTrue(picture.evaluate("(img) => img.naturalWidth > 0"))
 
+    def test_all_story_cards_load_published_art(self):
+        self.page.unroute("**/images/**")
+        self.page.select_option("#gameSelect", "story")
+        self.page.click('#sCounts [data-n="5"]')
+        ids = self.page.evaluate("STORY_CARDS.map(card => card.id)")
+        self.assertEqual(len(set(ids)), 200)
+        self.assertNotIn("beach", ids)
+        self.assertEqual(ids.count("rainbow"), 1)
+        self.page.evaluate("Math.random = () => 0.99999")
+        cards = self.page.locator("#sGrid .storyCard")
+        seen = {}
+        for group_start in range(0, len(ids), 5):
+            hand = list(reversed(ids))[group_start:group_start + 5]
+            self.page.locator("#sDraw").evaluate("button => button.click()")
+            pictures = cards.locator("img")
+            pictures.nth(4).wait_for()
+            actual = cards.evaluate_all("""cards => cards.map(card => {
+              const img = card.querySelector('img');
+              return img && img.naturalWidth > 0 ? img.getAttribute('src') : null;
+            })""")
+            self.assertTrue(all(actual), hand)
+            seen.update(zip(hand, actual))
+        self.assertEqual(len(seen), 200)
+        self.assertEqual(len(set(seen.values())), 200)
+        for key in ("sea", "space", "cave"):
+            self.assertEqual(seen[key], f"images/story/{key}.png")
+
     def test_story_card_counts_and_reset(self):
         self.page.select_option("#gameSelect", "story")
         for n in (3, 4, 5):
