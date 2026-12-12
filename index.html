@@ -74,9 +74,13 @@
           <span class="cardCount" id="lCount"></span>
           <span class="mark" id="lMark" aria-hidden="true"></span>
           <p class="srOnly" id="lStatus" role="status"></p>
-          <div class="figBox" id="lFig"></div>
-          <div class="jp" id="lJp"></div>
-          <div class="en" id="lEn"></div>
+          <div class="figBox" id="lFig" data-quiz-question></div>
+          <div class="jp" id="lJp" data-quiz-question></div>
+          <div class="en" id="lEn" data-quiz-question></div>
+          <div class="quizResult" id="lResult" tabindex="-1" role="group" aria-labelledby="lResultTitle" aria-describedby="lResultScore" hidden>
+            <h2 id="lResultTitle">けっか</h2>
+            <p id="lResultScore"></p>
+          </div>
         </div>
       </div>
 
@@ -96,8 +100,14 @@
           <span class="cardCount" id="mCount"></span>
           <span class="mark" id="mMark" aria-hidden="true"></span>
           <p class="srOnly" id="mStatus" role="status"></p>
-          <div class="mirrorFrame" id="mMirror"></div>
-          <div class="figBox" id="mFig"></div>
+          <div class="mirrorScene" data-quiz-question>
+            <div class="mirrorFrame" id="mMirror"></div>
+            <div class="figBox" id="mFig"></div>
+          </div>
+          <div class="quizResult" id="mResult" tabindex="-1" role="group" aria-labelledby="mResultTitle" aria-describedby="mResultScore" hidden>
+            <h2 id="mResultTitle">けっか</h2>
+            <p id="mResultScore"></p>
+          </div>
         </div>
         <div class="options" id="mOptions"></div>
       </div>

@@ -203,13 +203,47 @@ function makeDeck(items) {
 })();
 
 // ==================== Shared by the two quiz games ====================
-function makeScore(el) {
+const QUIZ_LENGTH = 10;
+
+function makeQuizRound(prefix, card, answers, ask, getAnswered, restart) {
+  const count = $(prefix + "Count");
+  const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
+  const reset = $(prefix + "Reset"), status = $(prefix + "Status");
   let score = 0, total = 0;
-  const show = () => { el.textContent = `⭐ ${score}/${total}`; };
-  show();
+  const showCount = () => { count.textContent = `⭐ ${score}/${total}`; };
+  const advance = makeAdvance(() => {
+    if (total < QUIZ_LENGTH) return ask();
+    const moveFocus = focusStillOnAnswer(getAnswered());
+    card.classList.add("quizFinished");
+    answers.hidden = true;
+    result.hidden = false;
+    summary.textContent = `10もん ちゅう ${score}もん せいかい！`;
+    reset.textContent = "もういちど";
+    if (moveFocus) result.focus();
+    else status.textContent = summary.textContent;
+  });
+
+  function start() {
+    advance.cancel();
+    score = total = 0;
+    showCount();
+    result.hidden = true;
+    answers.hidden = false;
+    card.classList.remove("quizFinished");
+    reset.textContent = "リセット";
+    restart();
+    ask();
+  }
+
+  reset.addEventListener("click", start);
+  start();
   return {
-    add(correct) { total++; if (correct) score++; show(); },
-    reset() { score = 0; total = 0; show(); },
+    answer(correct) {
+      total++;
+      if (correct) score++;
+      showCount();
+      advance.after(correct);
+    },
   };
 }
 
@@ -222,7 +256,7 @@ function showMark(el, status, correct, detail = "") {
 
 // After an answer the next question comes up by itself: sooner when it was right,
 // later when it was wrong so there is time to look at the correct answer.
-const ADVANCE_MS = { right: 2000, wrong: 3000 };
+const ADVANCE_MS = { right: 650, wrong: 1000 };
 
 function makeAdvance(ask) {
   let timer = null;
@@ -246,7 +280,6 @@ function focusStillOnAnswer(answered) {
   const card = $("lCard"), figBox = $("lFig"), mark = $("lMark");
   const jpEl = $("lJp"), enEl = $("lEn"), answers = $("lAnswers");
   const buttons = [...answers.querySelectorAll("button")];
-  const score = makeScore($("lCount"));
   const dealChar = makeDeck(CHARACTERS);
   const flagPoses = POSES.filter(p => p.base === "flag");
   const ANSWER = {
@@ -278,16 +311,15 @@ function focusStillOnAnswer(answered) {
       if (b.dataset.side === pose.side) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
-    score.add(correct);
     showMark(mark, status, correct, `こたえは${pose.side === "right" ? "みぎて" : "ひだりて"}。`);
     jpEl.innerHTML = rubyHtml(ANSWER[pose.side].jp);
     enEl.textContent = ANSWER[pose.side].en;
-    advance.after(correct);
+    round.answer(correct);
   });
 
-  const advance = makeAdvance(ask);
-  $("lReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
-  ask();
+  const round = makeQuizRound("l", card, answers, ask, () => answered, () => {
+    answered = null;
+  });
 })();
 
 // ==================== Mirror game ====================
@@ -296,7 +328,6 @@ function focusStillOnAnswer(answered) {
 (function mirrorGame() {
   const card = $("mCard"), figBox = $("mFig"), mirror = $("mMirror"), mark = $("mMark");
   const options = $("mOptions");
-  const score = makeScore($("mCount"));
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
   const status = $("mStatus");
@@ -348,14 +379,13 @@ function focusStillOnAnswer(answered) {
       else if (b === btn) b.classList.add("wrong");
     });
     mirror.replaceChildren(figureEl(ch, answer, false));
-    score.add(correct);
     showMark(mark, status, correct);
-    advance.after(correct);
+    round.answer(correct);
   });
 
-  const advance = makeAdvance(ask);
-  $("mReset").addEventListener("click", () => { advance.cancel(); answered = null; score.reset(); ask(); });
-  ask();
+  const round = makeQuizRound("m", card, options, ask, () => answered, () => {
+    answered = null;
+  });
 })();
 
 // ==================== Game switcher ====================

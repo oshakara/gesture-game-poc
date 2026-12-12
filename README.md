@@ -38,15 +38,17 @@
 The gesture cards have art. The story game shows dedicated story art first, then
 reuses the existing gesture PNG for a small set of visually reviewed cards, and
 otherwise keeps the emoji. The two quiz games use drawn figures until their art
-is added. Drop a dedicated PNG at the path below to replace the fallback
-automatically, with no code change.
+is added. Included front and back portraits use a shared pose rig for consistent
+left and right. Each round ends after 10 answers; select もういちど to play again.
 
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
 | Story | `images/story/<id>.png` | 200 | `js/story-cards.js` |
-| Left/right, mirror | `images/people/<character>_<base>.png` (front), `..._<base>_back.png` (back) | 24 × 6 × 2 = 288 | `js/people.js` |
+| Left/right, mirror | `images/people/portraits/<character>.webp` (front), `<character>_back.webp` (back) | 24 × 2 = 48 | `js/people.js` |
 
-People pictures, e.g. `images/people/kid_f_ea_flag.png` and `kid_f_ea_flag_back.png`:
+Optional whole-pose PNGs at `images/people/<character>_<base>.png` (front) and
+`images/people/<character>_<base>_back.png` (back) override the portrait rig.
+A simple drawn figure is used if no art loads.
 
 - `<character>` is `<age>_<gender>_<group>`: age `kid` / `adult` / `elder`,
   gender `m` / `f`, group `ea` / `sa` / `af` / `eu`.
