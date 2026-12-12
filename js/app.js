@@ -208,6 +208,18 @@ function showMark(el, correct) {
   if (correct !== null) replay(el, "pop");
 }
 
+// After an answer the next question comes up by itself: sooner when it was right,
+// later when it was wrong so there is time to look at the correct answer.
+const ADVANCE_MS = { right: 2000, wrong: 3000 };
+
+function makeAdvance(ask) {
+  let timer = null;
+  return {
+    after(correct) { timer = setTimeout(ask, correct ? ADVANCE_MS.right : ADVANCE_MS.wrong); },
+    cancel() { clearTimeout(timer); },
+  };
+}
+
 // ==================== Left or right game ====================
 // The character is seen from the front or from behind, flag in one hand.
 (function leftRightGame() {
@@ -246,10 +258,11 @@ function showMark(el, correct) {
     showMark(mark, correct);
     jpEl.innerHTML = rubyHtml(ANSWER[pose.side].jp);
     enEl.textContent = ANSWER[pose.side].en;
+    advance.after(correct);
   });
 
-  $("lNext").addEventListener("click", ask);
-  $("lReset").addEventListener("click", () => { score.reset(); ask(); });
+  const advance = makeAdvance(ask);
+  $("lReset").addEventListener("click", () => { advance.cancel(); score.reset(); ask(); });
   ask();
 })();
 
@@ -308,10 +321,11 @@ function showMark(el, correct) {
     mirror.replaceChildren(figureEl(ch, answer, false));
     score.add(correct);
     showMark(mark, correct);
+    advance.after(correct);
   });
 
-  $("mNext").addEventListener("click", ask);
-  $("mReset").addEventListener("click", () => { score.reset(); ask(); });
+  const advance = makeAdvance(ask);
+  $("mReset").addEventListener("click", () => { advance.cancel(); score.reset(); ask(); });
   ask();
 })();
 

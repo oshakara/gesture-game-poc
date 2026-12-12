@@ -52,28 +52,32 @@ class Games(unittest.TestCase):
 
     def test_flag_view_and_position(self):
         self.page.select_option("#gameSelect", "leftright")
+        self.quick_advance()
         # Force the hand and viewing direction independently for each question.
-        for hand, view, clue in [(0, 0, "後ろ姿。画面の右"), (0, 1, "正面。画面の左"),
-                                 (1, 0, "後ろ姿。画面の左"), (1, 1, "正面。画面の右")]:
-            self.page.evaluate("values => { Math.random = () => values.shift() * 0.75; }",
-                               [hand, view])
-            self.page.click("#lNext")
+        questions = [(0, 0, "後ろ姿。画面の右"), (0, 1, "正面。画面の左"),
+                     (1, 0, "後ろ姿。画面の左"), (1, 1, "正面。画面の右")]
+        self.page.evaluate("values => { Math.random = () => values.length ? values.shift() * 0.75 : 0; }",
+                           [value for hand, view, _ in questions for value in (hand, view)])
+        self.page.click("#lReset")
+        for hand, view, clue in questions:
             label = clue + "側に旗があります。"
             prompt = self.page.locator("#lFig").get_by_role("img", name=label, exact=True)
             self.assertEqual(prompt.count(), 1)
             self.page.click('[data-side="left"]' if hand else '[data-side="right"]')
+            self.wait_for_next_question("#lMark")
         self.assertEqual(self.page.inner_text("#lCount"), "⭐ 4/4")
 
     def test_loaded_picture_keeps_its_description(self):
         # Simulate the future art files with a PNG already in the repo.
         self.page.route("**/images/people/**", lambda route: route.fulfill(path="images/dog.png"))
         self.page.select_option("#gameSelect", "leftright")
-        self.page.click("#lNext")
+        self.page.click("#lReset")
         self.page.locator("#lFig img").wait_for()
         self.assertEqual(self.page.locator("#lFig").get_by_role("img", name=re.compile("旗")).count(), 1)
 
     def test_mirror_names_and_scoring(self):
         self.page.select_option("#gameSelect", "mirror")
+        self.quick_advance()
         for _ in range(11):
             prompt = self.page.locator("#mFig").get_by_role("img", name=re.compile("^後ろ姿。"))
             self.assertEqual(prompt.count(), 1)
@@ -84,7 +88,7 @@ class Games(unittest.TestCase):
             answer = choices.get_by_role("button", name="正面。" + clue)
             self.assertEqual(answer.count(), 1)
             answer.click()
-            self.page.click("#mNext")
+            self.wait_for_next_question("#mMark")
         self.assertEqual(self.page.inner_text("#mCount"), "⭐ 11/11")
 
     def test_gesture_counter_at_320px(self):
@@ -179,10 +183,53 @@ class Games(unittest.TestCase):
 
     # ---------- Quiz games ----------
 
+    def quick_advance(self, ms=30):
+        """Shortens the pause before the next question, which is 2-3 seconds for players."""
+        self.page.evaluate("ms => { ADVANCE_MS.right = ADVANCE_MS.wrong = ms; }", ms)
+
+    def wait_for_next_question(self, mark):
+        self.page.wait_for_function("mark => document.querySelector(mark).textContent === ''", arg=mark)
+
+    def test_next_question_comes_by_itself(self):
+        self.assertEqual(self.page.evaluate("[ADVANCE_MS.right, ADVANCE_MS.wrong]"), [2000, 3000])
+        self.assertEqual(self.page.locator("#lNext, #mNext").count(), 0)
+        self.quick_advance(300)
+        for game, answer, mark, fig in [("leftright", '[data-side="left"]', "#lMark", "#lFig .fig"),
+                                        ("mirror", "#mOptions .option >> nth=0", "#mMark", "#mFig .fig")]:
+            self.page.select_option("#gameSelect", game)
+            question = self.page.locator(fig).element_handle()
+            self.page.click(answer)
+            self.assertNotEqual(self.page.inner_text(mark), "")  # The result stays up during the pause
+            self.assertTrue(self.page.is_disabled(answer))
+            self.assertTrue(question.evaluate("el => el.isConnected"))
+            self.wait_for_next_question(mark)
+            self.assertFalse(question.evaluate("el => el.isConnected"))
+            self.assertTrue(self.page.is_enabled(answer))
+
+            # Reset during the pause starts over at once, and the pending advance is dropped.
+            self.page.click(answer)
+            self.page.click(game == "leftright" and "#lReset" or "#mReset")
+            fresh = self.page.locator(fig).element_handle()
+            self.assertEqual(self.page.inner_text(mark), "")
+            self.page.wait_for_timeout(500)
+            self.assertTrue(fresh.evaluate("el => el.isConnected"))
+
+    def test_three_story_cards_make_a_triangle(self):
+        self.page.select_option("#gameSelect", "story")
+        self.page.click("#sDraw")
+        top, left, right = [c.bounding_box() for c in self.page.locator("#sGrid .storyCard").all()]
+        self.assertLess(top["y"] + top["height"], left["y"])
+        self.assertEqual(left["y"], right["y"])
+        self.assertAlmostEqual(top["x"] + top["width"] / 2, 160, delta=1)  # Centred on the 320px screen
+        self.assertGreater(top["width"], 120)  # As large as the four-card layout
+        self.page.click('#sCounts [data-n="4"]')
+        self.page.click("#sDraw")
+        self.assertAlmostEqual(self.page.locator("#sGrid .storyCard").first.bounding_box()["width"], top["width"], delta=1)
+
     def test_wrong_answers_do_not_score(self):
         self.page.select_option("#gameSelect", "leftright")
         self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
-        self.page.click("#lNext")
+        self.page.click("#lReset")
         self.page.click('[data-side="left"]')
         self.assertEqual(self.page.inner_text("#lCount"), "⭐ 0/1")
         self.assertEqual(self.page.inner_text("#lMark"), "❌")
