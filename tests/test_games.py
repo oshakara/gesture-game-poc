@@ -40,12 +40,14 @@ class Games(unittest.TestCase):
         self.page.goto(self.url)
         self.page.add_style_tag(content="* { animation: none !important }")
 
-    def test_touch_on_button_labels_does_not_select_text(self):
+    def test_button_selection_style_and_single_activation(self):
         with self.browser.new_context(viewport={"width": 320, "height": 568},
                                       is_mobile=True, has_touch=True) as context:
             page = context.new_page()
             page.goto(self.url)
             page.add_style_tag(content="* { animation: none !important }")
+            # Headless CDP does not model native long-press selection. Check the CSS
+            # directly; the emulated hold below checks activation count and timing only.
             self.assertEqual(page.locator("#gDraw").evaluate("(e) => getComputedStyle(e).userSelect"), "none")
             self.assertNotEqual(page.locator("#gJp").evaluate("(e) => getComputedStyle(e).userSelect"), "none")
             session = context.new_cdp_session(page)
@@ -60,8 +62,7 @@ class Games(unittest.TestCase):
             box = button.bounding_box()
             point = {"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2}
             session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [point]})
-            page.wait_for_timeout(800)  # Cross the long-press threshold in the touch emulator.
-            self.assertEqual(page.evaluate("window.getSelection().toString()"), "")
+            page.wait_for_timeout(800)  # Keep touch down long enough to detect premature activation.
             self.assertEqual(page.locator("#gCount").inner_text(), "0/200")
             self.assertEqual(page.evaluate("window.drawInputEvents"), [])
             session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
@@ -69,7 +70,6 @@ class Games(unittest.TestCase):
             # open a DOM context menu or dispatch a duplicate click.
             page.wait_for_function("window.drawInputEvents.includes('click')")
             page.wait_for_timeout(350)  # Catch a delayed duplicate after the first activation.
-            self.assertEqual(page.evaluate("window.getSelection().toString()"), "")
             self.assertEqual(page.evaluate("window.drawInputEvents"), ["click"])
             self.assertEqual(page.locator("#gCount").inner_text(), "1/200")
 
