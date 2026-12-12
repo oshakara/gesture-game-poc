@@ -35,16 +35,15 @@
 
 ## Images
 
-The story game loads the reviewed gesture PNG for cards listed in `sharedArt`
-and a dedicated story PNG for every other card. It shows the image if it loads and
-otherwise keeps the emoji. The two quiz games use drawn figures until their art
-is added. Drop a dedicated PNG at the path below to replace the fallback
-automatically, with no code change.
+The source and loading rules for each game are listed below.
 
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
-| Story | `images/story/<id>.png` | 200 | `js/story-cards.js` |
+| Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 144 dedicated + 56 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/<character>_<base>.png` (front), `..._<base>_back.png` (back) | 24 × 6 × 2 = 288 | `js/people.js` |
+
+To add a dedicated illustration for a story card that reuses gesture art,
+remove its `art` entry from `js/story-cards.js` when you add the PNG.
 
 People pictures, e.g. `images/people/kid_f_ea_flag.png` and `kid_f_ea_flag_back.png`:
 
@@ -69,9 +68,6 @@ The left-side poses are the same pictures flipped in the browser, so do not draw
 them. The mirror game shows the back view in front of the mirror and the front
 view as the reflection. For the same reason, avoid text or anything
 else that reads wrongly when flipped.
-
-To add a dedicated illustration for a story card that reuses gesture art,
-remove its ID from `sharedArt` in `js/app.js` when you add the PNG.
 
 ## Tests
 

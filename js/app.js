@@ -133,19 +133,6 @@ function makeDeck(items) {
 (function storyGame() {
   const grid = $("sGrid"), counts = $("sCounts");
   const deal = makeDeck(STORY_CARDS);
-  // Only reuse gesture art reviewed as a clear illustration of the story word.
-  const sharedArt = new Map([
-    ...[
-      "dog", "cat", "rabbit", "elephant", "frog", "turtle", "fish", "butterfly", "tree",
-      "flower", "bear", "lion", "monkey", "giraffe", "panda", "koala", "hippo", "fox", "pig",
-      "cow", "horse", "mouse", "squirrel", "penguin", "bird", "owl", "chicken", "duck",
-      "octopus", "crab", "snake", "crocodile", "dinosaur", "snail", "baby", "king",
-      "princess", "doctor", "police", "firefighter", "teacher", "astronaut", "ninja",
-      "wizard", "mermaid", "ghost", "robot", "alien", "snowman", "santa", "oni", "train",
-      "airplane", "helicopter", "clock",
-    ].map(id => [id, id]),
-    ["cook", "chef"],
-  ]);
   let n = 3;
 
   function showBacks() {
@@ -177,8 +164,7 @@ function makeDeck(items) {
       const img = new Image();
       img.alt = plainJp(c.jp);
       img.onload = () => art.replaceChildren(img);
-      const sharedId = sharedArt.get(c.id);
-      img.src = sharedId ? `images/${sharedId}.png` : `images/story/${c.id}.png`;
+      img.src = c.art ? `images/${c.art}.png` : `images/story/${c.id}.png`;
 
       const jp = document.createElement("div");
       jp.className = "jp";
