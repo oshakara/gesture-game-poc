@@ -167,16 +167,14 @@ class Games(unittest.TestCase):
 
     # ---------- Story game ----------
 
-    def test_story_prefers_dedicated_art_then_reviewed_art_then_emoji(self):
+    def test_story_loads_configured_art_and_keeps_emoji_if_missing(self):
         self.page.unroute("**/images/**")
         requested = []
         self.page.on("request", lambda req: requested.append(req.url))
 
         def serve_image(route):
             path = route.request.url.split("/images/", 1)[1]
-            if path == "story/dog.png":
-                route.fulfill(path="images/dog.png")
-            elif path.startswith("story/") or path == "turtle.png":
+            if path in {"story/apple.png", "turtle.png"}:
                 route.fulfill(status=404, body="")
             else:
                 route.continue_()
@@ -185,7 +183,7 @@ class Games(unittest.TestCase):
         self.page.select_option("#gameSelect", "story")
         self.page.click('#sCounts [data-n="4"]')
         self.page.evaluate("""() => {
-          const ids = ["dog", "cat", "turtle", "apple"];
+          const ids = ["icecream", "cat", "turtle", "apple"];
           const hand = ids.map(id => STORY_CARDS.find(c => c.id === id));
           STORY_CARDS.splice(0, STORY_CARDS.length,
             ...STORY_CARDS.filter(c => !ids.includes(c.id)), ...hand.reverse());
@@ -196,8 +194,8 @@ class Games(unittest.TestCase):
         self.assertEqual(missing.value.status, 404)
         cards = self.page.locator("#sGrid .storyCard")
         self.assertEqual(cards.locator(".en").all_text_contents(),
-                         ["Dog", "Cat", "Turtle", "Apple"])
-        for i, src in [(0, "images/story/dog.png"), (1, "images/cat.png")]:
+                         ["Ice cream", "Cat", "Turtle", "Apple"])
+        for i, src in [(0, "images/story/icecream.png"), (1, "images/cat.png")]:
             picture = cards.nth(i).locator("img")
             picture.wait_for()
             self.assertEqual(picture.get_attribute("src"), src)
@@ -207,7 +205,8 @@ class Games(unittest.TestCase):
         self.assertEqual(cards.nth(2).locator(".art").inner_text(), "🐢")
         self.assertEqual(cards.nth(3).locator(".art").inner_text(), "🍎")
         self.assertTrue(any(url.endswith("/images/turtle.png") for url in requested))
-        self.assertFalse(any(url.endswith(("/images/dog.png", "/images/apple.png"))
+        self.assertFalse(any(url.endswith(("/images/story/cat.png", "/images/story/turtle.png",
+                                           "/images/icecream.png", "/images/apple.png"))
                              for url in requested))
 
     def test_story_uses_new_art_and_cross_id_cook_match(self):
@@ -241,6 +240,10 @@ class Games(unittest.TestCase):
         self.assertEqual(ids.count("rainbow"), 1)
         self.page.evaluate("Math.random = () => 0.99999")
         cards = self.page.locator("#sGrid .storyCard")
+        responses = []
+        self.page.on("response", lambda response: responses.append((response.url, response.status))
+                     if "/images/" in response.url and "/images/people/" not in response.url
+                     else None)
         seen = {}
         for group_start in range(0, len(ids), 5):
             hand = list(reversed(ids))[group_start:group_start + 5]
@@ -255,8 +258,33 @@ class Games(unittest.TestCase):
             seen.update(zip(hand, actual))
         self.assertEqual(len(seen), 200)
         self.assertEqual(len(set(seen.values())), 200)
+        self.assertEqual([(url, code) for url, code in responses if code >= 400], [])
+        self.assertCountEqual([url.split("/images/", 1)[1] for url, _ in responses],
+                              [src.removeprefix("images/") for src in seen.values()])
         for key in ("sea", "space", "cave"):
             self.assertEqual(seen[key], f"images/story/{key}.png")
+
+    def test_story_bed_and_chestnut_have_clear_backgrounds(self):
+        self.page.unroute("**/images/**")
+        alpha = self.page.evaluate("""async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 512;
+          const ctx = canvas.getContext('2d', {willReadFrequently: true});
+          const points = [[80, 130], [100, 150], [430, 130], [256, 256]];
+          const result = [];
+          for (const id of ['bed', 'chestnut']) {
+            const image = new Image();
+            image.src = 'images/story/' + id + '.png';
+            await image.decode();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            result.push(points.map(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3]));
+          }
+          return result;
+        }""")
+        for margin_left, margin_center, margin_right, object_alpha in alpha:
+            self.assertEqual((margin_left, margin_center, margin_right), (0, 0, 0))
+            self.assertGreater(object_alpha, 240)
 
     def test_story_card_counts_and_reset(self):
         self.page.select_option("#gameSelect", "story")

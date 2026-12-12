@@ -178,13 +178,7 @@ function makeDeck(items) {
       img.alt = plainJp(c.jp);
       img.onload = () => art.replaceChildren(img);
       const sharedId = sharedArt.get(c.id);
-      if (sharedId) {
-        img.onerror = () => {
-          img.onerror = null;
-          img.src = `images/${sharedId}.png`;
-        };
-      }
-      img.src = `images/story/${c.id}.png`;
+      img.src = sharedId ? `images/${sharedId}.png` : `images/story/${c.id}.png`;
 
       const jp = document.createElement("div");
       jp.className = "jp";

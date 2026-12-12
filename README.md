@@ -35,9 +35,8 @@
 
 ## Images
 
-The gesture cards have art. The story game shows dedicated story art first, then
-reuses the existing gesture PNG for visually reviewed cards when the story
-word is also the clear subject of the gesture illustration, and
+The story game loads the reviewed gesture PNG for cards listed in `sharedArt`
+and a dedicated story PNG for every other card. It shows the image if it loads and
 otherwise keeps the emoji. The two quiz games use drawn figures until their art
 is added. Drop a dedicated PNG at the path below to replace the fallback
 automatically, with no code change.
@@ -70,6 +69,9 @@ The left-side poses are the same pictures flipped in the browser, so do not draw
 them. The mirror game shows the back view in front of the mirror and the front
 view as the reflection. For the same reason, avoid text or anything
 else that reads wrongly when flipped.
+
+To add a dedicated illustration for a story card that reuses gesture art,
+remove its ID from `sharedArt` in `js/app.js` when you add the PNG.
 
 ## Tests
 
