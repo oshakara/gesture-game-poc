@@ -28,6 +28,8 @@
 .storyOrderIntro { gap: 8px; }
 .storyOrderSet { width: min(100%, 400px); display: grid; gap: 4px; }
 .storyOrderSettingLabel { color: var(--ink); font-size: .83rem; text-align: start; font-weight: 700; }
+.storyOrderDeckStatus { width: min(100%,400px); color: var(--stroke); word-break: keep-all; }
+#soStart:disabled { opacity: .45; cursor: not-allowed; }
 .storyOrderSource { color: var(--stroke); font-size: .78rem; font-weight: 700; }
 .storyOrderCategories { display: grid; grid-template-columns: .7fr repeat(2,minmax(0,1fr)); gap: 7px; width: min(100%,400px); }
 .storyOrderCategories .btn { padding: 7px 4px; font-size: clamp(.8rem,3.5vw,.98rem); min-height: 44px; line-height: 1.2; white-space: normal; word-break: keep-all; }
@@ -177,4 +179,5 @@
 @media (max-height: 510px) {
   .storyOrderIntro { gap: 6px; }
   .storyOrderIntro .storyOrderCover { width: 62px; }
+  .storyOrderIntro:has(.storyOrderDeckStatus:not([hidden])) .storyOrderCover { display: none; }
 }

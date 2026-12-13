@@ -6,9 +6,15 @@
   const start = get("soStart"), reset = get("soReset"), check = get("soCheck"), choose = get("soChoose");
   const picker = get("soStoryPick"), next = get("soNext"), leave = get("soLeave");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
-  const answerSource = get("soAnswerSource");
+  const answerSource = get("soAnswerSource"), deckStatus = get("soDeckStatus");
   const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], solved: false };
-  const seen = new Map();
+  const seenKey = "asobi.storyOrder.seen.v1";
+  const cycleLabel = "もういちど さいしょから";
+  const seen = new Set();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(seenKey));
+    if (Array.isArray(saved)) for (const id of saved) if (typeof id === "string") seen.add(id);
+  } catch { /* The open page can still track seen stories when storage is blocked. */ }
 
   const categoryOf = story => story.category === "japan" ? "japan" : "world";
   const sourceOf = story => story.sourceLabel || "";
@@ -18,6 +24,24 @@
   }
   function eligible(count) {
     return storiesInCategory().filter(story => story.cuts[count]?.length === count);
+  }
+  function unseenStories(options = eligible(state.count)) {
+    return options.filter(story => !seen.has(story.id));
+  }
+  function remember(story) {
+    if (seen.has(story.id)) return;
+    seen.add(story.id);
+    try {
+      sessionStorage.setItem(seenKey, JSON.stringify([...seen]));
+    } catch { /* A blocked or full store must not prevent play. */ }
+  }
+  function updateAvailability(options = eligible(state.count)) {
+    const exhausted = options.length > 0 && unseenStories(options).length === 0;
+    // A title picked by name is a deliberate replay, not a new cycle.
+    start.disabled = !options.length;
+    start.textContent = exhausted && !picker.value ? cycleLabel : "はじめる";
+    deckStatus.hidden = !exhausted;
+    deckStatus.textContent = exhausted ? "この しゅるいは おしまい。" : "";
   }
   function updateSettings() {
     const available = [...counts.querySelectorAll("button")].map(button => Number(button.dataset.count))
@@ -36,7 +60,7 @@
     }));
     picker.value = options.some(story => story.id === former) ? former : "";
     picker.disabled = !options.length;
-    start.disabled = !options.length;
+    updateAvailability(options);
   }
   function announceMove(text) {
     feedback.textContent = "";
@@ -93,13 +117,11 @@
         ? emptyCell("storyOrderVoid")
         : sceneCard(candidate, () => place(candidate), "えらぶ。 "));
     }
-    const hasNext = state.solved && eligible(state.count).length > 1;
     check.hidden = state.solved;
     check.disabled = state.placed.some(scene => scene === null);
-    next.hidden = !hasNext;
+    next.hidden = !state.solved;
+    next.textContent = state.solved && !unseenStories().length ? cycleLabel : "つぎの おはなし";
     choose.textContent = state.solved ? "べつの おはなし" : "せってい";
-    choose.classList.toggle("primary", state.solved && !hasNext);
-    choose.classList.toggle("secondary", !state.solved || hasNext);
 
     pool.hidden = state.solved;
     instruction.textContent = state.solved ? "おはなしを よもう。"
@@ -167,23 +189,16 @@
   function startStory() {
     const available = eligible(state.count);
     if (!available.length) return;
-    const key = `${state.category}:${state.count}`;
-    const previous = seen.get(key) || new Set();
     const selected = available.find(story => story.id === picker.value);
-    if (selected) {
-      state.story = selected;
-    } else {
-      // A manually played title also counts toward this rotation.
-      const others = available.length > 1 ? available.filter(story => story !== state.story) : available;
-      let choices = others.filter(story => !previous.has(story.id));
-      if (!choices.length) {
-        previous.clear();
-        choices = others;
-      }
-      state.story = choices[Math.floor(Math.random() * choices.length)];
+    let choices = unseenStories(available);
+    if (!selected && !choices.length) {
+      // Only an explicit restart clears history. Card counts share a cycle;
+      // a category restart leaves every other category's history alone.
+      for (const story of storiesInCategory()) seen.delete(story.id);
+      choices = available;
     }
-    previous.add(state.story.id);
-    seen.set(key, previous);
+    state.story = selected || choices[Math.floor(Math.random() * choices.length)];
+    remember(state.story);
     state.cut = state.story.cuts[state.count];
     state.pool = shuffled(state.cut);
     if (state.pool.every((scene, index) => scene === state.cut[index])) state.pool.push(state.pool.shift());
@@ -202,6 +217,7 @@
     state.count = Number(target.dataset.count);
     updateSettings();
   });
+  picker.addEventListener("change", () => updateAvailability());
   start.addEventListener("click", startStory);
   next.addEventListener("click", () => {
     if (!state.solved || next.hidden) return;
@@ -216,6 +232,7 @@
     play.hidden = true;
     intro.hidden = false;
     picker.value = "";
+    updateAvailability();
     slots.replaceChildren();
     pool.replaceChildren();
     clearAnswer();
@@ -253,7 +270,7 @@
     }
     state.solved = true;
     draw();
-    showResult("せいかい！");
+    showResult(unseenStories().length ? "せいかい！" : "せいかい！ この しゅるいは おしまい。");
     showAnswer();
     // Give the answer heading accessible focus without scrolling the board.
     answerTitle.focus({ preventScroll: true });
