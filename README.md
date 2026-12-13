@@ -21,19 +21,23 @@
 ### 🚩 みぎ？ ひだり？
 はたを あげている 人を 見て、右手か 左手かを こたえます。
 人は まえむきの ときと、うしろむきの ときが あります。
-こども・おとな・おとしより、男女、4つの ルーツの 24人が でてきます。
+こども・おとな・おとしよりの 6人が でてきます。
 
 ### 🪞 かがみゲーム
 かがみの まえに 立っている 人の うしろすがたを 見て、
 かがみに どう うつるかを 3つの中から えらびます。
 かた手、りょう手、かた足、手と足など 11の ポーズが あります。
 
-みぎ？ ひだり？ と かがみゲームは 10もんで けっかが でます。「もういちど」で、また 10もん あそべます。
+あそんでいる ときに「リセット」を おすと、「はじめる」の 画面に もどります。
+みぎ？ ひだり？ と かがみゲームは 10もんで けっかが でます。
+けっかの 画面で「もういちど」を おすと、すぐに つぎの 10もんが はじまります。
 
 ## あそびかた
 
 てもとで うごかす ばあいは、この フォルダを ひらいて `index.html` を
 ダブルクリックしてください。
+
+どのゲームも「はじめる」を押すまで、見本だけを表示し、出題・抽選・採点はしません。
 
 ### ホーム画面に 追加する（おこのみで）
 
@@ -50,16 +54,24 @@ The source and loading rules for each game are listed below.
 
 | Game | Path | Count | Source of ids |
 | --- | --- | --- | --- |
-| Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 144 dedicated + 56 reused | `js/story-cards.js` |
-| Left/right, mirror | `images/people/portraits/<id>.webp` (front), `<id>_back.webp` (back) | 24 × 2 = 48 | `js/people.js` |
+| Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
+| Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
 
-The quiz games place paired front/back portraits on a shared pose rig.
-`js/people.js` defines the characters and keeps the raised side consistent
-between the two views. It flips the same drawing for the opposite-side pose.
-A simple drawn figure is shown if a portrait cannot be loaded.
+The quiz games use full-body illustrations for six canonical poses from the
+front and from behind. The pictured right hand is on the viewer’s left in
+front and on the viewer’s right in back. The browser mirrors the same PNG
+for the opposite-side pose. The roster lists only complete sets. If an
+image fails to load, the accessible pose description remains available.
+
+Both quiz games share torso and height measurements in `js/figure-anchors.js`.
+Update the relevant measurements whenever a character illustration changes.
+
+Cards use a neutral surface, a color for each game, and a shared blue primary
+button. Red and green are reserved for answer feedback, with matching text.
+See [the self-hosted font notes](fonts/README.md) to check glyph coverage.
 
 ## Tests
 

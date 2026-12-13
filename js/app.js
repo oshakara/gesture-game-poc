@@ -57,6 +57,7 @@ function makeDeck(items) {
   const jpEl = $("gJp"), enEl = $("gEn"), tip = $("gTip");
   const hintTxt = $("gHintText"), hintBtn = $("gHintBtn");
   const countEl = $("gCount"), filters = $("gFilters");
+  const intro = $("gIntro"), drawButton = $("gDraw"), resetButton = $("gReset");
 
   let filter = "all";
   let deck = [];
@@ -79,6 +80,10 @@ function makeDeck(items) {
     }
     current = deck.pop();
 
+    intro.hidden = true;
+    countEl.hidden = false;
+    resetButton.hidden = false;
+    drawButton.textContent = "カードをひく！";
     badge.hidden = false;
     badge.textContent = current.cat;
     badge.dataset.cat = current.cat;
@@ -96,17 +101,24 @@ function makeDeck(items) {
   }
 
   function reset() {
-    deck = shuffled(activeCards());
+    deck = [];
     current = null;
+    intro.hidden = false;
+    countEl.hidden = true;
+    countEl.textContent = "";
+    resetButton.hidden = true;
+    drawButton.textContent = "はじめる";
     badge.hidden = true;
     img.style.display = "none";
+    img.alt = "";
+    img.src = "images/jump.png"; // Decorative cover; it does not draw or count a card.
+    if (img.complete && img.naturalWidth) img.style.display = "block";
     jpEl.innerHTML = "ジェスチャーで<br>あそぼう！";
     jpEl.style.setProperty("--len", 7);
     enEl.textContent = "";
     hintTxt.textContent = "";
     hintBtn.hidden = true;
-    tip.textContent = phrased("ボタンをおしてカードをひいてね");
-    updateCount();
+    tip.textContent = phrased("カードの まねを してみよう。");
     replay(card, "pop");
   }
 
@@ -114,7 +126,7 @@ function makeDeck(items) {
     const btn = e.target.closest("button");
     if (!btn || btn.dataset.cat === filter) return;
     filter = btn.dataset.cat;
-    filters.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+    filters.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
     reset(); // Changing category rebuilds the deck
   });
 
@@ -123,32 +135,53 @@ function makeDeck(items) {
     hintBtn.hidden = true;
   });
 
-  $("gDraw").addEventListener("click", draw);
-  $("gReset").addEventListener("click", reset);
+  drawButton.addEventListener("click", draw);
+  resetButton.addEventListener("click", () => {
+    const moveFocus = document.activeElement === resetButton;
+    reset();
+    if (moveFocus) drawButton.focus();
+  });
 
   reset();
 })();
 
 // ==================== Story-making game ====================
 (function storyGame() {
-  const grid = $("sGrid"), counts = $("sCounts");
+  const grid = $("sGrid"), counts = $("sCounts"), imageStatus = $("sImageStatus");
+  const intro = $("sIntro"), drawButton = $("sDraw"), resetButton = $("sReset");
   const deal = makeDeck(STORY_CARDS);
+  const covers = ["tiger", "apple", "rocket", "icecream", "pencil"];
   let n = 3;
 
-  function showBacks() {
+  function clearHand() {
     grid.dataset.n = n;
-    grid.innerHTML = "";
+    grid.replaceChildren();
+    imageStatus.textContent = "";
+  }
+
+  function showBacks() {
+    clearHand();
+    intro.hidden = false;
+    resetButton.hidden = true;
+    drawButton.textContent = "はじめる";
     for (let i = 0; i < n; i++) {
       const el = document.createElement("div");
       el.className = "card storyCard back";
-      el.textContent = "？";
+      const cover = document.createElement("img");
+      cover.className = "storyCover";
+      cover.alt = "";
+      cover.src = `images/story/${covers[i]}.png`;
+      cover.addEventListener("error", () => cover.remove(), { once: true });
+      el.append(cover);
       grid.appendChild(el);
     }
   }
 
   function draw() {
-    grid.dataset.n = n;
-    grid.innerHTML = "";
+    clearHand();
+    intro.hidden = true;
+    resetButton.hidden = false;
+    drawButton.textContent = "カードをひく！";
     const hand = [];
     for (let i = 0; i < n; i++) {
       const c = deal(hand);
@@ -160,10 +193,22 @@ function makeDeck(items) {
 
       const art = document.createElement("div");
       art.className = "art";
-      art.textContent = c.emoji; // Keep the placeholder unless an image loads.
+      art.setAttribute("aria-busy", "true");
       const img = new Image();
       img.alt = plainJp(c.jp);
-      img.onload = () => art.replaceChildren(img);
+      function settleArt() {
+        if (!grid.contains(art)) return false; // The card was cleared by a later draw or reset.
+        art.removeAttribute("aria-busy");
+        return true;
+      }
+      img.onload = () => {
+        if (settleArt()) art.replaceChildren(img);
+      };
+      img.onerror = () => {
+        if (settleArt() && !imageStatus.textContent) {
+          imageStatus.textContent = "えが ひらけませんでした。ページを よみこみなおしてね。";
+        }
+      };
       img.src = c.art ? `images/${c.art}.png` : `images/story/${c.id}.png`;
 
       const jp = document.createElement("div");
@@ -183,24 +228,30 @@ function makeDeck(items) {
     const btn = e.target.closest("button");
     if (!btn) return;
     n = Number(btn.dataset.n);
-    counts.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+    counts.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
     showBacks();
   });
 
-  $("sDraw").addEventListener("click", draw);
-  $("sReset").addEventListener("click", showBacks);
+  drawButton.addEventListener("click", draw);
+  resetButton.addEventListener("click", () => {
+    const moveFocus = document.activeElement === resetButton;
+    showBacks();
+    if (moveFocus) drawButton.focus();
+  });
   showBacks();
 })();
 
 // ==================== Shared by the two quiz games ====================
 const QUIZ_LENGTH = 10;
 
-function makeQuizRound({ prefix, card, answers, ask }) {
+function makeQuizRound({ prefix, card, answers, ask, clearQuestion }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
   const reset = $(prefix + "Reset"), status = $(prefix + "Status");
+  const begin = $(prefix + "Start"), intro = $(prefix + "Intro");
+  const question = card.querySelectorAll("[data-quiz-question]");
   let score = 0, total = 0, answered = null;
-  const showCount = () => { count.textContent = `⭐ ${score}/${total}`; };
+  const showCount = () => { count.textContent = `${score} / ${total}`; };
   const advance = makeAdvance(() => {
     if (total < QUIZ_LENGTH) {
       const previous = answered;
@@ -217,8 +268,13 @@ function makeQuizRound({ prefix, card, answers, ask }) {
     else status.textContent = summary.textContent;
   });
 
-  function start() {
+  function start(moveFocus) {
     advance.cancel();
+    begin.hidden = true;
+    intro.hidden = true;
+    count.hidden = false;
+    reset.hidden = false;
+    question.forEach(el => { el.hidden = false; });
     score = total = 0;
     showCount();
     result.hidden = true;
@@ -227,11 +283,34 @@ function makeQuizRound({ prefix, card, answers, ask }) {
     reset.textContent = "リセット";
     answered = null;
     ask(null);
+    if (moveFocus) answers.querySelector("button").focus();
   }
 
-  reset.addEventListener("click", start);
+  function showIntro(moveFocus) {
+    advance.cancel();
+    score = total = 0;
+    answered = null;
+    clearQuestion();
+    count.hidden = true;
+    count.textContent = "";
+    answers.hidden = true;
+    question.forEach(el => { el.hidden = true; });
+    result.hidden = true;
+    summary.textContent = "";
+    card.classList.remove("quizFinished");
+    reset.hidden = true;
+    intro.hidden = false;
+    begin.hidden = false;
+    if (moveFocus) begin.focus();
+  }
+
+  begin.addEventListener("click", () => start(document.activeElement === begin));
+  reset.addEventListener("click", () => {
+    const moveFocus = document.activeElement === reset;
+    if (result.hidden) showIntro(moveFocus);
+    else start(moveFocus); // The same control reads もういちど on the result screen.
+  });
   return {
-    start,
     answer(button, correct) {
       answered = document.activeElement === button ? button : null;
       total++;
@@ -242,10 +321,13 @@ function makeQuizRound({ prefix, card, answers, ask }) {
   };
 }
 
-// Shows ⭕ or ❌ on the card and announces the result to screen readers; null clears both.
+// Show short feedback text and announce the result; null clears both.
 function showMark(el, status, correct, detail = "") {
-  el.textContent = correct === null ? "" : correct ? "⭕" : "❌";
-  status.textContent = correct === null ? "" : (correct ? "せいかい。" : "ざんねん。") + detail;
+  const label = correct === null ? "" : correct ? "せいかい" : "おしい";
+  el.textContent = label;
+  el.classList.toggle("isCorrect", correct === true);
+  el.classList.toggle("isIncorrect", correct === false);
+  status.textContent = correct === null ? "" : label + "。" + detail;
   if (correct !== null) replay(el, "pop");
 }
 
@@ -286,7 +368,7 @@ function focusStillOnAnswer(answered) {
 
   function ask(answered) {
     pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
-    figBox.replaceChildren(figureEl(dealChar(), pose, Math.random() < 0.5));
+    figBox.replaceChildren(flagFigureEl(dealChar(), pose, Math.random() < 0.5));
     showMark(mark, status, null);
     jpEl.innerHTML = "";
     enEl.textContent = "";
@@ -297,7 +379,7 @@ function focusStillOnAnswer(answered) {
 
   answers.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn || btn.disabled) return;
+    if (!pose || !btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
     round.answer(btn, correct);
     buttons.forEach(b => {
@@ -310,15 +392,23 @@ function focusStillOnAnswer(answered) {
     enEl.textContent = ANSWER[pose.side].en;
   });
 
-  const round = makeQuizRound({ prefix: "l", card, answers, ask });
-  round.start();
+  const round = makeQuizRound({
+    prefix: "l", card, answers, ask,
+    clearQuestion() {
+      pose = null;
+      figBox.replaceChildren();
+      showMark(mark, status, null);
+      jpEl.textContent = enEl.textContent = "";
+      buttons.forEach(b => { b.disabled = true; b.classList.remove("right", "wrong"); });
+    },
+  });
 })();
 
 // ==================== Mirror game ====================
 // The character stands facing the mirror, so we see their back and the mirror
 // shows their front. A raised limb stays on the same side of the picture.
 (function mirrorGame() {
-  const card = $("mCard"), figBox = $("mFig"), mirror = $("mMirror"), mark = $("mMark");
+  const card = $("mCard"), scene = $("mScene"), figBox = $("mFig"), mirror = $("mMirror"), mark = $("mMark");
   const options = $("mOptions");
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
@@ -340,8 +430,9 @@ function focusStillOnAnswer(answered) {
       if (!picks.some(q => q.id === p.id)) picks.push(p);
     }
 
-    figBox.replaceChildren(figureEl(ch, pose, true));
-    mirror.innerHTML = `<span class="mirrorQ">？</span>`;
+    scene.classList.remove("isRevealed");
+    figBox.replaceChildren(anchoredMirrorFigure(ch, pose, true));
+    mirror.replaceChildren();
     showMark(mark, status, null);
     const refocus = focusStillOnAnswer(answered); // Checked before the old buttons go
     options.innerHTML = "";
@@ -361,7 +452,7 @@ function focusStillOnAnswer(answered) {
 
   options.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn || btn.disabled) return;
+    if (!answer || !btn || btn.disabled) return;
     const correct = btn.dataset.pose === answer.id;
     round.answer(btn, correct);
     options.querySelectorAll("button").forEach(b => {
@@ -369,12 +460,22 @@ function focusStillOnAnswer(answered) {
       if (b.dataset.pose === answer.id) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
-    mirror.replaceChildren(figureEl(ch, answer, false));
+    scene.classList.add("isRevealed");
+    mirror.replaceChildren(anchoredMirrorFigure(ch, answer, false));
     showMark(mark, status, correct);
   });
 
-  const round = makeQuizRound({ prefix: "m", card, answers: options, ask });
-  round.start();
+  const round = makeQuizRound({
+    prefix: "m", card, answers: options, ask,
+    clearQuestion() {
+      ch = answer = null;
+      scene.classList.remove("isRevealed");
+      figBox.replaceChildren();
+      mirror.replaceChildren();
+      options.replaceChildren();
+      showMark(mark, status, null);
+    },
+  });
 })();
 
 // ==================== Game switcher ====================
@@ -386,7 +487,12 @@ function focusStillOnAnswer(answered) {
     if (!ids.includes(id)) id = ids[0];
     ids.forEach(g => { $(`game-${g}`).hidden = g !== id; });
     select.value = id;
-    document.title = select.selectedOptions[0].textContent.replace(/^\S+\s/, "");
+    const isQuiz = id === "leftright" || id === "mirror";
+    document.body.toggleAttribute("data-quiz-ui", isQuiz);
+    document.body.dataset.game = id;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.body).getPropertyValue("--paper").trim();
+    document.title = select.selectedOptions[0].textContent;
     if (location.hash.slice(1) !== id) history.replaceState(null, "", `#${id}`);
   }
 
