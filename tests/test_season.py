@@ -201,6 +201,7 @@ class SeasonCards(TestCase):
         page = self.page(width=320, height=480)
         page.goto(self.url + "#season")
         page.clock.install()
+        page.clock.pause_at(page.evaluate("Date.now() + 60_000"))
         cards = {c["label"]: c for c in page.evaluate("SEASON_CARDS")}
         plum = cards["うめの はな"]
         self.assertEqual((plum["category"], plum["season"], plum["month"], plum["image"]),
@@ -225,7 +226,7 @@ class SeasonCards(TestCase):
                     self.assert_whole_words(page.locator("#season-answer-text"))
                     return
                 page.locator(f'#season-choices [data-season="{cards[question]["season"]}"]').tap()
-                page.clock.fast_forward(1600)
+                page.clock.fast_forward(2050)
             page.locator("#season-reset").tap()
         self.fail("The plum question did not appear after ten flower rounds.")
 
