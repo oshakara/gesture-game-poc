@@ -29,7 +29,7 @@ class PresentationGame(unittest.TestCase):
         self.addCleanup(self.page.close)
 
     def next_prompt(self):
-        prompt = self.page.locator("#prPrompt")
+        prompt = self.page.locator("#prPrompt .presentationJa")
         previous = prompt.inner_text()
         self.page.locator("#prNext").tap()
         expect(prompt).not_to_have_text(previous)
@@ -51,7 +51,7 @@ class PresentationGame(unittest.TestCase):
         self.page.locator("#prStart").tap()
         expect(self.page.locator("#prPrompt")).to_be_visible()
         self.assertEqual(self.page.inner_text("#prTag"), "おもいで")
-        prompt = self.page.inner_text("#prPrompt")
+        prompt = self.page.inner_text("#prPrompt .presentationJa")
 
         self.page.locator("#gameHome").tap()
         tile.wait_for()
@@ -61,8 +61,8 @@ class PresentationGame(unittest.TestCase):
         expect(self.page.get_by_role("button", name="おもいで")).to_have_attribute("aria-pressed", "true")
         self.page.locator("#prStart").tap()
         expect(self.page.locator("#prPrompt")).to_be_visible()
-        expect(self.page.locator("#prPrompt")).not_to_have_text(prompt)
-        second = self.page.inner_text("#prPrompt")
+        expect(self.page.locator("#prPrompt .presentationJa")).not_to_have_text(prompt)
+        second = self.page.inner_text("#prPrompt .presentationJa")
         self.page.locator("#prReset").tap()
         self.assertTrue(self.page.is_visible("#prIntro"))
         self.assertTrue(self.page.is_hidden("#prFollowups"))
@@ -71,7 +71,7 @@ class PresentationGame(unittest.TestCase):
         self.assertEqual(self.page.get_by_role("button", name="おもいで").get_attribute("aria-pressed"), "true")
         self.page.locator("#prStart").tap()
         expect(self.page.locator("#prPrompt")).to_be_visible()
-        self.assertNotIn(self.page.inner_text("#prPrompt"), [prompt, second])
+        self.assertNotIn(self.page.inner_text("#prPrompt .presentationJa"), [prompt, second])
 
     def test_each_deck_matches_followup_and_ends_without_wrap(self):
         self.page.goto(self.project_url + "#presentation")
@@ -94,14 +94,16 @@ class PresentationGame(unittest.TestCase):
             expect(self.page.locator("#prPrompt")).to_be_visible()
             seen = []
             for i in range(len(indexed)):
-                prompt = self.page.inner_text("#prPrompt")
+                prompt = self.page.inner_text("#prPrompt .presentationJa")
                 card = indexed[prompt]
                 seen.append(prompt)
+                self.assertEqual(self.page.inner_text("#prPrompt [lang=en]"), card["en"]["prompt"])
                 self.assertTrue(self.page.is_hidden("#prFollowups"))
                 self.assertEqual(self.page.locator("#prShowQuestions").get_attribute("aria-expanded"), "false")
                 self.assertEqual(self.page.locator("#prArt").get_attribute("src"), f"images/story/{card['art']}.png")
                 self.page.locator("#prShowQuestions").tap()
-                self.assertEqual(self.page.locator("#prQuestions li").all_text_contents(), card["questions"])
+                self.assertEqual(self.page.locator("#prQuestions li .presentationJa").all_text_contents(), card["questions"])
+                self.assertEqual(self.page.locator("#prQuestions li [lang=en]").all_text_contents(), card["en"]["questions"])
                 self.assertEqual(self.page.locator("#prShowQuestions").get_attribute("aria-expanded"), "true")
                 if i + 1 < len(indexed):
                     self.next_prompt()
@@ -113,10 +115,12 @@ class PresentationGame(unittest.TestCase):
             # The replay scope follows the selected filter, even if all other
             # categories have separately been exhausted.
             expect(self.page.locator("#prFinishedNote")).to_contain_text("この しゅるい")
+            expect(self.page.locator("#prFinishedNote [lang=en]")).to_have_text("Play this category again, or pick another one.")
             expect(self.page.locator("#prRestart")).to_be_visible()
         self.page.locator('#prFilters [data-category="all"]').tap()
         expect(self.page.locator("#prFinished")).to_be_visible()
         expect(self.page.locator("#prFinishedNote")).to_contain_text("ぜんぶ")
+        expect(self.page.locator("#prFinishedNote [lang=en]")).to_have_text("You can play all the prompts again.")
         expect(self.page.locator("#prStart")).to_be_hidden()
         self.page.reload()
         expect(self.page.locator("#prFinished")).to_be_visible()
@@ -181,7 +185,7 @@ class PresentationGame(unittest.TestCase):
                 verify_art()
                 self.assertTrue(page.is_hidden("#prFollowups"))
                 self.assertEqual(page.locator("#prFollowups").evaluate("el=>getComputedStyle(el).display"), "none")
-                self.assertEqual(page.get_by_role("region", name="もっと はなそう").count(), 0)
+                self.assertEqual(page.get_by_role("region", name="もっと はなそう Tell us more").count(), 0)
                 before = [page.locator(selector).bounding_box() for selector in anchors]
                 page.locator("#prShowQuestions").tap()
                 self.assertEqual([page.locator(selector).bounding_box() for selector in anchors], before)
@@ -191,7 +195,7 @@ class PresentationGame(unittest.TestCase):
                 self.assertLessEqual(panel["y"] + panel["height"] - list_end["y"] - list_end["height"], 16)
                 self.assertEqual(page.evaluate(
                     "[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
-                    [width, height], self.page.inner_text("#prPrompt"))
+                    [width, height], self.page.inner_text("#prPrompt .presentationJa"))
                 for selector in ["#prNext", "#prReset", "#prShowQuestions"]:
                     self.assertGreaterEqual(page.locator(selector).bounding_box()["height"], 44)
                 if i < 17:
@@ -208,13 +212,17 @@ class PresentationGame(unittest.TestCase):
         expect(restart).to_be_hidden()
         start.tap()
         shown = []
-        for _ in range(6):
+        for i in range(6):
             expect(page.locator("#prPrompt")).to_be_visible()
-            shown.append(page.inner_text("#prPrompt"))
-            self.next_prompt()
+            shown.append(page.inner_text("#prPrompt .presentationJa"))
+            if i < 5:
+                self.next_prompt()
+            else:
+                page.locator("#prNext").tap()
         self.assertEqual(len(set(shown)), 6)
         expect(page.locator("#prFinishedTitle")).to_be_focused()
-        expect(restart).to_have_text("もういちど はじめる")
+        expect(restart.locator(".presentationJa")).to_have_text("もういちど はじめる")
+        expect(restart.locator("[lang=en]")).to_have_text("Play again")
         self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
                          [320, 480])
         self.assertGreaterEqual(restart.bounding_box()["height"], 44)
@@ -226,7 +234,7 @@ class PresentationGame(unittest.TestCase):
         expect(page.locator("#prPrompt")).to_be_visible()
         expect(page.locator("#prFinished")).to_be_hidden()
         expect(restart).to_be_hidden()
-        first = page.inner_text("#prPrompt")
+        first = page.inner_text("#prPrompt .presentationJa")
         self.assertIn(first, shown)
         saved = page.evaluate("JSON.parse(sessionStorage.getItem('asobi-cards.presentation.v1')).seen")
         self.assertEqual(saved[:2], ["food", "house"])
@@ -236,9 +244,9 @@ class PresentationGame(unittest.TestCase):
         expect(restart).to_be_hidden()
         page.reload()
         start.tap()
-        expect(page.locator("#prPrompt")).not_to_have_text(first)
+        expect(page.locator("#prPrompt .presentationJa")).not_to_have_text(first)
         expect(page.locator("#prPrompt")).to_be_visible()
-        self.assertNotEqual(page.inner_text("#prPrompt"), first)
+        self.assertNotEqual(page.inner_text("#prPrompt .presentationJa"), first)
 
     def test_explicit_all_restart_ignores_failed_and_abandoned_image_requests(self):
         page = self.page
@@ -257,7 +265,8 @@ class PresentationGame(unittest.TestCase):
         self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
                          [320, 480])
         restart.tap()
-        expect(restart).to_have_text("よみこみちゅう")
+        expect(restart.locator(".presentationJa")).to_have_text("よみこみちゅう")
+        expect(restart.locator("[lang=en]")).to_have_text("Loading…")
         expect(prompt).to_be_hidden()
         self.assertEqual(page.evaluate("JSON.parse(sessionStorage.getItem('asobi-cards.presentation.v1')).seen"), [])
         self.assertEqual(len(held), 1)
@@ -271,14 +280,86 @@ class PresentationGame(unittest.TestCase):
         page.route("**/images/story/house.png", lambda route: route.abort())
         page.locator("#prStart").tap()
         expect(prompt).to_contain_text("じぶんだけの")
+        expect(prompt.locator("[lang=en]")).to_have_text("What would you put in a room of your own?")
         self.assertTrue(page.locator("#prArt").is_hidden())
         self.assertEqual(page.evaluate("JSON.parse(sessionStorage.getItem('asobi-cards.presentation.v1')).seen"), ["house"])
         page.reload()
         page.locator("#prStart").tap()
         expect(prompt).to_be_visible()
         expect(prompt).not_to_contain_text("じぶんだけの")
+        expect(prompt.locator("[lang=en]")).to_have_text("If you could talk to a dolphin, what would you ask?")
         self.assertTrue(page.locator("#prArt").is_visible())
         self.assertEqual(page.evaluate("JSON.parse(sessionStorage.getItem('asobi-cards.presentation.v1')).seen"), ["house", "talk"])
+
+    def test_explicit_restart_paints_both_languages_and_art_together(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 480})
+        page.add_init_script("Math.random = () => .999")
+        page.goto(self.project_url + "#presentation")
+        page.evaluate("""sessionStorage.setItem('asobi-cards.presentation.v1', JSON.stringify({
+            category: 'memory', seen: ['food', ...PRESENTATION_CARDS.filter(c => c.category === 'memory').map(c => c.id)]
+        }))""")
+        held = []
+        page.route("**/images/story/present.png", lambda route: held.append(route))
+        page.reload()
+        restart = page.locator("#prRestart")
+        expect(restart.locator("[lang=en]")).to_have_text("Play again")
+        restart.tap()
+        expect(restart.locator("[lang=en]")).to_have_text("Loading…")
+        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        expect(page.locator("#prFinished")).to_be_visible()
+        expect(page.locator("#prPrompt")).to_be_hidden()
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/boy.png")
+        self.assertEqual(page.evaluate("JSON.parse(sessionStorage.getItem('asobi-cards.presentation.v1')).seen"), ["food"])
+        self.assertEqual(len(held), 1)
+        held.pop().continue_()
+        expect(page.locator("#prPrompt")).to_be_visible()
+        self.assertEqual(page.evaluate("""() => [document.querySelector('#prPrompt .presentationJa').textContent,
+            document.querySelector('#prPrompt [lang=en]').textContent,
+            document.querySelector('#prArt').getAttribute('src'), document.querySelector('#prArt').naturalWidth,
+            document.querySelector('#prFinished').hidden]"""), [
+                "さいきん、だれかを よろこばせた？", "Did you make someone happy recently?",
+                "images/story/present.png", 512, True,
+            ])
+        page.locator("#prShowQuestions").tap()
+        expect(page.locator("#prQuestions li [lang=en]").first).to_have_text("Who was it, and what did you do?")
+        self.assertEqual(page.evaluate("JSON.parse(sessionStorage.getItem('asobi-cards.presentation.v1')).seen"), ["food", "gift"])
+
+    def test_long_prompt_and_three_bilingual_questions_fit_by_touch(self):
+        page = self.page
+        for width, height in [(320, 480), (320, 568), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            page.goto(self.project_url + "#presentation")
+            page.evaluate("sessionStorage.removeItem('asobi-cards.presentation.v1')")
+            page.reload()
+            # The public cards have two questions. Stress the layout with a
+            # third without changing the book card that children receive.
+            card = page.evaluate("""() => {
+                const book = PRESENTATION_CARDS.find(card => card.id === 'story');
+                book.questions.push('もう いちど よみたいのは、どの ところ？');
+                book.en.questions.push('Which part would you like to read again?');
+                return book;
+            }""")
+            page.locator('#prFilters [data-category="favorite"]').tap()
+            page.locator("#prStart").tap()
+            for _ in range(6):
+                if page.inner_text("#prPrompt .presentationJa") == card["prompt"]:
+                    break
+                self.next_prompt()
+            expect(page.locator("#prPrompt [lang=en]")).to_have_text(card["en"]["prompt"])
+            page.locator("#prShowQuestions").tap()
+            self.assertEqual(page.locator("#prQuestions li [lang=en]").all_text_contents(),
+                             card["en"]["questions"])
+            self.assertEqual(page.evaluate(
+                "[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
+                [width, height])
+            for selector in [".presentationCard", "#prShowQuestions", "#prReset", "#prFollowups"]:
+                box = page.locator(selector).bounding_box()
+                self.assertGreaterEqual(box["y"], 0)
+                self.assertLessEqual(box["y"] + box["height"], height)
+            page.locator("#prReset").tap()
+            expect(page.locator("#prFilters")).to_be_visible()
+            expect(page.locator("#prPrompt")).to_be_hidden()
 
     def test_next_keeps_matched_art_and_text_until_new_png_is_ready(self):
         page = self.page
@@ -301,19 +382,24 @@ class PresentationGame(unittest.TestCase):
         self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/present.png")
         self.assertTrue(page.locator("#prArt").evaluate("img => img.complete && img.naturalWidth > 0 && !img.hidden"))
         expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
-        expect(page.locator("#prNext")).to_have_text("よみこみちゅう")
+        expect(page.locator("#prNext .presentationJa")).to_have_text("よみこみちゅう")
+        expect(page.locator("#prPrompt [lang=en]")).to_have_text("Did you make someone happy recently?")
         self.assertEqual(page.locator("#prArtFrame").bounding_box(), frame)
         self.assertTrue(warmed_before_tap)
         self.assertEqual(len(held), 1)
+        expect(page.locator("#prQuestions li .presentationJa").first).to_have_text("だれに、なにを した？")
+        expect(page.locator("#prQuestions li [lang=en]").first).to_have_text("Who was it, and what did you do?")
 
         held.pop().continue_()
         expect(page.locator("#prPrompt")).to_contain_text("れんしゅうした")
+        expect(page.locator("#prPrompt [lang=en]")).to_have_text("What did you practice the other day?")
         self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/bicycle.png")
         self.assertTrue(page.locator("#prArt").evaluate("img => img.complete && img.naturalWidth > 0 && !img.hidden"))
         self.assertEqual(page.locator("#prArtFrame").bounding_box(), frame)
         expect(page.locator("#prFollowups")).to_be_hidden()
         page.locator("#prShowQuestions").tap()
-        expect(page.locator("#prQuestions li").first).to_have_text("どこで れんしゅうした？")
+        expect(page.locator("#prQuestions li .presentationJa").first).to_have_text("どこで れんしゅうした？")
+        expect(page.locator("#prQuestions li [lang=en]").first).to_have_text("Where did you practice?")
 
     def test_rapid_next_reset_discards_obsolete_decode_and_preserves_back(self):
         page = self.page
@@ -358,7 +444,7 @@ class PresentationGame(unittest.TestCase):
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         }""")
         expect(page.locator("#prPrompt")).to_contain_text("こうえんで")
-        expect(page.locator("#prQuestions li").first).to_have_text("こうえんに なにが ある？")
+        expect(page.locator("#prQuestions li .presentationJa").first).to_have_text("こうえんに なにが ある？")
         self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/park.png")
         self.assertEqual(page.evaluate("document.activeElement.id"), "prFollowups")
         page.go_back()
@@ -408,6 +494,7 @@ class PresentationGame(unittest.TestCase):
         page.locator('#prFilters [data-category="all"]').tap()
         page.locator("#prStart").tap()
         expect(prompt).to_contain_text("じぶんだけの")
+        expect(prompt.locator("[lang=en]")).to_have_text("What would you put in a room of your own?")
         self.assertEqual(page.evaluate("""JSON.parse(
             sessionStorage.getItem("asobi-cards.presentation.v1")).seen"""), ["gift", "trying", "house"])
 
@@ -423,6 +510,7 @@ class PresentationGame(unittest.TestCase):
         frame = page.locator("#prArtFrame").bounding_box()
         self.next_prompt()
         expect(page.locator("#prPrompt")).to_contain_text("れんしゅうした")
+        expect(page.locator("#prPrompt [lang=en]")).to_have_text("What did you practice the other day?")
         expect(page.locator("#prArt")).to_be_hidden()
         self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/bicycle.png")
         self.assertEqual(page.locator("#prArtFrame").bounding_box(), frame)
@@ -446,10 +534,12 @@ class PresentationGame(unittest.TestCase):
         expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
         page.locator("#prNext").tap()
         page.clock.fast_forward(200)
-        expect(page.locator("#prNext")).to_have_text("よみこみちゅう")
+        expect(page.locator("#prNext .presentationJa")).to_have_text("よみこみちゅう")
+        expect(page.locator("#prPrompt [lang=en]")).to_have_text("Did you make someone happy recently?")
         expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
         page.clock.fast_forward(8_000)
         expect(page.locator("#prPrompt")).to_contain_text("れんしゅうした")
+        expect(page.locator("#prPrompt [lang=en]")).to_have_text("What did you practice the other day?")
         expect(page.locator("#prNext")).to_be_enabled()
         expect(page.locator("#prArt")).to_be_hidden()
         self.next_prompt()
