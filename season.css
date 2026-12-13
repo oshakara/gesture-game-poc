@@ -81,7 +81,8 @@
 }
 #season-reveal {
   width: min(100%, 440px);
-  min-height: 77px;
+  /* Headline, subtitle, and up to three Japanese note lines: no jump on reveal. */
+  min-height: calc(6 * clamp(.8rem, 3.55vw, .95rem) + 1.2 * clamp(.81rem, 2.9vw, .95rem) + 2px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -96,9 +97,6 @@
 @media (max-height: 520px) {
   #game-season:has(#season-choices:not([hidden])) #season-card {
     min-height: min(136px, 29dvh);
-  }
-  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
-    height: clamp(76px, 18dvh, 124px);
   }
 }
 
@@ -119,26 +117,54 @@
 @media (max-height: 520px) {
   #game-season:has(#season-start:not([hidden])) #season-card {
     min-height: min(194px, 40dvh);
+    gap: 4px;
+    padding-block: 7px;
   }
   #game-season:has(#season-start:not([hidden])) #season-art-slot {
-    height: clamp(95px, 22dvh, 116px);
+    height: clamp(85px, 20dvh, 104px);
   }
 }
 
-/* Compact the fixed scaffolding, not the picture or touch targets. */
-@media (max-height: 520px) {
-  #game-season:has(#season-choices:not([hidden])) {
-    --gap: 6px;
-  }
-  #game-season:has(#season-choices:not([hidden])) #season-card {
-    padding-block: 6px;
-  }
+/* English is a subtitle, not a second question or a separate touch target. */
+#season-heading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  width: 100%;
 }
+#game-season .season-en {
+  font-family: system-ui, sans-serif;
+  font-size: clamp(.81rem, 2.9vw, .95rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--soft);
+}
+#season-prompt-en { margin-top: 2px; }
+#season-choices .btn {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+  padding-block: 3px;
+}
+#season-feedback-en { margin-bottom: 2px; }
+#season-choices .season-en { color: inherit; }
 
+/* On short phones, keep all four full-sized touch targets above the fold. */
 @media (max-height: 600px) {
-  #game-season:has(#season-choices:not([hidden])) { --gap: 6px; }
+  body[data-game="season"] { --gap: 4px; }
   #game-season:has(#season-choices:not([hidden])) .stage { gap: 5px; }
+  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
+    height: clamp(76px, 22dvh, 126px);
+  }
 }
 @media (max-height: 520px) {
   #game-season:has(#season-choices:not([hidden])) #season-prompt { min-height: 1.3em; }
+  #game-season:has(#season-choices:not([hidden])) #season-card {
+    gap: 4px;
+    padding-block: 4px;
+  }
+  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
+    height: clamp(66px, 15dvh, 78px);
+  }
 }

@@ -404,6 +404,65 @@ class SeasonCards(TestCase):
                          ["はじめる"])
         self.assertEqual(page.locator("#season-study-start, #season-next").count(), 0)
 
+    def test_english_covers_card_ids_and_renders_under_japanese(self):
+        for height in (480, 568):
+            with self.subTest(height=height):
+                page = self.page(320, height)
+
+                # Exercise the real renderer on the most demanding titles and
+                # notes regardless of which cards the normal dealer selects.
+                def deal_long_cards(route):
+                    response = route.fetch()
+                    route.fulfill(response=response, body=response.text() + """
+                      makeSeasonDealer = () => ({
+                        show() {},
+                        draw() {
+                          const longest = fn => [...SEASON_CARDS].sort((a,b) => fn(b)-fn(a)).slice(0, 3);
+                          return [...new Set([...longest(c => c.label.length),
+                            ...longest(c => SEASON_ENGLISH[c.id].length), ...longest(c => c.note.length)])];
+                        }
+                      });
+                    """)
+                page.route("**/js/season-dealer.js", deal_long_cards)
+                page.goto(self.url + "#season")
+                self.assertEqual(page.locator("#season-prompt-en").inner_text(), "Which season?")
+                cards = {c["label"]: c for c in page.evaluate("SEASON_CARDS")}
+                names = page.evaluate("SEASON_ENGLISH")
+                self.assertEqual(set(names), {c["id"] for c in cards.values()})
+                self.assertTrue(all(name.strip() for name in names.values()))
+                page.clock.install(time=0)
+                page.clock.pause_at(100)
+                page.locator("#season-start").tap()
+                count = int(page.locator("#season-count").inner_text().split(" / ")[1])
+                for n in range(count):
+                    jp = page.locator("#season-prompt")
+                    en = page.locator("#season-prompt-en")
+                    card = cards[jp.inner_text()]
+                    self.assertEqual(en.inner_text(), names[card["id"]])
+                    self.assertGreaterEqual(en.bounding_box()["y"], jp.bounding_box()["y"] + jp.bounding_box()["height"] - 1)
+                    self.assertGreaterEqual(en.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)"), 12)
+                    self.assertTrue(page.locator("#season-art").evaluate("async img => { await img.decode(); return img.naturalWidth > 0; }"))
+                    choices = page.locator("#season-choices")
+                    before = choices.bounding_box()
+                    answer = choices.locator(f'[data-season="{card["season"]}"]')
+                    answer.tap()
+                    self.assertEqual(page.locator("#season-feedback-en").inner_text(), f'Correct: {card["season"].title()}.')
+                    self.assertEqual(page.locator("#season-answer-text").inner_text(), card["note"])
+                    self.assert_whole_words(page.locator("#season-answer-text"))
+                    self.assertEqual(choices.bounding_box(), before)
+                    for locator in (en, choices, page.locator("#season-feedback-en"),
+                                    page.locator("#season-answer-text"), page.locator("#season-reset")):
+                        box = locator.bounding_box()
+                        self.assertGreaterEqual(box["x"], 0)
+                        self.assertLessEqual(box["x"] + box["width"], 320)
+                        self.assertGreaterEqual(box["y"], 0)
+                        self.assertLessEqual(box["y"] + box["height"], height)
+                    self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight, scrollX, scrollY]"), [320, height, 0, 0])
+                    page.clock.run_for(2000)
+                self.assertTrue(page.locator("#season-result").is_visible())
+                self.assertTrue(page.locator("#season-prompt-en").is_hidden())
+                self.assertTrue(page.locator("#season-feedback-en").is_hidden())
+
     def test_two_by_two_touch_answers_fit_and_stay_put(self):
         for width,height in [(320,480),(320,568),(390,844)]:
             with self.subTest(size=(width,height)):
@@ -424,7 +483,8 @@ class SeasonCards(TestCase):
                 page.locator("#season-start").tap()
                 page.locator("#season-art").evaluate("img=>img.decode()")
                 choices = page.locator("#season-choices button")
-                self.assertEqual(choices.all_inner_texts(), ["はる", "なつ", "あき", "ふゆ"])
+                self.assertEqual(choices.locator("span:not([lang])").all_inner_texts(), ["はる", "なつ", "あき", "ふゆ"])
+                self.assertEqual(choices.locator("[lang=en]").all_inner_texts(), ["Spring", "Summer", "Autumn", "Winter"])
                 boxes = [choice.bounding_box() for choice in choices.all()]
                 self.assertEqual(len(boxes), 4)
                 self.assertAlmostEqual(boxes[0]["y"], boxes[1]["y"], delta=1)

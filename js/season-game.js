@@ -6,6 +6,8 @@
   const choices = el("choices"), answers = Array.from(choices.querySelectorAll("button"));
   const result = el("result"), count = el("count"), answerText = el("answer-text"), feedback = el("feedback");
   const seasonNames = { spring: "はる", summer: "なつ", autumn: "あき", winter: "ふゆ" };
+  const promptEnglish = el("prompt-en"), feedbackEnglish = el("feedback-en");
+  const seasonEnglish = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
   const dealer = makeSeasonDealer(SEASON_CARDS);
   let category = "all", phase = "intro", deck = [], index = 0, points = 0;
 
@@ -19,7 +21,7 @@
 
   function display(visibility) {
     for (const [name, shown] of Object.entries(visibility)) {
-      el(name === "art" ? "art-slot" : name).hidden = !shown;
+      el(name === "art" ? "art-slot" : name === "prompt" ? "heading" : name).hidden = !shown;
     }
   }
 
@@ -50,9 +52,12 @@
     index = points = 0;
     result.textContent = "";
     feedback.textContent = "";
+    feedbackEnglish.textContent = "";
+    feedbackEnglish.hidden = true;
     answerText.textContent = "";
     setArt("season/seasons");
     prompt.textContent = "どの きせつかな？";
+    promptEnglish.textContent = "Which season?";
     display({ filters: true, start: true, reset: false, choices: false, result: false,
       count: false, art: true, prompt: true, intro: true, tip: true, reveal: false });
     tip.textContent = "えを みて、いちばん にあう きせつを えらんでね。";
@@ -66,7 +71,10 @@
     count.textContent = (index + 1) + " / " + deck.length;
     setArt(card.image);
     prompt.textContent = card.label;
+    promptEnglish.textContent = SEASON_ENGLISH[card.id] ?? "";
     feedback.textContent = "";
+    feedbackEnglish.textContent = "";
+    feedbackEnglish.hidden = true;
     answerText.textContent = "";
     for (const button of answers) {
       button.removeAttribute("aria-disabled");
@@ -85,6 +93,8 @@
     result.textContent = deck.length + "もん ちゅう " + points + "もん せいかい！";
     answerText.textContent = "";
     feedback.textContent = "";
+    feedbackEnglish.textContent = "";
+    feedbackEnglish.hidden = true;
     reset.textContent = "もういちど";
     reset.classList.remove("secondary");
     reset.classList.add("primary");
@@ -112,6 +122,8 @@
     }
     answerText.textContent = card.note;
     feedback.textContent = (correct ? "せいかい。" : "おしい。") + "こたえは " + seasonNames[card.season] + "。";
+    feedbackEnglish.textContent = (correct ? "Correct: " : "Answer: ") + seasonEnglish[card.season] + ".";
+    feedbackEnglish.hidden = false;
     advance.after(correct);
   }
 
