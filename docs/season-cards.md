@@ -18,7 +18,7 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 | さざんか | 冬（12月） | 冬に咲く花を描く。開花は秋から冬にまたがる。[海の中道海浜公園の花期](https://uminaka-park.jp/enjoy_flower/four-seasons/post_12.html)、[横浜市のツバキとの見分け方](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/nochi/center/migoro/shokai/sazanka.html)。 |
 | ははの ひの カーネーション | 春（5月） | [農林水産省の母の日と花の解説](https://www.maff.go.jp/j/pr/aff/1702/spe1_02.html)に基づく贈り物の場面。花の姿を見分ける題材で、既存の行事カードとは別の絵にする。花が春にしか咲かないという意味ではない。 |
 | ヒヤシンス | 春（4月） | 屋外の花壇で咲く例。[深谷市の花壇の見頃](https://www.city.fukaya.saitama.jp/greenkingdom/okokunoshizen/okokushokubutsudayori/1392170612468.html)は3月中旬から4月。室内での栽培時期には当てはめない。 |
-| いけの スイレン | 夏（6月） | 池の水面に白い花と切れ込みのある平らな葉を描く。水面より高く立ち上がるハスとは別。6月は代表例で開花は1か月に限らない。[松戸市の6〜7月の見頃と葉の違い](https://www.city.matsudo.chiba.jp/shisetsu-guide/kouen_ryokuka/top/parkcenter/dayori2023/456/1961.html)。 |
+| スイレン | 夏（6月） | 池の水面に白い花と切れ込みのある平らな葉を描く。水面より高く立ち上がるハスとは別。6月は代表例で開花は1か月に限らない。[松戸市の6〜7月の見頃と葉の違い](https://www.city.matsudo.chiba.jp/shisetsu-guide/kouen_ryokuka/top/parkcenter/dayori2023/456/1961.html)。 |
 | クチナシ | 夏（6月） | 梅雨ごろに咲く香りのよい白い花。[大阪市立長居植物園の6〜7月の花期](https://zukan.nagai-park.jp/official/20230119162900/)。花の香りを説明に添え、花期は6月だけに限らない。 |
 | ロウバイ | 冬（1月） | 冬の葉のない枝につく黄色い花を描く。白や桃色のウメとは別。[ふなばしアンデルセン公園の1〜2月の花期](https://www.park-funabashi.or.jp/and/tree/T-179.html)、[東京都建設局の葉が出る前に咲く例](https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/12roubai)。 |
 | ハナミズキ | 春（4月） | 白い総苞片4枚が中央の小花を囲む姿を描く。サクラとは形・葉を描き分ける。[環境省・皇居外苑の4〜5月の花期](https://www.env.go.jp/garden/kokyogaien/news/2021/04/post_421.html)、[白い部分と中央の小花の説明](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00201.html)。 |
