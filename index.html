@@ -282,32 +282,44 @@
           <h2>おはなしならべ</h2>
           <p>えを みて、はじめから じゅんに ならべよう。</p>
           <img src="images/story-order/peach-home.webp" alt="" width="128" height="128" class="storyOrderCover">
-          <div id="soCategories" class="storyOrderCategories" role="group" aria-label="おはなしの しゅるい">
-            <button class="btn secondary" type="button" data-category="all" aria-pressed="true">ぜんぶ</button>
-            <button class="btn secondary" type="button" data-category="japan" aria-pressed="false">にほんの むかしばなし</button>
-            <button class="btn secondary" type="button" data-category="aesop" aria-pressed="false">イソップ</button>
-            <button class="btn secondary" type="button" data-category="grimm" aria-pressed="false">グリム</button>
+          <div class="storyOrderSet">
+            <p class="storyOrderSettingLabel" id="soCategoryLabel">おはなしの しゅるい</p>
+            <div id="soCategories" class="storyOrderCategories" role="group" aria-labelledby="soCategoryLabel">
+              <button class="btn secondary" type="button" data-category="all" aria-pressed="true">ぜんぶ</button>
+              <button class="btn secondary" type="button" data-category="japan" aria-pressed="false">にほんの むかしばなし</button>
+              <button class="btn secondary" type="button" data-category="world" aria-pressed="false">せかいの むかしばなし</button>
+            </div>
+            <p id="soSourceHint" class="storyOrderSource" hidden></p>
           </div>
-          <div id="soCounts" class="storyOrderCounts" role="group" aria-label="えの まいすう" hidden>
-            <button class="btn secondary" type="button" data-count="3" aria-pressed="true">3まい</button>
-            <button class="btn secondary" type="button" data-count="4" aria-pressed="false">4まい</button>
+          <div class="storyOrderSet">
+            <p class="storyOrderSettingLabel" id="soCountLabel">えの まいすう</p>
+            <div id="soCounts" class="storyOrderCounts" role="group" aria-labelledby="soCountLabel">
+              <button class="btn secondary" type="button" data-count="3" aria-pressed="false">3まい</button>
+              <button class="btn secondary" type="button" data-count="4" aria-pressed="false">4まい</button>
+              <button class="btn secondary" type="button" data-count="5" aria-pressed="false" hidden>5まい</button>
+            </div>
+          </div>
+          <div class="storyOrderSet">
+            <label class="storyOrderSettingLabel" for="soStoryPick">おはなし</label>
+            <select id="soStoryPick" class="storyOrderPick"><option value="">おまかせ</option></select>
           </div>
           <button type="button" class="btn primary" id="soStart">はじめる</button>
         </div>
         <div id="soPlay" class="storyOrderPlay" hidden>
-          <p id="soInstruction">えを おして、じゅんに ならべよう。</p>
+          <p id="soInstruction">したの えを おして ならべよう。</p>
           <div id="soSlots" class="storyOrderRow" role="group" aria-label="ならべた え"></div>
           <div id="soPool" class="storyOrderRow" role="group" aria-label="えらぶ え"></div>
           <p id="soMoveStatus" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></p>
           <p id="soFeedback" role="status" aria-live="polite"></p>
           <section id="soAnswer" class="storyOrderAnswer" aria-labelledby="soAnswerTitle" hidden>
             <h3 id="soAnswerTitle" tabindex="-1"></h3>
+            <p id="soAnswerSource" class="storyOrderSource" hidden></p>
             <ol id="soAnswerSteps"></ol>
           </section>
           <div class="storyOrderActions">
-            <button type="button" class="btn secondary" id="soReset">リセット</button>
+            <button type="button" class="btn secondary" id="soReset">やりなおす</button>
             <button type="button" class="btn primary" id="soCheck" disabled>こたえあわせ</button>
-            <button type="button" class="btn primary" id="soNext" hidden>つぎの おはなし</button>
+            <button type="button" class="btn secondary" id="soChoose">べつの おはなし</button>
           </div>
         </div>
       </div>

@@ -190,6 +190,12 @@ class PresentationGame(unittest.TestCase):
                 self.assertGreaterEqual(metrics[4], 44)
                 style.append(metrics[:4])
                 button.tap()
+                if game == "story-order":
+                    # Story-order retry keeps the round; choosing another story
+                    # is the separate action that goes back to setup.
+                    self.assertTrue(self.page.locator("#soPlay").is_visible())
+                    self.assertTrue(self.page.locator(start).is_hidden())
+                    self.page.locator("#soChoose").tap()
                 self.assertTrue(self.page.locator(start).is_visible())
             self.assertEqual(style[0], style[1])
             self.assertEqual(style[0], style[2])
