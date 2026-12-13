@@ -942,6 +942,57 @@ class Games(unittest.TestCase):
         self.page.click("#sReset")
         self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), 5)
 
+    def test_every_story_label_uses_one_reading_size_at_each_viewport(self):
+        for width, height in ((320, 480), (320, 568), (360, 640), (390, 844), (768, 800)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.open_game("story")
+                result = self.page.evaluate(r"""async () => {
+                  await document.fonts.ready;
+                  const sizes = {jp: new Set(), en: new Set()}, seen = new Set(), problems = [];
+                  let expectedWraps = 0;
+                  for (const n of [3, 4, 5]) {
+                    document.querySelector('#sCounts [data-n="' + n + '"]').click();
+                    const total = STORY_CARDS.length;
+                    for (let hand = 0; hand < Math.ceil(total / n); hand++) {
+                      document.querySelector("#sDraw").click();
+                      for (const card of document.querySelectorAll("#sGrid .storyCard")) {
+                        const jp = card.querySelector('.jp'), en = card.querySelector('.en');
+                        seen.add(en.textContent);
+                        for (const [key, node] of Object.entries({jp, en})) {
+                          sizes[key].add(getComputedStyle(node).fontSize);
+                          if (node.scrollWidth > node.clientWidth + 1) problems.push(node.textContent);
+                        }
+                        if (n === 5 && jp.childNodes.length === 1 && jp.firstChild.nodeType === 3) {
+                          const range = document.createRange(), source = jp.textContent;
+                          let start = 0, segments = 0;
+                          for (const segment of source.split('\u200b')) {
+                            range.setStart(jp.firstChild, start);
+                            range.setEnd(jp.firstChild, start + segment.length);
+                            const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.y)));
+                            if (lines.size > 1) problems.push(source);
+                            start += segment.length + 1;
+                            segments++;
+                          }
+                          range.selectNodeContents(jp);
+                          if (segments > 1 && new Set([...range.getClientRects()].map(r => r.y)).size > 1) expectedWraps++;
+                        }
+                      }
+                    }
+                  }
+                  return {jp:[...sizes.jp], en:[...sizes.en], problems: [...new Set(problems)],
+                    checked: seen.size, expected: new Set(STORY_CARDS.map(x=>x.en)).size, expectedWraps,
+                    overflow: document.documentElement.scrollWidth > window.innerWidth};
+                }""")
+                self.assertEqual(len(result["jp"]), 1, result)
+                self.assertEqual(len(result["en"]), 1, result)
+                self.assertEqual(result["problems"], [], result)
+                self.assertEqual(result["checked"], result["expected"], result)
+                self.assertFalse(result["overflow"], result)
+                if width == 320:
+                    self.assertGreater(result["expectedWraps"], 0, result)
+                    self.assertGreaterEqual(float(result["jp"][0].removesuffix("px")), 14, result)
+
     # ---------- Quiz games ----------
 
     def quick_advance(self, ms=30):
