@@ -1,4 +1,4 @@
-// Game switcher plus the four games. Each game owns one <section id="game-...">.
+// Game picker plus the four games. Each game owns one <section id="game-...">.
 
 const $ = (id) => document.getElementById(id);
 
@@ -302,10 +302,11 @@ function makeQuizRound({ prefix, card, answers, ask }) {
 
 // Show short feedback text and announce the result; null clears both.
 function showMark(el, status, correct, detail = "") {
-  el.textContent = correct === null ? "" : correct ? "せいかい" : "おしい";
+  const label = correct === null ? "" : correct ? "せいかい" : "おしい";
+  el.textContent = label;
   el.classList.toggle("isCorrect", correct === true);
   el.classList.toggle("isIncorrect", correct === false);
-  status.textContent = correct === null ? "" : (correct ? "せいかい。" : "ざんねん。") + detail;
+  status.textContent = correct === null ? "" : label + "。" + detail;
   if (correct !== null) replay(el, "pop");
 }
 
@@ -438,7 +439,7 @@ function focusStillOnAnswer(answered) {
 })();
 
 // ==================== Game picker ====================
-(function switcher() {
+(function picker() {
   const picker = $("gamePicker");
   const home = $("gameHome");
   const tiles = new Map([...picker.querySelectorAll(".gameTile")].map(tile => [tile.dataset.game, tile]));
@@ -464,7 +465,7 @@ function focusStillOnAnswer(answered) {
     // If the return link produced an empty fragment, remove the trailing # in place.
     if (location.href.endsWith("#")) history.replaceState(history.state, "", location.href.slice(0, -1));
     if (moveFocus && previous !== id) {
-      const target = id ? $(`game-${id}`) : tiles.get(previous) ?? $("pickerTitle");
+      const target = id ? $(`game-${id}`) : tiles.get(previous);
       target.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }

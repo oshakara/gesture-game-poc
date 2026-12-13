@@ -3,31 +3,8 @@
 // front, viewer's right from behind. CSS handles the opposite-side pose.
 
 const CHARACTERS = [
-  {
-    "id": "kid_m_ea",
-    "flagBodyX": [235, 159]
-  },
-  {
-    "id": "adult_f_af",
-    "flagBodyX": [221, 175]
-  },
-  {
-    "id": "elder_m_ea",
-    "flagBodyX": [253, 137]
-  },
-  {
-    "id": "kid_f_ea",
-    "flagBodyX": [221, 196]
-  },
-  {
-    "id": "adult_m_af",
-    "flagBodyX": [237, 150]
-  },
-  {
-    "id": "elder_f_eu",
-    "flagBodyX": [242, 169]
-  }
-];
+  "kid_m_ea", "adult_f_af", "elder_m_ea", "kid_f_ea", "adult_m_af", "elder_f_eu",
+].map(id => ({ id }));
 
 const POSE_BASES = {
   flag:  { rightArm: true, flag: true },
@@ -77,12 +54,15 @@ function describeFigure(pose, back) {
   return `${view}。画面の${raised.join("と")}を上げています。`;
 }
 
-// Centre the person (not the flag) in the left/right card only. Coordinates
-// are measured in the 400px flag illustration, for the authored front/back.
+function figureKey(ch, pose, back) {
+  return `${ch.id}_${pose.base}${back ? "_back" : ""}`;
+}
+
+// Centre the person (not the flag) using the shared authored 400px coordinates.
 function flagFigureEl(ch, pose, back) {
   const el = figureEl(ch, pose, back);
-  const [frontX, backX] = ch.flagBodyX;
-  const shift = (200 - (back ? backX : frontX)) / 4;
+  const [axis] = FIGURE_ANCHORS[figureKey(ch, pose, back)];
+  const shift = (200 - axis) / 4;
   el.style.setProperty("--body-shift", `${pose.flip ? -shift : shift}%`);
   return el;
 }
@@ -102,7 +82,7 @@ function figureEl(ch, pose, back) {
     fallback.textContent = description;
     el.replaceChildren(fallback);
   }, { once: true });
-  image.src = `images/people/full/${ch.id}_${pose.base}${back ? "_back" : ""}.png`;
+  image.src = `images/people/full/${figureKey(ch, pose, back)}.png`;
   el.append(image);
   return el;
 }
@@ -111,8 +91,7 @@ function figureEl(ch, pose, back) {
 // a person is standing. Use the drawn body axis and painted foot baseline.
 function anchoredMirrorFigure(ch, pose, back) {
   const el = figureEl(ch, pose, back);
-  const key = `${ch.id}_${pose.base}${back ? "_back" : ""}`;
-  const data = MIRROR_ANCHORS[key];
+  const data = FIGURE_ANCHORS[figureKey(ch, pose, back)];
   if (!data) return el;
   const [axis, top, bottom] = data;
   const inkHeight = bottom - top;

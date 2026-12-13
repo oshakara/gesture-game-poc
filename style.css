@@ -187,7 +187,7 @@ body:not([data-game]) .top { display: none; }
 }
 .mirrorTileArt img { transform: translateY(6%); }
 
-:is(.gameTile, .returnLink, .game, #pickerTitle, button, .quizResult):focus-visible {
+:is(.gameTile, .returnLink, .game, button, .quizResult):focus-visible {
   outline: 3px solid #236b9d;
   outline-offset: 2px;
 }
