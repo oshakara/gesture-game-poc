@@ -500,6 +500,8 @@ function focusStillOnAnswer(answered) {
     const fragment = location.hash.slice(1);
     const id = tiles.has(fragment) ? fragment : "";
     const previous = shown;
+    // Close an outgoing game's modal before moving focus to the destination.
+    if (previous && previous !== id) $(`game-${previous}`).dispatchEvent(new Event("beforegamehide"));
     shown = id;
 
     tiles.forEach((_, game) => { $(`game-${game}`).hidden = game !== id; });

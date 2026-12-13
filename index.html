@@ -221,14 +221,6 @@
           <h2 id="season-result" tabindex="-1" hidden></h2>
           <p id="season-tip">えを みて、いちばん にあう きせつを えらんでね。</p>
         </div>
-        <div id="season-reveal" hidden>
-          <p id="season-question-cue">どの きせつかな？</p>
-          <div role="status" aria-live="polite" aria-atomic="true">
-            <p id="season-feedback"></p>
-            <p id="season-feedback-en" class="season-en" lang="en" hidden></p>
-            <p id="season-answer-text"></p>
-          </div>
-        </div>
         <div id="season-choices" role="group" aria-label="きせつを えらぶ" hidden>
           <button type="button" class="btn answer" data-season="spring"><span>はる</span><span class="season-en" lang="en">Spring</span></button>
           <button type="button" class="btn answer" data-season="summer"><span>なつ</span><span class="season-en" lang="en">Summer</span></button>
@@ -240,6 +232,21 @@
         <button type="button" id="season-start" class="btn primary">はじめる</button>
         <button type="button" id="season-reset" class="btn secondary" hidden>リセット</button>
       </div>
+      <dialog id="season-reveal" aria-labelledby="season-feedback" aria-describedby="season-correct-answer season-feedback-en season-answer-text">
+        <div class="season-feedback-panel">
+          <h2 id="season-feedback">
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <circle class="season-feedback-circle" cx="16" cy="16" r="11"></circle>
+              <path class="season-feedback-triangle" d="M16 5 28 26H4Z"></path>
+            </svg>
+            <span id="season-feedback-title"></span>
+          </h2>
+          <p id="season-correct-answer"></p>
+          <p id="season-feedback-en" class="season-en" lang="en"></p>
+          <p id="season-answer-text"></p>
+          <button type="button" id="season-next" class="btn primary" autofocus>つぎへ</button>
+        </div>
+      </dialog>
     </section>
 
     <!-- presentation -->

@@ -221,12 +221,12 @@ class SeasonCards(TestCase):
                     self.assertTrue(art.evaluate("async im => { await im.decode(); return im.naturalWidth > 0; }"))
                     self.assertEqual(page.locator("#season-choices button").count(), 4)
                     page.locator('#season-choices [data-season="winter"]').tap()
-                    self.assertIn("せいかい", page.get_by_role("status").inner_text())
+                    self.assertIn("せいかい", page.get_by_role("dialog").inner_text())
                     self.assertIn("2がつ", page.locator("#season-answer-text").inner_text())
                     self.assert_whole_words(page.locator("#season-answer-text"))
                     return
                 page.locator(f'#season-choices [data-season="{cards[question]["season"]}"]').tap()
-                page.clock.fast_forward(2050)
+                page.clock.fast_forward(5050)
             page.locator("#season-reset").tap()
         self.fail("The plum question did not appear after ten flower rounds.")
 
@@ -266,12 +266,12 @@ class SeasonCards(TestCase):
                     key=(card["season"] if i else next(s for s in ("spring","summer","autumn","winter") if s!=card["season"]))
                     choice=page.locator(f'#season-choices [data-season="{key}"]')
                     choice.click()
-                    self.assertIn("せいかい" if i else "おしい",page.get_by_role("status").inner_text())
-                    self.assertIn(card["note"], page.get_by_role("status").inner_text())
+                    self.assertEqual(page.locator("#season-feedback").inner_text(), "せいかい！" if i else "おしい！")
+                    self.assertIn(card["note"], page.get_by_role("dialog").inner_text())
                     self.assert_whole_words(page.locator("#season-answer-text"))
                     choice.evaluate("el=>el.click()") # Another tap during feedback must not count.
                     self.assertEqual(page.locator("#season-prompt").inner_text(),question)
-                    page.clock.fast_forward(2_050)
+                    page.clock.fast_forward(5_050)
                 self.assertEqual(len(set(seen)),length)
                 if cat=="all":
                     self.assertEqual(sorted(Counter(data[q]["season"] for q in seen).values()),[2,2,3,3])
@@ -283,13 +283,14 @@ class SeasonCards(TestCase):
                 page.get_by_role("button", name="もういちど").click()
                 self.assertEqual(page.locator("#season-count").inner_text(),f"1 / {length}")
                 page.locator("#season-choices button").first.click()
+                page.get_by_role("button", name="つぎへ").click()
                 page.get_by_role("button", name="リセット").click()
-                page.clock.fast_forward(2_000)
+                page.clock.fast_forward(5_000)
                 self.assertTrue(page.locator("#season-choices").is_hidden())
                 self.assertTrue(page.locator("#season-intro").is_visible())
                 self.assertTrue(page.locator(f'#season-filters [data-category="{cat}"][aria-pressed="true"]').is_visible())
 
-    def test_feedback_stays_visible_for_two_seconds_for_either_answer(self):
+    def test_feedback_stays_visible_for_five_seconds_for_either_answer(self):
         for correct in (True, False):
             with self.subTest(correct=correct):
                 page = self.page(width=320, height=480)
@@ -304,17 +305,157 @@ class SeasonCards(TestCase):
                 choice = (choices.locator(selector) if correct
                           else choices.locator(f'button:not({selector})').first)
                 choice.evaluate("el => el.click()")
-                status = page.get_by_role("status")
+                status = page.get_by_role("dialog")
                 note = page.locator("#season-answer-text")
-                self.assertIn("せいかい" if correct else "おしい", status.inner_text())
+                outcome = "せいかい！" if correct else "おしい！"
+                self.assertEqual(status.get_attribute("aria-labelledby"), "season-feedback")
+                self.assertEqual(status.get_by_role("heading", name=outcome, exact=True).count(), 1)
+                mark = status.locator(".season-feedback-circle" if correct else ".season-feedback-triangle")
+                other_mark = status.locator(".season-feedback-triangle" if correct else ".season-feedback-circle")
+                self.assertTrue(mark.is_visible())
+                self.assertTrue(other_mark.is_hidden())
+                self.assertGreaterEqual(mark.bounding_box()["width"], 19)
+                self.assertEqual(status.locator("svg").get_attribute("aria-hidden"), "true")
                 self.assertEqual(note.inner_text(), card["note"])
-                page.clock.run_for(1999)
+                page.clock.run_for(4999)
                 self.assertEqual(note.inner_text(), card["note"])
                 self.assertTrue(note.is_visible())
                 self.assertEqual(page.locator("#season-prompt").inner_text(), prompt)
                 page.clock.run_for(1)
                 self.assertNotEqual(page.locator("#season-prompt").inner_text(), prompt)
                 self.assertEqual(note.inner_text(), "")
+
+    def test_modal_focus_escape_next_race_final_and_navigation(self):
+        page = self.page(width=320, height=480)
+        page.goto(self.url)
+        page.get_by_role("link", name="きせつカード").tap()
+        page.clock.install(time=0)
+        page.clock.pause_at(100)
+        page.locator("#season-start").press("Enter")
+        self.assertEqual(page.locator("#season-question-cue").count(), 0)
+        self.assertNotIn("どの きせつかな？", page.locator("#game-season").inner_text())
+        choices = page.locator("#season-choices")
+        dialog = page.locator("#season-reveal")
+        next_button = page.get_by_role("button", name="つぎへ")
+        score = 0
+        for i in range(1, 11):
+            label = page.locator("#season-prompt").inner_text()
+            season = page.evaluate("text => SEASON_CARDS.find(c => c.label === text).season", label)
+            choice = choices.locator(f'[data-season="{season}"]')
+            choice.press("Enter")
+            score += 1
+            self.assertTrue(dialog.evaluate("el => el.matches(':modal')"))
+            self.assertTrue(next_button.evaluate("el => document.activeElement === el"))
+            page.keyboard.press("Escape")
+            self.assertTrue(dialog.is_visible())
+            page.keyboard.press("Tab")
+            self.assertFalse(page.evaluate("document.activeElement.closest('#season-choices') !== null"))
+            next_button.focus()
+            # Even an artificially repeated answer event must not score twice.
+            choice.evaluate("el => el.click()")
+            self.assertEqual(page.locator("#season-count").inner_text(), f"{i} / 10")
+            # Both sides of the deadline, including the fourth and final answer.
+            if i == 4:
+                page.clock.run_for(5000)
+                page.locator("#season-next").evaluate("el => el.click()")
+            else:
+                page.clock.run_for(4999 if i == 10 else 0)
+                next_button.press("Enter")
+                page.clock.run_for(5000)
+            self.assertFalse(dialog.is_visible())
+            if i < 10:
+                self.assertEqual(page.locator("#season-count").inner_text(), f"{i+1} / 10")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "season-prompt")
+        self.assertEqual(page.locator("#season-result").inner_text(), f"10もん ちゅう {score}もん せいかい！")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "season-result")
+
+        # Native modality makes the reset/chooser inert during feedback, but
+        # explicit reset or browser history still cleanly cancels the timer.
+        for exit_round in ("reset", "history"):
+            if exit_round == "history":
+                page.locator("#season-start").tap()
+            else:
+                page.get_by_role("button", name="もういちど").press("Enter")
+            choices.locator("button").first.press("Enter")
+            self.assertTrue(dialog.is_visible())
+            if exit_round == "reset":
+                page.locator("#season-reset").evaluate("el => el.click()")
+            else:
+                page.go_back()
+                self.assertTrue(page.get_by_role("link", name="きせつカード").is_visible())
+                self.assertTrue(page.get_by_role("link", name="きせつカード").evaluate("el => document.activeElement === el"))
+                page.get_by_role("link", name="きせつカード").tap()
+            page.clock.run_for(5500)
+            self.assertFalse(dialog.is_visible())
+            self.assertTrue(page.locator("#season-start").is_visible())
+            self.assertTrue(choices.is_hidden())
+
+    def test_same_coordinate_double_tap_cannot_skip_modal(self):
+        for width, height in ((320, 480), (320, 568), (390, 844), (768, 1024), (1280, 800)):
+            with self.subTest(size=(width, height)):
+                page = self.page(width, height)
+                page.goto(self.url + "#season")
+                page.clock.install(time=0)
+                page.clock.pause_at(100)
+                page.locator("#season-start").tap()
+                choices = page.locator("#season-choices button")
+                next_button = page.locator("#season-next")
+                for i in (0, 2, 1, 3):
+                    boxes = [button.bounding_box() for button in choices.all()]
+                    b = boxes[i]
+                    x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+                    count = page.locator("#season-count").inner_text()
+                    expected = page.evaluate(
+                        "label => SEASON_CARDS.find(c=>c.label===label).season",
+                        page.locator("#season-prompt").inner_text())
+                    page.touchscreen.tap(x, y)
+                    self.assertTrue(next_button.is_visible())
+                    self.assertEqual(page.locator("#season-feedback-en").inner_text(),
+                                     f"The answer is {expected}.")
+                    self.assertGreaterEqual(next_button.bounding_box()["y"],
+                                            max(b["y"] + b["height"] for b in boxes))
+                    page.clock.run_for(100)
+                    page.touchscreen.tap(x, y)
+                    self.assertTrue(next_button.is_visible())
+                    self.assertEqual(page.locator("#season-count").inner_text(), count)
+                    next_button.tap()
+                    self.assertFalse(next_button.is_visible())
+                    self.assertNotEqual(page.locator("#season-count").inner_text(), count)
+
+    def test_long_explanation_remains_large_and_fits_modal_at_portrait_sizes(self):
+        for width, height in ((320, 480), (320, 568), (390, 844)):
+            with self.subTest(size=(width, height)):
+                page = self.page(width, height)
+
+                def deal_long_note(route):
+                    response = route.fetch()
+                    route.fulfill(response=response, body=response.text() + """
+                      makeSeasonDealer = () => ({ show() {}, draw() {
+                        return [[...SEASON_CARDS].sort((a,b) => b.note.length-a.note.length)[0]];
+                      }});
+                    """)
+                page.route("**/js/season-dealer.js", deal_long_note)
+                page.goto(self.url + "#season")
+                page.clock.install(time=0)
+                page.clock.pause_at(100)
+                page.locator("#season-start").tap()
+                page.locator("#season-choices button").first.tap()
+                dialog = page.get_by_role("dialog")
+                self.assertTrue(dialog.is_visible())
+                title = page.locator("#season-feedback")
+                explanation = page.locator("#season-answer-text")
+                self.assert_whole_words(explanation)
+                self.assertGreaterEqual(title.evaluate("el => parseFloat(getComputedStyle(el).fontSize)"), 32)
+                self.assertGreaterEqual(explanation.evaluate("el => parseFloat(getComputedStyle(el).fontSize)"), 18)
+                for control in (dialog, title, explanation, page.get_by_role("button", name="つぎへ")):
+                    b = control.bounding_box()
+                    self.assertGreaterEqual(b["x"], 0)
+                    self.assertGreaterEqual(b["y"], 0)
+                    self.assertLessEqual(b["x"]+b["width"], width)
+                    self.assertLessEqual(b["y"]+b["height"], height)
+                self.assertEqual(dialog.evaluate("el => el.scrollHeight <= el.clientHeight"), True)
+                self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight, scrollY]"),
+                                 [width, height, 0])
 
     def test_every_picture_fits_and_centers_its_painted_area(self):
         measure = """async () => {
@@ -380,10 +521,13 @@ class SeasonCards(TestCase):
                                 self.assertTrue(feedback.inner_text(), label)
                                 self.assert_whole_words(feedback)
                                 note_box = feedback.bounding_box()
-                                self.assertLessEqual(note_box["y"] + note_box["height"], before["y"] + 1, label)
+                                dialog_box = page.get_by_role("dialog").bounding_box()
+                                self.assertGreaterEqual(note_box["y"], dialog_box["y"], label)
+                                self.assertLessEqual(note_box["y"] + note_box["height"],
+                                                     dialog_box["y"] + dialog_box["height"], label)
                             self.assertEqual(choices.bounding_box(), before)
                             self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
-                            page.clock.fast_forward(2050)
+                            page.clock.fast_forward(5050)
                         if seen == expected:
                             break
                         page.get_by_role("button", name="もういちど").evaluate("el => el.click()")
@@ -402,7 +546,8 @@ class SeasonCards(TestCase):
         page.goto(self.url + "#season")
         self.assertEqual(page.locator("#game-season .actions button:visible").all_inner_texts(),
                          ["はじめる"])
-        self.assertEqual(page.locator("#season-study-start, #season-next").count(), 0)
+        self.assertEqual(page.locator("#season-study-start").count(), 0)
+        self.assertTrue(page.locator("#season-reveal #season-next").is_hidden())
 
     def test_english_covers_card_ids_and_renders_under_japanese(self):
         for height in (480, 568):
@@ -446,7 +591,7 @@ class SeasonCards(TestCase):
                     before = choices.bounding_box()
                     answer = choices.locator(f'[data-season="{card["season"]}"]')
                     answer.tap()
-                    self.assertEqual(page.locator("#season-feedback-en").inner_text(), f'Correct: {card["season"].title()}.')
+                    self.assertEqual(page.locator("#season-feedback-en").inner_text(), f'The answer is {card["season"]}.')
                     self.assertEqual(page.locator("#season-answer-text").inner_text(), card["note"])
                     self.assert_whole_words(page.locator("#season-answer-text"))
                     self.assertEqual(choices.bounding_box(), before)
@@ -458,7 +603,7 @@ class SeasonCards(TestCase):
                         self.assertGreaterEqual(box["y"], 0)
                         self.assertLessEqual(box["y"] + box["height"], height)
                     self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight, scrollX, scrollY]"), [320, height, 0, 0])
-                    page.clock.run_for(2000)
+                    page.clock.run_for(5000)
                 self.assertTrue(page.locator("#season-result").is_visible())
                 self.assertTrue(page.locator("#season-prompt-en").is_hidden())
                 self.assertTrue(page.locator("#season-feedback-en").is_hidden())

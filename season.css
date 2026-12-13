@@ -68,35 +68,80 @@
   font-size: clamp(1rem, 5.6vw, 1.42rem);
 }
 #season-choices [aria-disabled="true"] { cursor: default; }
-#season-tip,
-#season-answer-text,
-#season-feedback { font-size: clamp(.8rem, 3.55vw, .95rem); line-height: 1.5; word-break: keep-all; text-wrap: pretty; }
-#season-tip, #season-answer-text { color: var(--soft); }
-#season-feedback { font-weight: 700; }
+#season-tip {
+  font-size: clamp(.8rem, 3.55vw, .95rem);
+  line-height: 1.5;
+  color: var(--soft);
+  word-break: keep-all;
+  text-wrap: pretty;
+}
 #season-result { font-size: clamp(1.15rem, 5vw, 1.6rem); line-height: 1.5; word-break: keep-all; text-wrap: balance; }
-/* Keep the question centred in its card; reserve a separate stable feedback
-   strip so showing the answer never pushes the card or answer buttons. */
-#game-season:has(#season-reveal:not([hidden])) #season-card {
+#game-season:has(#season-choices:not([hidden])) #season-card {
   min-height: min(224px, 40dvh);
 }
-#season-reveal {
-  width: min(100%, 440px);
-  /* Headline, subtitle, and up to three Japanese note lines: no jump on reveal. */
-  min-height: calc(6 * clamp(.8rem, 3.55vw, .95rem) + 1.2 * clamp(.81rem, 2.9vw, .95rem) + 2px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
-  padding-inline: 10px;
-}
 
-#season-question-cue { color: var(--soft); font-weight: 700; }
-#season-reveal:has(#season-feedback:not(:empty)) #season-question-cue { display: none; }
+#season-reveal {
+  /* Keep Next below the answer hitboxes so a second tap cannot skip feedback. */
+  inset: auto 0 0;
+  margin: 0 auto max(12px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 430px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(18px, 5.5vw, 30px);
+  border: 2px solid var(--stroke);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+#season-reveal::backdrop { background: rgb(24 30 17 / 55%); }
+.season-feedback-panel {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+#season-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .23em;
+  font-size: clamp(2.1rem, 11vw, 3.25rem);
+  line-height: 1.15;
+  color: #37532b;
+}
+#season-feedback svg {
+  flex: none;
+  width: .85em;
+  height: .85em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+#season-reveal[data-correct="true"] .season-feedback-triangle,
+#season-reveal[data-correct="false"] .season-feedback-circle { display: none; }
+#season-reveal[data-correct="false"] #season-feedback { color: #774316; }
+#season-correct-answer,
+#season-answer-text {
+  font-size: clamp(1.17rem, 5.9vw, 1.5rem);
+  line-height: 1.5;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+#season-correct-answer { font-weight: 700; }
+#season-next {
+  min-width: min(100%, 175px);
+  min-height: 52px;
+  margin-top: 6px;
+}
 
 /* The extra answer row stays visible on shorter phones without scrolling. */
 @media (max-height: 520px) {
   #game-season:has(#season-choices:not([hidden])) #season-card {
     min-height: min(136px, 29dvh);
+  }
+  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
+    height: clamp(76px, 18dvh, 124px);
   }
 }
 
@@ -117,12 +162,28 @@
 @media (max-height: 520px) {
   #game-season:has(#season-start:not([hidden])) #season-card {
     min-height: min(194px, 40dvh);
-    gap: 4px;
-    padding-block: 7px;
   }
   #game-season:has(#season-start:not([hidden])) #season-art-slot {
-    height: clamp(85px, 20dvh, 104px);
+    height: clamp(95px, 22dvh, 116px);
   }
+}
+
+/* Compact the fixed scaffolding, not the picture or touch targets. */
+@media (max-height: 520px) {
+  #game-season:has(#season-choices:not([hidden])) {
+    --gap: 6px;
+  }
+  #game-season:has(#season-choices:not([hidden])) #season-card {
+    padding-block: 6px;
+  }
+}
+
+@media (max-height: 600px) {
+  #game-season:has(#season-choices:not([hidden])) { --gap: 6px; }
+  #game-season:has(#season-choices:not([hidden])) .stage { gap: 5px; }
+}
+@media (max-height: 520px) {
+  #game-season:has(#season-choices:not([hidden])) #season-prompt { min-height: 1.3em; }
 }
 
 /* English is a subtitle, not a second question or a separate touch target. */
@@ -150,21 +211,10 @@
 #season-feedback-en { margin-bottom: 2px; }
 #season-choices .season-en { color: inherit; }
 
-/* On short phones, keep all four full-sized touch targets above the fold. */
-@media (max-height: 600px) {
-  body[data-game="season"] { --gap: 4px; }
-  #game-season:has(#season-choices:not([hidden])) .stage { gap: 5px; }
-  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
-    height: clamp(76px, 22dvh, 126px);
-  }
-}
+
 @media (max-height: 520px) {
-  #game-season:has(#season-choices:not([hidden])) #season-prompt { min-height: 1.3em; }
-  #game-season:has(#season-choices:not([hidden])) #season-card {
-    gap: 4px;
-    padding-block: 4px;
-  }
-  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
-    height: clamp(66px, 15dvh, 78px);
-  }
+  #game-season:has(#season-start:not([hidden])) #season-card { gap: 4px; padding-block: 7px; }
+  #game-season:has(#season-start:not([hidden])) #season-art-slot { height: clamp(85px, 20dvh, 104px); }
 }
+@media (max-height: 600px) { body[data-game="season"] { --gap: 4px; } }
+#season-feedback-en { margin-block: -6px 0; }
