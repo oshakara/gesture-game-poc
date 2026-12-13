@@ -455,10 +455,13 @@ class Games(unittest.TestCase):
         self.assertEqual(len(decoded), len(self.page.evaluate("CHARACTERS")) * 12)
         self.assertTrue(all((w, h) == (400, 520) for _, w, h in decoded))
 
+    def mirror_label(self):
+        facing, clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)
+        return ("正面。" if facing == "後ろ姿" else "後ろ姿。") + clue
+
     def mirror_answer(self, correct=True):
-        clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
+        label = self.mirror_label()
         options = self.page.locator("#mOptions")
-        label = "正面。" + clue
         if correct:
             return options.get_by_role("button", name=label)
         return next(btn for btn in options.locator("button").all()
@@ -487,55 +490,97 @@ class Games(unittest.TestCase):
         self.assertTrue(all("/full/" in url for url, _ in portraits), portraits)
         self.assertEqual([(url, status) for url, status in images if status >= 400], [])
 
-    def test_mirror_choices_compare_similar_stances_and_keep_one_answer(self):
-        cases = self.page.evaluate("""POSES.map(pose => {
-            const choices=mirrorChoices(pose), answer=mirrorPose(pose);
-            return {base:pose.base, answers:choices.filter(p => p.id === answer.id).length,
-                    unique:new Set(choices.map(p=>p.id)).size,
-                    flagChoices:choices.filter(p=>p.base === 'flag').length,
-                    stance:choices.map(p=>Number(Boolean(POSE_BASES[p.base].rightLeg || POSE_BASES[p.base].leftLeg)))};
-        })""")
-        for case in cases:
-            self.assertEqual(case["answers"], 1)
-            self.assertEqual(case["unique"], 3)
-            self.assertEqual(case["flagChoices"], 2 if case["base"] == "flag" else 0)
-            self.assertEqual(len(set(case["stance"])), 1)
- 
+    def test_mirror_choices_compare_two_facings_and_two_gestures_with_one_answer(self):
+        cases = self.page.evaluate("""CHARACTERS.flatMap(ch => POSES.flatMap(pose => [false,true].map(back => {
+            const handSides=pose.symmetric?[false,true]:[false];
+            return handSides.map(onRight => {
+              const {choices,answer}=mirrorChoices(pose,back,onRight);
+              const view=describeFigure(pose,back), gesture=view.split('。')[1], face=key=>key.split('。')[0];
+              const labels=choices.map(p=>describeFigure(p.pose,p.back));
+              return {id:ch.id,pose:pose.id,back,answer:mirrorChoiceKey(answer),
+                      keys:choices.map(mirrorChoiceKey), labels, gesture, face:face(view),
+                      answerGesture:describeFigure(answer.pose,answer.back).split('。')[1],
+                      art:choices.map(p=>mirrorOptionFigure(ch,p).querySelector('img').getAttribute('src')),
+                      answerFlip:answer.pose.flip, promptFlip:pose.flip, onRight};
+            });
+        })))""")
+        self.assertEqual(len(cases), 132)
+        for variants in cases:
+            for case in variants:
+                self.assertEqual(len(set(case["keys"])), 4, case)
+                self.assertEqual(len(set(case["labels"])), 4, case)
+                self.assertEqual(case["keys"].count(case["answer"]), 1, case)
+                self.assertNotEqual(case["answerFlip"], case["promptFlip"], case)
+                self.assertEqual(case["answerGesture"], case["gesture"], case)
+                by_facing = {facing: sorted(label.split("。", 1)[1] for label in case["labels"]
+                                            if label.startswith(facing + "。"))
+                             for facing in ("正面", "後ろ姿")}
+                self.assertEqual(by_facing["正面"], by_facing["後ろ姿"], case)
+                self.assertEqual(len(by_facing["正面"]), 2, case)
+                self.assertEqual(sum(case["gesture"] in label for label in case["labels"]), 2, case)
+                self.assertEqual(case["art"][0].endswith("_back.png"), not case["back"], case)
+                self.assertEqual(case["art"][1].endswith("_back.png"), case["back"], case)
+                if case["pose"] == "hands":
+                    self.assertTrue(any(("画面の右" if case["onRight"] else "画面の左") in label
+                                        for label in case["labels"]), case)
+
     def test_mirror_option_optical_corrections_preserve_feet_and_facing(self):
         # The independently measured front drawings include oversize faces (up
         # to ~11%). Keep small optical corrections local to the choice tiles.
         stats = self.page.evaluate("""() => {
             const ch=CHARACTERS.find(c=>c.id==='elder_m_ea');
             const pose=POSES.find(p=>p.id==='flagL');
-            const option=mirrorOptionFigure(ch,pose);
+            const option=mirrorOptionFigure(ch,{pose,back:false});
+            const rear=mirrorOptionFigure(ch,{pose,back:true});
             const upper=anchoredMirrorFigure(ch,pose,false);
             const baseline=FIGURE_ANCHORS[figureKey(ch,pose,false)][2]-520;
             return {option:+option.style.getPropertyValue('--sprite-height'),
               upper:+upper.style.getPropertyValue('--sprite-height'),
+              rear:+rear.style.getPropertyValue('--sprite-height'),
               sole:(+option.style.getPropertyValue('--sprite-bottom'))/.94,
               baseline, mirrored:option.classList.contains('flip')};
         }""")
         self.assertAlmostEqual(stats["option"] / stats["upper"], .94)
+        self.assertAlmostEqual(stats["rear"], stats["option"])
         self.assertAlmostEqual(stats["sole"], stats["baseline"])
         self.assertTrue(stats["mirrored"])
 
     def test_mirror_names_and_scoring(self):
         self.open_game("mirror")
         self.page.click("#mStart")
-        self.quick_advance()
+        self.page.clock.install()
+        prompt_views, slots = [], []
         for i in range(10):
-            prompt = self.page.locator("#mFig").get_by_role("img", name=re.compile("^後ろ姿。"))
-            self.assertEqual(prompt.count(), 1)
+            prompt = self.page.locator("#mFig").get_by_role("img", name=re.compile("^(後ろ姿|正面)。"))
+            prompt_views.append(prompt.get_attribute("aria-label").split("。")[0])
             choices = self.page.locator("#mOptions")
-            self.assertEqual(choices.get_by_role("button", name=re.compile("正面。")).count(), 3)
-            # A reflection keeps the raised limbs on the same side of the screen.
+            for view in ("正面", "後ろ姿"):
+                self.assertEqual(choices.get_by_role("button", name=re.compile(view + "。")).count(), 2)
             answer = self.mirror_answer()
             self.assertEqual(answer.count(), 1)
-            answer.click()
-            if i < 9:
-                self.wait_for_next_question("#mMark")
+            keys = choices.locator("button").evaluate_all("buttons=>buttons.map(b=>b.dataset.choice)")
+            self.assertEqual(len(set(keys)), 4)
+            slots.append(keys.index(answer.get_attribute("data-choice")))
+            if i < 3:
+                # Neither the correct view alone nor the correct gesture alone scores.
+                view, gesture = self.mirror_label().split("。", 1)
+                def shares_one_clue(btn):
+                    facing, action = btn.locator(".fig").get_attribute("aria-label").split("。", 1)
+                    return (facing == view and action != gesture) if i == 0 else (
+                        facing != view and action == gesture if i == 1 else
+                        facing != view and action != gesture)
+                pick = next(btn for btn in choices.locator("button").all() if shares_one_clue(btn))
+            else:
+                pick = answer
+            pick.click()
+            self.assertEqual(self.page.inner_text("#mMark"), "おしい" if i < 3 else "せいかい")
+            self.assertEqual(choices.locator(".right").get_attribute("data-choice"), answer.get_attribute("data-choice"))
+            self.assertEqual(self.page.locator("#mMirror .fig").get_attribute("aria-label"), self.mirror_label())
+            self.page.clock.fast_forward(1100)
+        self.assertEqual(sorted(prompt_views.count(view) for view in set(prompt_views)), [5,5])
+        self.assertEqual(sorted(slots.count(slot) for slot in range(4)), [2,2,3,3])
         self.page.locator("#mResult").wait_for()
-        self.assertEqual(self.page.inner_text("#mResultScore"), "10もん ちゅう 10もん せいかい！")
+        self.assertEqual(self.page.inner_text("#mResultScore"), "10もん ちゅう 7もん せいかい！")
 
     def test_gesture_counter_at_320px(self):
         self.page.click("#gDraw")
@@ -1049,7 +1094,7 @@ class Games(unittest.TestCase):
         visible_height = front["bottom"] - front["top"]
         painted_overlap = min(front["bottom"], glass["y"] + glass["height"]) - max(front["top"], glass["y"])
         self.assertGreaterEqual(visible_height, scene["height"] * .47)
-        self.assertLessEqual(visible_height, scene["height"] * .74)
+        self.assertLessEqual(visible_height, scene["height"] * .90)
         self.assertGreater(front["left"], scene["x"] + 18)
         self.assertLess(front["right"], scene["x"] + scene["width"] - 18)
         self.assertEqual(touch.inner_text("#mMirror"), "")
@@ -1064,6 +1109,8 @@ class Games(unittest.TestCase):
         self.assertNotIn("mMirror", question)
         self.assertFalse(touch.locator(".mirrorLabel").first.is_visible())
         options = touch.locator("#mOptions button").all()
+        self.assertEqual(len(options), 4)
+        self.assertEqual(touch.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"), [320,568])
         options_before = touch.locator("#mOptions").bounding_box()
         card_before = touch.locator("#mCard").bounding_box()
         for button in options:
@@ -1114,14 +1161,13 @@ class Games(unittest.TestCase):
                       sourceUnit:unit/figureStature(ch)};
             }
             const metrics=[], card=scene.closest('.card').getBoundingClientRect();
-            for(const ch of CHARACTERS)for(const pose of POSES) {
+            for(const ch of CHARACTERS)for(const pose of POSES)for(const back of [false,true]) {
               const option=options[metrics.length%options.length];
               scene.classList.remove('isRevealed');
-              const left=anchoredMirrorFigure(ch,pose,true);fig.replaceChildren(left);frame.replaceChildren();
+              const left=anchoredMirrorFigure(ch,pose,back);fig.replaceChildren(left);frame.replaceChildren();
               option.classList.remove('right');
               option.disabled=false;
-              const correct=mirrorPose(pose);
-              const picks=mirrorChoices(pose);
+              const {answer:correct, choices:picks}=mirrorChoices(pose,back,false);
               const row=option.parentElement;
               row.style.setProperty('--option-fit-width', mirrorOptionFitWidth(ch,picks));
               const ordered=[option,...options.filter(b=>b!==option)];
@@ -1131,24 +1177,24 @@ class Games(unittest.TestCase):
               const tile=option.firstElementChild;
               const tiles=ordered.map((button,i)=>{
                 const figure=button.firstElementChild, p=picks[i];
-                const art=ink(figure,ch,p,false), bounds=button.getBoundingClientRect();
-                return {h:art.h, unit:art.sourceUnit/mirrorOptionScale(ch,p), bottom:art.b,
+                const art=ink(figure,ch,p.pose,p.back), bounds=button.getBoundingClientRect();
+                return {h:art.h, unit:art.sourceUnit/mirrorOptionScale(ch,p.pose), soleInset:bounds.bottom-art.b,
                   axis:Math.abs(art.axis-(bounds.left+bounds.width*.5)),
                   inset:Math.min(art.l-bounds.left,bounds.right-art.r,art.t-bounds.top,bounds.bottom-art.b)};
               });
-              const q=ink(left,ch,pose,true), qb=scene.getBoundingClientRect(), qf=frame.getBoundingClientRect(),
-                o=ink(tile,ch,correct,false), ob=option.getBoundingClientRect();
+              const q=ink(left,ch,pose,back), qb=scene.getBoundingClientRect(), qf=frame.getBoundingClientRect(),
+                o=ink(tile,ch,correct.pose,correct.back), ob=option.getBoundingClientRect();
               option.classList.add('right');option.disabled=true;
-              const so=ink(tile,ch,correct,false);
+              const so=ink(tile,ch,correct.pose,correct.back);
               option.classList.replace('right','wrong');
-              const wo=ink(tile,ch,correct,false);
+              const wo=ink(tile,ch,correct.pose,correct.back);
               option.classList.remove('wrong'); option.disabled=false;
               scene.classList.add('isRevealed');
-              const front=anchoredMirrorFigure(ch,correct,false);frame.replaceChildren(front);
-              const l=ink(left,ch,pose,true), r=ink(front,ch,correct,false), fb=frame.getBoundingClientRect();
+              const front=anchoredMirrorFigure(ch,correct.pose,correct.back);frame.replaceChildren(front);
+              const l=ink(left,ch,pose,back), r=ink(front,ch,correct.pose,correct.back), fb=frame.getBoundingClientRect();
               const gl=fb.left+fb.width*10.2/128, gr=fb.right-fb.width*10.2/128,
                  gt=fb.top+fb.height*10.2/168, gb=fb.bottom-fb.height*10.2/168;
-              metrics.push({id:ch.id,pose:pose.id,q:q.h,l:l.h,r:r.h,o:o.h,
+              metrics.push({id:ch.id,pose:pose.id,back,q:q.h,l:l.h,r:r.h,o:o.h,
                  qAxis:Math.abs(q.axis-(qb.left+qb.width*.5)),
                  lAxis:Math.abs(l.axis-(qb.left+qb.width*.25)),
                  rAxis:Math.abs(r.axis-(fb.left+fb.width*.5)),
@@ -1174,22 +1220,33 @@ class Games(unittest.TestCase):
                 page.goto(self.url + "#mirror")
                 page.locator("#mStart").tap()
                 results = page.evaluate(measure)
-                self.assertEqual(len(results), 66)
+                self.assertEqual(len(results), 132)
+                self.assertEqual(page.evaluate(
+                    "[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"),
+                    [width, height])
+                tiles = [b.bounding_box() for b in page.locator("#mOptions button").all()]
+                self.assertEqual(len({round(b["x"]) for b in tiles}), 2)
+                self.assertEqual(len({round(b["y"]) for b in tiles}), 2)
+                self.assertTrue(all(min(b["width"], b["height"]) >= 88 for b in tiles))
                 for data in results:
                     context = (data["id"], data["pose"], data)
                     self.assertLess(max(data[k] for k in ("qAxis", "lAxis", "rAxis", "oAxis")), .5, context)
                     self.assertGreaterEqual(data["qInset"], 17, context)
-                    self.assertGreaterEqual(data["qGround"], 16, context)
+                    self.assertGreaterEqual(data["qGround"], 10 if height == 480 else 16, context)
                     self.assertGreaterEqual(data["realInset"], 15, context)
-                    self.assertGreaterEqual(data["glassInset"], 14, context)
+                    self.assertGreaterEqual(data["glassInset"], 6 if height == 480 else 9 if height == 568 else 14, context)
                     self.assertGreaterEqual(data["optionInset"], 6.5, context)
                     self.assertLess(max(t["axis"] for t in data["tiles"]), .5, context)
                     self.assertGreaterEqual(min(t["inset"] for t in data["tiles"]), 6.5, context)
                     units = [t["unit"] for t in data["tiles"]]
                     self.assertLess(max(units) - min(units), .001, context)
-                    soles = [t["bottom"] for t in data["tiles"]]
+                    soles = [t["soleInset"] for t in data["tiles"]]
                     self.assertLess(max(soles) - min(soles), .6, context)
                     heights = [t["h"] for t in data["tiles"]]
+                    # The prompt must be easier to read than even the tallest choice.
+                    self.assertGreaterEqual(data["q"], max(heights) * 1.15, context)
+                    if height == 568:
+                        self.assertGreaterEqual(data["q"], 110, context)
                     self.assertGreater(min(heights), .92 * max(heights), context)
                     if height >= 568 and not data["pose"].startswith("flag"):
                         short = data["id"].startswith("kid_")
@@ -1230,7 +1287,8 @@ class Games(unittest.TestCase):
         self.page.click("#mStart")
         self.page.focus("#mOptions .option >> nth=1")
         self.page.keyboard.press("Enter")
-        self.assertRegex(self.page.inner_text("#mStatus"), "^(せいかい|おしい)。$")
+        self.assertRegex(self.page.inner_text("#mStatus"), "^(せいかい|おしい)。")
+        self.assertTrue(self.page.inner_text("#mStatus").endswith(self.mirror_label()))
         self.wait_for_next_question("#mMark")
         self.assertTrue(self.page.evaluate("document.activeElement === document.querySelector('#mOptions .option')"))
         self.page.keyboard.press("Enter")
@@ -1314,16 +1372,12 @@ class Games(unittest.TestCase):
         self.open_game("mirror")
         self.page.click("#mStart")
         self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)  # Hidden until answered
-        clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
-        wrong = [b for b in self.page.locator("#mOptions .option").all()
-                 if clue not in b.locator(".fig").get_attribute("aria-label")]
-        self.assertEqual(len(wrong), 2)  # Exactly one of the three is the reflection
-        wrong[0].click()
+        self.mirror_answer(correct=False).click()
         self.assertEqual(self.page.inner_text("#mCount"), "0 / 1")
         self.assertEqual(self.page.inner_text("#mMark"), "おしい")
         self.assertEqual(self.page.locator("#mOptions .wrong").count(), 1)
         self.assertEqual(self.page.locator("#mOptions .right").count(), 1)
-        self.assertEqual(self.page.locator("#mMirror .fig").get_attribute("aria-label"), "正面。" + clue)
+        self.assertEqual(self.page.locator("#mMirror .fig").get_attribute("aria-label"), self.mirror_label())
         self.page.click("#mReset")
         self.assertTrue(self.page.is_hidden("#mCount"))
         self.assertEqual(self.page.inner_text("#mCount"), "")

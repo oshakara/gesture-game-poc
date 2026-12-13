@@ -25,8 +25,8 @@
 こども・おとな・おとしよりの 6人が でてきます。
 
 ### 🪞 かがみゲーム
-かがみの まえに 立っている 人の うしろすがたを 見て、
-かがみに どう うつるかを 3つの中から えらびます。
+かがみの まえに 立っている 人は、まえむきの ときと うしろむきの ときが あります。
+その 人が かがみに どう うつるかを、4つの 中から えらびます。
 かた手、りょう手、かた足、手と足など 11の ポーズが あります。
 
 あそんでいる ときに「リセット」を おすと、「はじめる」の 画面に もどります。
@@ -86,6 +86,11 @@ Each type of card fits the largest pose at a shared scale, while children stay
 shorter than adults. Mirror options group similar stances, with small face-size
 corrections for a few source drawings. Update the measurements and rerun the
 fit tests when art changes.
+
+Mirror choices always include two views of the same two screen-side gestures.
+A correct reflection faces the other way but keeps the raised hand or foot
+on the same side of the screen. The round presents five prompts in each
+facing and balances the four answer positions over ten questions.
 
 Cards use a neutral surface, a color for each game, and a shared blue primary
 button. Red and green are reserved for answer feedback, with matching text.

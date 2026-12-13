@@ -244,7 +244,7 @@ function makeDeck(items) {
 // ==================== Shared by the two quiz games ====================
 const QUIZ_LENGTH = 10;
 
-function makeQuizRound({ prefix, card, answers, ask, clearQuestion }) {
+function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
   const reset = $(prefix + "Reset"), status = $(prefix + "Status");
@@ -282,6 +282,7 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion }) {
     card.classList.remove("quizFinished");
     reset.textContent = "リセット";
     answered = null;
+    prepareRound?.();
     ask(null);
     if (moveFocus) answers.querySelector("button").focus();
   }
@@ -413,34 +414,43 @@ function focusStillOnAnswer(answered) {
   const dealChar = makeDeck(CHARACTERS);
   const dealPose = makeDeck(POSES);
   const status = $("mStatus");
-  let ch = null, answer = null;
+  let ch = null, answer = null, facings = [], positions = [];
+  let singleHandOnRight = false;
+
+  function prepareRound() {
+    facings = shuffled([true, true, true, true, true, false, false, false, false, false]);
+    const bonus = shuffled([0, 1, 2, 3]).slice(0, 2);
+    positions = shuffled([0, 1, 2, 3, 0, 1, 2, 3, ...bonus]);
+  }
 
   function ask(answered) {
     ch = dealChar();
     const pose = dealPose();
-    // Front-view pictures put the character's right on the viewer's left, so the
-    // reflection is the front view of the opposite-side pose.
-    answer = mirrorPose(pose);
-
-    const picks = mirrorChoices(pose);
+    const back = facings.pop();
+    const question = mirrorChoices(pose, back, singleHandOnRight);
+    if (pose.symmetric) singleHandOnRight = !singleHandOnRight;
+    answer = question.answer;
+    const key = mirrorChoiceKey(answer);
+    const picks = shuffled(question.choices.filter(choice => mirrorChoiceKey(choice) !== key));
+    picks.splice(positions.pop(), 0, answer);
     options.style.setProperty("--option-fit-width", mirrorOptionFitWidth(ch, picks));
 
     scene.classList.remove("isRevealed");
-    figBox.replaceChildren(anchoredMirrorFigure(ch, pose, true));
+    figBox.replaceChildren(anchoredMirrorFigure(ch, pose, back));
     mirror.replaceChildren();
     showMark(mark, status, null);
     const refocus = focusStillOnAnswer(answered); // Checked before the old buttons go
-    options.innerHTML = "";
-    shuffled(picks).forEach((p, i) => {
+    options.replaceChildren(...picks.map((choice, index) => {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "option";
-      btn.dataset.pose = p.id;
+      btn.dataset.choice = mirrorChoiceKey(choice);
       const number = document.createElement("span");
       number.className = "srOnly";
-      number.textContent = `${i + 1}番。`;
-      btn.append(number, mirrorOptionFigure(ch, p));
-      options.appendChild(btn);
-    });
+      number.textContent = `${index + 1}ばん。`;
+      btn.append(number, mirrorOptionFigure(ch, choice));
+      return btn;
+    }));
     if (refocus) options.firstElementChild.focus();
     replay(card, "pop");
   }
@@ -448,20 +458,21 @@ function focusStillOnAnswer(answered) {
   options.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!answer || !btn || btn.disabled) return;
-    const correct = btn.dataset.pose === answer.id;
+    const key = mirrorChoiceKey(answer);
+    const correct = btn.dataset.choice === key;
     round.answer(btn, correct);
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
-      if (b.dataset.pose === answer.id) b.classList.add("right");
+      if (b.dataset.choice === key) b.classList.add("right");
       else if (b === btn) b.classList.add("wrong");
     });
     scene.classList.add("isRevealed");
-    mirror.replaceChildren(anchoredMirrorFigure(ch, answer, false));
-    showMark(mark, status, correct);
+    mirror.replaceChildren(anchoredMirrorFigure(ch, answer.pose, answer.back));
+    showMark(mark, status, correct, describeFigure(answer.pose, answer.back));
   });
 
   const round = makeQuizRound({
-    prefix: "m", card, answers: options, ask,
+    prefix: "m", card, answers: options, ask, prepareRound,
     clearQuestion() {
       ch = answer = null;
       scene.classList.remove("isRevealed");
