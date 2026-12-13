@@ -289,23 +289,32 @@ class SeasonCards(TestCase):
                 self.assertTrue(page.locator("#season-intro").is_visible())
                 self.assertTrue(page.locator(f'#season-filters [data-category="{cat}"][aria-pressed="true"]').is_visible())
 
-    def test_correct_feedback_stays_visible_for_two_seconds(self):
-        page = self.page(width=320, height=480)
-        page.goto(self.url + "#season")
-        page.clock.install(time=0)
-        page.clock.pause_at(100)
-        page.locator("#season-start").evaluate("el => el.click()")
-        prompt = page.locator("#season-prompt").inner_text()
-        card = next(c for c in page.evaluate("SEASON_CARDS") if c["label"] == prompt)
-        choice = page.locator(f'#season-choices [data-season="{card["season"]}"]')
-        choice.evaluate("el => el.click()")
-        self.assertIn("せいかい", page.get_by_role("status").inner_text())
-        self.assertEqual(page.locator("#season-answer-text").inner_text(), card["note"])
-        page.clock.run_for(1999)
-        self.assertEqual(page.locator("#season-prompt").inner_text(), prompt)
-        page.clock.run_for(1)
-        self.assertNotEqual(page.locator("#season-prompt").inner_text(), prompt)
-        self.assertEqual(page.locator("#season-answer-text").inner_text(), "")
+    def test_feedback_stays_visible_for_two_seconds_for_either_answer(self):
+        for correct in (True, False):
+            with self.subTest(correct=correct):
+                page = self.page(width=320, height=480)
+                page.goto(self.url + "#season")
+                page.clock.install(time=0)
+                page.clock.pause_at(100)
+                page.locator("#season-start").evaluate("el => el.click()")
+                prompt = page.locator("#season-prompt").inner_text()
+                card = next(c for c in page.evaluate("SEASON_CARDS") if c["label"] == prompt)
+                choices = page.locator("#season-choices")
+                selector = f'[data-season="{card["season"]}"]'
+                choice = (choices.locator(selector) if correct
+                          else choices.locator(f'button:not({selector})').first)
+                choice.evaluate("el => el.click()")
+                status = page.get_by_role("status")
+                note = page.locator("#season-answer-text")
+                self.assertIn("せいかい" if correct else "おしい", status.inner_text())
+                self.assertEqual(note.inner_text(), card["note"])
+                page.clock.run_for(1999)
+                self.assertEqual(note.inner_text(), card["note"])
+                self.assertTrue(note.is_visible())
+                self.assertEqual(page.locator("#season-prompt").inner_text(), prompt)
+                page.clock.run_for(1)
+                self.assertNotEqual(page.locator("#season-prompt").inner_text(), prompt)
+                self.assertEqual(note.inner_text(), "")
 
     def test_every_picture_fits_and_centers_its_painted_area(self):
         measure = """async () => {
