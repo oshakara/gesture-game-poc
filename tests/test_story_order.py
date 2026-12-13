@@ -27,7 +27,7 @@ ADDITIONAL_VARIANTS = {
     "kasa": {3: ('hats', 'sled', 'mochi'), 5: ('market', 'snow', 'hats', 'sled', 'mochi')},
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
     "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("meet", "walk", "stack", "flee", "meal")},
-    "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "carry", "wake")},
+    "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "kiss", "wake")},
     "peach": {4: ("river", "home", "trip", "return"), 5: ("river", "home", "trip", "friends", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
 }
@@ -493,7 +493,7 @@ class StoryOrderTests(unittest.TestCase):
     def test_answer_keeps_new_tale_captions_with_their_scenes(self):
         examples = {
             "cinderella": ("world", (("carriage", "かぼちゃが ばしゃに"), ("dance", "おどりました"), ("stairs", "ガラスの くつを おとしました"), ("fit", "ぴったり"))),
-            "snow-white": ("world", (("cottage", "こびとたち"), ("apple", "りんご"), ("rest", "ガラスの はこ"), ("wake", "めを さましました"))),
+            "snow-white": ("world", (("cottage", "こびとたち"), ("apple", "りんご"), ("rest", "ガラスの はこ"), ("wake", "キスを すると、しらゆきひめは めを さましました"))),
             "issun": ("japan", (("bowl", "おわんの ふね"), ("princess", "おひめさま"), ("mallet", "うちでの こづち"), ("grown", "のびました"))),
         }
         for story, (category, scenes) in examples.items():
@@ -526,6 +526,7 @@ class StoryOrderTests(unittest.TestCase):
         page.locator('#soCategories [data-category="world"]').tap()
         self.assertIn("イソップ", page.locator('#soStoryPick option[value="tortoise"]').text_content())
         self.assertIn("グリム", page.locator('#soStoryPick option[value="bremen"]').text_content())
+        self.assertEqual(page.locator('#soStoryPick option[value="snow-white"]').text_content(), "しらゆきひめ")
         self.assertIn("ペロー", page.locator('#soStoryPick option[value="cinderella"]').text_content())
         self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"), ["", "bremen", "tortoise", "red", "cinderella", "snow-white"])
         page.locator("#soStoryPick").select_option("bremen")
@@ -640,8 +641,8 @@ class StoryOrderTests(unittest.TestCase):
                     elif story == "bremen":
                         self.assertIn("ねこと にわとりも", page.locator("#soAnswerSteps li").nth(1).inner_text())
                     elif story == "snow-white":
-                        self.assertIn("ぐらりと ゆれました", page.locator("#soAnswerSteps li").nth(3).inner_text())
-                        self.assertIn("ゆれた はずみで", page.locator("#soAnswerSteps li").last.inner_text())
+                        self.assertIn("おでこに キスを しました", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                        self.assertIn("めを さまし", page.locator("#soAnswerSteps li").last.inner_text())
                     page.locator("#soReset").tap()
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
                     self.assertEqual(check.bounding_box(), box)
