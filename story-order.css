@@ -11,7 +11,16 @@
   border-color: #815735;
 }
 .gameTile[data-game="story-order"] .tileArt img { border-radius: 12%; }
-.storyOrder { width: 100%; flex: 1; display: grid; align-items: center; }
+.storyOrder {
+  --storyActionHeight: 52px;
+  --storyActionBottom: max(14px, env(safe-area-inset-bottom));
+  --storyExtraInset: calc(max(0px, env(safe-area-inset-top) - 12px) +
+                         max(0px, env(safe-area-inset-bottom) - 14px));
+  width: 100%;
+  flex: 1;
+  display: grid;
+  align-items: center;
+}
 .storyOrderIntro, .storyOrderPlay { width: 100%; display: grid; justify-items: center; gap: clamp(7px,1.8dvh,14px); text-align: center; }
 .storyOrderIntro h2 { font-size: clamp(1.16rem,6vw,1.7rem); }
 .storyOrderIntro p, #soInstruction { font-weight: 700; font-size: clamp(.84rem,4.2vw,1rem); line-height: 1.5; }
@@ -19,7 +28,7 @@
 .storyOrderCategories { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 7px; width: min(100%,400px); }
 .storyOrderCategories .btn { padding: 7px 4px; font-size: clamp(.8rem,3.5vw,.98rem); min-height: 44px; }
 .storyOrderCategories [aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
-.storyOrderRow { width: min(100%,465px); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(7px,2vw,12px); }
+.storyOrderRow { width: min(100%,465px); display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(7px,2vw,12px); }
 .storyOrderCard,.storyOrderSlot,.storyOrderVoid { width: 100%; aspect-ratio: 1; min-height: 44px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; }
 /* A scene is a whole square composition: frame the image, not only the
    nearest character. Pool and placed cards share this single padded slot. */
@@ -41,8 +50,27 @@
 .storyOrderVoid { background: color-mix(in srgb,var(--paper),var(--wash)); border: 1px solid color-mix(in srgb,var(--paper),var(--stroke) 22%); }
 .storyOrderFallback { padding: 1px; font-size: .7rem; line-height: 1.15; }
 #soFeedback { line-height: 1.3; min-height: 30px; font-size: .88rem; color: var(--ink); font-weight: 700; }
-.storyOrderActions { width: min(100%, 310px); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
-.storyOrderActions .btn { min-width: 0; padding-inline: 5px; }
+/* The same fixed action row serves Play and Answer. The illustrated answer
+   can scroll under it, and trailing space keeps the last line above the row. */
+.storyOrderPlay { padding-bottom: calc(var(--storyActionHeight) + 8px); }
+.storyOrderActions {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 4;
+  display: grid;
+  justify-content: center;
+  grid-template-columns: repeat(2,minmax(0,152px));
+  gap: 6px;
+  padding: 4px max(14px,env(safe-area-inset-right)) var(--storyActionBottom) max(14px,env(safe-area-inset-left));
+  background: var(--paper);
+}
+.storyOrderActions .btn {
+  min-width: 0;
+  height: var(--storyActionHeight);
+  padding: 4px;
+  font-size: clamp(.86rem,4.25vw,1.12rem);
+  white-space: nowrap;
+}
 #soCheck, #soNext { grid-column: 2; grid-row: 1; }
 #soCheck:disabled { opacity: .6; cursor: not-allowed; }
 /* Only shorten the board on genuinely short screens. The available-height
@@ -56,7 +84,6 @@
 .storyOrderCounts { width: min(100%,400px); display: flex; justify-content: center; gap: 7px; }
 .storyOrderCounts .btn { flex: 1; min-width: 0; min-height: 44px; padding: 4px; font-size: clamp(.8rem,3.5vw,.98rem); }
 .storyOrderCounts [aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
-.storyOrderRow { grid-template-columns: repeat(6,minmax(0,1fr)); }
 .storyOrderRow > * { grid-column: span 2; }
 .storyOrderRow[data-count="4"] > :nth-child(odd) { grid-column: 2 / span 2; }
 .storyOrderRow[data-count="4"] > :nth-child(even) { grid-column: 4 / span 2; }
@@ -84,10 +111,19 @@
 .storyOrderAnswerArt img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .storyOrderAnswer p { font: 700 clamp(.78rem,3.7vw,.9rem) / 1.55 var(--font-reading); min-width: 0; word-break: keep-all; }
 
-/* The four-card boards already take four rows. On small phones spend the
-   available height on the pictures, rather than empty status/grid gutters. */
-@media (max-height: 600px) {
-  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) { gap: 5px; }
-  .storyOrderRow[data-count="4"] { width: min(100%, 282px); }
-  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) #soFeedback { min-height: 22px; }
+/* Two two-row boards must leave room for the heading, retry message, and
+   action row. Height, not a breakpoint or only the available width, caps art. */
+.storyOrderPlay:has(.storyOrderRow[data-count="4"]) { gap: 5px; }
+.storyOrderRow[data-count="4"] {
+  width: min(100%, 465px, calc(75dvh - var(--storyFourReserve,144px) - var(--storyExtraInset)));
+  gap: clamp(4px,1dvh,8px);
+}
+.storyOrderPlay:has(.storyOrderRow[data-count="4"]) #soFeedback { min-height: 22px; }
+@media (max-height: 520px) {
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) {
+    --storyFourReserve: 140px;
+    gap: 4px;
+  }
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) #soFeedback { min-height: 19px; }
+  .storyOrderRow[data-count="4"] .storyOrderCard { padding: 3px; }
 }

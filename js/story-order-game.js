@@ -11,7 +11,7 @@
   function eligible(count) {
     return STORY_ORDER_STORIES.filter(story =>
       (state.category === "all" || story.category === state.category)
-      && STORY_ORDER_AVAILABLE[story.id]?.includes(count));
+      && story.cuts[count]?.length === count);
   }
   function updateCounts() {
     const available = [...counts.querySelectorAll("button")].map(button => Number(button.dataset.count))
@@ -191,8 +191,8 @@
     draw();
     showResult("せいかい！");
     showAnswer();
-    // Reveal and bring the answer heading into view without reflowing the placed row.
-    answerTitle.focus();
+    // Give the answer heading accessible focus without scrolling the board.
+    answerTitle.focus({ preventScroll: true });
   });
   updateCounts();
 })();
