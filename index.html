@@ -214,7 +214,10 @@
           <div id="season-art-slot">
             <img id="season-art" src="images/season/seasons.png" alt="">
           </div>
-          <h2 id="season-prompt" tabindex="-1">どの きせつかな？</h2>
+          <div id="season-heading">
+            <h2 id="season-prompt" tabindex="-1" aria-describedby="season-prompt-en">どの きせつかな？</h2>
+            <p id="season-prompt-en" class="season-en" lang="en">Which season?</p>
+          </div>
           <h2 id="season-result" tabindex="-1" hidden></h2>
           <p id="season-tip">えを みて、いちばん にあう きせつを えらんでね。</p>
         </div>
@@ -222,14 +225,15 @@
           <p id="season-question-cue">どの きせつかな？</p>
           <div role="status" aria-live="polite" aria-atomic="true">
             <p id="season-feedback"></p>
+            <p id="season-feedback-en" class="season-en" lang="en" hidden></p>
             <p id="season-answer-text"></p>
           </div>
         </div>
         <div id="season-choices" role="group" aria-label="きせつを えらぶ" hidden>
-          <button type="button" class="btn answer" data-season="spring">はる</button>
-          <button type="button" class="btn answer" data-season="summer">なつ</button>
-          <button type="button" class="btn answer" data-season="autumn">あき</button>
-          <button type="button" class="btn answer" data-season="winter">ふゆ</button>
+          <button type="button" class="btn answer" data-season="spring"><span>はる</span><span class="season-en" lang="en">Spring</span></button>
+          <button type="button" class="btn answer" data-season="summer"><span>なつ</span><span class="season-en" lang="en">Summer</span></button>
+          <button type="button" class="btn answer" data-season="autumn"><span>あき</span><span class="season-en" lang="en">Autumn</span></button>
+          <button type="button" class="btn answer" data-season="winter"><span>ふゆ</span><span class="season-en" lang="en">Winter</span></button>
         </div>
       </div>
       <div class="actions">
@@ -345,6 +349,7 @@
 <script src="js/figure-anchors.js"></script>
 <script src="js/app.js"></script>
 <script src="js/season-cards.js"></script>
+<script src="js/season-english.js"></script>
 <script src="js/season-dealer.js"></script>
 <script src="js/season-art-layout.js"></script>
 <script src="js/season-game.js"></script>
