@@ -20,7 +20,7 @@ STORY_ORDER = {
     "red": ("basket", "flowers", "bed", "hug"),
     "shoemaker": ("morning", "working", "gift", "dance"),
 }
-PHONE_SIZES = [(320, 480), (320, 568), (360, 640), (375, 667), (390, 844)]
+PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
 class StoryOrderTests(unittest.TestCase):
     @classmethod
@@ -321,6 +321,8 @@ class StoryOrderTests(unittest.TestCase):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     check.tap()
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
+                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
+                    self.assertLessEqual(page.locator("#soFeedback").bounding_box()["y"] + page.locator("#soFeedback").bounding_box()["height"], footer_top)
                     check_visible(check, check_bbox)
                     for scene in expected_order:
                         page.locator(f'#soSlots [data-scene="{scene}"]').tap()
@@ -341,6 +343,44 @@ class StoryOrderTests(unittest.TestCase):
                     check_visible(check, check_bbox)
                     reset.tap()
             self.assertEqual(errors, [])
+
+    def test_answer_keeps_lion_and_shoemaker_captions_with_their_scenes(self):
+        examples = {
+            "lion-mouse": ("aesop", (
+                ("release", "ライオンを おこして"),
+                ("trap", "あみに かかって"),
+                ("chew", "あみを かみきって"),
+                ("thanks", "おれいを いいました"),
+            )),
+            "shoemaker": ("grimm", (
+                ("morning", "あさには ちゃいろの くつ"),
+                ("working", "その つぎの よる"),
+                ("gift", "ふくと くつを つくって"),
+                ("dance", "おどりました"),
+            )),
+        }
+        for story, (category, scenes) in examples.items():
+            with self.subTest(story=story):
+                page, errors = self.open()
+                # Zero selects the first draw in a category. With two Aesop
+                # four-card stories, use the upper random bound for the lion.
+                page.evaluate("Math.random=()=>0.99")
+                page.locator(f'#soCategories [data-category="{category}"]').tap()
+                page.locator('#soCounts [data-count="4"]').tap()
+                page.locator("#soStart").tap()
+                for scene, _ in scenes:
+                    card = page.locator(f'#soPool [data-scene="{scene}"]')
+                    self.assertTrue(card.is_visible(), scene)
+                    image = card.locator("img")
+                    self.assertIn(f"{story}-{scene}.webp", image.get_attribute("src"))
+                    await_load = image.evaluate("async im => {await im.decode();return im.naturalWidth}")
+                    self.assertEqual(await_load, 360)
+                    card.tap()
+                page.locator("#soCheck").tap()
+                for scene, phrase in scenes:
+                    if phrase:
+                        self.assertIn(phrase, page.locator(f'#soAnswerSteps [data-scene="{scene}"] p').inner_text())
+                self.assertEqual(errors, [])
 
     def test_keyboard_selection_undo_and_app_back(self):
         page, errors = self.open(touch=False)

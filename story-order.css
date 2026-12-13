@@ -115,15 +115,21 @@
    action row. Height, not a breakpoint or only the available width, caps art. */
 .storyOrderPlay:has(.storyOrderRow[data-count="4"]) { gap: 5px; }
 .storyOrderRow[data-count="4"] {
-  width: min(100%, 465px, calc(75dvh - var(--storyFourReserve,144px) - var(--storyExtraInset)));
+  width: min(100%, 465px, calc(75dvh - var(--storyFourReserve,149px) - var(--storyExtraInset)));
   gap: clamp(4px,1dvh,8px);
 }
 .storyOrderPlay:has(.storyOrderRow[data-count="4"]) #soFeedback { min-height: 22px; }
 @media (max-height: 520px) {
   .storyOrderPlay:has(.storyOrderRow[data-count="4"]) {
-    --storyFourReserve: 140px;
+    --storyFourReserve: 145px;
     gap: 4px;
   }
   .storyOrderPlay:has(.storyOrderRow[data-count="4"]) #soFeedback { min-height: 19px; }
   .storyOrderRow[data-count="4"] .storyOrderCard { padding: 3px; }
+}
+
+/* At this narrower width the header consumes less height, leaving enough
+   room to keep the existing artwork size on a 320 × 480 screen. */
+@media (max-width: 339px) and (max-height: 520px) {
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) { --storyFourReserve: 140px; }
 }
