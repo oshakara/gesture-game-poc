@@ -46,9 +46,9 @@ test("mixed rounds distribute category and season, rotating across all 12 months
   }
 });
 
-test("months do not outweigh card variety; known examples are favored but not fixed", () => {
+test("months do not outweigh card variety; tied cards follow only shuffled order", () => {
   const catalog = [
-    ...Array.from({length:8}, (_,n) => ({ id: "april"+n, category: "flower", season: "spring", month: 4, familiar: n === 0 })),
+    ...Array.from({length:8}, (_,n) => ({ id: "april"+n, category: "flower", season: "spring", month: 4 })),
     ...Array.from({length:2}, (_,n) => ({ id: "march"+n, category: "flower", season: "spring", month: 3 })),
   ];
   const totals = {};
@@ -63,8 +63,40 @@ test("months do not outweigh card variety; known examples are favored but not fi
     hand.filter(c => c.category === "flower").forEach(c => { totals[c.id] = (totals[c.id] || 0) + 1; });
   }
   assert.ok(repeatedMonthRounds > 0);
-  assert.ok(totals.april0 > 4 && totals.april0 < 20);
   assert.ok((totals.march0 || 0) < 12 && (totals.march1 || 0) < 12);
+
+  // With otherwise identical positions in the calendar and no history,
+  // the shuffle breaks ties. The scheduler must not inspect any other card
+  // metadata when ranking cards, in either all-mode or any category.
+  const forward = input => [...input];
+  const backward = input => [...input].reverse();
+  const tied = categories.flatMap(category =>
+    Array.from({length: 12}, (_, i) => new Proxy(
+      { id: category + i, category, season: "spring", month: 4 },
+      {
+        get(card, key) {
+          assert.ok(Object.hasOwn(card, key), "unexpected ranking field: " + String(key));
+          return card[key];
+        },
+      })));
+  for (const mode of ["all", ...categories]) {
+    const idsByCategory = shuffle => {
+      const hand = Array.from(dealer(tied, shuffle).draw(mode));
+      return Object.fromEntries((mode === "all" ? categories : [mode]).map(category => [
+        category, hand.filter(c => c.category === category).map(c => c.id),
+      ]));
+    };
+    const size = mode === "all" ? 2 : 8;
+    for (const [shuffle, indices] of [
+      [forward, Array.from({length: size}, (_, i) => i)],
+      [backward, Array.from({length: size}, (_, i) => 11 - i)],
+    ]) {
+      for (const [category, ids] of Object.entries(idsByCategory(shuffle))) {
+        assert.deepEqual(ids, indices.map(i => category + i));
+      }
+    }
+  }
+
 });
 
 test("category replay keeps broad seasonal variety but does not fix sparse-season cards", () => {
