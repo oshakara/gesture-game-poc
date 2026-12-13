@@ -14,7 +14,7 @@
     const moveFocus = choices.contains(document.activeElement);
     if (++index === deck.length) complete(moveFocus);
     else showQuestion(moveFocus);
-  }, { right: 850, wrong: 1500 });
+  }, { right: 2000, wrong: 1500 });
 
 
   function display(visibility) {
