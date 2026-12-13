@@ -654,6 +654,49 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(errors, [])
             page.close()
 
+    def test_larger_four_and_five_card_art_reaches_controls_without_scrolling(self):
+        for width, height, minimums in (
+            (320, 480, (66, 66)),
+            (320, 568, (85, 85)),
+            (390, 844, (120, 110)),
+            (768, 1024, (129.7, 129.7)),
+        ):
+            for count, minimum in zip((4, 5), minimums):
+                with self.subTest(width=width, height=height, count=count):
+                    page, errors = self.open(width, height)
+                    page.locator(f'#soCounts [data-count="{count}"]').tap()
+                    page.locator("#soStoryPick").select_option("bremen")
+                    page.locator("#soStart").tap()
+                    expected = ADDITIONAL_VARIANTS["bremen"][count]
+                    pool_boxes = page.locator("#soPool img").evaluate_all(
+                        "images => images.map(img => img.getBoundingClientRect().width)"
+                    )
+                    self.assertEqual(len(pool_boxes), count)
+                    self.assertTrue(all(width >= minimum for width in pool_boxes))
+                    for scene in reversed(expected):
+                        page.locator(f'#soPool [data-scene="{scene}"]').tap()
+                    placed = page.locator("#soSlots img").evaluate_all(
+                        "images => images.map(img => img.getBoundingClientRect().width)"
+                    )
+                    self.assertEqual(placed, pool_boxes)
+                    page.locator("#soCheck").tap()
+                    self.assertIn("もういちど", page.locator("#soFeedback").inner_text())
+                    feedback = page.locator("#soFeedback").bounding_box()
+                    footer = page.locator(".storyOrderActions").bounding_box()
+                    self.assertLessEqual(feedback["y"] + feedback["height"], footer["y"])
+                    for selector in ("#soCheck", "#soChoose"):
+                        action = page.locator(selector).bounding_box()
+                        self.assertGreaterEqual(action["height"], 44)
+                        self.assertLessEqual(action["y"] + action["height"], height)
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
+                    self.assertEqual(page.evaluate("scrollY"), 0)
+                    for scene in expected:
+                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
+                    self.solve(page, expected)
+                    self.assertEqual(errors, [])
+                    page.close()
+
     def test_all_authored_cuts_have_complete_answers_on_small_phone(self):
         page, errors = self.open(320, 480)
         for title, base in STORY_ORDER.items():
