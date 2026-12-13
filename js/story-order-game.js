@@ -3,28 +3,43 @@
   const intro = get("soIntro"), play = get("soPlay"), categories = get("soCategories");
   const slots = get("soSlots"), pool = get("soPool"), counts = get("soCounts");
   const feedback = get("soFeedback"), moveStatus = get("soMoveStatus"), instruction = get("soInstruction");
-  const start = get("soStart"), reset = get("soReset"), check = get("soCheck"), next = get("soNext");
+  const start = get("soStart"), reset = get("soReset"), check = get("soCheck"), choose = get("soChoose");
+  const picker = get("soStoryPick"), sourceHint = get("soSourceHint");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
+  const answerSource = get("soAnswerSource");
   const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], solved: false };
   const seen = new Map();
 
-  function eligible(count) {
-    return STORY_ORDER_STORIES.filter(story =>
-      (state.category === "all" || story.category === state.category)
-      && story.cuts[count]?.length === count);
+  const categoryOf = story => story.category === "japan" ? "japan" : "world";
+  const sourceOf = story => story.sourceLabel || ({ aesop: "イソップ", grimm: "グリム" })[story.category] || "";
+
+  function storiesInCategory() {
+    return STORY_ORDER_STORIES.filter(story => state.category === "all" || categoryOf(story) === state.category);
   }
-  function updateCounts() {
+  function eligible(count) {
+    return storiesInCategory().filter(story => story.cuts[count]?.length === count);
+  }
+  function updateSettings() {
     const available = [...counts.querySelectorAll("button")].map(button => Number(button.dataset.count))
       .filter(count => eligible(count).length);
-    if (!available.includes(state.count)) {
-      state.count = available.includes(4) ? 4 : available[0];
-    }
-    counts.hidden = available.length < 2;
+    if (!available.includes(state.count)) state.count = available.includes(4) ? 4 : available[0];
     for (const button of counts.querySelectorAll("button")) {
       const count = Number(button.dataset.count);
       button.hidden = !available.includes(count);
       button.setAttribute("aria-pressed", count === state.count);
     }
+    const former = picker.value;
+    const options = eligible(state.count);
+    picker.replaceChildren(new Option("おまかせ", ""), ...options.map(story => {
+      const source = sourceOf(story);
+      return new Option(source ? `${story.title}（${source}）` : story.title, story.id);
+    }));
+    picker.value = options.some(story => story.id === former) ? former : "";
+    picker.disabled = !options.length;
+    start.disabled = !options.length;
+    const sources = [...new Set(storiesInCategory().map(sourceOf).filter(Boolean))];
+    sourceHint.textContent = state.category === "world" && sources.length ? sources.join("・") + " など" : "";
+    sourceHint.hidden = !sourceHint.textContent;
   }
   function announceMove(text) {
     feedback.textContent = "";
@@ -83,9 +98,11 @@
     }
     check.hidden = state.solved;
     check.disabled = state.placed.some(scene => scene === null);
-    next.hidden = !state.solved;
+
     pool.hidden = state.solved;
-    instruction.textContent = state.solved ? "おはなしを よもう。" : "えを おして、じゅんに ならべよう。";
+    instruction.textContent = state.solved ? "おはなしを よもう。"
+      : state.placed.some(Boolean) ? "おいた えは おすと もどるよ。"
+      : "したの えを おして ならべよう。";
   }
   function place(scene) {
     const slot = state.placed.indexOf(null);
@@ -106,10 +123,14 @@
   function clearAnswer() {
     answer.hidden = true;
     answerTitle.textContent = "";
+    answerSource.textContent = "";
+    answerSource.hidden = true;
     answerSteps.replaceChildren();
   }
   function showAnswer() {
     answerTitle.textContent = state.story.title;
+    answerSource.textContent = sourceOf(state.story);
+    answerSource.hidden = !answerSource.textContent;
     for (const [i, scene] of state.cut.entries()) {
       const item = document.createElement("li");
       item.dataset.scene = scene;
@@ -129,56 +150,72 @@
     }
     answer.hidden = false;
   }
-  function newRound() {
-    const available = eligible(state.count);
-    if (!available.length) return;
-    const key = `${state.category}:${state.count}`;
-    const previous = seen.get(key) || new Set();
-    let choices = available.filter(story => !previous.has(story.id));
-    if (!choices.length) {
-      previous.clear();
-      choices = available.length > 1 ? available.filter(story => story !== state.story) : available;
-    }
-    state.story = choices[Math.floor(Math.random() * choices.length)];
-    previous.add(state.story.id);
-    seen.set(key, previous);
-    next.textContent = available.length > 1 ? "つぎの おはなし" : "もういちど";
-    state.cut = state.story.cuts[state.count];
-    state.pool = shuffled(state.cut);
-    if (state.pool.every((scene, index) => scene === state.cut[index])) state.pool.push(state.pool.shift());
+  function restartBoard() {
     state.placed = Array(state.cut.length).fill(null);
     state.solved = false;
-    slots.dataset.count = pool.dataset.count = state.count;
+    slots.dataset.count = pool.dataset.count = state.cut.length;
     intro.hidden = true;
     play.hidden = false;
     clearAnswer();
     showResult("");
     draw();
-    pool.querySelector("button").focus();
+    window.scrollTo(0, 0);
+    focusControl(pool.querySelector("button"));
+  }
+  function startStory() {
+    const available = eligible(state.count);
+    if (!available.length) return;
+    const selected = available.find(story => story.id === picker.value);
+    if (selected) {
+      state.story = selected;
+    } else {
+      // The player can explicitly choose a title, or leave it up to the game.
+      // Avoid repeating an automatic pick until the compatible titles are used.
+      const key = `${state.category}:${state.count}`;
+      const previous = seen.get(key) || new Set();
+      const others = available.length > 1 ? available.filter(story => story !== state.story) : available;
+      let choices = others.filter(story => !previous.has(story.id));
+      if (!choices.length) {
+        previous.clear();
+        choices = others;
+      }
+      state.story = choices[Math.floor(Math.random() * choices.length)];
+      previous.add(state.story.id);
+      seen.set(key, previous);
+    }
+    state.cut = state.story.cuts[state.count];
+    state.pool = shuffled(state.cut);
+    if (state.pool.every((scene, index) => scene === state.cut[index])) state.pool.push(state.pool.shift());
+    restartBoard();
   }
   categories.addEventListener("click", event => {
     const target = event.target.closest("button[data-category]");
     if (!target) return;
     state.category = target.dataset.category;
     for (const button of categories.querySelectorAll("button")) button.setAttribute("aria-pressed", button === target);
-    updateCounts();
+    updateSettings();
   });
   counts.addEventListener("click", event => {
     const target = event.target.closest("button[data-count]");
     if (!target || target.hidden) return;
     state.count = Number(target.dataset.count);
-    updateCounts();
+    updateSettings();
   });
-  start.addEventListener("click", newRound);
-  next.addEventListener("click", newRound);
-  reset.addEventListener("click", () => {
+  start.addEventListener("click", startStory);
+  reset.addEventListener("click", restartBoard);
+  choose.addEventListener("click", () => {
+    // Preserve the category and card count, but don't silently start another story.
     state.placed = [];
     state.solved = false;
     play.hidden = true;
     intro.hidden = false;
+    picker.value = "";
+    slots.replaceChildren();
+    pool.replaceChildren();
     clearAnswer();
     showResult("");
-    start.focus();
+    window.scrollTo(0, 0);
+    focusControl(picker);
   });
   check.addEventListener("click", () => {
     if (state.solved || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
@@ -194,5 +231,5 @@
     // Give the answer heading accessible focus without scrolling the board.
     answerTitle.focus({ preventScroll: true });
   });
-  updateCounts();
+  updateSettings();
 })();
