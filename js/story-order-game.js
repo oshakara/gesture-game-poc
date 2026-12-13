@@ -4,14 +4,14 @@
   const slots = get("soSlots"), pool = get("soPool"), counts = get("soCounts");
   const feedback = get("soFeedback"), moveStatus = get("soMoveStatus"), instruction = get("soInstruction");
   const start = get("soStart"), reset = get("soReset"), check = get("soCheck"), choose = get("soChoose");
-  const picker = get("soStoryPick"), sourceHint = get("soSourceHint");
+  const picker = get("soStoryPick"), next = get("soNext"), leave = get("soLeave");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
   const answerSource = get("soAnswerSource");
   const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], solved: false };
   const seen = new Map();
 
   const categoryOf = story => story.category === "japan" ? "japan" : "world";
-  const sourceOf = story => story.sourceLabel || ({ aesop: "イソップ", grimm: "グリム" })[story.category] || "";
+  const sourceOf = story => story.sourceLabel || "";
 
   function storiesInCategory() {
     return STORY_ORDER_STORIES.filter(story => state.category === "all" || categoryOf(story) === state.category);
@@ -37,9 +37,6 @@
     picker.value = options.some(story => story.id === former) ? former : "";
     picker.disabled = !options.length;
     start.disabled = !options.length;
-    const sources = [...new Set(storiesInCategory().map(sourceOf).filter(Boolean))];
-    sourceHint.textContent = state.category === "world" && sources.length ? sources.join("・") + " など" : "";
-    sourceHint.hidden = !sourceHint.textContent;
   }
   function announceMove(text) {
     feedback.textContent = "";
@@ -96,8 +93,13 @@
         ? emptyCell("storyOrderVoid")
         : sceneCard(candidate, () => place(candidate), "えらぶ。 "));
     }
+    const hasNext = state.solved && eligible(state.count).length > 1;
     check.hidden = state.solved;
     check.disabled = state.placed.some(scene => scene === null);
+    next.hidden = !hasNext;
+    choose.textContent = state.solved ? "べつの おはなし" : "せってい";
+    choose.classList.toggle("primary", state.solved && !hasNext);
+    choose.classList.toggle("secondary", !state.solved || hasNext);
 
     pool.hidden = state.solved;
     instruction.textContent = state.solved ? "おはなしを よもう。"
@@ -165,14 +167,13 @@
   function startStory() {
     const available = eligible(state.count);
     if (!available.length) return;
+    const key = `${state.category}:${state.count}`;
+    const previous = seen.get(key) || new Set();
     const selected = available.find(story => story.id === picker.value);
     if (selected) {
       state.story = selected;
     } else {
-      // The player can explicitly choose a title, or leave it up to the game.
-      // Avoid repeating an automatic pick until the compatible titles are used.
-      const key = `${state.category}:${state.count}`;
-      const previous = seen.get(key) || new Set();
+      // A manually played title also counts toward this rotation.
       const others = available.length > 1 ? available.filter(story => story !== state.story) : available;
       let choices = others.filter(story => !previous.has(story.id));
       if (!choices.length) {
@@ -180,9 +181,9 @@
         choices = others;
       }
       state.story = choices[Math.floor(Math.random() * choices.length)];
-      previous.add(state.story.id);
-      seen.set(key, previous);
     }
+    previous.add(state.story.id);
+    seen.set(key, previous);
     state.cut = state.story.cuts[state.count];
     state.pool = shuffled(state.cut);
     if (state.pool.every((scene, index) => scene === state.cut[index])) state.pool.push(state.pool.shift());
@@ -202,8 +203,13 @@
     updateSettings();
   });
   start.addEventListener("click", startStory);
+  next.addEventListener("click", () => {
+    if (!state.solved || next.hidden) return;
+    picker.value = "";
+    startStory();
+  });
   reset.addEventListener("click", restartBoard);
-  choose.addEventListener("click", () => {
+  function showSettings() {
     // Preserve the category and card count, but don't silently start another story.
     state.placed = [];
     state.solved = false;
@@ -216,7 +222,28 @@
     showResult("");
     window.scrollTo(0, 0);
     focusControl(picker);
+  }
+  choose.addEventListener("click", () => {
+    if (state.solved || state.placed.every(scene => scene === null)) {
+      showSettings();
+    } else {
+      leave.returnValue = "stay";
+      leave.showModal();
+    }
   });
+  leave.addEventListener("close", () => {
+    if (leave.returnValue === "leave") showSettings();
+  });
+  function dismissLeave() {
+    if (leave.open) leave.close("stay");
+  }
+  function dismissLeaveOnNavigation() {
+    if (location.hash !== "#story-order") dismissLeave();
+  }
+  // Unblock the picker before the router moves focus on browser Back.
+  window.addEventListener("popstate", dismissLeaveOnNavigation, true);
+  window.addEventListener("hashchange", dismissLeaveOnNavigation, true);
+  window.addEventListener("pagehide", dismissLeave);
   check.addEventListener("click", () => {
     if (state.solved || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
     if (!state.placed.every((scene, index) => scene === state.cut[index])) {

@@ -289,7 +289,6 @@
               <button class="btn secondary" type="button" data-category="japan" aria-pressed="false">にほんの むかしばなし</button>
               <button class="btn secondary" type="button" data-category="world" aria-pressed="false">せかいの むかしばなし</button>
             </div>
-            <p id="soSourceHint" class="storyOrderSource" hidden></p>
           </div>
           <div class="storyOrderSet">
             <p class="storyOrderSettingLabel" id="soCountLabel">えの まいすう</p>
@@ -317,10 +316,18 @@
             <ol id="soAnswerSteps"></ol>
           </section>
           <div class="storyOrderActions">
+            <button type="button" class="btn primary" id="soNext" hidden>つぎの おはなし</button>
             <button type="button" class="btn secondary" id="soReset">やりなおす</button>
             <button type="button" class="btn primary" id="soCheck" disabled>こたえあわせ</button>
-            <button type="button" class="btn secondary" id="soChoose">べつの おはなし</button>
+            <button type="button" class="btn secondary" id="soChoose">せってい</button>
           </div>
+          <dialog class="storyOrderConfirm" id="soLeave" aria-labelledby="soLeaveTitle">
+            <p id="soLeaveTitle">ならべた えを もどして、せっていに もどる？</p>
+            <form method="dialog">
+              <button type="submit" class="btn primary" value="stay" autofocus>つづける</button>
+              <button type="submit" class="btn secondary" value="leave">せっていへ</button>
+            </form>
+          </dialog>
         </div>
       </div>
     </section>
