@@ -822,6 +822,28 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertTrue(page.locator("#soIntro").is_visible())
             self.assertEqual(errors, [])
 
+    def test_compact_reveal_keeps_first_answer_above_fixed_actions(self):
+        scenes = ADDITIONAL_VARIANTS["bremen"][5]
+        for language in ("ja", "en"):
+            with self.subTest(language=language):
+                page, errors = self.open(320, 480)
+                page.locator(f'#soLanguage [data-language="{language}"]').tap()
+                page.locator('#soCounts [data-count="5"]').tap()
+                page.locator("#soStoryPick").select_option("bremen")
+                page.locator("#soStart").tap()
+                self.assertEqual(page.evaluate("scrollY"), 0)
+                self.solve(page, scenes)
+                heading = page.locator("#soAnswerTitle")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
+                first = page.locator("#soAnswerSteps li").first
+                footer_y = page.locator(".storyOrderActions").bounding_box()["y"]
+                self.assertGreaterEqual(heading.bounding_box()["y"], 0)
+                self.assertGreaterEqual(first.bounding_box()["y"], 0)
+                self.assertLessEqual(first.bounding_box()["y"] + first.bounding_box()["height"], footer_y)
+                self.assertGreaterEqual(first.locator("img").bounding_box()["width"], 76)
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+                self.assertEqual(errors, [])
+
     def test_answer_keeps_new_tale_captions_with_their_scenes(self):
         examples = {
             "cinderella": ("world", (("carriage", "かぼちゃが ばしゃに"), ("dance", "おどりました"), ("stairs", "ガラスの くつを おとしました"), ("fit", "ぴったり"))),

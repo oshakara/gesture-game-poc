@@ -349,8 +349,18 @@
     draw();
     showResult(unseenStories().length ? "correct" : "correctExhausted");
     showAnswer();
-    // Give the answer heading accessible focus without scrolling the board.
+    // Preserve the solved board's position unless the fixed actions cover
+    // the first explanation row on a short screen.
     answerTitle.focus({ preventScroll: true });
+    const firstStep = answerSteps.firstElementChild;
+    if (firstStep && matchMedia("(max-height: 520px)").matches) {
+      const footer = game.querySelector(".storyOrderActions").getBoundingClientRect();
+      const overlap = firstStep.getBoundingClientRect().bottom - footer.top;
+      const titleRoom = Math.floor(answerTitle.getBoundingClientRect().top - 8);
+      if (overlap > 0 && titleRoom > 0) {
+        window.scrollBy({ top: Math.min(Math.ceil(overlap + 4), titleRoom), behavior: "instant" });
+      }
+    }
   });
   function refreshLanguage() {
     game.lang = language.lang = locale;
