@@ -78,9 +78,22 @@ function makeSeasonDealer(cards, shuffle = shuffled) {
     for (const [key, capacity] of groups) {
       parallel(source, node("category:" + key), capacity, n => n * categoryUnit);
     }
+    // Prefer at least three distinct seasons where the pool can supply them.
+    // Only the first card in a season can take a bonus slot, and a fourth
+    // season has no bonus: scarce cards still have room to rotate out.
+    const variety = mixed ? null : node("category-round:variety");
+    if (!mixed) parallel(variety, sink, Math.min(seasons.size, 3), () => -seasonUnit);
     for (const [key, capacity] of seasons) {
-      parallel(node("season:" + key), sink, capacity,
-        n => mixed ? n * seasonUnit + seasonRank(key) * rotationUnit : (n ? n * 9 : -3));
+      const season = node("season:" + key);
+      if (mixed) {
+        parallel(season, sink, capacity, n => n * seasonUnit + seasonRank(key) * rotationUnit);
+      } else {
+        const first = node("first-season:" + key);
+        connect(season, first, -3);
+        connect(first, sink, 0);
+        connect(first, variety, 0);
+        parallel(season, sink, capacity - 1, n => (n + 1) * 9);
+      }
     }
     const connected = new Set();
     const leastSeenByCategory = new Map();
