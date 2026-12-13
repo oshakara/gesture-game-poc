@@ -247,6 +247,9 @@ class SeasonCards(TestCase):
                 page=self.page(height=height)
                 page.goto(self.url+"#season")
                 page.clock.install()
+                # Keep feedback open until the test advances time, even when
+                # the runner stalls between answering and tapping again.
+                page.clock.pause_at(page.evaluate("Date.now() + 60_000"))
                 page.add_style_tag(content="* { animation: none !important; }")
                 data={card["label"]: card for card in page.evaluate("SEASON_CARDS")}
                 page.locator(f'#season-filters [data-category="{cat}"]').click()
