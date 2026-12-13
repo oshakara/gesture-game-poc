@@ -814,7 +814,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
      Leave 3px inside each side of the content box, plus border and padding. */
   --sprite-unit: min(calc((100cqi - 6px) / var(--option-fit-width)), calc((100cqb - 6px) / 430));
   position: absolute;
-  inset: 0 0 calc(50% - var(--sprite-unit) * 215) 0;
+  --option-anchor: 215;
+  --sprite-lift: calc((var(--option-anchor) - var(--option-painted-half-height)) * var(--sprite-unit));
+  inset: 0 0 calc(50% - var(--sprite-unit) * var(--option-anchor)) 0;
   width: auto;
   height: auto;
 }
