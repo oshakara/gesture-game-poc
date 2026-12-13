@@ -60,14 +60,17 @@ const PRESENTATION_ART_FIT = {
   const list = get("Questions");
   const intro = get("Intro");
   const title = get("Prompt");
-  const art = get("Art"), artFrame = get("ArtFrame");
+  const game = document.getElementById("game-presentation");
+  const coverArt = get("Art"), artFrame = get("ArtFrame");
+  let art = coverArt;
   const tag = get("Tag");
   const categoryButtons = Array.from(filters.querySelectorAll("button"));
-  let deal;
+  let deal, queued;
+  let pending = false, generation = 0;
   let activeCategory = "all";
 
   // Artwork is illustrative, not a reading cue or an answer.
-  function setArt(name) {
+  function showArt(name, image) {
     const [left, top, right, bottom, x, y] = PRESENTATION_ART_FIT[name];
     // Fit around the chosen focal point, not the center of the PNG. Both
     // sides of the artwork keep an inset even when its silhouette is uneven.
@@ -77,10 +80,29 @@ const PRESENTATION_ART_FIT = {
     artFrame.style.setProperty("--pr-scale-y", 0.94 * 512 / spanY);
     artFrame.style.setProperty("--pr-focus-x", -100 * x / 512 + "%");
     artFrame.style.setProperty("--pr-focus-y", -100 * y / 512 + "%");
-    art.hidden = false;
-    art.setAttribute("src", "images/story/" + name + ".png");
+    if (art !== image) {
+      art.replaceWith(image);
+      art = image;
+    }
   }
-  art.addEventListener("error", () => { art.hidden = true; });
+  coverArt.addEventListener("error", () => { coverArt.hidden = true; });
+
+  function prepareCard(card) {
+    const image = new Image(512, 512);
+    image.id = coverArt.id;
+    image.className = coverArt.className;
+    image.alt = "";
+    image.decoding = "async";
+    image.src = "images/story/" + card.art + ".png";
+    return { card, image };
+  }
+
+  function clearLoading() {
+    start.textContent = "はじめる";
+    next.textContent = "つぎの おだい";
+    start.removeAttribute("aria-disabled");
+    next.removeAttribute("aria-disabled");
+  }
 
   function hideQuestions() {
     showQuestions.textContent = "しつもんを みる";
@@ -89,7 +111,10 @@ const PRESENTATION_ART_FIT = {
   }
 
   function showStart() {
-    deal = null;
+    generation++;
+    pending = false;
+    deal = queued = null;
+    clearLoading();
     filters.hidden = false;
     start.hidden = false;
     get("Playing").hidden = true;
@@ -98,28 +123,64 @@ const PRESENTATION_ART_FIT = {
     title.hidden = true;
     title.textContent = "";
     tag.textContent = "あそびかた";
-    setArt("boy");
+    showArt("boy", coverArt);
     hideQuestions();
     list.replaceChildren();
   }
 
-  function draw() {
-    const card = deal();
+  async function draw() {
+    // Multiple taps while waiting all request the same next card.
+    if (pending) return;
+    pending = true;
+    const token = generation;
+    const { card, image } = queued || prepareCard(deal());
+    queued = null;
+    const action = title.hidden ? start : next;
+    action.setAttribute("aria-disabled", "true");
+    // Cached transitions are fast enough not to show an intermediate label.
+    const loading = setTimeout(() => {
+      if (token === generation) action.textContent = "よみこみちゅう";
+    }, 180);
+    let deadline;
+    // Decode the actual node to be presented. Missing or stalled art may
+    // leave this card's picture empty, but never leave its controls stuck.
+    const decoded = await Promise.race([
+      image.decode().then(() => true, () => false),
+      new Promise(resolve => { deadline = setTimeout(() => resolve(false), 8000); }),
+    ]);
+    clearTimeout(loading);
+    clearTimeout(deadline);
+    if (token !== generation) return; // Reset or a new round won.
+    image.hidden = !decoded;
+    clearLoading();
+
+    filters.hidden = true;
+    start.hidden = true;
+    reset.hidden = false;
+    get("Playing").hidden = false;
+    intro.hidden = true;
+    title.hidden = false;
+
+    // Both pieces of the card, including the crop, change in one paint.
     tag.textContent = categoryButtons.find(b => b.dataset.category === card.category).textContent;
     title.textContent = card.prompt;
-    setArt(card.art);
+    showArt(card.art, image);
     list.replaceChildren(...card.questions.map(question => {
       const item = document.createElement("li");
       item.textContent = question;
       return item;
     }));
     hideQuestions();
-    title.focus({preventScroll: true});
+    if (!game.hidden) title.focus({preventScroll: true});
+
+    pending = false;
+    // Warm only the next card, even when it starts a freshly shuffled deck.
+    queued = prepareCard(deal());
   }
 
   filters.addEventListener("click", event => {
     const choice = event.target.closest("button[data-category]");
-    if (!choice || filters.hidden) return;
+    if (!choice || filters.hidden || deal) return;
     activeCategory = choice.dataset.category;
     categoryButtons.forEach(button => button.setAttribute("aria-pressed", String(button === choice)));
   });
@@ -129,12 +190,6 @@ const PRESENTATION_ART_FIT = {
     const cards = activeCategory === "all" ? PRESENTATION_CARDS
       : PRESENTATION_CARDS.filter(card => card.category === activeCategory);
     deal = makeDeck(cards);
-    filters.hidden = true;
-    start.hidden = true;
-    reset.hidden = false;
-    get("Playing").hidden = false;
-    intro.hidden = true;
-    title.hidden = false;
     draw();
   });
   next.addEventListener("click", () => { if (deal) draw(); });
@@ -143,7 +198,7 @@ const PRESENTATION_ART_FIT = {
     start.focus();
   });
   showQuestions.addEventListener("click", () => {
-    if (!deal) return;
+    if (!deal || title.hidden) return;
     const reveal = followups.hidden;
     showQuestions.textContent = reveal ? "しつもんを とじる" : "しつもんを みる";
     showQuestions.setAttribute("aria-expanded", String(reveal));

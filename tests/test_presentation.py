@@ -4,7 +4,7 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 from test_games import StaticFiles
@@ -28,6 +28,12 @@ class PresentationGame(unittest.TestCase):
                                           is_mobile=True, has_touch=True)
         self.addCleanup(self.page.close)
 
+    def next_prompt(self):
+        prompt = self.page.locator("#prPrompt")
+        previous = prompt.inner_text()
+        self.page.locator("#prNext").tap()
+        expect(prompt).not_to_have_text(previous)
+
     def test_game_picker_requires_start_and_presentation_resumes(self):
         self.page.goto(self.project_url)
         tile = self.page.get_by_role("link", name="はっぴょうゲーム")
@@ -43,7 +49,7 @@ class PresentationGame(unittest.TestCase):
         self.assertEqual(self.page.get_by_role("button", name="おもいで").get_attribute("aria-pressed"), "true")
         self.assertTrue(self.page.is_hidden("#prPrompt"))
         self.page.locator("#prStart").tap()
-        self.assertTrue(self.page.is_visible("#prPrompt"))
+        expect(self.page.locator("#prPrompt")).to_be_visible()
         self.assertEqual(self.page.inner_text("#prTag"), "おもいで")
         prompt = self.page.inner_text("#prPrompt")
 
@@ -76,6 +82,7 @@ class PresentationGame(unittest.TestCase):
             indexed = {c["prompt"]: c for c in cards if category in (c["category"], "all")}
             self.page.locator(f"#prFilters [data-category={category}]").tap()
             self.page.locator("#prStart").tap()
+            expect(self.page.locator("#prPrompt")).to_be_visible()
             seen = []
             for _ in range(len(indexed)):
                 prompt = self.page.inner_text("#prPrompt")
@@ -87,7 +94,7 @@ class PresentationGame(unittest.TestCase):
                 self.page.locator("#prShowQuestions").tap()
                 self.assertEqual(self.page.locator("#prQuestions li").all_text_contents(), card["questions"])
                 self.assertEqual(self.page.locator("#prShowQuestions").get_attribute("aria-expanded"), "true")
-                self.page.locator("#prNext").tap()
+                self.next_prompt()
             self.assertEqual(set(seen), set(indexed))
             self.assertNotEqual(self.page.inner_text("#prPrompt"), seen[-1])
             self.page.locator("#prReset").tap()
@@ -146,6 +153,7 @@ class PresentationGame(unittest.TestCase):
                 page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
                 [width, height])
             page.locator("#prStart").tap()
+            expect(page.locator("#prPrompt")).to_be_visible()
             for _ in range(18):
                 verify_art()
                 self.assertTrue(page.is_hidden("#prFollowups"))
@@ -163,7 +171,140 @@ class PresentationGame(unittest.TestCase):
                     [width, height], self.page.inner_text("#prPrompt"))
                 for selector in ["#prNext", "#prReset", "#prShowQuestions"]:
                     self.assertGreaterEqual(page.locator(selector).bounding_box()["height"], 44)
-                page.locator("#prNext").tap()
+                self.next_prompt()
+
+    def test_next_keeps_matched_art_and_text_until_new_png_is_ready(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 480})
+        page.add_init_script("Math.random = () => .999")
+        held = []
+        page.route("**/images/story/bicycle.png", lambda route: held.append(route))
+        page.goto(self.project_url + "#presentation")
+        page.get_by_role("button", name="おもいで").tap()
+        page.locator("#prStart").tap()
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        page.locator("#prArt").evaluate("img => img.decode()")
+        frame = page.locator("#prArtFrame").bounding_box()
+        page.locator("#prShowQuestions").tap()
+        warmed_before_tap = bool(held)
+        page.locator("#prNext").tap()
+
+        # Wait for actual paint opportunities while the new request is blocked.
+        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/present.png")
+        self.assertTrue(page.locator("#prArt").evaluate("img => img.complete && img.naturalWidth > 0 && !img.hidden"))
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        expect(page.locator("#prNext")).to_have_text("よみこみちゅう")
+        self.assertEqual(page.locator("#prArtFrame").bounding_box(), frame)
+        self.assertTrue(warmed_before_tap)
+        self.assertEqual(len(held), 1)
+
+        held.pop().continue_()
+        expect(page.locator("#prPrompt")).to_contain_text("れんしゅうした")
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/bicycle.png")
+        self.assertTrue(page.locator("#prArt").evaluate("img => img.complete && img.naturalWidth > 0 && !img.hidden"))
+        self.assertEqual(page.locator("#prArtFrame").bounding_box(), frame)
+        expect(page.locator("#prFollowups")).to_be_hidden()
+        page.locator("#prShowQuestions").tap()
+        expect(page.locator("#prQuestions li").first).to_have_text("どこで れんしゅうした？")
+
+    def test_rapid_next_reset_discards_obsolete_decode_and_preserves_back(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 480})
+        page.add_init_script("""(() => {
+            Math.random = () => .999;
+            const decode = HTMLImageElement.prototype.decode;
+            window.heldDecodes = [];
+            HTMLImageElement.prototype.decode = function () {
+                const decoded = decode.call(this);
+                return this.getAttribute("src")?.endsWith("/bicycle.png") &&
+                    !window.releaseFutureBicycles
+                    ? decoded.then(() => new Promise(resolve => window.heldDecodes.push(resolve)))
+                    : decoded;
+            };
+        })()""")
+        page.goto(self.project_url)
+        tile = page.get_by_role("link", name="はっぴょうゲーム")
+        tile.tap()
+        page.get_by_role("button", name="おもいで").tap()
+        page.locator("#prStart").tap()
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        page.locator("#prNext").tap()
+        area = page.locator("#prNext").bounding_box()
+        page.touchscreen.tap(area["x"] + area["width"] / 2, area["y"] + area["height"] / 2)
+        page.wait_for_function("window.heldDecodes.length === 1")
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        page.locator("#prReset").tap()
+        expect(page.locator("#prIntro")).to_be_visible()
+        expect(page.locator("#prPrompt")).to_be_hidden()
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/boy.png")
+
+        # The new round paints first. Releasing the old decode later must not
+        # bring back an old prompt, art, follow-ups or focus.
+        page.evaluate("window.releaseFutureBicycles = true")
+        page.get_by_role("button", name="すきなこと", exact=True).tap()
+        page.locator("#prStart").tap()
+        expect(page.locator("#prPrompt")).to_contain_text("こうえんで")
+        page.locator("#prShowQuestions").tap()
+        page.evaluate("""async () => {
+            window.heldDecodes.shift()();
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }""")
+        expect(page.locator("#prPrompt")).to_contain_text("こうえんで")
+        expect(page.locator("#prQuestions li").first).to_have_text("こうえんに なにが ある？")
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/park.png")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "prFollowups")
+        page.go_back()
+        expect(tile).to_be_visible()
+        page.go_forward()
+        expect(page.locator("#prPrompt")).to_contain_text("こうえんで")
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/park.png")
+
+    def test_unavailable_art_does_not_block_next_prompt(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 480})
+        page.add_init_script("Math.random = () => .999")
+        page.route("**/images/story/bicycle.png", lambda route: route.fulfill(status=404))
+        page.goto(self.project_url + "#presentation")
+        page.get_by_role("button", name="おもいで").tap()
+        page.locator("#prStart").tap()
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        frame = page.locator("#prArtFrame").bounding_box()
+        self.next_prompt()
+        expect(page.locator("#prPrompt")).to_contain_text("れんしゅうした")
+        expect(page.locator("#prArt")).to_be_hidden()
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/bicycle.png")
+        self.assertEqual(page.locator("#prArtFrame").bounding_box(), frame)
+        expect(page.locator("#prNext")).to_be_enabled()
+        self.next_prompt()
+        expect(page.locator("#prPrompt")).to_contain_text("つくった")
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/scissors.png")
+        self.assertTrue(page.locator("#prArt").evaluate("img => img.complete && img.naturalWidth > 0 && !img.hidden"))
+
+    def test_timeout_releases_next_even_if_a_picture_never_finishes(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 480})
+        page.add_init_script("Math.random = () => .999")
+        held = []
+        page.route("**/images/story/bicycle.png", lambda route: held.append(route))
+        page.goto(self.project_url + "#presentation")
+        page.clock.install()
+        page.clock.pause_at(page.evaluate("Date.now() + 60_000"))
+        page.get_by_role("button", name="おもいで").tap()
+        page.locator("#prStart").tap()
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        page.locator("#prNext").tap()
+        page.clock.fast_forward(200)
+        expect(page.locator("#prNext")).to_have_text("よみこみちゅう")
+        expect(page.locator("#prPrompt")).to_contain_text("よろこばせた")
+        page.clock.fast_forward(8_000)
+        expect(page.locator("#prPrompt")).to_contain_text("れんしゅうした")
+        expect(page.locator("#prNext")).to_be_enabled()
+        expect(page.locator("#prArt")).to_be_hidden()
+        self.next_prompt()
+        expect(page.locator("#prPrompt")).to_contain_text("つくった")
+        held.pop().continue_()
+        self.assertEqual(page.locator("#prArt").get_attribute("src"), "images/story/scissors.png")
 
     def test_reset_uses_the_same_outlined_button_as_other_games(self):
         controls = [
@@ -179,6 +320,7 @@ class PresentationGame(unittest.TestCase):
                 self.page.reload()
                 self.page.locator(start).tap()
                 button = self.page.locator(reset)
+                expect(button).to_be_visible()
                 metrics = button.evaluate("""el => {
                     const s = getComputedStyle(el);
                     return [s.borderTopStyle, s.borderTopWidth, s.borderTopLeftRadius,
@@ -205,7 +347,7 @@ class PresentationGame(unittest.TestCase):
         start = self.page.locator("#prStart")
         start.focus()
         self.page.keyboard.press("Enter")
-        self.assertEqual(self.page.evaluate("document.activeElement.id"), "prPrompt")
+        expect(self.page.locator("#prPrompt")).to_be_focused()
         button = self.page.locator("#prShowQuestions")
         button.focus()
         self.page.keyboard.press("Enter")
@@ -216,7 +358,7 @@ class PresentationGame(unittest.TestCase):
         self.assertEqual(self.page.evaluate("document.activeElement.id"), "prShowQuestions")
         self.page.locator("#prNext").focus()
         self.page.keyboard.press("Enter")
-        self.assertEqual(self.page.evaluate("document.activeElement.id"), "prPrompt")
+        expect(self.page.locator("#prPrompt")).to_be_focused()
 
 
 if __name__ == "__main__":
