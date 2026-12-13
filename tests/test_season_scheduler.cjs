@@ -98,6 +98,55 @@ test("category replay keeps broad seasonal variety but does not fix sparse-seaso
 const fixture = (id, category, season, month) => ({ id, category, season, month });
 const unchanged = input => [...input];
 
+test("fruit additions preserve feasible variety without fixing a rare card in every round", () => {
+  // The 15 cards in the merged season catalog; the next two cards are trial
+  // shapes, so this regression still runs if the art is reviewed separately.
+  const before = new Set(["strawberry", "loquat", "spring-melon", "cherry", "watermelon",
+    "peach", "pineapple", "chestnut", "japanese-pear", "persimmon", "koshu-grapes",
+    "fuji-apple", "fig", "quince", "mikan"]);
+  const baseline = Array.from(cards.filter(c => before.has(c.id)));
+  assert.equal(baseline.length, before.size);
+  const expanded = baseline.concat([
+    fixture("mango-trial", "fruit", "summer", 7),
+    fixture("yuzu-trial", "fruit", "winter", 12),
+  ]);
+  for (const catalog of [baseline, expanded]) {
+    for (let seed = 1; seed <= 24; seed++) {
+      const rounds = 16, shown = {};
+      const d = dealer(catalog, seededShuffle(seed));
+      let previous = new Set(), overlap = 0;
+      for (let round = 0; round < rounds; round++) {
+        const hand = Array.from(d.draw("fruit"));
+        assert.equal(hand.length, 8);
+        assert.equal(new Set(hand.map(c => c.id)).size, hand.length);
+        assert.ok(new Set(hand.map(c => c.season)).size >= 3,
+          JSON.stringify({catalog: catalog.length, seed, round, hand: hand.map(c => c.id)}));
+        const repeats = hand.filter(c => previous.has(c.id)).length;
+        assert.ok(repeats <= 3);
+        overlap += repeats;
+        previous = new Set(hand.map(c => c.id));
+        hand.forEach(c => { d.show("fruit", c); shown[c.id] = (shown[c.id] || 0) + 1; });
+      }
+      assert.equal(Object.keys(shown).length, catalog.length);
+      assert.ok(Math.max(...Object.values(shown)) < rounds, "rare cards must rotate out");
+      assert.ok(overlap / (rounds - 1) <= 2);
+    }
+  }
+});
+
+test("two-season categories draw from both feasible seasons without forcing a third", () => {
+  const catalog = ["spring", "winter"].flatMap((season, n) =>
+    Array.from({length: 6}, (_, i) => fixture(season + i, "event", season, [3, 12][n])));
+  const d = dealer(catalog, seededShuffle(8));
+  for (let round = 0; round < 12; round++) {
+    const hand = Array.from(d.draw("event"));
+    assert.equal(hand.length, 8);
+    assert.equal(new Set(hand.map(c => c.id)).size, 8);
+    assert.deepEqual([...new Set(hand.map(c => c.season))].sort(), ["spring", "winter"]);
+    hand.forEach(c => d.show("event", c));
+  }
+});
+
 test("undersized or empty pools terminate and deduplicate IDs", () => {
   const f = fixture;
   const a = f("a", "event", "winter", 1);
