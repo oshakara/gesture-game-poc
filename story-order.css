@@ -50,3 +50,44 @@
 @media (max-height: 510px) {
   .storyOrderRow { width: min(100%, max(153px, calc(100dvh - 196px))); }
 }
+
+/* Keep the play board anchored when the explanation appears below it. */
+.storyOrder:has(.storyOrderPlay:not([hidden])) { align-items: start; }
+.storyOrderCounts { width: min(100%,400px); display: flex; justify-content: center; gap: 7px; }
+.storyOrderCounts .btn { flex: 1; min-width: 0; min-height: 44px; padding: 4px; font-size: clamp(.8rem,3.5vw,.98rem); }
+.storyOrderCounts [aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.storyOrderRow { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.storyOrderRow > * { grid-column: span 2; }
+.storyOrderRow[data-count="4"] > :nth-child(odd) { grid-column: 2 / span 2; }
+.storyOrderRow[data-count="4"] > :nth-child(even) { grid-column: 4 / span 2; }
+.storyOrderAnswer {
+  width: min(100%,465px);
+  background: var(--surface);
+  border: 2px solid var(--stroke);
+  border-radius: 14px;
+  color: var(--ink);
+  padding: 12px;
+  text-align: start;
+}
+.storyOrderAnswer h3 { font: 700 clamp(1.12rem,5vw,1.4rem) / 1.35 var(--font-reading); padding-bottom: 6px; }
+.storyOrderAnswer h3:focus-visible { outline: 3px solid #236b9d; outline-offset: 3px; border-radius: 4px; }
+.storyOrderAnswer ol { padding: 0; margin: 0; list-style: none; display: grid; gap: 6px; }
+.storyOrderAnswer li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 6px;
+  border-top: 1px solid var(--wash);
+}
+.storyOrderAnswerNumber { font-weight: 700; color: var(--stroke); padding-inline: 2px; }
+.storyOrderAnswerArt { width: clamp(54px,18vw,74px); flex-shrink: 0; aspect-ratio: 1; overflow: hidden; border-radius: 6px; }
+.storyOrderAnswerArt img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.storyOrderAnswer p { font: 700 clamp(.78rem,3.7vw,.9rem) / 1.55 var(--font-reading); min-width: 0; word-break: keep-all; }
+
+/* The four-card boards already take four rows. On small phones spend the
+   available height on the pictures, rather than empty status/grid gutters. */
+@media (max-height: 600px) {
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) { gap: 5px; }
+  .storyOrderRow[data-count="4"] { width: min(100%, 282px); }
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"]) #soFeedback { min-height: 22px; }
+}
