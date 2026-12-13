@@ -218,3 +218,24 @@
 }
 @media (max-height: 600px) { body[data-game="season"] { --gap: 4px; } }
 #season-feedback-en { margin-block: -6px 0; }
+/* The result heading is the accessible score; this row is decorative. */
+#season-result[hidden] + #season-stars { display: none; }
+#season-stars {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 1vw, 5px);
+  width: 100%;
+}
+#season-stars svg {
+  width: clamp(17px, 6.4vw, 26px);
+  height: auto;
+  flex: 0 1 auto;
+  fill: none;
+  stroke: #968e71;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+}
+#season-stars .earned {
+  fill: #ffcf55;
+  stroke: #815a27;
+}

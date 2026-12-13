@@ -242,6 +242,59 @@ class SeasonCards(TestCase):
         }""")
         self.assertEqual(broken, [], element.inner_text())
 
+    def test_result_stars_match_score_and_fit_at_phone_sizes(self):
+        for width, height in [(320, 480), (320, 568), (390, 844)]:
+            page = self.page(width=width, height=height)
+            page.goto(self.url + "#season")
+            page.clock.install()
+            page.clock.pause_at(page.evaluate("Date.now() + 60_000"))
+            page.add_style_tag(content="* { animation: none !important; }")
+            stars = page.locator("#season-stars")
+            result_card = page.locator("#season-card")
+            data = {card["label"]: card for card in page.evaluate("SEASON_CARDS")}
+            ten_star_geometry = None
+            for category, length, points in [("all", 10, 0), ("all", 10, 6), ("all", 10, 10), ("event", 8, 4)]:
+                with self.subTest(size=(width, height), category=category, points=points):
+                    page.locator(f'#season-filters [data-category="{category}"]').tap()
+                    self.assertTrue(stars.is_hidden())
+                    page.locator("#season-start").tap()
+                    for i in range(length):
+                        card = data[page.locator("#season-prompt").inner_text()]
+                        answer = card["season"]
+                        if i >= points:
+                            answer = next(key for key in ("spring", "summer", "autumn", "winter") if key != answer)
+                        page.locator(f'#season-choices [data-season="{answer}"]').tap()
+                        self.assertTrue(stars.is_hidden())
+                        page.clock.fast_forward(5_050)
+                    self.assertTrue(stars.is_visible())
+                    self.assertEqual(stars.get_attribute("aria-hidden"), "true")
+                    self.assertEqual(stars.locator("svg").count(), length)
+                    self.assertEqual(stars.locator("svg.earned").count(), points)
+                    self.assertEqual(stars.locator("svg").evaluate_all(
+                        "items => items.map(item => item.classList.contains('earned'))"
+                    ), [i < points for i in range(length)])
+                    self.assertTrue(page.get_by_role("heading", name=f"{length}もん ちゅう {points}もん せいかい！",
+                                                     exact=True).is_visible())
+                    self.assertTrue(page.locator("#season-reveal").is_hidden())
+                    self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
+                                     [width, height])
+                    cells = [star.bounding_box() for star in stars.locator("svg").all()]
+                    self.assertEqual(len({cell["y"] for cell in cells}), 1)
+                    self.assertEqual(len({cell["width"] for cell in cells}), 1)
+                    self.assertGreaterEqual(cells[0]["width"], 17)
+                    self.assertGreater(cells[0]["x"], 0)
+                    self.assertLess(cells[-1]["x"] + cells[-1]["width"], width)
+                    if length == 10:
+                        if ten_star_geometry is None:
+                            ten_star_geometry = [stars.bounding_box(), result_card.bounding_box()]
+                        self.assertEqual([stars.bounding_box(), result_card.bounding_box()], ten_star_geometry)
+                    page.get_by_role("button", name="もういちど").tap()
+                    self.assertTrue(stars.is_hidden())
+                    self.assertEqual(page.locator("#season-count").inner_text(), f"1 / {length}")
+                    page.get_by_role("button", name="リセット").tap()
+                    self.assertTrue(stars.is_hidden())
+                    self.assertTrue(page.locator(f'#season-filters [data-category="{category}"][aria-pressed="true"]').is_visible())
+
     def test_rounds_category_selection_feedback_score_and_reset(self):
         for cat,length,height in [("all",10,480),("event",8,568),("flower",8,480),("life",8,568),("vegetable",8,480),("fruit",8,568)]:
             with self.subTest(cat=cat):
