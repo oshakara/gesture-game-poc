@@ -21,11 +21,11 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 .storyOrderLanguage button[aria-pressed="true"] { color: var(--on-action); background: var(--action); }
 .storyOrderLanguage button:focus-visible { position: relative; z-index: 1; }
 
-/* Warm plum and ochre distinguish this game from the existing story mode. */
+/* Keep warm outlines and accents on a neutral story canvas. The picker tile retains its ochre colour. */
 [data-game="story-order"] {
-  --paper: #f5ead9;
+  --paper: #f7f6f4;
   --fill: #f0d5b1;
-  --wash: #f7e9cf;
+  --wash: #efeeeb;
   --stroke: #815735;
   --faint: #b27c48;
 }
@@ -73,7 +73,7 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 /* A scene is a whole square composition: frame the image, not only the
    nearest character. Pool and placed cards share this single padded slot. */
 .storyOrderCard {
-  background: #fffaf0;
+  background: #fff;
   border: 2px solid var(--stroke);
   padding: clamp(5px, 1.65vw, 8px);
 }
