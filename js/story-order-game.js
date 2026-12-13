@@ -140,7 +140,7 @@
       picture.addEventListener("error", () => figure.remove(), { once: true });
       figure.append(picture);
       const caption = document.createElement("p");
-      caption.textContent = state.story.scenes[scene][1];
+      caption.textContent = state.story.cutCaptions?.[state.count]?.[scene] ?? state.story.scenes[scene][1];
       const number = document.createElement("span");
       number.className = "storyOrderAnswerNumber";
       number.textContent = String(i + 1);
