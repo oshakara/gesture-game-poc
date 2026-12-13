@@ -754,9 +754,10 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   bottom: calc(var(--sprite-bottom) * var(--sprite-unit) + var(--sprite-lift, 0px));
 }
 .mirrorScene.isRevealed {
-  /* Inner glass spans ~85% of the SVG frame. Reserve 14px more on each side. */
-  --sprite-unit: min(calc((var(--compare-frame-width) * .84 - 28px) / 480),
-                     calc(var(--scene-height) * .49 / 430));
+  /* Keep a shared scale and room within the inner glass, while giving
+     the shortest pose enough painted height on a standard phone. */
+  --sprite-unit: min(calc((var(--compare-frame-width) * .84 - 27px) / 480),
+                     calc(var(--scene-height) * .50 / 430));
 }
 .mirrorScene.isRevealed .mirrorFrame {
   left: 75%;

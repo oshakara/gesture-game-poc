@@ -1170,7 +1170,15 @@ class Games(unittest.TestCase):
         touch.goto(self.url)
         touch.add_style_tag(content="* { animation: none !important }")
         touch.locator('.gameTile[href="#mirror"]').tap()
+        # Exercise the shortest revealed view through the actual start and
+        # answer buttons; don't wait for a random round to hit this pose.
+        touch.evaluate("""() => {
+          Math.random = () => .999;
+          CHARACTERS.splice(0, CHARACTERS.length, CHARACTERS.find(c => c.id === 'kid_m_ea'));
+          POSES.push(...POSES.splice(POSES.findIndex(p => p.id === 'legR'), 1));
+        }""")
         touch.locator("#mStart").tap()
+        self.assertTrue(touch.locator("#mFig img").get_attribute("src").endswith("/kid_m_ea_leg.png"))
         visible_figures = """async () => {
           function visible(img) {
             const c = document.createElement('canvas');
@@ -1184,6 +1192,9 @@ class Games(unittest.TestCase):
               const x = (p >> 2) % c.width, y = Math.floor((p >> 2) / c.width);
               left = Math.min(left, x); right = Math.max(right, x + 1);
               top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
+            }
+            if (img.parentElement.classList.contains("flip")) {
+              [left, right] = [c.width - right, c.width - left];
             }
             const r = img.getBoundingClientRect();
             const scale = Math.min(r.width/c.width, r.height/c.height);
@@ -1258,19 +1269,25 @@ class Games(unittest.TestCase):
               const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
               const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
               const a=ctx.getImageData(0,0,400,520).data;
-              let l=400,t=520,r=0,b=0;
-              for(let y=0;y<520;y++)for(let x=0;x<400;x++)if(a[(y*400+x)*4+3]>=32){
-                 l=Math.min(l,x);r=Math.max(r,x+1);t=Math.min(t,y);b=Math.max(b,y+1);
+              let l=400,t=520,r=0,b=0,visibleTop=520,visibleBottom=0;
+              for(let y=0;y<520;y++)for(let x=0;x<400;x++){
+                const alpha=a[(y*400+x)*4+3];
+                if(alpha>=32){
+                  l=Math.min(l,x);r=Math.max(r,x+1);t=Math.min(t,y);b=Math.max(b,y+1);
+                }
+                if(alpha>=112){
+                  visibleTop=Math.min(visibleTop,y);visibleBottom=Math.max(visibleBottom,y+1);
+                }
               }
-              return [key,[l,t,r,b]];
+              return [key,[l,t,r,b,visibleBottom-visibleTop]];
             })));
             const scene=document.querySelector('#mScene'), fig=document.querySelector('#mFig'), frame=document.querySelector('#mMirror'), options=[...document.querySelectorAll('#mOptions button')];
             function ink(node,ch,pose,back) {
               const key=figureKey(ch,pose,back), r=node.querySelector('img').getBoundingClientRect(),
-                  [l,t,right,b]=params[key], axis=FIGURE_ANCHORS[key][0], unit=r.height/520;
+                  [l,t,right,b,visibleHeight]=params[key], axis=FIGURE_ANCHORS[key][0], unit=r.height/520;
               return {l:r.x+(pose.flip?400-right:l)*unit,r:r.x+(pose.flip?400-l:right)*unit,
                       t:r.y+t*unit,b:r.y+b*unit,h:(b-t)*unit,axis:r.x+(pose.flip?400-axis:axis)*unit,
-                      sourceUnit:unit/figureStature(ch)};
+                      visibleHeight:visibleHeight*unit,sourceUnit:unit/figureStature(ch)};
             }
             const metrics=[], card=scene.closest('.card').getBoundingClientRect();
             for(const ch of CHARACTERS)for(const pose of POSES)for(const back of [false,true]) {
@@ -1306,7 +1323,7 @@ class Games(unittest.TestCase):
               const l=ink(left,ch,pose,back), r=ink(front,ch,correct.pose,correct.back), fb=frame.getBoundingClientRect();
               const gl=fb.left+fb.width*10.2/128, gr=fb.right-fb.width*10.2/128,
                  gt=fb.top+fb.height*10.2/168, gb=fb.bottom-fb.height*10.2/168;
-              metrics.push({id:ch.id,pose:pose.id,back,q:q.h,l:l.h,r:r.h,o:o.h,
+              metrics.push({id:ch.id,pose:pose.id,back,q:q.h,l:l.h,r:r.h,o:o.h,visibleRevealHeight:Math.min(l.visibleHeight,r.visibleHeight),
                  qAxis:Math.abs(q.axis-(qb.left+qb.width*.5)),
                  lAxis:Math.abs(l.axis-(qb.left+qb.width*.25)),
                  rAxis:Math.abs(r.axis-(fb.left+fb.width*.5)),
@@ -1341,11 +1358,14 @@ class Games(unittest.TestCase):
                 self.assertEqual(len({round(b["y"]) for b in tiles}), 2)
                 self.assertTrue(all(min(b["width"], b["height"]) >= 88 for b in tiles))
                 for data in results:
-                    context = (data["id"], data["pose"], data)
+                    context = (data["id"], data["pose"], data["back"], data)
                     self.assertLess(max(data[k] for k in ("qAxis", "lAxis", "rAxis", "oAxis")), .5, context)
                     self.assertGreaterEqual(data["qInset"], 17, context)
                     self.assertGreaterEqual(data["qGround"], 10 if height == 480 else 16, context)
                     self.assertGreaterEqual(data["realInset"], 15, context)
+                    # Keep the 62px target on a standard phone; the genuinely
+                    # short viewport must still leave space for both choice rows.
+                    self.assertGreaterEqual(data["visibleRevealHeight"], 48 if height == 480 else 62, context)
                     self.assertGreaterEqual(data["glassInset"], 6 if height == 480 else 9 if height == 568 else 14, context)
                     self.assertGreaterEqual(data["optionInset"], 6.5, context)
                     self.assertLess(max(t["axis"] for t in data["tiles"]), .5, context)
