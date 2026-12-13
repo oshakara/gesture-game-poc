@@ -495,7 +495,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: clamp(8px, 1.6dvh, 16px) 4px;
+  padding: clamp(8px, 1.6dvh, 16px) 2px;
   min-height: clamp(130px, 22dvh, 230px);
   container-type: inline-size;
 }
@@ -547,11 +547,41 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .storyImageStatus:empty { display: none; }
 .storyCard .jp {
-  font-size: clamp(0.95rem, 4.3vw, 1.5rem);
-  font-size: clamp(0.7rem, 88cqi / var(--len, 5), 1.5rem); /* Longer words wrap at their marked point */
+  /* All cards in a hand share one reading size, set by the width of a card. */
+  inline-size: 100%;
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-size: clamp(1rem, 19.6cqi, 1.5rem);
+  overflow-wrap: normal;
+  text-wrap: balance;
   line-height: 1.7;
 }
-.storyCard .en { font-size: clamp(0.7rem, 3vw, 1rem); letter-spacing: 0; }
+.storyCard rt {
+  font-size: max(.5625rem, .48em);
+  top: 0;
+}
+.storyCard .en {
+  inline-size: 100%;
+  font-size: clamp(.7rem, 3vw, 1rem);
+  letter-spacing: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* On short phones, keep the draw/reset controls on-screen even when two
+   rows use two-line labels. Only compact the cards after the first draw. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .storyCard:not(.back) {
+    min-height: clamp(112px, 23dvh, 130px);
+    padding-block: clamp(5px, calc(4dvh - 14.2px), 8px);
+  }
+  .storyGrid[data-n="3"] .art,
+  .storyGrid[data-n="4"] .art { width: min(78%, 17dvh, max(48px, calc(25dvh - 72px), calc(41dvh - 168px))); }
+  .storyGrid[data-n="5"] .art { width: min(78%, 17dvh, max(13.5dvh, calc(38dvh - 147px))); }
+  .storyCard .jp {
+    font-size: clamp(1rem, 19.6cqi, clamp(1.375rem, calc(2.3dvh + 11px), 1.5rem));
+    line-height: 1.4;
+  }
+}
 
 @media (min-width: 700px) {
   /* Room for one row: as many columns as cards, so fewer cards are larger. */
@@ -560,7 +590,6 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   .storyGrid[data-n="5"] { --cols: 5; }
   .storyGrid[data-n="3"] .storyCard:first-child { margin-inline: 0; }
   .storyCard { max-width: 240px; }
-  .storyCard .jp { font-size: clamp(0.7rem, 88cqi / var(--len, 5), 2rem); }
 }
 
 /* ---------- Quiz games: left/right and mirror ---------- */
@@ -656,13 +685,14 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 /* The silhouette can fully overlap the blank glass while the child solves.
    When revealing the reflection, give both figures their own column without
    resizing the card or moving the choice buttons. */
-#mCard { gap: 0; }
-#mCard .cardCount { z-index: 3; }
+#mCard { gap: 0; padding-block: clamp(9px, 1.95dvh, 19px); }
+#mCard .cardCount { z-index: 3; top: 8px; }
 .mirrorScene {
-  --scene-height: clamp(206px, 44dvh, 397px);
+  --scene-height: clamp(128px, calc(41dvh - 66px), 290px);
   /* Largest alpha footprint, measured about the torso axis:
-     236px on one side, 429px high. */
-  --sprite-unit: min(calc((100cqi - 40px) / 474), calc(var(--scene-height) * .64 / 430));
+     236px on one side, 429px high. The prompt can fill more of the
+     stage than the two smaller figures in the answer comparison. */
+  --sprite-unit: min(calc((100cqi - 40px) / 474), calc(var(--scene-height) * .89 / 430));
   --compare-frame-width: min(56cqi, 208px);
   --compare-baseline: calc(var(--scene-height) * .51 - var(--sprite-unit) * 215);
   position: relative;
@@ -697,9 +727,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .mirrorFrame {
   z-index: 1;
-  top: 14px;
+  top: clamp(8px, 2.2dvh, 14px);
   width: min(68%, 218px);
-  height: 82%;
+  height: 78%;
   display: grid;
   place-items: center;
   background: url("images/ui/mirror.svg") center / 100% 100% no-repeat;
@@ -725,7 +755,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .mirrorScene.isRevealed {
   /* Inner glass spans ~85% of the SVG frame. Reserve 14px more on each side. */
-  --sprite-unit: min(calc((var(--compare-frame-width) * .84 - 28px) / 460),
+  --sprite-unit: min(calc((var(--compare-frame-width) * .84 - 28px) / 480),
                      calc(var(--scene-height) * .49 / 430));
 }
 .mirrorScene.isRevealed .mirrorFrame {
@@ -749,7 +779,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .mirrorLabel {
   position: absolute;
-  bottom: 3%;
+  bottom: calc(3% - 3px);
   left: 25%;
   transform: translateX(-50%);
   visibility: hidden;
@@ -766,10 +796,10 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   .mirrorFrame, #mFig { transition: none; }
 }
 
-.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.5vw, 16px); width: 100%; max-width: 544px; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(7px, 2vw, 13px); width: min(100%, 440px); }
 .option {
   min-width: 0;
-  height: clamp(92px, 19.5dvh, 180px);
+  height: clamp(88px, calc(22.8dvh - 20.4px), 180px);
   background: var(--surface);
   border: 2px solid var(--action);
   border-radius: 14px;
@@ -779,7 +809,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   container-type: size;
 }
 .option .mirrorArt {
-  /* The row supplies a width limit shared across all three centered poses.
+  /* The row supplies a width limit shared across the four centered poses.
      Leave 3px inside each side of the content box, plus border and padding. */
   --sprite-unit: min(calc((100cqi - 6px) / var(--option-fit-width)), calc((100cqb - 6px) / 430));
   position: absolute;

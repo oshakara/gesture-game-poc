@@ -25,8 +25,8 @@
 こども・おとな・おとしよりの 6人が でてきます。
 
 ### 🪞 かがみゲーム
-かがみの まえに 立っている 人の うしろすがたを 見て、
-かがみに どう うつるかを 3つの中から えらびます。
+かがみの まえに 立っている 人は、まえむきの ときと うしろむきの ときが あります。
+その 人が かがみに どう うつるかを、4つの 中から えらびます。
 かた手、りょう手、かた足、手と足など 11の ポーズが あります。
 
 あそんでいる ときに「リセット」を おすと、「はじめる」の 画面に もどります。
@@ -45,8 +45,11 @@
 おだいに あった しつもんを 見られます。ろくおんや さいてんは しません。
 
 ### おはなしならべ
-にほんの むかしばなし、イソップ、グリムから えらび、3まいの えを
-おはなしの じゅんばんに ならべます。おすと おいた えを もどせます。
+にほんの むかしばなし、イソップ、グリムから えらび、えを おはなしの
+じゅんばんに ならべます。「3まい」と「4まい」は別の おはなしで、はじめは
+「4まい」が えらばれます。「ぜんぶ」でも えらんだ まいすうだけで あそびます。
+おすと おいた えを もどせます。せいかいの あとは、おはなしの なまえと
+えに そった おはなしを よめます。
 
 ## あそびかた
 
@@ -73,7 +76,7 @@ The source and loading rules for each game are listed below.
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
 | Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 116 cards plus cover | `js/season-cards.js` |
-| Story ordering | `images/story-order/<story>-<scene>.webp` | 9 scenes | `js/story-order-game.js` |
+| Story ordering | `images/story-order/<story>-<scene>.webp` | 33 scenes across 9 stories | `js/story-order-data.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
@@ -90,6 +93,11 @@ Each type of card fits the largest pose at a shared scale, while children stay
 shorter than adults. Mirror options group similar stances, with small face-size
 corrections for a few source drawings. Update the measurements and rerun the
 fit tests when art changes.
+
+Mirror choices always include two views of the same two screen-side gestures.
+A correct reflection faces the other way but keeps the raised hand or foot
+on the same side of the screen. The round presents five prompts in each
+facing and balances the four answer positions over ten questions.
 
 Cards use a neutral surface, a color for each game, and a shared blue primary
 button. Red and green are reserved for answer feedback, with matching text.
