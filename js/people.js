@@ -136,7 +136,13 @@ function mirrorOptionScale(ch, pose) {
 }
 
 function mirrorOptionFigure(ch, { pose, back }) {
-  return measuredFigure(ch, pose, back, "mirrorArt", mirrorOptionScale(ch, pose));
+  const opticalScale = mirrorOptionScale(ch, pose);
+  const figure = measuredFigure(ch, pose, back, "mirrorArt", opticalScale);
+  const [, top, bottom] = FIGURE_ANCHORS[figureKey(ch, pose, back)];
+  // Choices center the painted silhouette, not the canvas or its sole.
+  const halfHeight = (bottom - top) * figureStature(ch) * opticalScale / 2;
+  figure.style.setProperty("--option-painted-half-height", halfHeight);
+  return figure;
 }
 
 // All four tiles share the widest centered figure's fit for this question.

@@ -1307,7 +1307,7 @@ class Games(unittest.TestCase):
               const tiles=ordered.map((button,i)=>{
                 const figure=button.firstElementChild, p=picks[i];
                 const art=ink(figure,ch,p.pose,p.back), bounds=button.getBoundingClientRect();
-                return {h:art.h, unit:art.sourceUnit/mirrorOptionScale(ch,p.pose), soleInset:bounds.bottom-art.b,
+                return {h:art.h, unit:art.sourceUnit/mirrorOptionScale(ch,p.pose), verticalImbalance:Math.abs((art.t-bounds.top)-(bounds.bottom-art.b)),
                   axis:Math.abs(art.axis-(bounds.left+bounds.width*.5)),
                   inset:Math.min(art.l-bounds.left,bounds.right-art.r,art.t-bounds.top,bounds.bottom-art.b)};
               });
@@ -1372,8 +1372,7 @@ class Games(unittest.TestCase):
                     self.assertGreaterEqual(min(t["inset"] for t in data["tiles"]), 6.5, context)
                     units = [t["unit"] for t in data["tiles"]]
                     self.assertLess(max(units) - min(units), .001, context)
-                    soles = [t["soleInset"] for t in data["tiles"]]
-                    self.assertLess(max(soles) - min(soles), .6, context)
+                    self.assertLess(max(t["verticalImbalance"] for t in data["tiles"]), .5, context)
                     heights = [t["h"] for t in data["tiles"]]
                     # The prompt must be easier to read than even the tallest choice.
                     self.assertGreaterEqual(data["q"], max(heights) * 1.15, context)
