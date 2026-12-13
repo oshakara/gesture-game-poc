@@ -5,6 +5,7 @@
   const feedback = get("soFeedback"), moveStatus = get("soMoveStatus"), instruction = get("soInstruction");
   const start = get("soStart"), reset = get("soReset"), check = get("soCheck"), choose = get("soChoose");
   const settings = get("soSettings"), settingsToggle = get("soSettingsToggle");
+  const selection = get("soSettingsSelection");
   const picker = get("soStoryPick"), next = get("soNext"), leave = get("soLeave");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
   const answerSource = get("soAnswerSource"), deckStatus = get("soDeckStatus");
@@ -89,6 +90,9 @@
     } catch { /* A blocked or full store must not prevent play. */ }
   }
   function updateAvailability(options = eligible(state.count)) {
+    const selected = options.find(story => story.id === picker.value);
+    selection.textContent = state.count === undefined ? "" :
+      `${text("cards", state.count)} ・ ${selected ? titleOf(selected) : text("auto")}`;
     const exhausted = options.length > 0 && unseenStories(options).length === 0;
     // A title picked by name is a deliberate replay, not a new cycle.
     start.disabled = !options.length;
@@ -364,7 +368,7 @@
     for (const [selector, key] of [
       ["#soIntro h2", "title"], ["#soIntro > p", "intro"],
       ["#soCategoryLabel", "category"], ["#soCountLabel", "count"],
-      ["#soSettingsToggle", "parentSettings"], ["#soStoryPickLabel", "pick"],
+      ["#soSettingsLabel", "parentSettings"], ["#soStoryPickLabel", "pick"],
       ["#soStart", "start"], ["#soNext", "next"],
       ["#soReset", "retry"], ["#soCheck", "check"],
       ["#soLeaveTitle", "leave"], ["#soLeave [value=stay]", "stay"], ["#soLeave [value=leave]", "leaveButton"],

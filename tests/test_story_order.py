@@ -960,7 +960,7 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(language.is_visible())
                 self.assertTrue(page.locator("#soCounts").is_hidden())
                 language.locator('[data-language="en"]').tap()
-                self.assertEqual(toggle.inner_text(), "Grown-up settings")
+                self.assertEqual(page.locator("#soSettingsLabel").inner_text(), "Grown-up settings")
                 self.assertTrue(page.locator("#soCounts").is_hidden())
                 toggle.tap()
                 self.assertTrue(language.is_visible())
@@ -984,7 +984,47 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(language.is_visible())
                 self.assertTrue(page.locator("#soCounts").is_hidden())
                 language.locator('[data-language="ja"]').tap()
-                self.assertEqual(toggle.inner_text(), "おうちの ひとの せってい")
+                self.assertEqual(page.locator("#soSettingsLabel").inner_text(), "おうちの ひとの せってい")
+                self.assertEqual(errors, [])
+
+    def test_closed_parent_settings_shows_current_count_and_title(self):
+        for width, height in ((320, 480), (320, 568), (390, 844)):
+            with self.subTest(width=width, height=height):
+                page, errors = self.open(width, height, configure=False)
+                summary = page.locator("#soSettingsSelection")
+                toggle = page.locator("#soSettingsToggle")
+                start = page.locator("#soStart")
+
+                def assert_summary(expected):
+                    self.assertTrue(summary.is_visible())
+                    self.assertEqual(summary.inner_text(), expected)
+                    for control in (toggle, start):
+                        box = control.bounding_box()
+                        self.assertGreaterEqual(box["height"], 44)
+                        self.assertLessEqual(box["y"] + box["height"], height)
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+
+                assert_summary("4まい ・ おまかせ")
+                toggle.tap()
+                self.assertTrue(summary.is_hidden())
+                page.locator('#soCounts [data-count="5"]').tap()
+                picker = page.locator("#soStoryPick")
+                picker.select_option("bremen")
+                toggle.tap()
+                assert_summary("5まい ・ ブレーメンの おんがくたい")
+                page.locator('#soLanguage [data-language="en"]').tap()
+                assert_summary("5 cards ・ The Bremen Town Musicians")
+                self.assertTrue(picker.is_hidden())
+                page.locator('#soCategories [data-category="japan"]').tap()
+                assert_summary("5 cards ・ Surprise me")
+                toggle.tap()
+                picker.select_option("kaguya")
+                toggle.tap()
+                start.tap()
+                self.assertEqual(page.locator('#soPool img[src*="kaguya-"]').count(), 5)
+                page.locator("#soChoose").tap()
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soSettingsToggle")
+                assert_summary("5 cards ・ Surprise me")
                 self.assertEqual(errors, [])
 
     def test_settings_group_origin_count_and_title_without_starting(self):

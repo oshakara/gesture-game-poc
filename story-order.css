@@ -64,6 +64,15 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
   color: var(--ink);
   cursor: pointer;
 }
+.storyOrderSettingsSelection {
+  display: block;
+  padding-inline-start: 1em;
+  color: var(--ink);
+  font-size: .76rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.storyOrderSettings[open] .storyOrderSettingsSelection { display: none; }
 .storyOrderSettings summary::marker { color: var(--stroke); }
 .storyOrderSettings summary:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
 .storyOrderSettingsBody { display: grid; gap: 8px; padding-block: 2px 4px; }
