@@ -987,6 +987,118 @@ class Games(unittest.TestCase):
         self.page.click("#sReset")
         self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), 5)
 
+    def test_every_story_label_uses_one_reading_size_per_layout(self):
+        for width, height in ((320, 480), (320, 568), (360, 640),
+                              (320, 601), (390, 844), (568, 320), (768, 800)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.open_game("story")
+                result = self.page.evaluate(r"""async () => {
+                  await document.fonts.ready;
+                  const result = {};
+                  const draw = document.querySelector('#sDraw');
+                  const grid = document.querySelector('#sGrid');
+                  const actionFits = () => [...draw.parentElement.children]
+                    .every(button => button.getBoundingClientRect().bottom <= innerHeight + 1);
+                  for (const n of [3, 4, 5]) {
+                    document.querySelector('#sCounts [data-n="' + n + '"]').click();
+                    const problems = new Set(), seen = new Set();
+                    const sizes = {jp: new Set(), rt: new Set(), en: new Set()};
+                    const total = STORY_CARDS.length;
+                    let wraps = 0, rubyCount = 0;
+                    for (let hand = 0; seen.size < total && hand < Math.ceil(total / n) * 2; hand++) {
+                      draw.click();
+                      if (innerHeight >= 480 && matchMedia('(orientation: portrait)').matches
+                          && !actionFits()) problems.add('Draw/reset below the fold (' + n + ' cards): '
+                            + [...grid.querySelectorAll('.en')].map(x => x.textContent).join(', '));
+                      for (const card of grid.querySelectorAll('.storyCard')) {
+                        const jp = card.querySelector('.jp'), en = card.querySelector('.en');
+                        const art = card.querySelector('.art');
+                        const fits = (outer, inner) => inner.left >= outer.left - 1
+                           && inner.right <= outer.right + 1;
+                        const range = document.createRange();
+                        const frag = node => {
+                          range.selectNodeContents(node);
+                          return [...range.getClientRects()].filter(r => r.width > .5);
+                        };
+                        const japan = jp.getBoundingClientRect(), english = en.getBoundingClientRect();
+                        const artBox = art.getBoundingClientRect(), cardBox = card.getBoundingClientRect();
+                        seen.add(en.textContent);
+                        if (document.documentElement.scrollWidth > innerWidth
+                            || artBox.bottom > japan.top + 1 || japan.bottom > english.top + 1
+                            || !frag(en).every(rect => fits(cardBox, rect)))
+                          problems.add(en.textContent + ': layout');
+                        for (const [key, node] of Object.entries({jp, en}))
+                          sizes[key].add(parseFloat(getComputedStyle(node).fontSize));
+                        const baseLines = new Set();
+                        for (const node of jp.childNodes) {
+                          if (node.nodeType === Node.TEXT_NODE) {
+                            let start = 0;
+                            for (const segment of node.textContent.split('\u200b')) {
+                              range.setStart(node, start);
+                              range.setEnd(node, start + segment.length);
+                              const rects = [...range.getClientRects()].filter(r => r.width > .5);
+                              const lines = new Set(rects.map(r => Math.round(r.y)));
+                              if (lines.size > 1 || !rects.every(r => fits(cardBox, r)))
+                                problems.add(en.textContent + ': broken segment ' + segment);
+                              for (const line of lines) baseLines.add(line);
+                              if (rects.some(r => r.top < artBox.bottom - 1 || r.bottom > english.top + 1))
+                                problems.add(en.textContent + ': Japanese overlaps adjacent content');
+                              start += segment.length + 1;
+                            }
+                          } else if (node.matches('ruby')) {
+                            const rt = node.querySelector('rt');
+                            rubyCount++;
+                            sizes.rt.add(parseFloat(getComputedStyle(rt).fontSize));
+                            const base = frag(node.firstChild), reading = frag(rt);
+                            if (![...base, ...reading].every(r => fits(cardBox, r))
+                                || reading.some(r => r.top < artBox.bottom - 1)
+                                || base.some(b => reading.some(r => r.bottom > b.top + 1))
+                                || base.some(r => r.bottom > english.top + 1))
+                              problems.add(en.textContent + ': ruby layout');
+                          }
+                        }
+                        if (baseLines.size > 1) wraps++;
+                        if (baseLines.size > 2) problems.add(en.textContent + ': too many lines');
+                      }
+                    }
+                    result[n] = {sizes: Object.fromEntries(Object.entries(sizes).map(([k,v]) => [k,[...v]])),
+                      seen: seen.size, problems: [...problems], wraps, rubyCount};
+                  }
+                  return result;
+                }""")
+                for n in ("3", "4", "5"):
+                    found = result[n]
+                    self.assertEqual(found["seen"], 200, found)
+                    self.assertGreater(found["rubyCount"], 0, found)
+                    self.assertEqual(found["problems"], [], found)
+                    for sizes in found["sizes"].values():
+                        self.assertEqual(len(sizes), 1, found)
+                    self.assertGreaterEqual(found["sizes"]["jp"][0], 16, found)
+                    self.assertGreaterEqual(found["sizes"]["rt"][0], 9, found)
+                    self.assertGreater(found["sizes"]["jp"][0], found["sizes"]["en"][0], found)
+                if width == 320:
+                    for n in ("3", "4"):
+                        self.assertGreaterEqual(result[n]["sizes"]["jp"][0], 22, result)
+                    self.assertGreater(result["5"]["wraps"], 0, result)
+                    self.assertLess(result["5"]["sizes"]["jp"][0], result["3"]["sizes"]["jp"][0], result)
+
+    def test_near_compact_breakpoint_keeps_draw_actions_on_screen_for_long_words(self):
+        self.page.set_viewport_size({"width": 320, "height": 601})
+        self.open_game("story")
+        found = self.page.evaluate("""async () => {
+          await document.fonts.ready;
+          const ids = ['flashlight', 'fire', 'icecream'];
+          const hand = ids.map(id => STORY_CARDS.find(x => x.id === id));
+          const rest = STORY_CARDS.filter(x => !ids.includes(x.id));
+          STORY_CARDS.splice(0, STORY_CARDS.length, ...rest, ...hand.reverse());
+          Math.random = () => .99999;
+          document.querySelector('#sDraw').click();
+          return [...document.querySelectorAll('#sDraw, #sReset')].map(
+            button => button.getBoundingClientRect().bottom);
+        }""")
+        self.assertLessEqual(max(found), 601, found)
+
     # ---------- Quiz games ----------
 
     def quick_advance(self, ms=30):

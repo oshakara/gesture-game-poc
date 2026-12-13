@@ -214,7 +214,6 @@ function makeDeck(items) {
       const jp = document.createElement("div");
       jp.className = "jp";
       jp.innerHTML = rubyHtml(c.jp);
-      jp.style.setProperty("--len", plainJp(c.jp).length);
       const en = document.createElement("div");
       en.className = "en";
       en.textContent = c.en;
