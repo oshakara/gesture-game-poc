@@ -7,9 +7,57 @@
   const picker = get("soStoryPick"), next = get("soNext"), leave = get("soLeave");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
   const answerSource = get("soAnswerSource"), deckStatus = get("soDeckStatus");
+  const game = get("game-story-order"), language = get("soLanguage"), pickOrigin = get("soPickOrigin");
+  const copy = {
+    ja: {
+      language: "おはなしの ことば", title: "おはなしならべ",
+      intro: "えを みて、はじめから じゅんに ならべよう。",
+      category: "おはなしの しゅるい", all: "ぜんぶ", japan: "にほんの むかしばなし",
+      world: "せかいの むかしばなし", count: "えの まいすう", cards: n => `${n}まい`,
+      pick: "おはなし", auto: "おまかせ", start: "はじめる", next: "つぎの おはなし",
+      restart: "もういちど さいしょから", exhausted: "この しゅるいは おしまい。",
+      correctExhausted: "せいかい！ この しゅるいは おしまい。",
+      retry: "やりなおす", check: "こたえあわせ", settings: "せってい",
+      another: "べつの おはなし", slots: "ならべた え", pool: "えらぶ え",
+      leave: "ならべた えを もどして、せっていに もどる？",
+      stay: "つづける", leaveButton: "せっていへ",
+      answer: "おはなしを よもう。", undo: "おいた えは おすと もどるよ。",
+      instruction: "したの えを おして ならべよう。", correct: "せいかい！",
+      wrong: "もういちど。えを おすと もどせるよ。",
+      place: n => `${n}ばんに ならべたよ。`, undoMove: n => `${n}ばんの えを もどしたよ。`,
+      slotCard: (n, description) => `${n}ばん、もどす。 ${description}`,
+      poolCard: description => `えらぶ。 ${description}`,
+      option: (title, source) => `${title}（${source}）`,
+    },
+    en: {
+      language: "Story language", title: "Story Order",
+      intro: "Put the pictures in story order.",
+      category: "Stories from", all: "All", japan: "Japan", world: "World",
+      count: "How many pictures?", cards: n => `${n} cards`,
+      pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
+      restart: "Start over", exhausted: "You played every story here.",
+      correctExhausted: "That's right! You played every story here.",
+      retry: "Try again", check: "Check order", settings: "Setup", another: "Pick a story",
+      slots: "Pictures in order", pool: "Pictures to choose",
+      leave: "Clear these pictures and go to setup?", stay: "Keep playing", leaveButton: "Setup",
+      answer: "Let's read the story.", undo: "Tap a placed picture to take it back.",
+      instruction: "Tap a picture below to put it in order.", correct: "That's right!",
+      wrong: "Try again. Tap a picture to take it back.",
+      place: n => `Placed in spot ${n}.`, undoMove: n => `Took back the picture in spot ${n}.`,
+      slotCard: (n, description) => `Take back picture ${n}. ${description}`,
+      poolCard: description => `Choose. ${description}`,
+      option: title => title,
+    },
+  };
+  const languageKey = "asobi.storyOrder.language.v1";
+  let locale = "ja", resultKey = "", lastMove = null;
+  try { if (localStorage.getItem(languageKey) === "en") locale = "en"; } catch { /* Default to Japanese. */ }
+  function text(key, ...args) {
+    const value = copy[locale][key];
+    return typeof value === "function" ? value(...args) : value;
+  }
   const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], solved: false };
   const seenKey = "asobi.storyOrder.seen.v1";
-  const cycleLabel = "もういちど さいしょから";
   const seen = new Set();
   try {
     const saved = JSON.parse(sessionStorage.getItem(seenKey));
@@ -17,7 +65,11 @@
   } catch { /* The open page can still track seen stories when storage is blocked. */ }
 
   const categoryOf = story => story.category === "japan" ? "japan" : "world";
-  const sourceOf = story => story.sourceLabel || "";
+  const localized = story => locale === "en" ? STORY_ORDER_EN[story.id] ?? story : story;
+  const titleOf = story => localized(story).title;
+  const sourceOf = story => localized(story).sourceLabel || "";
+  const sceneText = (scene, story = state.story) => localized(story).scenes[scene];
+  const captionFor = scene => localized(state.story).cutCaptions?.[state.count]?.[scene] ?? sceneText(scene)[1];
 
   function storiesInCategory() {
     return STORY_ORDER_STORIES.filter(story => state.category === "all" || categoryOf(story) === state.category);
@@ -39,10 +91,20 @@
     const exhausted = options.length > 0 && unseenStories(options).length === 0;
     // A title picked by name is a deliberate replay, not a new cycle.
     start.disabled = !options.length;
-    start.textContent = exhausted && !picker.value ? cycleLabel : "はじめる";
+    start.textContent = exhausted && !picker.value ? text("restart") : text("start");
     deckStatus.hidden = !exhausted;
-    deckStatus.textContent = exhausted ? "この しゅるいは おしまい。" : "";
+    deckStatus.textContent = exhausted ? text("exhausted") : "";
   }
+  function updatePickOrigin(options = eligible(state.count)) {
+    const story = options.find(candidate => candidate.id === picker.value);
+    const source = locale === "en" && story ? sourceOf(story) : "";
+    pickOrigin.textContent = source;
+    pickOrigin.hidden = !source;
+  }
+  picker.addEventListener("change", () => {
+    updatePickOrigin();
+    updateAvailability();
+  });
   function updateSettings() {
     const available = [...counts.querySelectorAll("button")].map(button => Number(button.dataset.count))
       .filter(count => eligible(count).length);
@@ -54,21 +116,34 @@
     }
     const former = picker.value;
     const options = eligible(state.count);
-    picker.replaceChildren(new Option("おまかせ", ""), ...options.map(story => {
+    picker.replaceChildren(new Option(text("auto"), ""), ...options.map(story => {
       const source = sourceOf(story);
-      return new Option(source ? `${story.title}（${source}）` : story.title, story.id);
+      return new Option(source ? text("option", titleOf(story), source) : titleOf(story), story.id);
     }));
     picker.value = options.some(story => story.id === former) ? former : "";
     picker.disabled = !options.length;
+    updatePickOrigin(options);
     updateAvailability(options);
   }
-  function announceMove(text) {
-    feedback.textContent = "";
-    moveStatus.textContent = text;
+  function updateFeedbackCopy() {
+    feedback.textContent = resultKey ? text(resultKey) : "";
+    moveStatus.textContent = lastMove ? text(...lastMove) : "";
   }
-  function showResult(text) {
-    moveStatus.textContent = "";
-    feedback.textContent = text;
+  function announceMove(key, position) {
+    resultKey = "";
+    lastMove = [key, position];
+    updateFeedbackCopy();
+  }
+  function showResult(key) {
+    resultKey = key;
+    lastMove = null;
+    updateFeedbackCopy();
+  }
+  function updateCardCopy(button, slotNumber) {
+    const description = sceneText(button.dataset.scene)[0];
+    button.setAttribute("aria-label", slotNumber ? text("slotCard", slotNumber, description) : text("poolCard", description));
+    const fallback = button.querySelector(".storyOrderFallback");
+    if (fallback) fallback.textContent = description;
   }
   function focusControl(button) {
     button.focus({ preventScroll: matchMedia("(pointer: coarse)").matches });
@@ -79,18 +154,18 @@
     img.src = `images/story-order/${state.story.id}-${scene}.webp`;
     return img;
   }
-  function sceneCard(scene, onClick, label) {
+  function sceneCard(scene, onClick, slotNumber) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "storyOrderCard";
     button.dataset.scene = scene;
-    const alt = state.story.scenes[scene][0];
-    button.setAttribute("aria-label", label + alt);
+    updateCardCopy(button, slotNumber);
     const img = sceneImage(scene);
+    const story = state.story;
     img.addEventListener("error", () => {
       const text = document.createElement("span");
       text.className = "storyOrderFallback";
-      text.textContent = alt;
+      text.textContent = sceneText(scene, story)[0];
       img.replaceWith(text);
     }, { once: true });
     button.append(img);
@@ -111,36 +186,38 @@
     for (let i = 0; i < state.cut.length; i++) {
       const placed = state.placed[i], candidate = state.pool[i];
       slots.append(placed
-        ? sceneCard(placed, () => undo(i), `${i + 1}ばん、もどす。 `)
+        ? sceneCard(placed, () => undo(i), i + 1)
         : emptyCell("storyOrderSlot", String(i + 1)));
       pool.append(state.placed.includes(candidate)
         ? emptyCell("storyOrderVoid")
-        : sceneCard(candidate, () => place(candidate), "えらぶ。 "));
+        : sceneCard(candidate, () => place(candidate)));
     }
     check.hidden = state.solved;
     check.disabled = state.placed.some(scene => scene === null);
     next.hidden = !state.solved;
-    next.textContent = state.solved && !unseenStories().length ? cycleLabel : "つぎの おはなし";
-    choose.textContent = state.solved ? "べつの おはなし" : "せってい";
+    updatePlayCopy();
 
     pool.hidden = state.solved;
-    instruction.textContent = state.solved ? "おはなしを よもう。"
-      : state.placed.some(Boolean) ? "おいた えは おすと もどるよ。"
-      : "したの えを おして ならべよう。";
+  }
+  function updatePlayCopy() {
+    next.textContent = text(state.solved && !unseenStories().length ? "restart" : "next");
+    choose.textContent = text(state.solved ? "another" : "settings");
+    instruction.textContent = text(state.solved ? "answer"
+      : state.placed.some(Boolean) ? "undo" : "instruction");
   }
   function place(scene) {
     const slot = state.placed.indexOf(null);
     if (state.solved || slot === -1 || state.placed.includes(scene)) return;
     state.placed[slot] = scene;
     draw();
-    announceMove(`${slot + 1}ばんに ならべたよ。`);
+    announceMove("place", slot + 1);
     focusControl(pool.querySelector("button") || check);
   }
   function undo(slot) {
     const scene = state.placed[slot];
     state.placed[slot] = null;
     draw();
-    announceMove(`${slot + 1}ばんの えを もどしたよ。`);
+    announceMove("undoMove", slot + 1);
     const control = [...pool.querySelectorAll("button")].find(button => button.dataset.scene === scene);
     if (control) focusControl(control);
   }
@@ -152,7 +229,7 @@
     answerSteps.replaceChildren();
   }
   function showAnswer() {
-    answerTitle.textContent = state.story.title;
+    answerTitle.textContent = titleOf(state.story);
     answerSource.textContent = sourceOf(state.story);
     answerSource.hidden = !answerSource.textContent;
     for (const [i, scene] of state.cut.entries()) {
@@ -164,7 +241,7 @@
       picture.addEventListener("error", () => figure.remove(), { once: true });
       figure.append(picture);
       const caption = document.createElement("p");
-      caption.textContent = state.story.cutCaptions?.[state.count]?.[scene] ?? state.story.scenes[scene][1];
+      caption.textContent = captionFor(scene);
       const number = document.createElement("span");
       number.className = "storyOrderAnswerNumber";
       number.textContent = String(i + 1);
@@ -217,7 +294,6 @@
     state.count = Number(target.dataset.count);
     updateSettings();
   });
-  picker.addEventListener("change", () => updateAvailability());
   start.addEventListener("click", startStory);
   next.addEventListener("click", () => {
     if (!state.solved || next.hidden) return;
@@ -232,6 +308,7 @@
     play.hidden = true;
     intro.hidden = false;
     picker.value = "";
+    updatePickOrigin();
     updateAvailability();
     slots.replaceChildren();
     pool.replaceChildren();
@@ -264,16 +341,56 @@
   check.addEventListener("click", () => {
     if (state.solved || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
     if (!state.placed.every((scene, index) => scene === state.cut[index])) {
-      showResult("もういちど。えを おすと もどせるよ。");
+      showResult("wrong");
       focusControl(slots.querySelector("button"));
       return;
     }
     state.solved = true;
     draw();
-    showResult(unseenStories().length ? "せいかい！" : "せいかい！ この しゅるいは おしまい。");
+    showResult(unseenStories().length ? "correct" : "correctExhausted");
     showAnswer();
     // Give the answer heading accessible focus without scrolling the board.
     answerTitle.focus({ preventScroll: true });
   });
-  updateSettings();
+  function refreshLanguage() {
+    game.lang = language.lang = locale;
+    game.setAttribute("aria-label", text("title"));
+    language.setAttribute("aria-label", text("language"));
+    for (const button of language.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", button.dataset.language === locale);
+    }
+    for (const [selector, key] of [
+      ["#soIntro h2", "title"], ["#soIntro > p", "intro"],
+      ["#soCategoryLabel", "category"], ["#soCountLabel", "count"],
+      ["#soStoryPickLabel", "pick"], ["#soStart", "start"], ["#soNext", "next"],
+      ["#soReset", "retry"], ["#soCheck", "check"],
+      ["#soLeaveTitle", "leave"], ["#soLeave [value=stay]", "stay"], ["#soLeave [value=leave]", "leaveButton"],
+    ]) game.querySelector(selector).textContent = text(key);
+    for (const button of categories.querySelectorAll("button")) button.textContent = text(button.dataset.category);
+    for (const button of counts.querySelectorAll("button")) button.textContent = text("cards", button.dataset.count);
+    slots.setAttribute("aria-label", text("slots"));
+    pool.setAttribute("aria-label", text("pool"));
+    updateSettings();
+    updatePlayCopy();
+    // Update copy in place instead of redrawing the hand, moving focus, or refetching art.
+    [...slots.children].forEach((child, i) => {
+      if (child.matches("button")) updateCardCopy(child, i + 1);
+    });
+    pool.querySelectorAll("button").forEach(button => updateCardCopy(button));
+    if (!answer.hidden) {
+      answerTitle.textContent = titleOf(state.story);
+      answerSource.textContent = sourceOf(state.story);
+      answerSource.hidden = !answerSource.textContent;
+      for (const row of answerSteps.children) row.querySelector("p").textContent = captionFor(row.dataset.scene);
+    }
+    updateFeedbackCopy();
+  }
+  language.addEventListener("click", event => {
+    const button = event.target.closest("button[data-language]");
+    if (intro.hidden || game.hidden || !button || button.dataset.language === locale) return;
+    locale = button.dataset.language;
+    try { localStorage.setItem(languageKey, locale); } catch { /* Keep the current page usable. */ }
+    refreshLanguage();
+  });
+  refreshLanguage();
 })();
