@@ -52,6 +52,21 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 .storyOrderSet { width: min(100%, 400px); display: grid; gap: 4px; }
 .storyOrderPickHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .storyOrderSettingLabel { color: var(--ink); font-size: .83rem; text-align: start; font-weight: 700; }
+/* Native disclosure keeps optional controls out of the tab order until opened. */
+.storyOrderSettings { width: min(100%, 400px); text-align: start; }
+.storyOrderSettings summary {
+  min-height: 44px;
+  align-content: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: .83rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.storyOrderSettings summary::marker { color: var(--stroke); }
+.storyOrderSettings summary:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.storyOrderSettingsBody { display: grid; gap: 8px; padding-block: 2px 4px; }
 .storyOrderDeckStatus { width: min(100%,400px); color: var(--stroke); word-break: keep-all; }
 #soStart:disabled { opacity: .45; cursor: not-allowed; }
 .storyOrderSource { color: var(--stroke); font-size: .78rem; font-weight: 700; }
@@ -217,9 +232,15 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
   }
 }
 
-/* Keep Start on the screen even with the World source note visible. */
+/* Keep Start visible; reserve compact-screen space for options rather than the cover. */
+@media (max-height: 610px) {
+  .storyOrderIntro:has(.storyOrderSettings[open]) .storyOrderCover { width: 76px; }
+}
 @media (max-height: 510px) {
   .storyOrderIntro { gap: 6px; }
+  .storyOrderIntro:has(.storyOrderSettings[open]) { gap: 4px; }
+  .storyOrderIntro .storyOrderSettingsBody { gap: 5px; padding-block: 0 2px; }
   .storyOrderIntro .storyOrderCover { width: 62px; }
+  .storyOrderIntro:has(.storyOrderSettings[open]) .storyOrderCover,
   .storyOrderIntro:has(.storyOrderDeckStatus:not([hidden])) .storyOrderCover { display: none; }
 }

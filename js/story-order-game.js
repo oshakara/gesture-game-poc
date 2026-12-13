@@ -4,6 +4,7 @@
   const slots = get("soSlots"), pool = get("soPool"), counts = get("soCounts");
   const feedback = get("soFeedback"), moveStatus = get("soMoveStatus"), instruction = get("soInstruction");
   const start = get("soStart"), reset = get("soReset"), check = get("soCheck"), choose = get("soChoose");
+  const settings = get("soSettings"), settingsToggle = get("soSettingsToggle");
   const picker = get("soStoryPick"), next = get("soNext"), leave = get("soLeave");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
   const answerSource = get("soAnswerSource"), deckStatus = get("soDeckStatus");
@@ -14,7 +15,7 @@
       intro: "えを みて、はじめから じゅんに ならべよう。",
       category: "おはなしの しゅるい", all: "ぜんぶ", japan: "にほんの むかしばなし",
       world: "せかいの むかしばなし", count: "えの まいすう", cards: n => `${n}まい`,
-      pick: "おはなし", auto: "おまかせ", start: "はじめる", next: "つぎの おはなし",
+      parentSettings: "おうちの ひとの せってい", pick: "おはなし", auto: "おまかせ", start: "はじめる", next: "つぎの おはなし",
       restart: "もういちど さいしょから", exhausted: "この しゅるいは おしまい。",
       correctExhausted: "せいかい！ この しゅるいは おしまい。",
       retry: "やりなおす", check: "こたえあわせ", settings: "せってい",
@@ -34,7 +35,7 @@
       intro: "Put the pictures in story order.",
       category: "Stories from", all: "All", japan: "Japan", world: "World",
       count: "How many pictures?", cards: n => `${n} cards`,
-      pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
+      parentSettings: "Grown-up settings", pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
       restart: "Start over", exhausted: "You played every story here.",
       correctExhausted: "That's right! You played every story here.",
       retry: "Try again", check: "Check order", settings: "Setup", another: "Pick a story",
@@ -315,7 +316,8 @@
     clearAnswer();
     showResult("");
     window.scrollTo(0, 0);
-    focusControl(picker);
+    settings.open = false;
+    focusControl(settingsToggle);
   }
   choose.addEventListener("click", () => {
     if (state.solved || state.placed.every(scene => scene === null)) {
@@ -362,7 +364,8 @@
     for (const [selector, key] of [
       ["#soIntro h2", "title"], ["#soIntro > p", "intro"],
       ["#soCategoryLabel", "category"], ["#soCountLabel", "count"],
-      ["#soStoryPickLabel", "pick"], ["#soStart", "start"], ["#soNext", "next"],
+      ["#soSettingsToggle", "parentSettings"], ["#soStoryPickLabel", "pick"],
+      ["#soStart", "start"], ["#soNext", "next"],
       ["#soReset", "retry"], ["#soCheck", "check"],
       ["#soLeaveTitle", "leave"], ["#soLeave [value=stay]", "stay"], ["#soLeave [value=leave]", "leaveButton"],
     ]) game.querySelector(selector).textContent = text(key);

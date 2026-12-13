@@ -61,7 +61,7 @@ class StoryOrderTests(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open(self, width=320, height=568, touch=True):
+    def open(self, width=320, height=568, touch=True, configure=True):
         page = self.browser.new_page(viewport={"width": width, "height": height},
                                      has_touch=touch, is_mobile=touch,
                                      reduced_motion="reduce")
@@ -76,9 +76,15 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.locator("#soIntro").is_visible(), True)
         self.assertEqual(page.locator("#soPlay").is_hidden(), True)
         page.evaluate("Math.random=()=>0")
-        if page.locator('#soCounts [data-count="3"]').is_visible():
-            page.locator('#soCounts [data-count="3"]').click()
+        if configure:
+            self.expand_settings(page)
+            if page.locator('#soCounts [data-count="3"]').is_visible():
+                page.locator('#soCounts [data-count="3"]').click()
         return page, errors
+
+    def expand_settings(self, page):
+        if not page.locator("#soSettings").evaluate("el=>el.open"):
+            page.locator("#soSettingsToggle").click()
 
     def solve(self, page, order):
         for scene in order:
@@ -91,6 +97,7 @@ class StoryOrderTests(unittest.TestCase):
         page.get_by_role("button", name="Japan", exact=True).tap()
         for count, order in sorted({4: STORY_ORDER["kintaro"], **ADDITIONAL_VARIANTS["kintaro"]}.items()):
             with self.subTest(count=count):
+                self.expand_settings(page)
                 page.locator(f'#soCounts [data-count="{count}"]').tap()
                 page.locator("#soStoryPick").select_option("kintaro")
                 self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "Kintaro")
@@ -166,8 +173,10 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertLessEqual(start["y"] + start["height"], height)
                 if width == 320 and height == 480:
                     page.screenshot(path="/tmp/asobi-58-setup-en-320x480.png")
+                self.expand_settings(page)
                 page.locator("#soStoryPick").select_option("bremen")
                 self.assertEqual(page.locator("#soPickOrigin").inner_text(), "Grimm")
+                self.expand_settings(page)
                 page.locator('#soCounts [data-count="5"]').tap()
                 page.locator("#soStoryPick").select_option("snow-white")
                 self.assertTrue(page.locator("#soPickOrigin").is_hidden())
@@ -189,12 +198,16 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "Snow White")
                 self.assertIn("kissed Snow White on the forehead", page.locator("#soAnswerSteps li").nth(3).inner_text())
                 page.locator("#soChoose").tap()
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soSettingsToggle")
+                self.assertTrue(page.locator("#soStoryPick").is_hidden())
                 self.assertTrue(group.is_visible())
                 self.assertEqual(ja.inner_text(), "日本語")
                 ja.press("Space")
                 self.assertEqual(game.get_attribute("lang"), "ja")
                 self.assertEqual(ja.get_attribute("aria-pressed"), "true")
                 self.assertEqual(page.locator("#soStart").inner_text(), "はじめる")
+                self.assertTrue(page.locator("#soStoryPick").is_hidden())
+                self.expand_settings(page)
                 self.assertIn("しらゆきひめ", page.locator('#soStoryPick option[value="snow-white"]').inner_text())
                 en.press("Enter")
                 page.reload(wait_until="networkidle")
@@ -213,6 +226,7 @@ class StoryOrderTests(unittest.TestCase):
         page.reload(wait_until="networkidle")
         page.evaluate("Math.random=()=>0")
         page.locator('#soCategories [data-category="world"]').tap()
+        self.expand_settings(page)
         page.locator('#soCounts [data-count="5"]').tap()
         en.press("Enter")
         page.locator("#soStart").tap()
@@ -256,6 +270,7 @@ class StoryOrderTests(unittest.TestCase):
             self.assertLessEqual(box["y"] + box["height"], 480, control)
         self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
         page.screenshot(path="/tmp/asobi-58-post53-exhausted-en-320x480.png")
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("bremen")
         self.assertEqual(page.locator("#soStart").inner_text(), "Start")
         page.locator("#soStart").tap()
@@ -275,6 +290,7 @@ class StoryOrderTests(unittest.TestCase):
         page.get_by_role("button", name="Japan", exact=True).tap()
         for count, order in sorted({4: STORY_ORDER["hanasaka"], **ADDITIONAL_VARIANTS["hanasaka"]}.items()):
             with self.subTest(count=count):
+                self.expand_settings(page)
                 page.locator(f'#soCounts [data-count="{count}"]').tap()
                 page.locator("#soStoryPick").select_option("hanasaka")
                 self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "The Blossom Maker")
@@ -305,6 +321,7 @@ class StoryOrderTests(unittest.TestCase):
             variants = {len(base): base, **ADDITIONAL_VARIANTS[title]}
             for count, scenes in sorted(variants.items()):
                 with self.subTest(title=title, count=count):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option(title)
                     page.locator("#soStart").tap()
@@ -343,6 +360,7 @@ class StoryOrderTests(unittest.TestCase):
             for (category, title, source), order in keys.items():
                 with self.subTest(width=width, category=category, title=title):
                     page.locator(f'#soCategories [data-category="{category}"]').tap()
+                    self.expand_settings(page)
                     page.locator("#soStoryPick").select_option(title)
                     self.assertIn(source, page.locator("#soStoryPick option:checked").text_content())
                     self.assertEqual(page.locator('#soSlots img').count(), 0)
@@ -467,6 +485,7 @@ class StoryOrderTests(unittest.TestCase):
             for (category, title), order in orders.items():
                 with self.subTest(width=width, height=height, category=category, title=title):
                     page.locator(f'#soCategories [data-category="{category}"]').tap()
+                    self.expand_settings(page)
                     page.locator("#soStoryPick").select_option(title)
                     page.locator('#soStart').tap()
                     start = {}
@@ -504,6 +523,7 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.locator('#soPool img[src*="peach-"]').count(), 3)
         page.locator("#soChoose").tap()  # Displayed, even without an attempt.
         page.locator('#soCategories [data-category="world"]').tap()
+        self.expand_settings(page)
         page.locator('#soCounts [data-count="5"]').tap()
         page.locator("#soStoryPick").select_option("bremen")
         page.locator("#soStart").tap()
@@ -537,12 +557,14 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.locator('#soCategories [aria-pressed="true"]').get_attribute("data-category"), "world")
         self.assertEqual(page.locator('#soCounts [aria-pressed="true"]').get_attribute("data-count"), "5")
         self.assertEqual(page.locator("#soStoryPick").input_value(), "")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "soStoryPick")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "soSettingsToggle")
         self.assertEqual(page.locator("#soStart").inner_text(), "もういちど さいしょから")
         self.assertIn("おしまい", page.locator("#soDeckStatus").inner_text())
         self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), 480)
+        self.expand_settings(page)
         page.locator('#soCounts [data-count="3"]').tap()
         self.assertEqual(page.locator("#soStart").inner_text(), "もういちど さいしょから")
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("bremen")
         self.assertEqual(page.locator("#soStart").inner_text(), "はじめる")
         page.locator("#soStart").tap()
@@ -572,6 +594,7 @@ class StoryOrderTests(unittest.TestCase):
         page.locator("#soChoose").tap()
         page.locator('#soLeave [value="leave"]').tap()
         page.locator('#soCategories [data-category="japan"]').tap()
+        self.expand_settings(page)
         page.locator('#soCounts [data-count="4"]').tap()
         page.locator("#soStart").tap()
         self.assertEqual(page.locator('#soPool img[src*="urashima-"]').count(), 4)
@@ -582,6 +605,7 @@ class StoryOrderTests(unittest.TestCase):
         self.assertTrue(page.locator("#soIntro").is_visible())
         page.evaluate("Math.random=()=>0")
         page.locator('#soCategories [data-category="japan"]').tap()
+        self.expand_settings(page)
         page.locator('#soCounts [data-count="5"]').tap()
         page.locator("#soStart").tap()
         self.assertEqual(page.locator('#soPool img[src*="kasa-"]').count(), 5)
@@ -598,6 +622,7 @@ class StoryOrderTests(unittest.TestCase):
 
     def test_keyboard_answer_focus_reads_heading_then_continues_on_primary(self):
         page, errors = self.open(touch=False)
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("peach")
         page.locator("#soStart").press("Enter")
         for scene in STORY_ORDER["peach"]:
@@ -615,6 +640,7 @@ class StoryOrderTests(unittest.TestCase):
     def test_active_settings_escape_protects_a_partly_placed_board(self):
         page, errors = self.open(320, 480)
         page.locator('#soCategories [data-category="japan"]').tap()
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("peach")
         page.locator("#soStart").tap()
         settings = page.locator("#soChoose")
@@ -627,6 +653,7 @@ class StoryOrderTests(unittest.TestCase):
         settings.tap()
         self.assertTrue(page.locator("#soIntro").is_visible())
         self.assertTrue(page.locator("#soLeave").is_hidden())
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("peach")
         page.locator("#soStart").tap()
         page.locator("#soPool [data-scene=river]").tap()
@@ -719,9 +746,11 @@ class StoryOrderTests(unittest.TestCase):
                 page.evaluate("Math.random=()=>0")
                 category = "japan" if first["category"] == "japan" else "world"
                 page.locator(f'#soCategories [data-category="{category}"]').click()
+                self.expand_settings(page)
                 button = page.locator(f'#soCounts [data-count="{count}"]')
                 if button.is_visible():
                     button.click()
+                self.expand_settings(page)
                 page.locator("#soStoryPick").select_option(first["id"])
                 page.locator("#soStart").tap()
                 card = page.locator("#soPool button").first
@@ -757,6 +786,7 @@ class StoryOrderTests(unittest.TestCase):
             for count, story in ((3, "peach"), (4, "urashima")):
                 with self.subTest(width=width, height=height, count=count):
                     page.locator('#soCategories [data-category="japan"]').tap()
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStart").tap()
                     check = page.locator("#soCheck")
@@ -832,6 +862,7 @@ class StoryOrderTests(unittest.TestCase):
             with self.subTest(story=story):
                 page, errors = self.open()
                 page.locator(f'#soCategories [data-category="{category}"]').tap()
+                self.expand_settings(page)
                 page.locator('#soCounts [data-count="4"]').tap()
                 page.locator("#soStoryPick").select_option(story)
                 page.locator("#soStart").tap()
@@ -849,6 +880,113 @@ class StoryOrderTests(unittest.TestCase):
                         self.assertIn(phrase, page.locator(f'#soAnswerSteps [data-scene="{scene}"] p').inner_text())
                 self.assertEqual(errors, [])
 
+    def test_default_intro_offers_one_start_and_auto_selects_four_card_tale(self):
+        for width, height in PHONE_SIZES:
+            with self.subTest(width=width, height=height):
+                page, errors = self.open(width, height, configure=False)
+                self.assertTrue(page.locator("#soCounts").is_hidden())
+                self.assertTrue(page.locator("#soStoryPick").is_hidden())
+                self.assertEqual(page.locator('#soCounts [aria-pressed=true]').get_attribute("data-count"), "4")
+                self.assertEqual(page.locator("#soStoryPick").input_value(), "")
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
+                for selector in ("#soSettingsToggle", "#soStart", "#soCategories [data-category=world]"):
+                    control = page.locator(selector).bounding_box()
+                    self.assertGreaterEqual(control["height"], 44)
+                    self.assertLessEqual(control["y"] + control["height"], height)
+                page.locator("#soCategories [data-category=world]").tap()
+                self.assertTrue(page.locator("#soCounts").is_hidden())
+                self.assertTrue(page.locator("#soPlay").is_hidden())
+                self.assertEqual(page.locator("#soPool img").count(), 0)
+                page.locator("#soSettingsToggle").tap()
+                self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
+                for selector in ("#soStoryPick", "#soStart"):
+                    control = page.locator(selector).bounding_box()
+                    self.assertGreaterEqual(control["height"], 44)
+                    self.assertLessEqual(control["y"] + control["height"], height)
+                page.locator("#soSettingsToggle").tap()
+                page.locator("#soStart").tap()
+                self.assertEqual(page.locator("#soPool img").count(), 4)
+                self.assertTrue(all("bremen-" in src for src in page.locator("#soPool img").evaluate_all("a=>a.map(x=>x.src)")))
+                self.assertEqual(errors, [])
+
+    def test_parent_disclosure_keyboard_and_settings_retention(self):
+        page, errors = self.open(320, 480, touch=False, configure=False)
+        toggle = page.locator("#soSettingsToggle")
+        page.locator("#soCategories [data-category=world]").focus()
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "soSettingsToggle")
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "soStart")
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Enter")
+        self.assertTrue(page.locator("#soSettings").evaluate("el=>el.open"))
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.dataset.count"), "3")
+        self.assertGreaterEqual(toggle.bounding_box()["height"], 44)
+        page.keyboard.press("Enter")
+        page.locator("#soCategories [data-category=world]").press("Enter")
+        page.locator("#soStoryPick").select_option("red")
+        toggle.press("Space")
+        self.assertTrue(page.locator("#soStoryPick").is_hidden())
+        self.assertEqual(page.locator("#soStoryPick").input_value(), "red")
+        self.assertTrue(page.locator("#soPlay").is_hidden())
+        toggle.press("Enter")
+        self.assertEqual(page.locator("#soStoryPick").input_value(), "red")
+        page.locator("#soCategories [data-category=japan]").press("Enter")
+        self.assertEqual(page.locator("#soStoryPick").input_value(), "")
+        self.assertEqual(page.locator('#soCounts [aria-pressed=true]').get_attribute("data-count"), "3")
+        page.locator("#soCategories [data-category=world]").press("Enter")
+        page.locator("#soStoryPick").select_option("red")
+        toggle.press("Enter")
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "soStart")
+        page.keyboard.press("Enter")
+        self.assertEqual(page.locator("#soPool img").count(), 3)
+        self.assertTrue(all("red-" in src for src in page.locator("#soPool img").evaluate_all("a=>a.map(x=>x.src)")))
+        page.locator("#soChoose").press("Enter")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "soSettingsToggle")
+        self.assertTrue(page.locator("#soCounts").is_hidden())
+        self.assertEqual(page.locator("#soStoryPick").input_value(), "")
+        self.assertEqual(page.locator('#soCounts [aria-pressed=true]').get_attribute("data-count"), "3")
+        self.assertEqual(errors, [])
+
+    def test_parent_disclosure_preserves_setup_only_language_switch(self):
+        for width, height in ((320, 480), (320, 568), (390, 844)):
+            with self.subTest(width=width, height=height):
+                page, errors = self.open(width, height, configure=False)
+                language = page.locator("#soLanguage")
+                toggle = page.locator("#soSettingsToggle")
+                self.assertTrue(language.is_visible())
+                self.assertTrue(page.locator("#soCounts").is_hidden())
+                language.locator('[data-language="en"]').tap()
+                self.assertEqual(toggle.inner_text(), "Grown-up settings")
+                self.assertTrue(page.locator("#soCounts").is_hidden())
+                toggle.tap()
+                self.assertTrue(language.is_visible())
+                self.assertEqual(page.locator('#soCounts [aria-pressed="true"]').get_attribute("data-count"), "4")
+                for control in (page.locator("#soStart"), page.locator("#soStoryPick")):
+                    box = control.bounding_box()
+                    self.assertGreaterEqual(box["height"], 44)
+                    self.assertLessEqual(box["y"] + box["height"], height)
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                page.locator('#soCounts [data-count="5"]').tap()
+                page.locator("#soStoryPick").select_option("turnip")
+                toggle.tap()
+                self.assertTrue(page.locator("#soStoryPick").is_hidden())
+                page.locator("#soStart").tap()
+                self.assertTrue(language.is_hidden())
+                self.assertEqual(page.locator('#soPool img[src*="turnip-"]').count(), 5)
+                self.solve(page, ADDITIONAL_VARIANTS["turnip"][5])
+                self.assertTrue(language.is_hidden())
+                self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Giant Turnip")
+                page.locator("#soChoose").tap()
+                self.assertTrue(language.is_visible())
+                self.assertTrue(page.locator("#soCounts").is_hidden())
+                language.locator('[data-language="ja"]').tap()
+                self.assertEqual(toggle.inner_text(), "おうちの ひとの せってい")
+                self.assertEqual(errors, [])
+
     def test_settings_group_origin_count_and_title_without_starting(self):
         page, errors = self.open(320, 480)
         page.evaluate("window.draws=0; Math.random=()=>{if(new Error().stack.includes('story-order-game.js')) draws++;return 0}")
@@ -861,15 +999,18 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.locator('#soStoryPick option[value="snow-white"]').text_content(), "しらゆきひめ")
         self.assertIn("ペロー", page.locator('#soStoryPick option[value="cinderella"]').text_content())
         self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"), ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip"])
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("bremen")
         page.locator('#soCounts [data-count="4"]').tap()
         self.assertEqual(page.locator("#soStoryPick").input_value(), "bremen")
         self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
                          ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip"])
+        self.expand_settings(page)
         page.locator("#soStoryPick").select_option("red")
         self.assertEqual(page.evaluate("draws"), 0)
         self.assertTrue(page.locator("#soPlay").is_hidden())
         self.assertEqual(page.locator("#soPool img").count(), 0)
+        page.locator("#soSettingsToggle").tap()
         self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), 480)
         start = page.locator("#soStart").bounding_box()
         self.assertLessEqual(start["y"] + start["height"], 480)
@@ -911,6 +1052,7 @@ class StoryOrderTests(unittest.TestCase):
             with self.subTest(title=title, count=count):
                 page, errors = self.open(320, 480)
                 page.locator(f'#soCategories [data-category="{category}"]').tap()
+                self.expand_settings(page)
                 page.locator(f'#soCounts [data-count="{count}"]').tap()
                 page.locator("#soStoryPick").select_option(title)
                 page.locator("#soStart").tap()
@@ -927,6 +1069,7 @@ class StoryOrderTests(unittest.TestCase):
             page, errors = self.open(width, height)
             page.evaluate("Math.random = () => 0")
             page.locator('#soCategories [data-category="all"]').tap()
+            self.expand_settings(page)
             page.locator('#soCounts [data-count="5"]').tap()
             self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
                              ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori", "hanasaka", "kintaro", "kaguya", "three-pigs", "turnip", "omusubi"])
@@ -1011,6 +1154,7 @@ class StoryOrderTests(unittest.TestCase):
             for count, minimum in zip((4, 5), minimums):
                 with self.subTest(width=width, height=height, count=count):
                     page, errors = self.open(width, height)
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option("bremen")
                     page.locator("#soStart").tap()
@@ -1051,6 +1195,7 @@ class StoryOrderTests(unittest.TestCase):
                                  (4, STORY_ORDER["turnip"]),
                                  (5, ADDITIONAL_VARIANTS["turnip"][5])):
                 with self.subTest(width=width, height=height, count=count):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option("turnip")
                     page.locator("#soStart").tap()
@@ -1087,6 +1232,7 @@ class StoryOrderTests(unittest.TestCase):
                 page, errors = self.open(width, height)
                 page.locator('#soCategories [data-category="japan"]').tap()
                 for count, scenes in sorted({4: STORY_ORDER["hanasaka"], **ADDITIONAL_VARIANTS["hanasaka"]}.items()):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option("hanasaka")
                     page.locator("#soStart").tap()
@@ -1112,6 +1258,7 @@ class StoryOrderTests(unittest.TestCase):
                 page, errors = self.open(width, height)
                 page.locator('#soCategories [data-category="japan"]').tap()
                 for count, scenes in sorted({4: STORY_ORDER["kintaro"], **ADDITIONAL_VARIANTS["kintaro"]}.items()):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option("kintaro")
                     page.locator("#soStart").tap()
@@ -1133,6 +1280,7 @@ class StoryOrderTests(unittest.TestCase):
                 page, errors = self.open(width, height)
                 page.locator('#soCategories [data-category="japan"]').tap()
                 for count, scenes in sorted({4: STORY_ORDER["kaguya"], **ADDITIONAL_VARIANTS["kaguya"]}.items()):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option("kaguya")
                     page.locator("#soStart").tap()
@@ -1157,6 +1305,7 @@ class StoryOrderTests(unittest.TestCase):
                 page, errors = self.open(width, height)
                 page.locator('#soCategories [data-category="japan"]').tap()
                 for count, scenes in sorted({4: STORY_ORDER["omusubi"], **ADDITIONAL_VARIANTS["omusubi"]}.items()):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').tap()
                     page.locator("#soStoryPick").select_option("omusubi")
                     page.locator("#soStart").tap()
@@ -1179,6 +1328,7 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(set(cuts), {3, 4, 5})
             for count, scenes in sorted(cuts.items()):
                 with self.subTest(title=title, count=count):
+                    self.expand_settings(page)
                     page.locator(f'#soCounts [data-count="{count}"]').click()
                     page.locator("#soStoryPick").select_option(title)
                     page.locator("#soStart").click()
