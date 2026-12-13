@@ -124,8 +124,7 @@ function makeSeasonDealer(cards, shuffle = shuffled) {
         ? Math.min(maxLag, frequency(seen.cardIds, card.id) - leastSeenByCategory.get(card.category)) * coverageUnit
         : 0;
       const tie = Math.floor(order * 12 / pool.length);
-      const familiar = card.familiar ? 5 : 0;
-      return connect(node("category:" + categoryKey(card)), monthNode, overuse + recent + waitCost + tie - familiar -
+      return connect(node("category:" + categoryKey(card)), monthNode, overuse + recent + waitCost + tie -
         (overdue && card === oldest ? overdueUnit : 0));
     });
 
