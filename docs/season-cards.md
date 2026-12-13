@@ -23,7 +23,7 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 | ロウバイ | 冬（1月） | 冬の葉のない枝につく黄色い花を描く。白や桃色のウメとは別。[ふなばしアンデルセン公園の1〜2月の花期](https://www.park-funabashi.or.jp/and/tree/T-179.html)、[東京都建設局の葉が出る前に咲く例](https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/12roubai)。 |
 | ハナミズキ | 春（4月） | 白い総苞片4枚が中央の小花を囲む姿を描く。サクラとは形・葉を描き分ける。[環境省・皇居外苑の4〜5月の花期](https://www.env.go.jp/garden/kokyogaien/news/2021/04/post_421.html)、[白い部分と中央の小花の説明](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00201.html)。 |
 
-ウメは[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)では冬、[総合教育研究所](https://jukenz.com/ume-8480)では春。[宮内庁の早咲き例](https://www.kunaicho.go.jp/visit/higashigyoen/list-plants/ume-yaeyabai.html)は2月ごろも咲く。幼児向けの四択で絵や名前から一つに絞れないため出題を保留し、春に付け替えない。アヤメやバラも呼び名や品種・場面で季節がまたがりやすいため追加しない。
+梅の花は[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)と[アトリエべる](https://www.atelierbeurre.net/curriculum/examination_for_elementary_school/painting30-2024/)の冬の題材として出題する。早咲きのウメが2月ごろに咲く例は[宮内庁](https://www.kunaicho.go.jp/visit/higashigyoen/list-plants/ume-yaeyabai.html)も紹介している。カードには寒い時期の枝を描く。別の受験教材では[春に分類](https://jukenz.com/ume-8480)されることもあり、すべてのウメが冬に咲くわけではない。梅の実とは別の題材。アヤメやバラは、種や場面を特定できるかを別途確認する。
 
 ヒヤシンスとハナミズキは上記の小学校受験協会の一覧にも掲載。スイレン・クチナシ・ロウバイは同一覧にはなく、この欄で示した公園・植物園の資料で花期を確認した補足題材。受験の頻出題材とはみなさず、優先出題の印は付けない。スイレンとハスはともに夏で、四択では両者の名前を選び分けることは求めない。区別がつきにくいという5歳児向けレビューの指摘は残るため、新しい補足題材の追加根拠とはしない。
 
@@ -55,10 +55,10 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 | カテゴリ | 春 | 夏 | 秋 | 冬 | 計 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ぎょうじ | 10 | 7 | 5 | 11 | 33 |
-| 花・草木 | 17 | 11 | 8 | 8 | 44 |
+| 花・草木 | 17 | 11 | 8 | 9 | 45 |
 | くらし | 7 | 11 | 7 | 11 | 36 |
 | 野菜 | 6 | 8 | 4 | 6 | 24 |
 | くだもの | 1 | 7 | 7 | 2 | 17 |
-| 計 | 41 | 44 | 31 | 38 | 154 |
+| 計 | 41 | 44 | 31 | 39 | 155 |
 
 くだものは春・冬を数合わせで増やさず、17題とした。[小学校受験協会の分類例](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)と[アトリエべるの受験カリキュラム](https://www.atelierbeurre.net/curriculum/examination_for_elementary_school/painting30-2024/)では、さくらんぼ・びわ・りんごの扱いも異なる。[藤田塾の教材見本](https://oyako.co.jp/adm/wp-content/uploads/2024/06/mlessone05.pdf)でも、いちご・みかんのような身近な代表例が使われている。品種や流通だけで答えが変わる題材は増やさず、絵とお題で季節の場面を示せるものを採用した。

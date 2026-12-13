@@ -97,6 +97,7 @@ const SEASON_CARDS = [
   { id: "winter-long-onion", category: "vegetable", season: "winter", month: 1, label: "なべに いれる ながねぎ", image: "season/winter-long-onion", note: "さむい ひは、しろい ながねぎを なべに いれるよ。" },
   { id: "mikan", familiar: true, category: "fruit", season: "winter", month: 1, label: "みかん", image: "story/mikan", note: "さむい ころ、みかんが おいしいね。" },
   { id: "setsubun", familiar: true, category: "event", season: "winter", month: 2, label: "せつぶん", image: "season/setsubun", note: "りっしゅんの まえの ひ。2がつごろに まめを まくよ。" },
+  { id: "early-plum", familiar: true, category: "flower", season: "winter", month: 2, label: "うめの はな", image: "season/early-plum", note: "2がつの さむい ころから さく うめも あるよ。" },
   { id: "gloves", category: "life", season: "winter", month: 2, label: "てぶくろを はめる", image: "season/gloves", note: "そとに でる まえに、てが つめたく ならない ように はめるよ。" },
   { id: "spinach", category: "vegetable", season: "winter", month: 2, label: "ほうれんそう", image: "season/spinach", note: "2がつごろ、さむさの なかで そだった ほうれんそうが とれるよ。" },
   { id: "violet", category: "flower", season: "spring", month: 4, label: "すみれ", image: "season/violet", note: "あたたかく なるころ、ひくい ところに むらさきの はなが さくよ。" },

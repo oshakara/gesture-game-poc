@@ -188,14 +188,46 @@ class SeasonCards(TestCase):
         page = self.page()
         page.goto(self.url + "#season")
         cards = {c["id"]: c for c in page.evaluate("SEASON_CARDS")}
-        self.assertEqual(len(cards), 154)
-        for id in ("early-plum", "autumn-field-trip", "spring-frog"):
+        self.assertEqual(len(cards), 155)
+        for id in ("autumn-field-trip", "spring-frog"):
             self.assertNotIn(id, cards)
             self.assertFalse(page.request.get(self.url + f"images/season/{id}.png").ok)
         self.assertEqual(cards["bush-warbler"]["label"], "ホーホケキョの うぐいす")
         self.assertIn("ホーホケキョ", cards["bush-warbler"]["note"])
         self.assertEqual(cards["autumn-sports-day"]["label"], "うんどうかい")
         self.assertIn("リレー", cards["autumn-sports-day"]["note"])
+
+    def test_early_plum_is_a_winter_question_in_the_flower_round(self):
+        page = self.page(width=320, height=480)
+        page.goto(self.url + "#season")
+        page.clock.install()
+        cards = {c["label"]: c for c in page.evaluate("SEASON_CARDS")}
+        plum = cards["うめの はな"]
+        self.assertEqual((plum["category"], plum["season"], plum["month"], plum["image"]),
+                         ("flower", "winter", 2, "season/early-plum"))
+        page.evaluate("""
+            let seed = 23;
+            Math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2**32);
+        """)
+        page.locator('#season-filters [data-category="flower"]').tap()
+        page.locator("#season-start").tap()
+        for _ in range(10):
+            for _ in range(8):
+                question = page.locator("#season-prompt").inner_text()
+                if question == "うめの はな":
+                    art = page.locator("#season-art")
+                    self.assertEqual(art.get_attribute("src"), "images/season/early-plum.png")
+                    self.assertTrue(art.evaluate("async im => { await im.decode(); return im.naturalWidth > 0; }"))
+                    self.assertEqual(page.locator("#season-choices button").count(), 4)
+                    page.locator('#season-choices [data-season="winter"]').tap()
+                    self.assertIn("せいかい", page.get_by_role("status").inner_text())
+                    self.assertIn("2がつ", page.locator("#season-answer-text").inner_text())
+                    self.assert_whole_words(page.locator("#season-answer-text"))
+                    return
+                page.locator(f'#season-choices [data-season="{cards[question]["season"]}"]').tap()
+                page.clock.fast_forward(1600)
+            page.locator("#season-reset").tap()
+        self.fail("The plum question did not appear after ten flower rounds.")
 
     def assert_whole_words(self, element):
         broken = element.evaluate(r"""node => {
