@@ -1,4 +1,4 @@
-// Game switcher plus the four games. Each game owns one <section id="game-...">.
+// Game picker plus the four games. Each game owns one <section id="game-...">.
 
 const $ = (id) => document.getElementById(id);
 
@@ -478,25 +478,69 @@ function focusStillOnAnswer(answered) {
   });
 })();
 
-// ==================== Game switcher ====================
-(function switcher() {
-  const select = $("gameSelect");
-  const ids = [...select.options].map(o => o.value);
+// ==================== Game picker ====================
+(function picker() {
+  const picker = $("gamePicker");
+  const home = $("gameHome");
+  const tiles = new Map([...picker.querySelectorAll(".gameTile")].map(tile => [tile.dataset.game, tile]));
+  let shown = null;
+  let returning = false;
 
-  function show(id) {
-    if (!ids.includes(id)) id = ids[0];
-    ids.forEach(g => { $(`game-${g}`).hidden = g !== id; });
-    select.value = id;
-    const isQuiz = id === "leftright" || id === "mirror";
-    document.body.toggleAttribute("data-quiz-ui", isQuiz);
-    document.body.dataset.game = id;
-    document.querySelector('meta[name="theme-color"]').content =
-      getComputedStyle(document.body).getPropertyValue("--paper").trim();
-    document.title = select.selectedOptions[0].textContent;
-    if (location.hash.slice(1) !== id) history.replaceState(null, "", `#${id}`);
+  function isPlainClick(event) {
+    return !event.defaultPrevented && event.button === 0 &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
   }
 
-  select.addEventListener("change", () => show(select.value));
-  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-  show(location.hash.slice(1));
+  function show(moveFocus) {
+    const fragment = location.hash.slice(1);
+    const id = tiles.has(fragment) ? fragment : "";
+    const previous = shown;
+    shown = id;
+
+    tiles.forEach((_, game) => { $(`game-${game}`).hidden = game !== id; });
+    picker.hidden = Boolean(id);
+    home.hidden = !id;
+    document.body.toggleAttribute("data-quiz-ui", id === "leftright" || id === "mirror");
+    if (id) document.body.dataset.game = id;
+    else delete document.body.dataset.game;
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.body).getPropertyValue("--paper").trim();
+    document.title = id ? tiles.get(id).textContent.trim() : "あそびカード";
+
+    if (moveFocus && previous !== id) {
+      const target = id ? $(`game-${id}`) : tiles.get(previous);
+      target.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  tiles.forEach((tile, id) => tile.addEventListener("click", event => {
+    if (!isPlainClick(event) || shown !== "") return;
+    event.preventDefault();
+    // Only a tile opened from the chooser has a known safe entry to go back to.
+    history.pushState({ asobiPickerGame: id }, "", tile.getAttribute("href"));
+    show(true);
+  }));
+
+  home.addEventListener("click", event => {
+    if (!isPlainClick(event) || !shown) return;
+    event.preventDefault();
+    if (returning) return;
+    if (history.state?.asobiPickerGame === shown && location.hash === `#${shown}`) {
+      returning = true;
+      history.back();
+    } else {
+      // A deep link did not necessarily come from this app. Return in place.
+      history.replaceState(null, "", location.pathname + location.search);
+      show(true);
+    }
+  });
+
+  function showFromHistory() {
+    returning = false;
+    show(true);
+  }
+  window.addEventListener("popstate", showFromHistory);
+  window.addEventListener("hashchange", showFromHistory);
+  show(false);
 })();

@@ -13,18 +13,50 @@
 <body>
   <header class="top">
     <span class="appName">あそびカード</span>
-    <label class="srOnly" for="gameSelect">ゲームをえらぶ</label>
-    <select id="gameSelect">
-      <option value="gesture">ジェスチャー</option>
-      <option value="story">おはなしづくり</option>
-      <option value="leftright">みぎ？ ひだり？</option>
-      <option value="mirror">かがみゲーム</option>
-    </select>
+    <a class="returnLink" id="gameHome" href="#" hidden>
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ゲームをえらぶ
+    </a>
   </header>
 
   <main>
+    <nav class="gamePicker" id="gamePicker" aria-labelledby="pickerTitle">
+      <span class="appName">あそびカード</span>
+      <h1 id="pickerTitle">ゲームをえらぶ</h1>
+      <ul class="gameTiles">
+        <li>
+          <a class="gameTile" href="#gesture" data-game="gesture">
+            <span class="tileArt" aria-hidden="true"><img src="images/jump.png" alt=""></span>
+            <span class="tileName">ジェスチャー</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#story" data-game="story">
+            <span class="tileArt storyTileArt" aria-hidden="true">
+              <span><img src="images/story/tiger.png" alt=""></span>
+              <span><img src="images/story/rocket.png" alt=""></span>
+              <span><img src="images/story/apple.png" alt=""></span>
+            </span>
+            <span class="tileName">おはなしづくり</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#leftright" data-game="leftright">
+            <span class="tileArt" aria-hidden="true"><img src="images/people/full/kid_m_ea_flag.png" alt=""></span>
+            <span class="tileName">みぎ？ ひだり？</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#mirror" data-game="mirror">
+            <span class="tileArt mirrorTileArt" aria-hidden="true"><img src="images/people/full/kid_f_ea_hand_back.png" alt=""></span>
+            <span class="tileName">かがみゲーム</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
     <!-- ============ Gesture game ============ -->
-    <section class="game" id="game-gesture" hidden>
+    <section class="game" id="game-gesture" tabindex="-1" aria-label="ジェスチャー" hidden>
       <div class="chips" id="gFilters">
         <button data-cat="all" aria-pressed="true">ぜんぶ</button>
         <button data-cat="どうぶつ" aria-pressed="false">どうぶつ</button>
@@ -55,7 +87,7 @@
     </section>
 
     <!-- ============ Story-making game ============ -->
-    <section class="game wide" id="game-story" hidden>
+    <section class="game wide" id="game-story" tabindex="-1" aria-label="おはなしづくり" hidden>
       <div class="chips" id="sCounts">
         <button data-n="3" aria-pressed="true">3まい</button>
         <button data-n="4" aria-pressed="false">4まい</button>
@@ -78,7 +110,7 @@
     </section>
 
     <!-- ============ Left or right game ============ -->
-    <section class="game" id="game-leftright" hidden>
+    <section class="game" id="game-leftright" tabindex="-1" aria-label="みぎ？ ひだり？" hidden>
       <div class="stage">
         <div class="card bigCard" id="lCard">
           <div class="quizIntro" id="lIntro">
@@ -112,7 +144,7 @@
     </section>
 
     <!-- ============ Mirror game ============ -->
-    <section class="game" id="game-mirror" hidden>
+    <section class="game" id="game-mirror" tabindex="-1" aria-label="かがみゲーム" hidden>
       <div class="stage">
         <div class="card bigCard" id="mCard">
           <div class="quizIntro" id="mIntro">

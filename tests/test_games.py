@@ -41,7 +41,7 @@ class Games(unittest.TestCase):
         self.page = self.browser.new_page(viewport={"width": 320, "height": 568})
         self.addCleanup(self.page.close)
         self.page.route("**/images/**", lambda route: route.abort())
-        self.page.goto(self.url)
+        self.page.goto(self.url + "#gesture")
         self.page.add_style_tag(content="* { animation: none !important }")
 
     def test_button_labels_are_not_selectable(self):
@@ -49,8 +49,8 @@ class Games(unittest.TestCase):
         user_select = "(e) => getComputedStyle(e).userSelect"
         self.assertEqual(self.page.locator("#gDraw").evaluate(user_select), "none")
         self.assertNotEqual(self.page.locator("#gJp").evaluate(user_select), "none")
-        self.page.select_option("#gameSelect", "leftright")
-        self.assertEqual(self.page.locator("#gameSelect").input_value(), "leftright")
+        self.open_game("leftright")
+        self.assertTrue(self.page.is_visible("#game-leftright"))
         self.assertEqual(self.page.locator("#lAnswers button span").first.evaluate(user_select), "none")
 
     def test_home_screen_manifest_and_icons_on_project_path(self):
@@ -72,6 +72,8 @@ class Games(unittest.TestCase):
         self.assertEqual(parsed["errors"], [])
         self.assertEqual(parsed["parsed"]["scope"], root)
         self.page.goto(urljoin(href, manifest["start_url"]))
+        self.assertTrue(self.page.is_visible("#gamePicker"))
+        self.open_game("gesture")
         self.page.click("#gDraw")
         self.assertEqual(self.page.locator("#gCount").inner_text(), "1/200")
         icons = {(icon["sizes"], icon["purpose"]): urljoin(href, icon["src"]) for icon in manifest["icons"]}
@@ -94,7 +96,7 @@ class Games(unittest.TestCase):
             self.assertEqual(dimensions, size)
 
     def test_story_reshuffle(self):
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         # Force the next shuffle to start with the last card of the first deck.
         hands = self.page.evaluate("""() => {
           let calls = 0;
@@ -111,7 +113,7 @@ class Games(unittest.TestCase):
         self.assertCountEqual(cards[:200], cards[200:400])
 
     def test_flag_view_and_position(self):
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.quick_advance()
         # Force the hand and viewing direction independently for each question.
         questions = [(0, 0, "後ろ姿。画面の右"), (0, 1, "正面。画面の左"),
@@ -132,6 +134,7 @@ class Games(unittest.TestCase):
 
     def test_all_modes_keep_distinct_flat_colors_and_load_japanese_fonts(self):
         self.page.goto(self.project_url)
+        self.open_game("gesture")
         self.page.evaluate("document.fonts.ready")
         fonts = self.page.evaluate("""() => Array.from(document.fonts)
             .filter(f => f.status === 'loaded')
@@ -145,7 +148,7 @@ class Games(unittest.TestCase):
 
         backgrounds = {}
         for game in ["gesture", "story", "leftright", "mirror"]:
-            self.page.select_option("#gameSelect", game)
+            self.open_game(game)
             backgrounds[game] = self.page.evaluate("getComputedStyle(document.body).backgroundColor")
             self.assertEqual(self.page.evaluate("getComputedStyle(document.body).backgroundImage"), "none")
             self.assertEqual(self.page.evaluate("document.body.dataset.game"), game)
@@ -153,7 +156,7 @@ class Games(unittest.TestCase):
             for control in self.page.locator(f"#game-{game} button:visible").all():
                 self.assertGreaterEqual(control.bounding_box()["height"], 44)
         self.assertEqual(len(set(backgrounds.values())), 4)
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         backs = self.page.locator("#sGrid .storyCard.back")
         self.assertEqual(backs.count(), 3)
         for card in backs.all():
@@ -177,24 +180,24 @@ class Games(unittest.TestCase):
             ("mirror", "#mStart", "#mIntro", "#mCount", "#mOptions"),
         ]
         for game, start, intro, *hidden in cases:
-            self.page.select_option("#gameSelect", game)
+            self.open_game(game)
             self.assertTrue(self.page.is_visible(intro), game)
             self.assertEqual(self.page.inner_text(start), "はじめる")
             self.assertTrue(self.page.is_visible(start), game)
             self.assertTrue(all(self.page.is_hidden(selector) for selector in hidden), game)
         self.assertEqual(self.page.evaluate("randomCalls"), 0)
-        self.page.select_option("#gameSelect", "gesture")
+        self.open_game("gesture")
         self.assertEqual(self.page.locator("#gImg").get_attribute("src"), "images/jump.png")
         self.page.click("#gDraw")
         self.assertEqual(self.page.inner_text("#gCount"), "1/200")
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         covers = self.page.locator("#sGrid img").evaluate_all("els=>els.map(i=>i.getAttribute('src'))")
         self.assertEqual(covers, [f"images/story/{id}.png" for id in ["tiger", "apple", "rocket"]])
         self.page.click("#sDraw")
         self.assertFalse(self.page.is_visible("#sIntro"))
         self.assertEqual(self.page.locator("#sGrid .storyCard:not(.back)").count(), 3)
         for mode, prefix, buttons in [("leftright", "l", "#lAnswers button"), ("mirror", "m", "#mOptions button")]:
-            self.page.select_option("#gameSelect", mode)
+            self.open_game(mode)
             self.page.locator(f"#{prefix}Start").press("Enter")
             self.assertTrue(self.page.is_hidden(f"#{prefix}Intro"))
             self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
@@ -217,7 +220,7 @@ class Games(unittest.TestCase):
         ]
         for game, prefix, action, answer, hidden in cases:
             with self.subTest(game=game):
-                self.page.select_option("#gameSelect", game)
+                self.open_game(game)
                 start = self.page.locator(f"#{prefix}{action}")
                 start.click()
                 if answer:
@@ -242,7 +245,7 @@ class Games(unittest.TestCase):
     def test_start_button_contrast_with_label_page_and_card(self):
         self.page.goto(self.project_url)
         for game in ("gesture", "story", "leftright", "mirror"):
-            self.page.select_option("#gameSelect", game)
+            self.open_game(game)
             button = self.page.get_by_role("button", name="はじめる", exact=True)
             ratios = button.evaluate("""button => {
               const lum = color => {
@@ -260,7 +263,7 @@ class Games(unittest.TestCase):
 
     def test_quizzes_share_flat_theme_with_drawn_star_and_numeric_score(self):
         for mode, prefix in (("leftright", "l"), ("mirror", "m")):
-            self.page.select_option("#gameSelect", mode)
+            self.open_game(mode)
             self.page.click(f"#{prefix}Start")
             self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
             style = self.page.evaluate("""prefix => {
@@ -275,12 +278,12 @@ class Games(unittest.TestCase):
             }""", prefix)
             self.assertEqual(style, [True, "none", "none", True])
             self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth"), 320)
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.assertFalse(self.page.evaluate("document.body.hasAttribute('data-quiz-ui')"))
 
     def test_left_right_body_centers_and_feedback_stays_below(self):
         self.page.route("**/images/people/full/**", lambda route: route.continue_())
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.page.click("#lStart")
         checks = self.page.evaluate("""() => {
           const target = document.querySelector('#lFig');
@@ -336,7 +339,7 @@ class Games(unittest.TestCase):
 
     def test_missing_quiz_portrait_keeps_its_description(self):
         # setUp blocks images to exercise the fallback without altering the deployed files.
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.page.click("#lStart")
         self.page.wait_for_function(
             "document.querySelector('#lFig .fig .figFallback') !== null"
@@ -412,7 +415,7 @@ class Games(unittest.TestCase):
             ("mirror", "m", "#mOptions button"),
         ]:
             with self.subTest(game=game):
-                self.page.select_option("#gameSelect", game)
+                self.open_game(game)
                 self.page.click(f"#{prefix}Start")
                 for _ in range(10):
                     self.page.locator(selector).first.click()
@@ -424,7 +427,7 @@ class Games(unittest.TestCase):
         self.assertEqual([(url, status) for url, status in images if status >= 400], [])
 
     def test_mirror_names_and_scoring(self):
-        self.page.select_option("#gameSelect", "mirror")
+        self.open_game("mirror")
         self.page.click("#mStart")
         self.quick_advance()
         for i in range(10):
@@ -477,19 +480,143 @@ class Games(unittest.TestCase):
     def visible_games(self):
         return self.page.evaluate("[...document.querySelectorAll('.game')].filter(g => !g.hidden).map(g => g.id)")
 
-    def test_picker_shows_one_game(self):
-        self.assertEqual(self.visible_games(), ["game-gesture"])
+    def open_game(self, game):
+        if self.page.is_visible(f"#game-{game}"):
+            return
+        if self.page.is_visible("#gameHome"):
+            self.page.locator("#gameHome").click()
+        self.page.locator(f'.gameTile[href="#{game}"]').click()
+        self.page.locator(f"#game-{game}").wait_for(state="visible")
+
+    def test_picker_shows_named_games_and_supports_direct_links(self):
+        self.page.goto(self.url)
+        self.assertEqual(self.visible_games(), [])
+        tiles = self.page.locator(".gameTile")
+        self.assertEqual([x.inner_text() for x in tiles.all()],
+                         ["ジェスチャー", "おはなしづくり", "みぎ？ ひだり？", "かがみゲーム"])
+        self.assertTrue(self.page.is_hidden("#gameHome"))
         for game in ["story", "leftright", "mirror", "gesture"]:
-            self.page.select_option("#gameSelect", game)
+            self.open_game(game)
             self.assertEqual(self.visible_games(), ["game-" + game])
-            self.assertTrue(self.page.url.endswith("#" + game))
-        # A link straight to a game opens it; an unknown one falls back to the first game.
-        for fragment, game in [("#mirror", "mirror"), ("#nope", "gesture")]:
-            page = self.browser.new_page()
-            self.addCleanup(page.close)
-            page.goto(self.url + fragment)
-            self.assertEqual(page.input_value("#gameSelect"), game)
-            self.assertFalse(page.evaluate(f"document.querySelector('#game-{game}').hidden"))
+            self.assertEqual(self.page.url, self.url + "#" + game)
+            self.assertTrue(self.page.is_hidden("#gamePicker"))
+            self.assertTrue(self.page.is_visible("#gameHome"))
+            self.assertTrue(self.page.get_by_role("button", name="はじめる").is_visible())
+
+        for game in ("gesture", "story", "leftright", "mirror"):
+            self.page.goto(self.url + "#" + game)
+            self.page.locator(f"#game-{game}").wait_for(state="visible")
+            self.assertEqual(self.visible_games(), ["game-" + game])
+        self.page.goto(self.url + "#unknown")
+        self.page.locator("#gamePicker").wait_for(state="visible")
+        self.assertEqual(self.page.url, self.url + "#unknown")
+        self.assertEqual(self.visible_games(), [])
+
+    def test_picker_keyboard_and_history(self):
+        self.page.goto(self.project_url)
+        self.page.keyboard.press("Tab")
+        self.assertEqual(self.page.locator(":focus").get_attribute("href"), "#gesture")
+        self.page.keyboard.press("Tab")
+        self.assertEqual(self.page.locator(":focus").get_attribute("href"), "#story")
+        self.page.keyboard.press("Enter")
+        self.page.locator("#game-story:focus").wait_for(state="visible")
+        self.assertTrue(self.page.is_visible("#sIntro"))
+
+        self.page.go_back()
+        self.page.locator('.gameTile[href="#story"]:focus').wait_for(state="visible")
+        self.assertEqual(self.visible_games(), [])
+        self.page.go_forward()
+        self.page.locator("#game-story:focus").wait_for(state="visible")
+        self.assertTrue(self.page.is_visible("#sIntro"))
+
+        self.page.keyboard.press("Shift+Tab")
+        self.assertEqual(self.page.locator(":focus").get_attribute("id"), "gameHome")
+        self.page.keyboard.press("Enter")
+        self.page.locator('.gameTile[href="#story"]:focus').wait_for(state="visible")
+        self.assertEqual(self.page.url, self.project_url)
+        self.page.go_forward()
+        self.page.locator("#game-story:focus").wait_for(state="visible")
+        self.page.go_back()
+        self.page.locator('.gameTile[href="#story"]:focus').wait_for(state="visible")
+
+    def test_picker_repeated_round_trips_do_not_fill_browser_history(self):
+        self.page.goto(self.project_url + "?previous")
+        self.page.goto(self.project_url)
+        baseline = self.page.evaluate("history.length")
+        for game in ("gesture", "story", "leftright", "mirror") * 2:
+            with self.subTest(game=game):
+                self.open_game(game)
+                self.assertEqual(self.page.evaluate("history.length"), baseline + 1)
+                self.page.locator("#gameHome").click()
+                self.page.locator(f'.gameTile[href="#{game}"]:focus').wait_for(state="visible")
+                self.assertEqual(self.page.url, self.project_url)
+                self.assertEqual(self.page.evaluate("history.length"), baseline + 1)
+        self.page.go_back()
+        self.assertEqual(self.page.url, self.project_url + "?previous")
+
+    def test_picker_direct_link_return_replaces_only_the_current_entry(self):
+        self.page.goto(self.project_url + "?previous")
+        direct = self.project_url + "?direct"
+        self.page.goto(direct + "#mirror")
+        self.page.locator("#game-mirror").wait_for(state="visible")
+        before = self.page.evaluate("history.length")
+        self.page.locator("#gameHome").click()
+        self.page.locator('.gameTile[href="#mirror"]:focus').wait_for(state="visible")
+        self.assertEqual(self.page.url, direct)
+        self.assertEqual(self.page.evaluate("history.length"), before)
+        self.page.go_back()
+        self.assertEqual(self.page.url, self.project_url + "?previous")
+        self.page.go_forward()
+        self.page.locator("#gamePicker").wait_for(state="visible")
+        self.assertEqual(self.page.url, direct)
+
+    def test_picker_return_preserves_round_and_tagged_entry_survives_reload(self):
+        self.page.goto(self.project_url)
+        self.open_game("gesture")
+        self.page.click("#gDraw")
+        count = self.page.locator("#gCount").inner_text()
+        self.assertEqual(count, "1/200")
+        self.page.locator("#gameHome").click()
+        self.page.locator('.gameTile[href="#gesture"]:focus').wait_for(state="visible")
+        self.open_game("gesture")
+        self.assertTrue(self.page.is_hidden("#gIntro"))
+        self.assertEqual(self.page.locator("#gCount").inner_text(), count)
+        self.page.reload()
+        self.page.locator("#gIntro").wait_for(state="visible")
+        self.page.locator("#gameHome").click()
+        self.page.locator('.gameTile[href="#gesture"]:focus').wait_for(state="visible")
+        self.assertEqual(self.page.url, self.project_url)
+        self.page.go_forward()
+        self.page.locator("#game-gesture:focus").wait_for(state="visible")
+
+    def test_picker_touch_layout_and_artwork_at_two_phone_sizes(self):
+        for width, height in [(320, 568), (390, 844)]:
+            with self.subTest(size=(width, height)):
+                touch = self.browser.new_page(viewport={"width": width, "height": height},
+                                             is_mobile=True, has_touch=True)
+                self.addCleanup(touch.close)
+                touch.goto(self.project_url)
+                touch.evaluate("document.fonts.ready")
+                touch.wait_for_function("""() =>
+                    [...document.querySelectorAll('.tileArt img')].every(i => i.naturalWidth > 0)""")
+                boxes = [tile.bounding_box() for tile in touch.locator(".gameTile").all()]
+                self.assertEqual(len(boxes), 4)
+                self.assertEqual(boxes[0]["y"], boxes[1]["y"])
+                self.assertEqual(boxes[2]["y"], boxes[3]["y"])
+                self.assertEqual(boxes[0]["x"], boxes[2]["x"])
+                self.assertEqual(boxes[1]["x"], boxes[3]["x"])
+                self.assertGreater(boxes[2]["y"], boxes[0]["y"])
+                for box in boxes:
+                    self.assertGreaterEqual(min(box["width"], box["height"]), 44)
+                    self.assertLessEqual(box["y"] + box["height"], height)
+                    self.assertLessEqual(box["x"] + box["width"], width)
+                self.assertEqual(touch.evaluate("[document.documentElement.scrollWidth, "
+                                                "document.documentElement.scrollHeight]"), [width, height])
+                touch.locator('.gameTile[href="#mirror"]').tap()
+                touch.locator("#mIntro").wait_for(state="visible")
+                self.assertTrue(touch.is_hidden("#mOptions"))
+                touch.locator("#gameHome").tap()
+                touch.locator("#gamePicker").wait_for(state="visible")
 
     # ---------- Gesture game ----------
 
@@ -547,7 +674,7 @@ class Games(unittest.TestCase):
                 route.continue_()
 
         self.page.route("**/images/**", hold_first_hand)
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.deal_story_hand(["icecream", "rocket", "apple", "dog", "cat", "cook"])
         with self.page.expect_request("**/images/story/apple.png"):
             self.page.click("#sDraw")
@@ -561,7 +688,7 @@ class Games(unittest.TestCase):
         self.page.click("#sDraw")
         expected = list(enumerate(["images/story/dog.png", "images/cat.png", "images/story/cook.png"]))
         self.assert_story_pictures(cards, expected)
-        self.page.select_option("#gameSelect", "gesture")
+        self.open_game("gesture")
         self.assertEqual(len(held), 3)
         for route in held:
             path = route.request.url.split("/images/", 1)[1]
@@ -570,7 +697,7 @@ class Games(unittest.TestCase):
                     route.fulfill(status=404, body="")
                 else:
                     route.fulfill(path="images/" + path)
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.assertEqual(cards.locator(".en").all_text_contents(), ["Dog", "Cat", "Cook"])
         self.assert_story_pictures(cards, expected)
         self.assertEqual(cards.locator(".art[aria-busy]").count(), 0)
@@ -593,7 +720,7 @@ class Games(unittest.TestCase):
                 route.continue_()
 
         self.page.route("**/images/**", serve_image)
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.page.click('#sCounts [data-n="4"]')
         self.deal_story_hand(["icecream", "cat", "turtle", "apple"])
         with self.page.expect_response("**/images/turtle.png") as missing:
@@ -621,7 +748,7 @@ class Games(unittest.TestCase):
 
     def test_story_displays_dedicated_card_art(self):
         self.page.unroute("**/images/**")
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.deal_story_hand(["icecream", "cook", "rocket"])
         self.page.click("#sDraw")
         cards = self.page.locator("#sGrid .storyCard")
@@ -633,7 +760,7 @@ class Games(unittest.TestCase):
 
     def test_all_story_cards_load_published_art(self):
         self.page.unroute("**/images/**")
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.page.click('#sCounts [data-n="5"]')
         ids = self.page.evaluate("STORY_CARDS.map(card => card.id)")
         self.assertEqual(len(set(ids)), 200)
@@ -695,7 +822,7 @@ class Games(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#gCount"), "1/200")
         self.page.click("#gReset")
         self.assertTrue(self.page.is_hidden("#gCount"))
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.page.wait_for_function("""() => {
           const covers = [...document.querySelectorAll('#sGrid .storyCover')];
           return covers.length === 3 && covers.every(cover => cover.naturalWidth > 0);
@@ -706,7 +833,7 @@ class Games(unittest.TestCase):
         self.assertEqual(self.page.locator("#sGrid .storyCard:not(.back)").count(), 3)
 
     def test_story_card_counts_and_reset(self):
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         for n in (3, 4, 5):
             self.page.click(f'#sCounts [data-n="{n}"]')
             self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), n)
@@ -734,7 +861,7 @@ class Games(unittest.TestCase):
         self.quick_advance(600)  # Long enough to look at the result before it goes
         for game, answer, mark, fig in [("leftright", '[data-side="left"]', "#lMark", "#lFig .fig"),
                                         ("mirror", "#mOptions .option >> nth=0", "#mMark", "#mFig .fig")]:
-            self.page.select_option("#gameSelect", game)
+            self.open_game(game)
             self.page.click("#lStart" if game == "leftright" else "#mStart")
             question = self.page.locator(fig).element_handle()
             self.page.click(answer)
@@ -756,7 +883,7 @@ class Games(unittest.TestCase):
             ("leftright", "l", flag_answer), ("mirror", "m", self.mirror_answer)
         ]:
             with self.subTest(game=game):
-                self.page.select_option("#gameSelect", game)
+                self.open_game(game)
                 self.page.click(f"#{prefix}Start")
                 for i in range(10):
                     answer = choose_answer(correct=i < 6)
@@ -789,7 +916,7 @@ class Games(unittest.TestCase):
         self.addCleanup(touch.close)
         touch.goto(self.url)
         touch.add_style_tag(content="* { animation: none !important }")
-        touch.select_option("#gameSelect", "mirror")
+        touch.locator('.gameTile[href="#mirror"]').tap()
         touch.locator("#mStart").tap()
         visible_figures = """async () => {
           function visible(img) {
@@ -869,7 +996,7 @@ class Games(unittest.TestCase):
 
     def test_results_are_announced_and_keyboard_focus_stays(self):
         self.quick_advance(600)
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
         self.page.click("#lStart")
         status = self.page.get_by_role("status").and_(self.page.locator("#lStatus"))
@@ -886,7 +1013,7 @@ class Games(unittest.TestCase):
         self.wait_for_next_question("#lMark")
         self.assertEqual(self.page.evaluate("document.activeElement.id"), "lReset")
 
-        self.page.select_option("#gameSelect", "mirror")
+        self.open_game("mirror")
         self.page.click("#mStart")
         self.page.focus("#mOptions .option >> nth=1")
         self.page.keyboard.press("Enter")
@@ -894,9 +1021,9 @@ class Games(unittest.TestCase):
         self.wait_for_next_question("#mMark")
         self.assertTrue(self.page.evaluate("document.activeElement === document.querySelector('#mOptions .option')"))
         self.page.keyboard.press("Enter")
-        self.page.focus("#gameSelect")
+        self.page.focus("#gameHome")
         self.wait_for_next_question("#mMark")
-        self.assertEqual(self.page.evaluate("document.activeElement.id"), "gameSelect")
+        self.assertEqual(self.page.evaluate("document.activeElement.id"), "gameHome")
 
     def test_auto_advance_respects_moved_focus(self):
         self.page.clock.install()
@@ -905,7 +1032,7 @@ class Games(unittest.TestCase):
             ("mirror", "#mOptions button", "mReset"),
         ]:
             with self.subTest(game=game):
-                self.page.select_option("#gameSelect", game)
+                self.open_game(game)
                 self.page.click("#lStart" if game == "leftright" else "#mStart")
                 self.page.locator(answer).first.focus()
                 self.page.keyboard.press("Enter")
@@ -916,7 +1043,7 @@ class Games(unittest.TestCase):
 
     def story_rows(self, width, height, n=3):
         self.page.set_viewport_size({"width": width, "height": height})
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.page.click(f'#sCounts [data-n="{n}"]')
         self.page.click("#sDraw")
         tops = [round(c.bounding_box()["y"]) for c in self.page.locator("#sGrid .storyCard").all()]
@@ -943,7 +1070,7 @@ class Games(unittest.TestCase):
                 self.assertEqual(self.page_size(), [width, height])
 
     def test_three_story_cards_make_a_triangle(self):
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         self.page.click("#sDraw")
         top, left, right = [c.bounding_box() for c in self.page.locator("#sGrid .storyCard").all()]
         self.assertLess(top["y"] + top["height"], left["y"])
@@ -955,7 +1082,7 @@ class Games(unittest.TestCase):
         self.assertAlmostEqual(self.page.locator("#sGrid .storyCard").first.bounding_box()["width"], top["width"], delta=1)
 
     def test_wrong_answers_do_not_score(self):
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
         self.page.click("#lStart")
         self.page.click('[data-side="left"]')
@@ -971,7 +1098,7 @@ class Games(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#lMark"), "")
         self.assertEqual(self.page.inner_text("#lEn"), "")
 
-        self.page.select_option("#gameSelect", "mirror")
+        self.open_game("mirror")
         self.page.click("#mStart")
         self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)  # Hidden until answered
         clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)[1]
@@ -1053,7 +1180,7 @@ class Games(unittest.TestCase):
                 self.page.click("#gHintBtn")
             self.assert_natural_breaks("#gJp", allow_wrap=False)
             self.assert_natural_breaks("#gHintText")
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         # Use complete decks first. Only the three-card layout crosses a shuffle.
         for n in (4, 5, 3):
             self.page.click(f'#sCounts [data-n="{n}"]')
@@ -1065,7 +1192,7 @@ class Games(unittest.TestCase):
             self.assertEqual(len(seen), 200, f"{n}-card layout")
 
     def test_furigana_sits_clear_of_the_kanji(self):
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.page.click("#lStart")
         self.page.click('[data-side="left"]')  # The answer is 右手 or 左手, with furigana
         png = self.page.locator("#lJp").screenshot(scale="css")
@@ -1090,16 +1217,16 @@ class Games(unittest.TestCase):
         if self.page.is_visible("#gHintBtn"):
             self.page.click("#gHintBtn")
             check("gesture with hint")
-        self.page.select_option("#gameSelect", "story")
+        self.open_game("story")
         for n in (3, 4, 5):
             self.page.click(f'#sCounts [data-n="{n}"]')
             self.page.click("#sDraw")
             check(f"story {n}")
-        self.page.select_option("#gameSelect", "leftright")
+        self.open_game("leftright")
         self.page.click("#lStart")
         self.page.click('[data-side="left"]')
         check("leftright")
-        self.page.select_option("#gameSelect", "mirror")
+        self.open_game("mirror")
         self.page.click("#mStart")
         self.page.locator("#mOptions .option").first.click()
         check("mirror")

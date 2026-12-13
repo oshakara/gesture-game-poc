@@ -34,21 +34,21 @@
   --on-action: #fff;
 }
 
-body[data-game="story"] {
+[data-game="story"] {
   --paper: #ffe8a2;
   --fill: #ffdd73;
   --wash: #ffebaa;
   --stroke: #86611e;
   --faint: #d9ad4c;
 }
-body[data-game="leftright"] {
+[data-game="leftright"] {
   --paper: #d9f3ef;
   --fill: #a5dfd7;
   --wash: #d2efea;
   --stroke: #336f6c;
   --faint: #84bdb8;
 }
-body[data-game="mirror"] {
+[data-game="mirror"] {
   --paper: #efe2fa;
   --fill: #dcc0f3;
   --wash: #eee2fa;
@@ -76,11 +76,11 @@ body {
   overflow-x: hidden;
 }
 
-button, select { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, .gameTile, .returnLink { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 
 /* Keep long presses on controls from selecting their labels or opening a callout. */
-button, button * {
+button, button *, .gameTile, .gameTile *, .returnLink, .returnLink * {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -105,21 +105,92 @@ ruby rt { font-family: var(--font-reading); font-size: .43em; color: var(--soft)
   white-space: nowrap;
 }
 
-#gameSelect {
-  appearance: none;
-  -webkit-appearance: none;
+body:not([data-game]) {
+  --paper: #fff6eb;
+}
+body:not([data-game]) .top { display: none; }
+.returnLink {
   justify-self: end;
-  width: min(100%, 244px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   min-height: 44px;
-  font: 700 clamp(.98rem, 4.8vw, 1.25rem) / 1.2 var(--font-reading);
-  color: var(--ink);
-  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='m3 3 7 6 7-6' fill='none' stroke='%23302a32' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center / 12px;
+  padding: 7px 11px;
   border: 2px solid var(--stroke);
   border-radius: 13px;
-  padding: 7px 30px 7px 12px;
-  cursor: pointer;
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 clamp(.88rem, 4.2vw, 1.1rem) / 1.2 var(--font-reading);
+  text-decoration: none;
+  white-space: nowrap;
 }
-:is(#gameSelect, button, .quizResult):focus-visible { outline: 3px solid #236b9d; outline-offset: 2px; }
+.returnLink:active { background: var(--wash); }
+
+.gamePicker {
+  align-self: center;
+  width: min(100%, 514px);
+  text-align: center;
+  padding-block: var(--gap);
+}
+.gamePicker h1 {
+  font: 700 clamp(1.5rem, 6vw, 2rem) / 1.3 var(--font-reading);
+  margin: 8px 0 clamp(14px, 3dvh, 26px);
+}
+.gameTiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(9px, 2.7vw, 16px);
+  list-style: none;
+}
+.gameTile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(6px, 1.5dvh, 12px);
+  height: 100%;
+  padding: clamp(8px, 2dvh, 16px) 4px;
+  border: 2px solid var(--stroke);
+  border-radius: 20px;
+  background: var(--wash);
+  color: var(--ink);
+  text-decoration: none;
+}
+.gameTile:active { background: var(--fill); }
+.tileName {
+  font: 700 clamp(1.02rem, 4.6vw, 1.35rem) / 1.25 var(--font-reading);
+  white-space: nowrap;
+}
+.tileArt {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(96%, 176px);
+  height: clamp(90px, 23dvh, 160px);
+}
+.tileArt img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.storyTileArt > span {
+  position: absolute;
+  top: 15%;
+  width: 42%;
+  height: 67%;
+  padding: 2px;
+  background: var(--surface);
+  border: 1.5px solid var(--stroke);
+  border-radius: 8px;
+}
+.storyTileArt > span:nth-child(1) { left: 6%; transform: rotate(-11deg); }
+.storyTileArt > span:nth-child(2) { right: 6%; transform: rotate(11deg); }
+.storyTileArt > span:nth-child(3) { left: 29%; top: 23%; }
+.mirrorTileArt {
+  background: url("images/ui/mirror.svg") center 20% / 75% 86% no-repeat;
+}
+.mirrorTileArt img { transform: translateY(6%); }
+
+:is(.gameTile, .returnLink, .game, button, .quizResult):focus-visible {
+  outline: 3px solid #236b9d;
+  outline-offset: 2px;
+}
 
 /* ---------- Layout shared by every game ---------- */
 main { flex: 1; width: 100%; display: flex; justify-content: center; }
