@@ -55,7 +55,7 @@
     prompt.textContent = "どの きせつかな？";
     display({ filters: true, start: true, reset: false, choices: false, result: false,
       count: false, art: true, prompt: true, intro: true, tip: true, reveal: false });
-    tip.textContent = "にほんで、よく みかける きせつを えらんでね。";
+    tip.textContent = "えを みて、いちばん にあう きせつを えらんでね。";
     if (moveFocus) liveFocus(start);
   }
 

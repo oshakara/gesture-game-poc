@@ -34,10 +34,11 @@
 けっかの 画面で「もういちど」を おすと、すぐに つぎの 10もんが はじまります。
 
 ### きせつカード
-イベント、季節の花・植物、季節の暮らし、やさい、くだものの カードを 見て、
-はる・なつ・あき・ふゆを あてます。全部で132題です。1回は ぜんぶで10問、
-カテゴリをえらぶと8問です。各カテゴリで、季節と月をかたよらせず出題します。
-[カードの出典と編集基準](docs/season-card-sources.md)
+イベント、はな・くさき、くらし、やさい、くだものの カードで、はる・なつ・あき・ふゆを あてます。
+「ぜんぶ」は10問、カテゴリを選ぶと最大8問。同じカードは1回に2度出ず、季節とカテゴリは可能な範囲で分散します。
+回答後は短い説明を表示し、次の問題へ進みます。
+
+[カードの出典と編集基準](docs/season-card-sources.md) ・ [検証方法](docs/season-cards.md)
 
 ### はっぴょうゲーム
 カテゴリーを えらぶと、はなす おだいが 出ます。もっと はなしたい ときは、
@@ -71,7 +72,7 @@ The source and loading rules for each game are listed below.
 | --- | --- | --- | --- |
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
-| Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 24 cards plus cover | `js/season-cards.js` |
+| Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 116 cards plus cover | `js/season-cards.js` |
 | Story ordering | `images/story-order/<story>-<scene>.webp` | 9 scenes | `js/story-order-game.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
