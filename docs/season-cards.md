@@ -56,9 +56,9 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 | --- | ---: | ---: | ---: | ---: | ---: |
 | ぎょうじ | 10 | 7 | 5 | 11 | 33 |
 | 花・草木 | 17 | 11 | 8 | 9 | 45 |
-| くらし | 7 | 11 | 7 | 11 | 36 |
+| くらし | 7 | 12 | 7 | 11 | 37 |
 | 野菜 | 6 | 8 | 4 | 6 | 24 |
 | くだもの | 1 | 7 | 7 | 2 | 17 |
-| 計 | 41 | 44 | 31 | 39 | 155 |
+| 計 | 41 | 45 | 31 | 39 | 156 |
 
 くだものは春・冬を数合わせで増やさず、17題とした。[小学校受験協会の分類例](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)と[アトリエべるの受験カリキュラム](https://www.atelierbeurre.net/curriculum/examination_for_elementary_school/painting30-2024/)では、さくらんぼ・びわ・りんごの扱いも異なる。[藤田塾の教材見本](https://oyako.co.jp/adm/wp-content/uploads/2024/06/mlessone05.pdf)でも、いちご・みかんのような身近な代表例が使われている。品種や流通だけで答えが変わる題材は増やさず、絵とお題で季節の場面を示せるものを採用した。

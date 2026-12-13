@@ -128,6 +128,7 @@ const SEASON_CARDS = [
   { id: "new-year-kite", category: "life", season: "winter", month: 1, label: "たこあげ", image: "story/kite", note: "おしょうがつの あそびの ひとつだよ。かぜに のせて そらに あげるよ。" },
   { id: "winter-sports", category: "life", season: "winter", month: 1, label: "スキー", image: "ski", note: "ゆきが つもった さかを、ながい いたを はいて すべるよ。" },
   { id: "rainy-snail", category: "life", season: "summer", month: 6, label: "かたつむり", image: "snail", note: "なつの はじめの つゆには、ぬれた はっぱで みつかるよ。" },
+  { id: "rainy-tree-frog", familiar: true, category: "life", season: "summer", month: 6, label: "つゆの アマガエル", image: "season/rainy-tree-frog", note: "つゆの ころ、たんぼで アマガエルが なくよ。" },
   { id: "pineapple", category: "fruit", season: "summer", month: 7, label: "パイナップル", image: "season/pineapple", note: "あたたかい ところで そだつよ。あつい ころに おきなわで よく とれるよ。" },
   { id: "fig", category: "fruit", season: "autumn", month: 9, label: "いちじく", image: "season/fig", note: "なつの おわりから あきに かけて、よく とれるよ。" },
   { id: "quince", category: "fruit", season: "autumn", month: 10, label: "かりん", image: "season/quince", note: "あきに みが きいろく なり、よい かおりが するよ。" },

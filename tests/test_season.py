@@ -153,6 +153,7 @@ class SeasonCards(TestCase):
             "bush-warbler": ("life", "spring", 3),
             "clam-digging": ("life", "spring", 5),
             "pool-opening": ("event", "summer", 6),
+            "rainy-tree-frog": ("life", "summer", 6),
             "bon-vegetable-animals": ("event", "summer", 8),
             "cold-somen": ("life", "summer", 7),
             "autumn-sports-day": ("event", "autumn", 10),
@@ -188,7 +189,10 @@ class SeasonCards(TestCase):
         page = self.page()
         page.goto(self.url + "#season")
         cards = {c["id"]: c for c in page.evaluate("SEASON_CARDS")}
-        self.assertEqual(len(cards), 155)
+        self.assertEqual(len(cards), 156)
+        self.assertEqual(cards["rainy-tree-frog"]["label"], "つゆの アマガエル")
+        self.assertIn("つゆ", cards["rainy-tree-frog"]["note"])
+        self.assertEqual(cards["tadpoles"]["season"], "spring")
         for id in ("autumn-field-trip", "spring-frog"):
             self.assertNotIn(id, cards)
             self.assertFalse(page.request.get(self.url + f"images/season/{id}.png").ok)

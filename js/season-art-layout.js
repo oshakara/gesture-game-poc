@@ -96,6 +96,7 @@ const SEASON_ART_LAYOUT = {
   "season/pool-opening": [328, 164.48, 168.13, 280.95, 196.26],
   "season/quince": [328, 163.43, 165.17, 245.13, 284.35],
   "season/rainy-commute": [328, 163.81, 163.41, 270.38, 283.18],
+  "season/rainy-tree-frog": [328, 163.94, 169.72, 287.88, 293.45],
   "season/rape-blossom": [328, 163.85, 163.62, 210.29, 283.24],
   "season/red-dragonfly": [328, 161.08, 165.43, 287.85, 208.85],
   "season/renge": [328, 164.57, 166.33, 283.14, 274.66],
