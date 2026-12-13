@@ -3,7 +3,7 @@
 // X is measured at the shirt/waist, not the full silhouette (hands and props
 // can be asymmetrical). Estimates from torso-color scanlines were visually
 // checked and corrected on all 72 sprites. Vertical bounds use alpha >= 112.
-const MIRROR_ANCHORS = {
+const FIGURE_ANCHORS = {
   "adult_f_af_cross": [207, 64, 472],
   "adult_f_af_cross_back": [187, 64, 472],
   "adult_f_af_flag": [228, 64, 473],

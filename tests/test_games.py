@@ -256,7 +256,7 @@ class Games(unittest.TestCase):
                 const node = flagFigureEl(character, pose, back);
                 target.replaceChildren(node);
                 const box = node.getBoundingClientRect();
-                const authored = character.flagBodyX[back ? 1 : 0] / 400;
+                const authored = FIGURE_ANCHORS[character.id + "_flag" + (back ? "_back" : "")][0] / 400;
                 const bodyX = box.left + box.width * (pose.flip ? 1 - authored : authored);
                 results.push([bodyX - cardX, centered(box)[1] - cardY]);
               }
@@ -840,7 +840,7 @@ class Games(unittest.TestCase):
         self.assertEqual(status.inner_text(), "")
         self.page.focus('[data-side="left"]')
         self.page.keyboard.press("Enter")
-        self.assertEqual(status.inner_text(), "ざんねん。こたえはみぎて。")
+        self.assertEqual(status.inner_text(), "おしい。こたえはみぎて。")
         self.wait_for_next_question("#lMark")
         self.assertEqual(status.inner_text(), "")
         self.assertEqual(self.page.evaluate("document.activeElement.dataset.side"), "left")
@@ -854,7 +854,7 @@ class Games(unittest.TestCase):
         self.page.click("#mStart")
         self.page.focus("#mOptions .option >> nth=1")
         self.page.keyboard.press("Enter")
-        self.assertRegex(self.page.inner_text("#mStatus"), "^(せいかい|ざんねん)。$")
+        self.assertRegex(self.page.inner_text("#mStatus"), "^(せいかい|おしい)。$")
         self.wait_for_next_question("#mMark")
         self.assertTrue(self.page.evaluate("document.activeElement === document.querySelector('#mOptions .option')"))
         self.page.keyboard.press("Enter")
@@ -954,7 +954,7 @@ class Games(unittest.TestCase):
     def test_mirror_anchors_cover_every_canonical_view(self):
         data = self.page.evaluate("""() => CHARACTERS.flatMap(ch =>
             Object.keys(POSE_BASES).flatMap(base => ['', '_back'].map(suffix =>
-              MIRROR_ANCHORS[ch.id + '_' + base + suffix])))""")
+              FIGURE_ANCHORS[ch.id + '_' + base + suffix])))""")
         self.assertEqual(len(data), 72)
         for x, top, bottom in data:
             self.assertTrue(0 < x < 400 and 0 <= top < bottom <= 520)

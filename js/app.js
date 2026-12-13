@@ -302,10 +302,11 @@ function makeQuizRound({ prefix, card, answers, ask }) {
 
 // Show short feedback text and announce the result; null clears both.
 function showMark(el, status, correct, detail = "") {
-  el.textContent = correct === null ? "" : correct ? "せいかい" : "おしい";
+  const label = correct === null ? "" : correct ? "せいかい" : "おしい";
+  el.textContent = label;
   el.classList.toggle("isCorrect", correct === true);
   el.classList.toggle("isIncorrect", correct === false);
-  status.textContent = correct === null ? "" : (correct ? "せいかい。" : "ざんねん。") + detail;
+  status.textContent = correct === null ? "" : label + "。" + detail;
   if (correct !== null) replay(el, "pop");
 }
 
