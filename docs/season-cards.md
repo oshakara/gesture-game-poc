@@ -23,7 +23,7 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 | ロウバイ | 冬（1月） | 冬の葉のない枝につく黄色い花を描く。白や桃色のウメとは別。[ふなばしアンデルセン公園の1〜2月の花期](https://www.park-funabashi.or.jp/and/tree/T-179.html)、[東京都建設局の葉が出る前に咲く例](https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/12roubai)。 |
 | ハナミズキ | 春（4月） | 白い総苞片4枚が中央の小花を囲む姿を描く。サクラとは形・葉を描き分ける。[環境省・皇居外苑の4〜5月の花期](https://www.env.go.jp/garden/kokyogaien/news/2021/04/post_421.html)、[白い部分と中央の小花の説明](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00201.html)。 |
 
-梅の花は[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)と[アトリエべる](https://www.atelierbeurre.net/curriculum/examination_for_elementary_school/painting30-2024/)の冬の題材として出題する。早咲きのウメが2月ごろに咲く例は[宮内庁](https://www.kunaicho.go.jp/visit/higashigyoen/list-plants/ume-yaeyabai.html)も紹介している。カードには寒い時期の枝を描く。別の受験教材では[春に分類](https://jukenz.com/ume-8480)されることもあり、すべてのウメが冬に咲くわけではない。梅の実とは別の題材。アヤメやバラは、種や場面を特定できるかを別途確認する。
+梅の花は[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)と[アトリエべる](https://www.atelierbeurre.net/curriculum/examination_for_elementary_school/painting30-2024/)の冬の題材として出題する。早咲きのウメが2月ごろに咲く例は[宮内庁](https://www.kunaicho.go.jp/visit/higashigyoen/list-plants/ume-yaeyabai.html)も紹介している。カードは雪や季節を示す記号のない梅の花の絵にする。別の受験教材では[春に分類](https://jukenz.com/ume-8480)されることもあり、すべてのウメが冬に咲くわけではない。梅の実とは別の題材。アヤメやバラは、種や場面を特定できるかを別途確認する。
 
 ヒヤシンスとハナミズキは上記の小学校受験協会の一覧にも掲載。スイレン・クチナシ・ロウバイは同一覧にはなく、この欄で示した公園・植物園の資料で花期を確認した補足題材。受験の頻出題材とはみなさず、優先出題の印は付けない。スイレンとハスはともに夏で、四択では両者の名前を選び分けることは求めない。区別がつきにくいという5歳児向けレビューの指摘は残るため、新しい補足題材の追加根拠とはしない。
 
