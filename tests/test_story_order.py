@@ -85,6 +85,254 @@ class StoryOrderTests(unittest.TestCase):
             page.locator(f'#soPool [data-scene="{scene}"]').tap()
         page.locator("#soCheck").tap()
 
+    def test_kintaro_english_keeps_log_bridge_and_capital_cues(self):
+        page, errors = self.open(320, 480)
+        page.get_by_role("button", name="English", exact=True).tap()
+        page.get_by_role("button", name="Japan", exact=True).tap()
+        for count, order in sorted({4: STORY_ORDER["kintaro"], **ADDITIONAL_VARIANTS["kintaro"]}.items()):
+            with self.subTest(count=count):
+                page.locator(f'#soCounts [data-count="{count}"]').tap()
+                page.locator("#soStoryPick").select_option("kintaro")
+                self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "Kintaro")
+                page.locator("#soStart").tap()
+                self.assertTrue(page.locator("#soLanguage").is_hidden())
+                self.assertIn("A bear crosses a log", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
+                if "bank" in order:
+                    self.assertIn("There is no bridge.", page.locator('#soPool [data-scene="bank"]').get_attribute("aria-label"))
+                self.solve(page, order)
+                lines = page.locator("#soAnswerSteps p").all_inner_texts()
+                self.assertIn("knocked down a big tree", lines[order.index("bridge")])
+                self.assertIn("capital", lines[order.index("depart")])
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+                page.locator("#soChoose").tap()
+        self.assertEqual(errors, [])
+
+    def test_english_coverage_matches_every_published_story_and_scene(self):
+        page, errors = self.open()
+        coverage = page.evaluate("""() => ({
+          authored: STORY_ORDER_STORIES.map(({id,sourceLabel,scenes,cutCaptions}) =>
+            ({id,source: Boolean(sourceLabel),scenes:Object.keys(scenes),overrides:cutCaptions || {}})),
+          english: STORY_ORDER_EN
+        })""")
+        published = coverage["authored"]
+        english = coverage["english"]
+        self.assertEqual(set(english), {story["id"] for story in published})
+        for story in published:
+            data = english[story["id"]]
+            self.assertTrue(data["title"].strip().isascii())
+            self.assertEqual(bool(data.get("sourceLabel")), story["source"])
+            self.assertEqual(set(data["scenes"]), set(story["scenes"]))
+            for scene, copy in data["scenes"].items():
+                self.assertEqual(len(copy), 2, scene)
+                self.assertTrue(all(line.strip() and line.isascii() for line in copy), scene)
+            overrides = data.get("cutCaptions", {})
+            self.assertEqual(set(overrides), set(story["overrides"]))
+            for cut, scenes in overrides.items():
+                self.assertEqual(set(scenes), set(story["overrides"][cut]))
+                self.assertTrue(all(line.strip() and line.isascii() for line in scenes.values()))
+        self.assertEqual(errors, [])
+
+    def test_setup_only_language_keyboard_and_play_visibility(self):
+        for width, height in ((320, 480), (320, 568), (390, 844)):
+            with self.subTest(width=width, height=height):
+                page, errors = self.open(width, height)
+                game = page.locator("#game-story-order")
+                group = page.locator("#soLanguage")
+                ja = group.locator('[data-language="ja"]')
+                en = group.locator('[data-language="en"]')
+                brand = page.locator("header .appName")
+                self.assertEqual(brand.inner_text(), "あそびカード")
+                self.assertTrue(brand.is_visible())
+                self.assertEqual(group.get_by_role("button").all_inner_texts(), ["日本語", "English"])
+                for button, locale in ((ja, "ja"), (en, "en")):
+                    box = button.bounding_box()
+                    self.assertGreaterEqual(box["width"], 44)
+                    self.assertGreaterEqual(box["height"], 44)
+                    self.assertLessEqual(box["x"] + box["width"], width)
+                    self.assertEqual(button.get_attribute("lang"), locale)
+                ja.focus()
+                page.keyboard.press("Tab")
+                self.assertTrue(en.evaluate("e=>e===document.activeElement"))
+                page.keyboard.press("Enter")
+                self.assertEqual(en.get_attribute("aria-pressed"), "true")
+                self.assertEqual(ja.get_attribute("aria-pressed"), "false")
+                self.assertEqual(game.get_attribute("lang"), "en")
+                self.assertEqual(group.get_attribute("aria-label"), "Story language")
+                self.assertEqual(page.locator('#soIntro h2').inner_text(), "Story Order")
+                self.assertEqual(page.locator("#gameHome").inner_text(), "Games")
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
+                start = page.locator("#soStart").bounding_box()
+                self.assertLessEqual(start["y"] + start["height"], height)
+                if width == 320 and height == 480:
+                    page.screenshot(path="/tmp/asobi-58-setup-en-320x480.png")
+                page.locator("#soStoryPick").select_option("bremen")
+                self.assertEqual(page.locator("#soPickOrigin").inner_text(), "Grimm")
+                page.locator('#soCounts [data-count="5"]').tap()
+                page.locator("#soStoryPick").select_option("snow-white")
+                self.assertTrue(page.locator("#soPickOrigin").is_hidden())
+                page.locator("#soStart").tap()
+                self.assertTrue(group.is_hidden())
+                self.assertEqual(group.get_by_role("button").count(), 0)
+                ja.evaluate("e=>{e.focus();e.click()}")
+                self.assertFalse(ja.evaluate("e=>e===document.activeElement"))
+                self.assertEqual(game.get_attribute("lang"), "en")
+                self.assertTrue(brand.is_visible())
+                order = ADDITIONAL_VARIANTS["snow-white"][5]
+                page.locator(f'#soPool [data-scene="{order[0]}"]').tap()
+                self.assertIn("Take back picture 1", page.locator("#soSlots button").first.get_attribute("aria-label"))
+                self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
+                if width == 320 and height == 480:
+                    page.screenshot(path="/tmp/asobi-58-setup-only-play-320x480.png")
+                self.solve(page, order[1:])
+                self.assertTrue(group.is_hidden())
+                self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "Snow White")
+                self.assertIn("kissed Snow White on the forehead", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                page.locator("#soChoose").tap()
+                self.assertTrue(group.is_visible())
+                self.assertEqual(ja.inner_text(), "日本語")
+                ja.press("Space")
+                self.assertEqual(game.get_attribute("lang"), "ja")
+                self.assertEqual(ja.get_attribute("aria-pressed"), "true")
+                self.assertEqual(page.locator("#soStart").inner_text(), "はじめる")
+                self.assertIn("しらゆきひめ", page.locator('#soStoryPick option[value="snow-white"]').inner_text())
+                en.press("Enter")
+                page.reload(wait_until="networkidle")
+                self.assertEqual(game.get_attribute("lang"), "en")
+                self.assertEqual(en.get_attribute("aria-pressed"), "true")
+                self.assertEqual(errors, [])
+
+    def test_english_cycle_restart_preserves_other_scope_and_setup_only_language(self):
+        page, errors = self.open(320, 480)
+        game = page.locator("#game-story-order")
+        group = page.locator("#soLanguage")
+        ja = group.locator('[data-language="ja"]')
+        en = group.locator('[data-language="en"]')
+        history = ["peach", "bremen", "tortoise", "red", "cinderella"]
+        page.evaluate('(history)=>sessionStorage.setItem("asobi.storyOrder.seen.v1", JSON.stringify(history))', history)
+        page.reload(wait_until="networkidle")
+        page.evaluate("Math.random=()=>0")
+        page.locator('#soCategories [data-category="world"]').tap()
+        page.locator('#soCounts [data-count="5"]').tap()
+        en.press("Enter")
+        page.locator("#soStart").tap()
+        self.assertEqual(page.locator('#soPool img[src*="snow-white-"]').count(), 5)
+        self.assertTrue(group.is_hidden())
+        self.solve(page, ADDITIONAL_VARIANTS["snow-white"][5])
+        self.assertTrue(group.is_hidden())
+        self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "Snow White")
+        self.assertEqual(page.locator("#soNext").inner_text(), "Next story")
+        page.locator("#soNext").tap()
+        self.assertTrue(group.is_hidden())
+        self.assertEqual(page.locator('#soPool img[src*="three-pigs-"]').count(), 5)
+        self.solve(page, ADDITIONAL_VARIANTS["three-pigs"][5])
+        self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Three Little Pigs")
+        self.assertEqual(page.locator("#soNext").inner_text(), "Next story")
+        page.locator("#soNext").tap()
+        self.assertEqual(page.locator('#soPool img[src*="turnip-"]').count(), 5)
+        self.solve(page, ADDITIONAL_VARIANTS["turnip"][5])
+        self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Giant Turnip")
+        self.assertEqual(page.locator("#soNext").inner_text(), "Start over")
+        self.assertIn("You played every story here.", page.locator("#soFeedback").inner_text())
+        box = page.locator("#soNext").bounding_box()
+        self.assertLessEqual(box["y"] + box["height"], 480)
+        page.locator("#soChoose").tap()
+        self.assertTrue(group.is_visible())
+        self.assertEqual(page.locator("#soDeckStatus").inner_text(), "You played every story here.")
+        self.assertEqual(page.locator("#soStart").inner_text(), "Start over")
+        complete_world = history + ["snow-white", "three-pigs", "turnip"]
+        seen = lambda: page.evaluate('JSON.parse(sessionStorage.getItem("asobi.storyOrder.seen.v1"))')
+        self.assertEqual(seen(), complete_world)
+        ja.press("Space")
+        self.assertEqual(game.get_attribute("lang"), "ja")
+        self.assertEqual(page.locator("#soStart").inner_text(), "もういちど さいしょから")
+        self.assertEqual(seen(), complete_world)
+        en.press("Enter")
+        self.assertEqual(game.get_attribute("lang"), "en")
+        for control in ("#soLanguage", "#soDeckStatus", "#soStart"):
+            box = page.locator(control).bounding_box()
+            self.assertGreaterEqual(box["x"], 0, control)
+            self.assertLessEqual(box["x"] + box["width"], 320, control)
+            self.assertLessEqual(box["y"] + box["height"], 480, control)
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+        page.screenshot(path="/tmp/asobi-58-post53-exhausted-en-320x480.png")
+        page.locator("#soStoryPick").select_option("bremen")
+        self.assertEqual(page.locator("#soStart").inner_text(), "Start")
+        page.locator("#soStart").tap()
+        self.assertEqual(page.locator('#soPool img[src*="bremen-"]').count(), 5)
+        self.assertEqual(seen(), complete_world)
+        page.locator("#soChoose").tap()
+        self.assertEqual(page.locator("#soStart").inner_text(), "Start over")
+        page.locator("#soStart").tap()
+        self.assertEqual(page.locator('#soPool img[src*="bremen-"]').count(), 5)
+        self.assertTrue(group.is_hidden())
+        self.assertEqual(seen(), ["peach", "bremen"])
+        self.assertEqual(errors, [])
+
+    def test_hanasaka_english_names_the_neighbor_and_matches_the_mochi_art(self):
+        page, errors = self.open(320, 480)
+        page.get_by_role("button", name="English", exact=True).tap()
+        page.get_by_role("button", name="Japan", exact=True).tap()
+        for count, order in sorted({4: STORY_ORDER["hanasaka"], **ADDITIONAL_VARIANTS["hanasaka"]}.items()):
+            with self.subTest(count=count):
+                page.locator(f'#soCounts [data-count="{count}"]').tap()
+                page.locator("#soStoryPick").select_option("hanasaka")
+                self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "The Blossom Maker")
+                box = page.locator("#soStart").bounding_box()
+                self.assertLessEqual(box["y"] + box["height"], 480)
+                page.locator("#soStart").tap()
+                self.assertTrue(page.locator("#soLanguage").is_hidden())
+                self.assertEqual(page.locator('#soPool [data-scene="ash"]').get_attribute("aria-label"),
+                                 "Choose. An old man scatters ashes on a tree with no leaves.")
+                if count == 5:
+                    page.screenshot(path="/tmp/asobi-58-hanasaka-en-play-320x480.png")
+                self.solve(page, order)
+                self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Blossom Maker")
+                lines = page.locator("#soAnswerSteps p").all_inner_texts()
+                self.assertIn("The neighbor burned", lines[order.index("ash")])
+                if "mortar" in order:
+                    self.assertIn("to make rice cakes.", lines[order.index("mortar")])
+                    self.assertNotIn("gold coins", lines[order.index("mortar")])
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+                page.locator("#soChoose").tap()
+        self.assertEqual(errors, [])
+
+    def test_all_current_cuts_show_english_answers_on_small_phone(self):
+        page, errors = self.open(320, 480)
+        page.get_by_role("button", name="English", exact=True).tap()
+        solved = 0
+        for title, base in STORY_ORDER.items():
+            variants = {len(base): base, **ADDITIONAL_VARIANTS[title]}
+            for count, scenes in sorted(variants.items()):
+                with self.subTest(title=title, count=count):
+                    page.locator(f'#soCounts [data-count="{count}"]').tap()
+                    page.locator("#soStoryPick").select_option(title)
+                    page.locator("#soStart").tap()
+                    self.assertTrue(page.locator("#soLanguage").is_hidden())
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+                    for button in page.locator("#soPool button").all():
+                        self.assertTrue(button.get_attribute("aria-label").startswith("Choose. "))
+                    self.solve(page, scenes)
+                    self.assertTrue(page.locator("#soLanguage").is_hidden())
+                    self.assertTrue(page.locator("#soAnswerTitle").inner_text().isascii())
+                    lines = page.locator("#soAnswerSteps p").all_inner_texts()
+                    self.assertEqual(len(lines), count)
+                    if title == "three-pigs":
+                        self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Three Little Pigs")
+                        if count == 3:
+                            self.assertIn("straw house", lines[scenes.index("blow")])
+                            self.assertIn("wooden house", lines[scenes.index("blow")])
+                        if count == 5:
+                            self.assertIn("The wolf gave up", lines[scenes.index("safe")])
+                    if title == "kaguya" and count == 5:
+                        self.assertIn("white robe called a hagoromo", lines[scenes.index("arrive")])
+                    self.assertTrue(all(line.strip() and line.isascii() for line in lines))
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+                    page.locator("#soChoose").tap()
+                    solved += 1
+        self.assertEqual(solved, len(STORY_ORDER) * 3)
+        self.assertEqual(errors, [])
+
     def test_choose_story_return_any_card_and_retry_in_place_by_touch(self):
         keys = {
             ("japan", "peach", ""): ["river", "home", "trip"],
