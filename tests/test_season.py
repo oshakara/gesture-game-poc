@@ -215,6 +215,9 @@ class SeasonCards(TestCase):
                 page=self.page(height=height)
                 page.goto(self.url+"#season")
                 page.clock.install()
+                # Keep feedback open until the test advances time, even when
+                # the runner stalls between answering and tapping again.
+                page.clock.pause_at(page.evaluate("Date.now() + 60_000"))
                 page.add_style_tag(content="* { animation: none !important; }")
                 data={card["label"]: card for card in page.evaluate("SEASON_CARDS")}
                 page.locator(f'#season-filters [data-category="{cat}"]').click()
@@ -235,7 +238,7 @@ class SeasonCards(TestCase):
                     self.assert_whole_words(page.locator("#season-answer-text"))
                     choice.evaluate("el=>el.click()") # Another tap during feedback must not count.
                     self.assertEqual(page.locator("#season-prompt").inner_text(),question)
-                    page.clock.fast_forward(1_600)
+                    page.clock.fast_forward(2_050)
                 self.assertEqual(len(set(seen)),length)
                 if cat=="all":
                     self.assertEqual(sorted(Counter(data[q]["season"] for q in seen).values()),[2,2,3,3])
@@ -252,6 +255,24 @@ class SeasonCards(TestCase):
                 self.assertTrue(page.locator("#season-choices").is_hidden())
                 self.assertTrue(page.locator("#season-intro").is_visible())
                 self.assertTrue(page.locator(f'#season-filters [data-category="{cat}"][aria-pressed="true"]').is_visible())
+
+    def test_correct_feedback_stays_visible_for_two_seconds(self):
+        page = self.page(width=320, height=480)
+        page.goto(self.url + "#season")
+        page.clock.install(time=0)
+        page.clock.pause_at(100)
+        page.locator("#season-start").evaluate("el => el.click()")
+        prompt = page.locator("#season-prompt").inner_text()
+        card = next(c for c in page.evaluate("SEASON_CARDS") if c["label"] == prompt)
+        choice = page.locator(f'#season-choices [data-season="{card["season"]}"]')
+        choice.evaluate("el => el.click()")
+        self.assertIn("せいかい", page.get_by_role("status").inner_text())
+        self.assertEqual(page.locator("#season-answer-text").inner_text(), card["note"])
+        page.clock.run_for(1999)
+        self.assertEqual(page.locator("#season-prompt").inner_text(), prompt)
+        page.clock.run_for(1)
+        self.assertNotEqual(page.locator("#season-prompt").inner_text(), prompt)
+        self.assertEqual(page.locator("#season-answer-text").inner_text(), "")
 
     def test_every_picture_fits_and_centers_its_painted_area(self):
         measure = """async () => {
@@ -320,7 +341,7 @@ class SeasonCards(TestCase):
                                 self.assertLessEqual(note_box["y"] + note_box["height"], before["y"] + 1, label)
                             self.assertEqual(choices.bounding_box(), before)
                             self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
-                            page.clock.fast_forward(1600)
+                            page.clock.fast_forward(2050)
                         if seen == expected:
                             break
                         page.get_by_role("button", name="もういちど").evaluate("el => el.click()")
