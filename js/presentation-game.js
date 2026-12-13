@@ -2,26 +2,26 @@
 // Give the child a person, object or scene to picture first. Ask for one
 // detail at a time instead of abstract reasons or general descriptions.
 const PRESENTATION_CARDS = [
-  { id: "summer", category: "memory", art: "sea", prompt: "なつやすみ、なにを して あそんだ？", questions: ["だれと あそんだ？", "なにが いちばん たのしかった？"] },
-  { id: "outing", category: "memory", art: "backpack", prompt: "さいきん おでかけしたのは、どこ？", questions: ["そこで なにを した？", "また いったら、なにを したい？"] },
-  { id: "laugh", category: "memory", art: "bubbles", prompt: "さいきん、なにが おもしろくて わらった？", questions: ["だれと いっしょに いた？", "そのあと、どう なった？"] },
-  { id: "making", category: "memory", art: "scissors", prompt: "このまえ、なにを つくった？", questions: ["かみや ねんど、なにを つかった？", "つくった ものを、だれに みせたい？"] },
-  { id: "trying", category: "memory", art: "bicycle", prompt: "このまえ、なにを れんしゅうした？", questions: ["どこで れんしゅうした？", "どこが むずかしかった？"] },
-  { id: "gift", category: "memory", art: "present", prompt: "さいきん、だれかを よろこばせた？", questions: ["だれに、なにを した？", "こんどは、なにを してあげたい？"] },
+  { id: "summer", category: "memory", art: "sea", prompt: "なつやすみ、なにを して あそんだ？", questions: ["だれと あそんだ？", "なにが いちばん たのしかった？"], en: { prompt: "What did you do for fun over summer break?", questions: ["Who did you play with?", "What was the most fun?"] } },
+  { id: "outing", category: "memory", art: "backpack", prompt: "さいきん おでかけしたのは、どこ？", questions: ["そこで なにを した？", "また いったら、なにを したい？"], en: { prompt: "Where did you go recently?", questions: ["What did you do there?", "What would you do if you went back?"] } },
+  { id: "laugh", category: "memory", art: "bubbles", prompt: "さいきん、なにが おもしろくて わらった？", questions: ["だれと いっしょに いた？", "そのあと、どう なった？"], en: { prompt: "What made you laugh recently?", questions: ["Who were you with?", "What happened next?"] } },
+  { id: "making", category: "memory", art: "scissors", prompt: "このまえ、なにを つくった？", questions: ["かみや ねんど、なにを つかった？", "つくった ものを、だれに みせたい？"], en: { prompt: "What did you make the other day?", questions: ["What did you use? Paper? Clay?", "Who would you like to show it to?"] } },
+  { id: "trying", category: "memory", art: "bicycle", prompt: "このまえ、なにを れんしゅうした？", questions: ["どこで れんしゅうした？", "どこが むずかしかった？"], en: { prompt: "What did you practice the other day?", questions: ["Where did you practice?", "What was hard about it?"] } },
+  { id: "gift", category: "memory", art: "present", prompt: "さいきん、だれかを よろこばせた？", questions: ["だれに、なにを した？", "こんどは、なにを してあげたい？"], en: { prompt: "Did you make someone happy recently?", questions: ["Who was it, and what did you do?", "What would you like to do for them next time?"] } },
 
-  { id: "food", category: "favorite", art: "onigiri", prompt: "いちばん すきな たべものは？", questions: ["どんな あじが する？", "だれと いっしょに たべたい？"] },
-  { id: "family-food", category: "favorite", art: "bento", prompt: "おうちの ひとが すきな たべものは？", questions: ["おとうさんや おかあさん、だれの こと？", "いっしょに たべるなら、どこで たべたい？"] },
-  { id: "animal", category: "favorite", art: "dog", prompt: "すきな どうぶつは なに？", questions: ["その どうぶつは、どこが すき？", "どんな こえで なくかな？"] },
-  { id: "play", category: "favorite", art: "ball", prompt: "おそとで どんな あそびを するのが すき？", questions: ["ふだんは だれと あそぶ？", "いちばん たのしいのは、どんな とき？"] },
-  { id: "story", category: "favorite", art: "book", prompt: "なんども よみたい えほんは ある？", questions: ["だれが でてくる えほん？", "どの ページが すき？"] },
-  { id: "place", category: "favorite", art: "park", prompt: "こうえんで、なにを するのが すき？", questions: ["こうえんに なにが ある？", "さいしょに どこへ いく？"] },
+  { id: "food", category: "favorite", art: "onigiri", prompt: "いちばん すきな たべものは？", questions: ["どんな あじが する？", "だれと いっしょに たべたい？"], en: { prompt: "What's your favorite food?", questions: ["What does it taste like?", "Who would you like to eat it with?"] } },
+  { id: "family-food", category: "favorite", art: "bento", prompt: "おうちの ひとが すきな たべものは？", questions: ["おとうさんや おかあさん、だれの こと？", "いっしょに たべるなら、どこで たべたい？"], en: { prompt: "What food does someone in your family like?", questions: ["Who are you thinking of? Mom? Dad? Someone else?", "Where would you like to eat it together?"] } },
+  { id: "animal", category: "favorite", art: "dog", prompt: "すきな どうぶつは なに？", questions: ["その どうぶつは、どこが すき？", "どんな こえで なくかな？"], en: { prompt: "What animal do you like?", questions: ["What do you like about it?", "What sound does it make?"] } },
+  { id: "play", category: "favorite", art: "ball", prompt: "おそとで どんな あそびを するのが すき？", questions: ["ふだんは だれと あそぶ？", "いちばん たのしいのは、どんな とき？"], en: { prompt: "What do you like to play outside?", questions: ["Who do you usually play with?", "When is it the most fun?"] } },
+  { id: "story", category: "favorite", art: "book", prompt: "なんども よみたい えほんは ある？", questions: ["だれが でてくる えほん？", "どの ページが すき？"], en: { prompt: "Is there a picture book you want to read again and again?", questions: ["Who's in the story?", "Which page do you like best?"] } },
+  { id: "place", category: "favorite", art: "park", prompt: "こうえんで、なにを するのが すき？", questions: ["こうえんに なにが ある？", "さいしょに どこへ いく？"], en: { prompt: "What do you like to do at the park?", questions: ["What's at the park?", "Where do you go first?"] } },
 
-  { id: "rocket", category: "imagine", art: "rocket", prompt: "つきに いけたら、なにを したい？", questions: ["だれと いきたい？", "なにを もって いく？"] },
-  { id: "shop", category: "imagine", art: "cake", prompt: "ケーキやさんなら、なにを つくる？", questions: ["どんな くだものを のせる？", "だれに たべて ほしい？"] },
-  { id: "magic", category: "imagine", art: "fairy", prompt: "まほうで、なにを だしたい？", questions: ["どんな いろや かたち？", "だれに みせたい？"] },
-  { id: "island", category: "imagine", art: "island", prompt: "じぶんの しまに、なにを つくりたい？", questions: ["しまの どこに つくる？", "だれを しまに よびたい？"] },
-  { id: "talk", category: "imagine", art: "dolphin", prompt: "イルカと はなせたら、なにを きく？", questions: ["イルカは なんて こたえるかな？", "イルカと なにを してみたい？"] },
-  { id: "house", category: "imagine", art: "house", prompt: "じぶんだけの へやに、なにを おきたい？", questions: ["かべは なにいろに する？", "そこで なにを して あそぶ？"] },
+  { id: "rocket", category: "imagine", art: "rocket", prompt: "つきに いけたら、なにを したい？", questions: ["だれと いきたい？", "なにを もって いく？"], en: { prompt: "What would you do if you could go to the moon?", questions: ["Who would you go with?", "What would you bring?"] } },
+  { id: "shop", category: "imagine", art: "cake", prompt: "ケーキやさんなら、なにを つくる？", questions: ["どんな くだものを のせる？", "だれに たべて ほしい？"], en: { prompt: "If you had a cake shop, what would you make?", questions: ["What fruit would you put on top?", "Who would you like to try it?"] } },
+  { id: "magic", category: "imagine", art: "fairy", prompt: "まほうで、なにを だしたい？", questions: ["どんな いろや かたち？", "だれに みせたい？"], en: { prompt: "What would you make appear with magic?", questions: ["What color and shape would it be?", "Who would you show it to?"] } },
+  { id: "island", category: "imagine", art: "island", prompt: "じぶんの しまに、なにを つくりたい？", questions: ["しまの どこに つくる？", "だれを しまに よびたい？"], en: { prompt: "What would you build on your own island?", questions: ["Where on the island would you build it?", "Who would you invite to your island?"] } },
+  { id: "talk", category: "imagine", art: "dolphin", prompt: "イルカと はなせたら、なにを きく？", questions: ["イルカは なんて こたえるかな？", "イルカと なにを してみたい？"], en: { prompt: "If you could talk to a dolphin, what would you ask?", questions: ["What do you think it would say?", "What would you like to do with it?"] } },
+  { id: "house", category: "imagine", art: "house", prompt: "じぶんだけの へやに、なにを おきたい？", questions: ["かべは なにいろに する？", "そこで なにを して あそぶ？"], en: { prompt: "What would you put in a room of your own?", questions: ["What color would you make the walls?", "What would you play there?"] } },
 ];
 
 // 512px sprites: [left, top, right, bottom, optical x, optical y].
@@ -123,17 +123,28 @@ const PRESENTATION_ART_FIT = {
     return { card, image };
   }
 
+  function bilingualText(element, ja, en) {
+    const primary = document.createElement("span");
+    primary.className = "presentationJa";
+    primary.textContent = ja;
+    const secondary = document.createElement("span");
+    secondary.className = "presentationEn";
+    secondary.lang = "en";
+    secondary.textContent = en;
+    element.replaceChildren(primary, secondary);
+  }
+
   function clearLoading() {
-    start.textContent = "はじめる";
-    restart.textContent = "もういちど はじめる";
-    next.textContent = "つぎの おだい";
+    bilingualText(start, "はじめる", "Start");
+    bilingualText(restart, "もういちど はじめる", "Play again");
+    bilingualText(next, "つぎの おだい", "Next prompt");
     start.removeAttribute("aria-disabled");
     restart.removeAttribute("aria-disabled");
     next.removeAttribute("aria-disabled");
   }
 
   function hideQuestions() {
-    showQuestions.textContent = "しつもんを みる";
+    bilingualText(showQuestions, "しつもんを みる", "Show questions");
     showQuestions.setAttribute("aria-expanded", "false");
     followups.hidden = true;
   }
@@ -148,9 +159,13 @@ const PRESENTATION_ART_FIT = {
     start.hidden = exhausted;
     restart.hidden = !exhausted;
     finished.hidden = !exhausted;
-    get("FinishedNote").textContent = activeCategory === "all"
-      ? "ぜんぶの おだいを、もういちど あそべるよ。"
-      : "この しゅるいを もういちど あそぶか、べつの しゅるいを えらべるよ。";
+    if (exhausted && activeCategory === "all") {
+      bilingualText(get("FinishedNote"), "ぜんぶの おだいを、もういちど あそべるよ。",
+        "You can play all the prompts again.");
+    } else if (exhausted) {
+      bilingualText(get("FinishedNote"), "この しゅるいを もういちど あそぶか、べつの しゅるいを えらべるよ。",
+        "Play this category again, or pick another one.");
+    }
     get("Playing").hidden = true;
     reset.hidden = true;
     intro.hidden = exhausted;
@@ -178,7 +193,7 @@ const PRESENTATION_ART_FIT = {
     action.setAttribute("aria-disabled", "true");
     // Cached transitions are fast enough not to show an intermediate label.
     const loading = setTimeout(() => {
-      if (token === generation) action.textContent = "よみこみちゅう";
+      if (token === generation) bilingualText(action, "よみこみちゅう", "Loading…");
     }, 180);
     let deadline;
     // Decode the actual node to be presented. Missing or stalled art may
@@ -213,11 +228,11 @@ const PRESENTATION_ART_FIT = {
 
     // Both pieces of the card, including the crop, change in one paint.
     tag.textContent = categoryButtons.find(b => b.dataset.category === card.category).textContent;
-    title.textContent = card.prompt;
+    bilingualText(title, card.prompt, card.en.prompt);
     showArt(card.art, image);
-    list.replaceChildren(...card.questions.map(question => {
+    list.replaceChildren(...card.questions.map((question, i) => {
       const item = document.createElement("li");
-      item.textContent = question;
+      bilingualText(item, question, card.en.questions[i]);
       return item;
     }));
     hideQuestions();
@@ -263,7 +278,8 @@ const PRESENTATION_ART_FIT = {
   showQuestions.addEventListener("click", () => {
     if (!pile || title.hidden) return;
     const reveal = followups.hidden;
-    showQuestions.textContent = reveal ? "しつもんを とじる" : "しつもんを みる";
+    if (reveal) bilingualText(showQuestions, "しつもんを とじる", "Hide questions");
+    else bilingualText(showQuestions, "しつもんを みる", "Show questions");
     showQuestions.setAttribute("aria-expanded", String(reveal));
     followups.hidden = !reveal;
     if (reveal) followups.focus({preventScroll: true});

@@ -69,7 +69,8 @@
 #prPrompt {
   display: grid;
   place-items: center;
-  min-block-size: 2lh;
+  min-block-size: calc(2lh + 1.15rem);
+  align-content: center;
 }
 .presentationIntroNote {
   margin-block-start: 6px;
@@ -118,16 +119,62 @@
 /* Keep the primary action distinct from the helper and the reset. */
 #prShowQuestions { border-width: 1px; }
 
+/* As in the gesture game, English is a secondary line, not a second card. */
+.presentationJa, .presentationEn { display: block; }
+.presentationEn {
+  color: #684d53;
+  font: 500 clamp(.75rem, 3.1vw, .93rem)/1.25 system-ui, sans-serif;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+#prPrompt .presentationEn { margin-block-start: 2px; }
+#prIntro .presentationEn, #prFinished .presentationEn { margin-block-start: 3px; }
+#prStart .presentationEn, #prRestart .presentationEn, .presentationActions .presentationEn { color: inherit; }
+.presentationActions .presentationEn { white-space: normal; }
+
+@media (max-height: 600px) {
+  /* Move the reset beside the picture instead of shrinking either language
+     or letting the optional bilingual panel push the controls off-screen. */
+  #game-presentation:has(#prPrompt:not([hidden])) {
+    position: relative;
+    padding-block-start: 0;
+    --gap: 7px;
+    --pr-card-gap: 8px;
+    --pr-card-pad: 11px;
+  }
+  #prReset:not([hidden]) {
+    position: absolute;
+    inset-block-start: clamp(7px, 1.7dvh, 10px);
+    inset-inline-end: 8px;
+    z-index: 1;
+  }
+  .presentationFollowups { padding-block: 8px; }
+  .presentationFollowups li + li { margin-block-start: 6px; }
+}
+
 @media (max-height: 520px) {
   #game-presentation:has(#prPrompt:not([hidden])) {
-    padding-block-start: 0;
-    --gap: 6px;
-    --pr-card-gap: 5px;
-    --pr-card-pad: 9px;
+    --gap: 4px;
+    --pr-card-gap: 4px;
+    --pr-card-pad: 7px;
   }
   #game-presentation:has(#prPrompt:not([hidden])) .presentationArtFrame {
     --pr-art-height: clamp(65px, 15dvh, 78px);
   }
-  .presentationFollowups { padding: 8px 11px; }
-  .presentationFollowups li + li { margin-top: 6px; }
+  .presentationFollowups { padding-inline: 11px; }
+}
+
+@media (max-height: 520px) and (min-width: 300px) {
+  #game-presentation:has(#prPrompt:not([hidden])) .presentationCard { position: relative; }
+  #game-presentation:has(#prPrompt:not([hidden])) #prTag {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline-start: 8px;
+    white-space: nowrap;
+    font-size: .8rem;
+    padding-inline: 6px;
+  }
+  #game-presentation:has(#prPrompt:not([hidden])) .presentationArtFrame {
+    --pr-art-width: clamp(105px, 34vw, 150px);
+  }
 }
