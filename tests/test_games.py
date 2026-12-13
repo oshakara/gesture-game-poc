@@ -137,11 +137,11 @@ class Games(unittest.TestCase):
         # it is when the family does not exist at all. Needs no font tooling,
         # unlike tools/subset_fonts.py --check.
         count, missing = self.page.evaluate("""async () => {
-          const sources = ['index.html', ...Array.from(document.scripts, s => s.getAttribute('src'))];
+          const sources = ['index.html', ...Array.from(document.querySelectorAll('script[src]'), s => s.getAttribute('src'))];
           let text = (await Promise.all(sources.map(async url => (await fetch(url)).text()))).join('\\n');
           text = text.replace(/^\\s*\\/\\/.*$/gm, '').replace(/<!--[^]*?-->/g, '');
           text = text.replace(/\\\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-          const characters = [...new Set(text)].filter(c => c.codePointAt(0) > 0x7f);
+          const characters = [...new Set(text)].filter(c => c.codePointAt(0) > 0x20);
           const context = Object.assign(document.createElement('canvas'), { width: 96, height: 96 })
             .getContext('2d', { willReadFrequently: true });
           const draw = (character, font) => {
