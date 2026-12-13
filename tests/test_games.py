@@ -1260,6 +1260,49 @@ class Games(unittest.TestCase):
         self.assertFalse(touch.locator(".mirrorLabel").first.is_visible())
         self.assertEqual(touch.locator("#mMirror .fig").count(), 0)
 
+    def test_mirror_larger_inline_verdict_keeps_layout_and_original_timing(self):
+        for width, height in [(320, 480), (320, 568), (390, 844)]:
+            page = self.browser.new_page(viewport={"width": width, "height": height},
+                                         has_touch=True, is_mobile=True, reduced_motion="reduce")
+            self.addCleanup(page.close)
+            page.goto(self.project_url + "#mirror")
+            page.clock.install(time=0)
+            page.clock.pause_at(100)
+            self.assertEqual(page.evaluate("[ADVANCE_MS.right, ADVANCE_MS.wrong]"), [650, 1000])
+            page.locator("#mStart").tap()
+            mark, options = page.locator("#mMark"), page.locator("#mOptions")
+            for correct, delay in ((True, 650), (False, 1000)):
+                with self.subTest(size=(width, height), correct=correct):
+                    facing, clue = page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)
+                    answer = ("正面。" if facing == "後ろ姿" else "後ろ姿。") + clue
+                    choice = options.get_by_role("button", name=answer) if correct else next(
+                        b for b in options.locator("button").all()
+                        if b.locator(".fig").get_attribute("aria-label") != answer
+                    )
+                    bounds = [page.locator(selector).bounding_box()
+                              for selector in ("#mCard", "#mScene", "#mOptions")]
+                    option_boxes = [b.bounding_box() for b in options.locator("button").all()]
+                    self.assertEqual(mark.inner_text(), "")
+                    choice.tap()
+                    label = "せいかい" if correct else "おしい"
+                    self.assertEqual(mark.inner_text(), label)
+                    self.assertEqual(mark.get_attribute("aria-hidden"), "true")
+                    self.assertTrue(page.locator("#mStatus").inner_text().startswith(label + "。"))
+                    self.assertGreaterEqual(mark.evaluate("el => parseFloat(getComputedStyle(el).fontSize)"), 20)
+                    self.assertEqual(page.locator("#game-mirror dialog").count(), 0)
+                    self.assertTrue(page.locator("#mMirror img").is_visible())
+                    self.assertEqual([page.locator(selector).bounding_box()
+                                     for selector in ("#mCard", "#mScene", "#mOptions")], bounds)
+                    self.assertEqual([b.bounding_box() for b in options.locator("button").all()], option_boxes)
+                    self.assertEqual(page.evaluate(
+                        "[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"),
+                        [width, height])
+                    page.clock.run_for(delay - 1)
+                    self.assertEqual(mark.inner_text(), label)
+                    page.clock.run_for(1)
+                    self.assertEqual(mark.inner_text(), "")
+                    self.assertTrue(options.locator("button").first.is_enabled())
+
     def test_mirror_roster_uses_shared_scale_and_anatomical_axis(self):
         # Read actual PNG alpha, not transparent canvas edges or an arm's centroid.
         measure = """
@@ -1290,6 +1333,11 @@ class Games(unittest.TestCase):
                       visibleHeight:visibleHeight*unit,sourceUnit:unit/figureStature(ch)};
             }
             const metrics=[], card=scene.closest('.card').getBoundingClientRect();
+            const verdict=document.querySelector('#mMark');
+            showMark(verdict, document.querySelector('#mStatus'), true);
+            const markBox=verdict.getBoundingClientRect();
+            const overlaps=art => markBox.right > art.l && markBox.left < art.r
+                                  && markBox.bottom > art.t && markBox.top < art.b;
             for(const ch of CHARACTERS)for(const pose of POSES)for(const back of [false,true]) {
               const option=options[metrics.length%options.length];
               scene.classList.remove('isRevealed');
@@ -1335,7 +1383,7 @@ class Games(unittest.TestCase):
                  optionInset:Math.min(o.l-ob.left,ob.right-o.r,o.t-ob.top,ob.bottom-o.b),
                  optionSelectedShift:Math.max(...['l','r','t','b'].map(k=>Math.max(Math.abs(o[k]-so[k]),Math.abs(o[k]-wo[k])))),
                  pairBaseline:Math.abs(l.b-r.b),pairHeight:Math.abs(l.h-r.h),
-                 gap:r.l-l.r, qUnit:q.sourceUnit, rUnit:r.sourceUnit,tiles});
+                 gap:r.l-l.r, qUnit:q.sourceUnit, rUnit:r.sourceUnit, verdictOverlap:overlaps(l)||overlaps(r),tiles});
             }
             return metrics;
           }
@@ -1387,6 +1435,7 @@ class Games(unittest.TestCase):
                     self.assertLess(data["pairBaseline"], .5, context)
                     self.assertLess(data["pairHeight"], 1.5, context)
                     self.assertGreaterEqual(data["gap"], 12, context)
+                    self.assertFalse(data["verdictOverlap"], context)
                 for k in ("qUnit", "rUnit"):
                     values = [r[k] for r in results]
                     self.assertLess(max(values) - min(values), .001)
