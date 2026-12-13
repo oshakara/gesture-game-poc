@@ -989,7 +989,7 @@ class Games(unittest.TestCase):
 
     def test_every_story_label_uses_one_reading_size_per_layout(self):
         for width, height in ((320, 480), (320, 568), (360, 640),
-                              (390, 844), (568, 320), (768, 800)):
+                              (320, 601), (390, 844), (568, 320), (768, 800)):
             with self.subTest(width=width, height=height):
                 self.page.set_viewport_size({"width": width, "height": height})
                 self.open_game("story")
@@ -1082,6 +1082,22 @@ class Games(unittest.TestCase):
                         self.assertGreaterEqual(result[n]["sizes"]["jp"][0], 22, result)
                     self.assertGreater(result["5"]["wraps"], 0, result)
                     self.assertLess(result["5"]["sizes"]["jp"][0], result["3"]["sizes"]["jp"][0], result)
+
+    def test_near_compact_breakpoint_keeps_draw_actions_on_screen_for_long_words(self):
+        self.page.set_viewport_size({"width": 320, "height": 601})
+        self.open_game("story")
+        found = self.page.evaluate("""async () => {
+          await document.fonts.ready;
+          const ids = ['flashlight', 'fire', 'icecream'];
+          const hand = ids.map(id => STORY_CARDS.find(x => x.id === id));
+          const rest = STORY_CARDS.filter(x => !ids.includes(x.id));
+          STORY_CARDS.splice(0, STORY_CARDS.length, ...rest, ...hand.reverse());
+          Math.random = () => .99999;
+          document.querySelector('#sDraw').click();
+          return [...document.querySelectorAll('#sDraw, #sReset')].map(
+            button => button.getBoundingClientRect().bottom);
+        }""")
+        self.assertLessEqual(max(found), 601, found)
 
     # ---------- Quiz games ----------
 
