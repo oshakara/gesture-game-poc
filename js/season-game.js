@@ -4,20 +4,28 @@
   const filters = el("filters"), start = el("start"), reset = el("reset");
   const prompt = el("prompt"), art = el("art"), tip = el("tip");
   const choices = el("choices"), answers = Array.from(choices.querySelectorAll("button"));
-  const result = el("result"), count = el("count"), answerText = el("answer-text"), feedback = el("feedback");
-  const seasonNames = { spring: "はる", summer: "なつ", autumn: "あき", winter: "ふゆ" };
+  const result = el("result"), count = el("count"), answerText = el("answer-text"), feedback = el("feedback-title");
+  const reveal = el("reveal"), next = el("next"), correctAnswer = el("correct-answer");
   const promptEnglish = el("prompt-en"), feedbackEnglish = el("feedback-en");
-  const seasonEnglish = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" };
+  const seasonNames = { spring: "はる", summer: "なつ", autumn: "あき", winter: "ふゆ" };
   const dealer = makeSeasonDealer(SEASON_CARDS);
   let category = "all", phase = "intro", deck = [], index = 0, points = 0;
 
-  // Leave a little more time to read the seasonal explanation.
-  const advance = makeAdvance(() => {
-    const moveFocus = choices.contains(document.activeElement);
-    if (++index === deck.length) complete(moveFocus);
-    else showQuestion(moveFocus);
-  }, { right: 2000, wrong: 2000 });
+  let feedbackTimer;
+  const FEEDBACK_MS = 5000;
 
+  function dismissFeedback() {
+    clearTimeout(feedbackTimer);
+    feedbackTimer = undefined;
+    if (reveal.open) reveal.close();
+  }
+
+  function nextQuestion() {
+    if (phase !== "feedback" || !reveal.open) return;
+    dismissFeedback();
+    if (++index === deck.length) complete(true);
+    else showQuestion(true);
+  }
 
   function display(visibility) {
     for (const [name, shown] of Object.entries(visibility)) {
@@ -46,20 +54,19 @@
   }
 
   function showIntro(moveFocus) {
-    advance.cancel();
+    dismissFeedback();
     phase = "intro";
     deck = [];
     index = points = 0;
     result.textContent = "";
     feedback.textContent = "";
     feedbackEnglish.textContent = "";
-    feedbackEnglish.hidden = true;
     answerText.textContent = "";
     setArt("season/seasons");
     prompt.textContent = "どの きせつかな？";
     promptEnglish.textContent = "Which season?";
     display({ filters: true, start: true, reset: false, choices: false, result: false,
-      count: false, art: true, prompt: true, intro: true, tip: true, reveal: false });
+      count: false, art: true, prompt: true, intro: true, tip: true });
     tip.textContent = "えを みて、いちばん にあう きせつを えらんでね。";
     if (moveFocus) liveFocus(start);
   }
@@ -74,14 +81,13 @@
     promptEnglish.textContent = SEASON_ENGLISH[card.id] ?? "";
     feedback.textContent = "";
     feedbackEnglish.textContent = "";
-    feedbackEnglish.hidden = true;
     answerText.textContent = "";
     for (const button of answers) {
       button.removeAttribute("aria-disabled");
       button.classList.remove("right", "wrong");
     }
     display({ filters: false, start: false, reset: true, choices: true, result: false,
-      count: true, art: true, prompt: true, intro: false, tip: false, reveal: true });
+      count: true, art: true, prompt: true, intro: false, tip: false });
     reset.textContent = "リセット";
     reset.classList.remove("primary");
     reset.classList.add("secondary");
@@ -94,17 +100,16 @@
     answerText.textContent = "";
     feedback.textContent = "";
     feedbackEnglish.textContent = "";
-    feedbackEnglish.hidden = true;
     reset.textContent = "もういちど";
     reset.classList.remove("secondary");
     reset.classList.add("primary");
-    display({ count: false, art: false, prompt: false, choices: false, result: true, tip: true, reveal: false });
+    display({ count: false, art: false, prompt: false, choices: false, result: true, tip: true });
     tip.textContent = "ところによって、きせつの ようすは ちがうよ。";
     if (moveFocus) liveFocus(result);
   }
 
   function begin() {
-    advance.cancel();
+    dismissFeedback();
     deck = dealer.draw(category);
     index = points = 0;
     showQuestion(true);
@@ -121,10 +126,12 @@
       option.classList.toggle("wrong", !correct && option === button);
     }
     answerText.textContent = card.note;
-    feedback.textContent = (correct ? "せいかい。" : "おしい。") + "こたえは " + seasonNames[card.season] + "。";
-    feedbackEnglish.textContent = (correct ? "Correct: " : "Answer: ") + seasonEnglish[card.season] + ".";
-    feedbackEnglish.hidden = false;
-    advance.after(correct);
+    feedback.textContent = correct ? "せいかい！" : "おしい！";
+    correctAnswer.textContent = "こたえは " + seasonNames[card.season] + "。";
+    feedbackEnglish.textContent = "The answer is " + card.season + ".";
+    reveal.dataset.correct = String(correct);
+    reveal.showModal();
+    feedbackTimer = setTimeout(nextQuestion, FEEDBACK_MS);
   }
 
   filters.addEventListener("click", (event) => {
@@ -138,6 +145,14 @@
   start.addEventListener("click", begin);
   reset.addEventListener("click", () => phase === "result" ? begin() : showIntro(true));
   answers.forEach(button => button.addEventListener("click", () => answer(button)));
+  next.addEventListener("click", nextQuestion);
+  // Keep the 5-second or Next flow on Escape instead of leaving a silent dead end.
+  reveal.addEventListener("cancel", event => event.preventDefault());
+  function leaveFeedback() {
+    if (phase === "feedback") showIntro(false);
+  }
+  root.addEventListener("beforegamehide", leaveFeedback);
+  window.addEventListener("pagehide", leaveFeedback);
   // Fit the static cover without drawing a question.
   setArt("season/seasons");
 })();
