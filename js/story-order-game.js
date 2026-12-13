@@ -43,7 +43,7 @@
       leave: "Clear these pictures and go to setup?", stay: "Keep playing", leaveButton: "Setup",
       answer: "Let's read the story.", undo: "Tap a placed picture to take it back.",
       instruction: "Tap a picture below to put it in order.", correct: "That's right!",
-      wrong: "Try again. Tap a picture to take it back.",
+      wrong: "Try again. Tap a picture to undo.",
       place: n => `Placed in spot ${n}.`, undoMove: n => `Took back the picture in spot ${n}.`,
       slotCard: (n, description) => `Take back picture ${n}. ${description}`,
       poolCard: description => `Choose. ${description}`,
