@@ -132,6 +132,41 @@ class Games(unittest.TestCase):
             self.wait_for_next_question("#lMark")
         self.assertEqual(self.page.inner_text("#lCount"), "4 / 4")
 
+    def test_font_subsets_cover_every_character_in_the_app(self):
+        # A character the subset lacks is drawn by a system font, exactly as
+        # it is when the family does not exist at all. Needs no font tooling,
+        # unlike tools/subset_fonts.py --check.
+        count, missing = self.page.evaluate("""async () => {
+          const sources = ['index.html', ...Array.from(document.scripts, s => s.getAttribute('src'))];
+          let text = (await Promise.all(sources.map(async url => (await fetch(url)).text()))).join('\\n');
+          text = text.replace(/^\\s*\\/\\/.*$/gm, '').replace(/<!--[^]*?-->/g, '');
+          text = text.replace(/\\\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+          const characters = [...new Set(text)].filter(c => c.codePointAt(0) > 0x7f);
+          const context = Object.assign(document.createElement('canvas'), { width: 96, height: 96 })
+            .getContext('2d', { willReadFrequently: true });
+          const draw = (character, font) => {
+            context.clearRect(0, 0, 96, 96);
+            context.font = font;
+            context.fillText(character, 8, 72);
+            return context.getImageData(0, 0, 96, 96).data.join();
+          };
+          const missing = [];
+          for (const weight of [400, 700]) {
+            const font = `${weight} 64px "BIZ UDPGothic"`;
+            await document.fonts.load(font);
+            const blank = draw('', font);
+            for (const character of characters) {
+              const drawn = draw(character, font);
+              if (drawn !== blank && drawn === draw(character, `${weight} 64px "No such font"`)) {
+                missing.push(`${weight} ${character}`);
+              }
+            }
+          }
+          return [characters.length, missing];
+        }""")
+        self.assertGreater(count, 200)
+        self.assertEqual(missing, [], "regenerate the subsets; see fonts/README.md")
+
     def test_all_modes_keep_distinct_flat_colors_and_load_japanese_fonts(self):
         self.page.goto(self.project_url)
         self.open_game("gesture")

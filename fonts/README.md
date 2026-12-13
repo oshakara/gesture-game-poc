@@ -4,8 +4,9 @@
 
 The accompanying Open Font License files apply. WOFF2 files keep ASCII, kana and the glyphs used across this app. All load on the same origin without a third-party request. There is a Japanese system-font fallback.
 
-From the repository root, verify both checked-in weights cover the characters
-used by the app (requires `fonttools` and `brotli`):
+The browser tests fail when the app uses a character that either weight lacks.
+To list the missing characters from the repository root (requires `fonttools`
+and `brotli`):
 
 ```sh
 python -m pip install fonttools brotli
