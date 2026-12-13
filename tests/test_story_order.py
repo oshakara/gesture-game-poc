@@ -10,6 +10,7 @@ from test_games import StaticFiles
 
 # Independent editorial ground truth: do not derive this order from game data.
 STORY_ORDER = {
+    "hanasaka": ("dog", "treasure", "ash", "bloom"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
     "snow-white": ("cottage", "apple", "rest", "wake"),
@@ -22,6 +23,7 @@ STORY_ORDER = {
     "red": ("basket", "flowers", "bed", "hug"),
 }
 ADDITIONAL_VARIANTS = {
+    "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
     "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
@@ -426,7 +428,7 @@ class StoryOrderTests(unittest.TestCase):
         stories = page.evaluate("STORY_ORDER_STORIES")
         self.assertEqual(len(stories), len(STORY_ORDER))
         self.assertEqual({story["id"] for story in stories}, set(STORY_ORDER))
-        for category, size in (("japan", 5), ("world", 5)):
+        for category, size in (("japan", 6), ("world", 5)):
             self.assertEqual(sum(story["category"] == category for story in stories), size)
         visible = set()
         for story in stories:
@@ -437,7 +439,7 @@ class StoryOrderTests(unittest.TestCase):
             scenes = {scene for order in cuts.values() for scene in order}
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
             visible.update(f'{story["id"]}-{scene}.webp' for scene in scenes)
-        self.assertEqual(len(visible), 50)
+        self.assertEqual(len(visible), 55)
         self.assertEqual(visible, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible):
             response = page.request.get(f"{self.url}images/story-order/{filename}")
@@ -669,9 +671,9 @@ class StoryOrderTests(unittest.TestCase):
             page.locator('#soCategories [data-category="all"]').tap()
             page.locator('#soCounts [data-count="5"]').tap()
             self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
-                             ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori"])
+                             ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori", "hanasaka"])
             self.assertEqual(page.locator("#soStoryPick").input_value(), "")
-            for story in ('peach', 'bremen', 'urashima', 'kasa', 'tortoise', 'red', 'cinderella', 'snow-white', 'issun', 'kobutori'):
+            for story in ('peach', 'bremen', 'urashima', 'kasa', 'tortoise', 'red', 'cinderella', 'snow-white', 'issun', 'kobutori', 'hanasaka'):
                 with self.subTest(width=width, height=height, story=story):
                     page.locator("#soStart").tap()
                     expected = ADDITIONAL_VARIANTS[story][5]
@@ -777,6 +779,31 @@ class StoryOrderTests(unittest.TestCase):
                     self.solve(page, expected)
                     self.assertEqual(errors, [])
                     page.close()
+
+    def test_hanasaka_scenes_are_readable_in_mobile_touch_flow(self):
+        for width, height in ((320, 480), (320, 568), (390, 844)):
+            with self.subTest(width=width, height=height):
+                page, errors = self.open(width, height)
+                page.locator('#soCategories [data-category="japan"]').tap()
+                for count, scenes in sorted({4: STORY_ORDER["hanasaka"], **ADDITIONAL_VARIANTS["hanasaka"]}.items()):
+                    page.locator(f'#soCounts [data-count="{count}"]').tap()
+                    page.locator("#soStoryPick").select_option("hanasaka")
+                    page.locator("#soStart").tap()
+                    self.assertEqual(page.locator("#soPool button").count(), count)
+                    images = page.locator("#soPool img")
+                    self.assertTrue(images.evaluate_all("images=>Promise.all(images.map(i=>i.decode())).then(()=>images.every(i=>i.naturalWidth===360&&i.getBoundingClientRect().width>=44))"))
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    if count == 5:
+                        page.screenshot(path=f"../hanasaka-pool-{width}x{height}.png")
+                    self.solve(page, scenes)
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("items=>items.map(x=>x.dataset.scene)"), list(scenes))
+                    lines = page.locator("#soAnswerSteps p").all_inner_texts()
+                    self.assertTrue(all(line.strip() for line in lines))
+                    self.assertIn("となりの おじいさんが", lines[scenes.index("ash")])
+                    if "mortar" in scenes:
+                        self.assertIn("おもちを つきました", lines[scenes.index("mortar")])
+                    page.locator("#soChoose").tap()
+                self.assertEqual(errors, [])
 
     def test_all_authored_cuts_have_complete_answers_on_small_phone(self):
         page, errors = self.open(320, 480)
