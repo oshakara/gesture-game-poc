@@ -93,7 +93,7 @@
   text-wrap: pretty;
 }
 .presentationFollowups li + li { margin-top: clamp(7px, 1.55dvh, 13px); }
-#game-presentation .actions:has(#prStart[hidden]) { display: none; }
+#game-presentation .actions:has(#prStart[hidden]):has(#prRestart[hidden]) { display: none; }
 #prPlaying {
   width: 100%;
   display: flex;
