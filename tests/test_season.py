@@ -78,7 +78,7 @@ class SeasonCards(TestCase):
         examples = {
             "sasanqua": ("winter", 12, "さざんか"),
             "mothers-day-carnation": ("spring", 5, "ははの ひの カーネーション"),
-            "outdoor-hyacinth": ("spring", 4, "はなだんの ヒヤシンス"),
+            "outdoor-hyacinth": ("spring", 4, "ヒヤシンス"),
             "water-lily": ("summer", 6, "いけの スイレン"),
             "gardenia": ("summer", 6, "クチナシ"),
             "wintersweet": ("winter", 1, "ロウバイ"),

@@ -10,7 +10,7 @@ const SEASON_CARDS = [
   { id: "enrollment", category: "event", season: "spring", month: 4, label: "にゅうがくしき", image: "season/enrollment", note: "4がつごろに、あたらしい がっこうが はじまるよ。" },
   { id: "hanami", category: "event", season: "spring", month: 4, label: "おはなみ", image: "season/hanami", note: "4がつごろ、さくらの したで おべんとうを たべたり するよ。" },
   { id: "tulip", category: "flower", season: "spring", month: 4, label: "チューリップ", image: "season/tulip", note: "4がつごろ、さかずきの かたちの はなが さくよ。" },
-  { id: "outdoor-hyacinth", category: "flower", season: "spring", month: 4, label: "はなだんの ヒヤシンス", image: "season/outdoor-hyacinth", note: "はるの はなだんで、はなが たてに ならぶよ。" },
+  { id: "outdoor-hyacinth", category: "flower", season: "spring", month: 4, label: "ヒヤシンス", image: "season/outdoor-hyacinth", note: "そとでは 4がつごろに さくよ。" },
   { id: "dandelion", category: "flower", season: "spring", month: 4, label: "たんぽぽ", image: "season/dandelion", note: "4がつごろ、みちばたで きいろい はなが みつかるよ。" },
   { id: "azalea", category: "flower", season: "spring", month: 4, label: "つつじ", image: "season/azalea", note: "4がつごろ、にわや こうえんで はなが かたまって さくよ。" },
   { id: "swallow", category: "life", season: "spring", month: 4, label: "つばめの すづくりを みる", image: "season/swallow", note: "4がつごろ、つばめが のきさきに どろを はこんで すを つくるよ。" },
