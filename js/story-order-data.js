@@ -1,12 +1,20 @@
-// Original retellings. The existing three cut sequences and pictures are unchanged.
-// Each addition ships only its reviewed four-card sequence.
+// Original retellings. Each count is edited for the scenes it shows.
 const STORY_ORDER_STORIES = [
   { id: "peach", category: "japan", title: "ももたろう",
-    cuts: { 3: ["river", "home", "trip"] },
+    cuts: {
+      3: ["river", "home", "trip"],
+      4: ["river", "home", "trip", "return"],
+      5: ["river", "home", "trip", "friends", "return"],
+    },
+    cutCaptions: {
+      5: { return: "なかまと おにがしまへ いった ももたろうは、たからものを もって、ふたりの ところへ かえりました。" },
+    },
     scenes: {
       river: ["かわに おおきな ももが うかび、おばあさんが みつける。","おばあさんは、かわを ながれてきた おおきな ももを ひろいました。"],
       home: ["おじいさんと おばあさんの まえで、ももから あかちゃんが でてくる。","ももを ひらくと、なかから あかちゃんが でてきました。ふたりは ももたろうと なづけました。"],
       trip: ["おおきくなった おとこのこが、ふたりに てを ふって でかける。","おおきくなった ももたろうは、ふたりに てを ふり、おにがしまへ でかけました。"],
+      friends: ["おとこのこが、いぬと さると きじに だんごを わたす。","みちの とちゅうで、ももたろうは いぬ、さる、きじに きびだんごを わけました。さんびきは なかまに なりました。"],
+      return: ["おとこのこが たからものの はこを もって、ふたりの ところへ かえる。","ももたろうは、おにがしまから たからものを もって、ふたりの ところへ かえりました。"],
     } },
   { id: "bremen", category: "world", sourceLabel: "グリム", title: "ブレーメンの おんがくたい",
     cuts: { 3: ["walk", "stack", "meal"] },
@@ -48,8 +56,16 @@ const STORY_ORDER_STORIES = [
       hug: ["おんなのこが、おばあさんと だきあう。みどりの ぼうしの ひとが そばに いる。","いえに きた りょうしが たすけて くれて、ふたりは ぶじに あえました。"],
     } },
   { id:"cinderella", category:"world", sourceLabel:"ペロー", title:"シンデレラ",
-    cuts:{4:["carriage","dance","stairs","fit"]},
-    scenes:{
+    cuts: {
+      3: ["carriage", "stairs", "fit"],
+      4: ["carriage", "dance", "stairs", "fit"],
+      5: ["invitation", "carriage", "dance", "stairs", "fit"],
+    },
+    cutCaptions: {
+      3: { stairs: "おしろで おうじさまと おどった あと、じゅうにじの かねが なりました。いそいで かえる とちゅうで、ガラスの くつを おとしました。" },
+    },
+    scenes: {
+      invitation: ["ふだんの ふくの おんなのこが ほうきを もち、きれいな ふくの ふたりが てがみを もって でかける。","おしろで ぶとうかいが ひらかれる ことに なりました。おねえさんたちは でかけ、シンデレラは いえに のこりました。"],
       carriage:["ようせいが つえを ふると、かぼちゃが ばしゃに かわって いく。おんなのこが そばで みている。","ようせいが まほうを かけると、かぼちゃが ばしゃに かわりました。シンデレラは その ばしゃで おしろへ むかいました。"],
       dance:["ひろまの なかで、ドレスの おんなのこと おうじが おどる。","おしろで シンデレラは おうじさまと おどりました。"],
       stairs:["おんなのこが かいだんを かけおりる。うしろに とうめいな くつが ひとつ のこる。","じゅうにじの かねが なり、シンデレラは いそいで かえる とちゅうで、ガラスの くつを おとしました。"],
