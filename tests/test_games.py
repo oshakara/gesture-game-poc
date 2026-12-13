@@ -205,6 +205,43 @@ class Games(unittest.TestCase):
             self.assertTrue(answer.is_visible())
             self.assertTrue(answer.evaluate("el=>document.activeElement===el"))
 
+    def test_midgame_reset_waits_for_start_in_every_game(self):
+        self.page.clock.install()
+        self.page.evaluate("""() => {
+            window.randomCalls = 0;
+            const nativeRandom = Math.random;
+            Math.random = () => { window.randomCalls++; return nativeRandom(); };
+        }""")
+        cases = [
+            ("gesture", "g", "Draw", None, ("#gCount", "#gBadge")),
+            ("story", "s", "Draw", None, ("#sGrid .storyCard:not(.back)",)),
+            ("leftright", "l", "Start", "#lAnswers button", ("#lCount", "#lAnswers", "#lFig", "#lResult")),
+            ("mirror", "m", "Start", "#mOptions button", ("#mCount", "#mOptions", "#mScene", "#mResult")),
+        ]
+        for game, prefix, action, answer, hidden in cases:
+            with self.subTest(game=game):
+                self.open_game(game)
+                start = self.page.locator(f"#{prefix}{action}")
+                start.click()
+                if answer:
+                    self.page.locator(answer).first.click()
+                calls = self.page.evaluate("randomCalls")
+                self.page.locator(f"#{prefix}Reset").press("Enter")
+                self.page.clock.fast_forward(2000)  # Past any scheduled next question
+                self.assertEqual(self.page.evaluate("randomCalls"), calls)
+                self.assertTrue(self.page.is_visible(f"#{prefix}Intro"))
+                self.assertTrue(self.page.is_hidden(f"#{prefix}Reset"))
+                self.assertEqual(start.inner_text(), "はじめる")
+                self.assertTrue(start.evaluate("el => el === document.activeElement"))
+                self.assertTrue(all(self.page.is_hidden(selector) for selector in hidden))
+                if answer:
+                    self.assertEqual(self.page.inner_text(f"#{prefix}Status"), "")
+                start.press("Enter")
+                self.assertTrue(self.page.is_hidden(f"#{prefix}Intro"))
+                if answer:
+                    self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
+                    self.assertTrue(self.page.locator(answer).first.is_visible())
+
     def test_start_button_contrast_with_label_page_and_card(self):
         self.page.goto(self.project_url)
         for game in ("gesture", "story", "leftright", "mirror"):
@@ -272,6 +309,7 @@ class Games(unittest.TestCase):
             self.assertAlmostEqual(dx, 0, delta=1)
             self.assertAlmostEqual(dy, 0, delta=1)
         self.page.click("#lReset")
+        self.page.click("#lStart")
         self.page.locator("#lFig img").evaluate("img => img.decode()")
         before = self.page.locator("#lFig").bounding_box()
         self.page.evaluate("document.querySelector('#lAnswers button').click()")
@@ -471,6 +509,7 @@ class Games(unittest.TestCase):
             self.assertEqual(self.visible_games(), ["game-" + game])
         self.page.goto(self.url + "#unknown")
         self.page.locator("#gamePicker").wait_for(state="visible")
+        self.assertEqual(self.page.url, self.url + "#unknown")
         self.assertEqual(self.visible_games(), [])
 
     def test_picker_keyboard_and_history(self):
@@ -495,10 +534,60 @@ class Games(unittest.TestCase):
         self.page.keyboard.press("Enter")
         self.page.locator('.gameTile[href="#story"]:focus').wait_for(state="visible")
         self.assertEqual(self.page.url, self.project_url)
-        self.page.go_back()
-        self.page.locator("#game-story:focus").wait_for(state="visible")
         self.page.go_forward()
+        self.page.locator("#game-story:focus").wait_for(state="visible")
+        self.page.go_back()
         self.page.locator('.gameTile[href="#story"]:focus').wait_for(state="visible")
+
+    def test_picker_repeated_round_trips_do_not_fill_browser_history(self):
+        self.page.goto(self.project_url + "?previous")
+        self.page.goto(self.project_url)
+        baseline = self.page.evaluate("history.length")
+        for game in ("gesture", "story", "leftright", "mirror") * 2:
+            with self.subTest(game=game):
+                self.open_game(game)
+                self.assertEqual(self.page.evaluate("history.length"), baseline + 1)
+                self.page.locator("#gameHome").click()
+                self.page.locator(f'.gameTile[href="#{game}"]:focus').wait_for(state="visible")
+                self.assertEqual(self.page.url, self.project_url)
+                self.assertEqual(self.page.evaluate("history.length"), baseline + 1)
+        self.page.go_back()
+        self.assertEqual(self.page.url, self.project_url + "?previous")
+
+    def test_picker_direct_link_return_replaces_only_the_current_entry(self):
+        self.page.goto(self.project_url + "?previous")
+        direct = self.project_url + "?direct"
+        self.page.goto(direct + "#mirror")
+        self.page.locator("#game-mirror").wait_for(state="visible")
+        before = self.page.evaluate("history.length")
+        self.page.locator("#gameHome").click()
+        self.page.locator('.gameTile[href="#mirror"]:focus').wait_for(state="visible")
+        self.assertEqual(self.page.url, direct)
+        self.assertEqual(self.page.evaluate("history.length"), before)
+        self.page.go_back()
+        self.assertEqual(self.page.url, self.project_url + "?previous")
+        self.page.go_forward()
+        self.page.locator("#gamePicker").wait_for(state="visible")
+        self.assertEqual(self.page.url, direct)
+
+    def test_picker_return_preserves_round_and_tagged_entry_survives_reload(self):
+        self.page.goto(self.project_url)
+        self.open_game("gesture")
+        self.page.click("#gDraw")
+        count = self.page.locator("#gCount").inner_text()
+        self.assertEqual(count, "1/200")
+        self.page.locator("#gameHome").click()
+        self.page.locator('.gameTile[href="#gesture"]:focus').wait_for(state="visible")
+        self.open_game("gesture")
+        self.assertTrue(self.page.is_hidden("#gIntro"))
+        self.assertEqual(self.page.locator("#gCount").inner_text(), count)
+        self.page.reload()
+        self.page.locator("#gIntro").wait_for(state="visible")
+        self.page.locator("#gameHome").click()
+        self.page.locator('.gameTile[href="#gesture"]:focus').wait_for(state="visible")
+        self.assertEqual(self.page.url, self.project_url)
+        self.page.go_forward()
+        self.page.locator("#game-gesture:focus").wait_for(state="visible")
 
     def test_picker_touch_layout_and_artwork_at_two_phone_sizes(self):
         for width, height in [(320, 568), (390, 844)]:
@@ -783,14 +872,6 @@ class Games(unittest.TestCase):
             self.assertFalse(question.evaluate("el => el.isConnected"))
             self.assertTrue(self.page.is_enabled(answer))
 
-            # Reset during the pause starts over at once, and the pending advance is dropped.
-            self.page.click(answer)
-            self.page.click(game == "leftright" and "#lReset" or "#mReset")
-            fresh = self.page.locator(fig).element_handle()
-            self.assertEqual(self.page.inner_text(mark), "")
-            self.page.wait_for_timeout(800)
-            self.assertTrue(fresh.evaluate("el => el.isConnected"))
-
     def test_ten_answer_round_and_restart(self):
         self.page.clock.install()
         self.page.evaluate("Math.random = () => 0")  # Flag in the right hand
@@ -818,8 +899,14 @@ class Games(unittest.TestCase):
                 self.page.clock.fast_forward(10000)
                 self.assertEqual(self.page.inner_text(f"#{prefix}Reset"), "もういちど")
                 self.assertTrue(self.page.is_visible(f"#{prefix}Result"))
-                self.page.click(f"#{prefix}Reset")
+                self.page.locator(f"#{prefix}Reset").press("Enter")
                 self.assertTrue(self.page.is_hidden(f"#{prefix}Result"))
+                self.assertTrue(self.page.is_hidden(f"#{prefix}Intro"))
+                self.assertTrue(self.page.is_hidden(f"#{prefix}Start"))
+                self.assertTrue(self.page.locator(f"#{prefix}Fig .fig").is_visible())
+                first_answer = self.page.locator("#lAnswers button" if prefix == "l" else "#mOptions button").first
+                self.assertTrue(first_answer.is_visible())
+                self.assertTrue(first_answer.evaluate("el => el === document.activeElement"))
                 self.assertEqual(self.page.inner_text(f"#{prefix}Count"), "0 / 0")
                 self.assertEqual(self.page.inner_text(f"#{prefix}Mark"), "")
 
@@ -1006,7 +1093,8 @@ class Games(unittest.TestCase):
         self.assertTrue(self.page.is_disabled('[data-side="left"]'))
         self.assertTrue(self.page.is_disabled('[data-side="right"]'))
         self.page.click("#lReset")
-        self.assertEqual(self.page.inner_text("#lCount"), "0 / 0")
+        self.assertTrue(self.page.is_hidden("#lCount"))
+        self.assertEqual(self.page.inner_text("#lCount"), "")
         self.assertEqual(self.page.inner_text("#lMark"), "")
         self.assertEqual(self.page.inner_text("#lEn"), "")
 
@@ -1024,7 +1112,8 @@ class Games(unittest.TestCase):
         self.assertEqual(self.page.locator("#mOptions .right").count(), 1)
         self.assertEqual(self.page.locator("#mMirror .fig").get_attribute("aria-label"), "正面。" + clue)
         self.page.click("#mReset")
-        self.assertEqual(self.page.inner_text("#mCount"), "0 / 0")
+        self.assertTrue(self.page.is_hidden("#mCount"))
+        self.assertEqual(self.page.inner_text("#mCount"), "")
         self.assertEqual(self.page.locator("#mMirror .fig").count(), 0)
 
     def test_mirror_anchors_cover_every_canonical_view(self):

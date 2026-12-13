@@ -244,7 +244,7 @@ function makeDeck(items) {
 // ==================== Shared by the two quiz games ====================
 const QUIZ_LENGTH = 10;
 
-function makeQuizRound({ prefix, card, answers, ask }) {
+function makeQuizRound({ prefix, card, answers, ask, clearQuestion }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
   const reset = $(prefix + "Reset"), status = $(prefix + "Status");
@@ -268,8 +268,7 @@ function makeQuizRound({ prefix, card, answers, ask }) {
     else status.textContent = summary.textContent;
   });
 
-  function start() {
-    const moveFocus = document.activeElement === begin;
+  function start(moveFocus) {
     advance.cancel();
     begin.hidden = true;
     intro.hidden = true;
@@ -287,8 +286,30 @@ function makeQuizRound({ prefix, card, answers, ask }) {
     if (moveFocus) answers.querySelector("button").focus();
   }
 
-  begin.addEventListener("click", start);
-  reset.addEventListener("click", start);
+  function showIntro(moveFocus) {
+    advance.cancel();
+    score = total = 0;
+    answered = null;
+    clearQuestion();
+    count.hidden = true;
+    count.textContent = "";
+    answers.hidden = true;
+    question.forEach(el => { el.hidden = true; });
+    result.hidden = true;
+    summary.textContent = "";
+    card.classList.remove("quizFinished");
+    reset.hidden = true;
+    intro.hidden = false;
+    begin.hidden = false;
+    if (moveFocus) begin.focus();
+  }
+
+  begin.addEventListener("click", () => start(document.activeElement === begin));
+  reset.addEventListener("click", () => {
+    const moveFocus = document.activeElement === reset;
+    if (result.hidden) showIntro(moveFocus);
+    else start(moveFocus); // The same control reads もういちど on the result screen.
+  });
   return {
     answer(button, correct) {
       answered = document.activeElement === button ? button : null;
@@ -358,7 +379,7 @@ function focusStillOnAnswer(answered) {
 
   answers.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn || btn.disabled) return;
+    if (!pose || !btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
     round.answer(btn, correct);
     buttons.forEach(b => {
@@ -371,7 +392,16 @@ function focusStillOnAnswer(answered) {
     enEl.textContent = ANSWER[pose.side].en;
   });
 
-  const round = makeQuizRound({ prefix: "l", card, answers, ask });
+  const round = makeQuizRound({
+    prefix: "l", card, answers, ask,
+    clearQuestion() {
+      pose = null;
+      figBox.replaceChildren();
+      showMark(mark, status, null);
+      jpEl.textContent = enEl.textContent = "";
+      buttons.forEach(b => { b.disabled = true; b.classList.remove("right", "wrong"); });
+    },
+  });
 })();
 
 // ==================== Mirror game ====================
@@ -422,7 +452,7 @@ function focusStillOnAnswer(answered) {
 
   options.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn || btn.disabled) return;
+    if (!answer || !btn || btn.disabled) return;
     const correct = btn.dataset.pose === answer.id;
     round.answer(btn, correct);
     options.querySelectorAll("button").forEach(b => {
@@ -435,7 +465,17 @@ function focusStillOnAnswer(answered) {
     showMark(mark, status, correct);
   });
 
-  const round = makeQuizRound({ prefix: "m", card, answers: options, ask });
+  const round = makeQuizRound({
+    prefix: "m", card, answers: options, ask,
+    clearQuestion() {
+      ch = answer = null;
+      scene.classList.remove("isRevealed");
+      figBox.replaceChildren();
+      mirror.replaceChildren();
+      options.replaceChildren();
+      showMark(mark, status, null);
+    },
+  });
 })();
 
 // ==================== Game picker ====================
@@ -444,6 +484,12 @@ function focusStillOnAnswer(answered) {
   const home = $("gameHome");
   const tiles = new Map([...picker.querySelectorAll(".gameTile")].map(tile => [tile.dataset.game, tile]));
   let shown = null;
+  let returning = false;
+
+  function isPlainClick(event) {
+    return !event.defaultPrevented && event.button === 0 &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  }
 
   function show(moveFocus) {
     const fragment = location.hash.slice(1);
@@ -461,9 +507,6 @@ function focusStillOnAnswer(answered) {
       getComputedStyle(document.body).getPropertyValue("--paper").trim();
     document.title = id ? tiles.get(id).textContent.trim() : "あそびカード";
 
-    // A native fragment link keeps the same document and participates in browser history.
-    // If the return link produced an empty fragment, remove the trailing # in place.
-    if (location.href.endsWith("#")) history.replaceState(history.state, "", location.href.slice(0, -1));
     if (moveFocus && previous !== id) {
       const target = id ? $(`game-${id}`) : tiles.get(previous);
       target.focus({ preventScroll: true });
@@ -471,6 +514,33 @@ function focusStillOnAnswer(answered) {
     }
   }
 
-  window.addEventListener("hashchange", () => show(true));
+  tiles.forEach((tile, id) => tile.addEventListener("click", event => {
+    if (!isPlainClick(event) || shown !== "") return;
+    event.preventDefault();
+    // Only a tile opened from the chooser has a known safe entry to go back to.
+    history.pushState({ asobiPickerGame: id }, "", tile.getAttribute("href"));
+    show(true);
+  }));
+
+  home.addEventListener("click", event => {
+    if (!isPlainClick(event) || !shown) return;
+    event.preventDefault();
+    if (returning) return;
+    if (history.state?.asobiPickerGame === shown && location.hash === `#${shown}`) {
+      returning = true;
+      history.back();
+    } else {
+      // A deep link did not necessarily come from this app. Return in place.
+      history.replaceState(null, "", location.pathname + location.search);
+      show(true);
+    }
+  });
+
+  function showFromHistory() {
+    returning = false;
+    show(true);
+  }
+  window.addEventListener("popstate", showFromHistory);
+  window.addEventListener("hashchange", showFromHistory);
   show(false);
 })();
