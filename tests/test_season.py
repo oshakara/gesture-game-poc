@@ -55,12 +55,11 @@ class SeasonCards(TestCase):
         cards=page.evaluate("SEASON_CARDS")
         self.assertEqual(len({card["id"] for card in cards}), len(cards))
         self.assertEqual(len({card["image"] for card in cards}), len(cards))
-        scored = [c for c in cards if c.get("quiz", True)]
         expected = json.loads((Path(__file__).parent / "season-answer-key.json").read_text())
-        self.assertEqual({c["id"]: c["season"] for c in scored}, expected)
-        self.assertEqual(set(Counter(c["category"] for c in scored)),
+        self.assertEqual({c["id"]: c["season"] for c in cards}, expected)
+        self.assertEqual(set(Counter(c["category"] for c in cards)),
                          {"event", "flower", "life", "vegetable", "fruit"})
-        self.assertEqual(set(Counter(c["season"] for c in scored)),
+        self.assertEqual(set(Counter(c["season"] for c in cards)),
                          {"spring", "summer", "autumn", "winter"})
         self.assertNotIn("rice-planting", expected)
         self.assertNotIn("yellow-lemon", expected)
@@ -168,7 +167,7 @@ class SeasonCards(TestCase):
                     stage = page.locator("#season-art-slot").bounding_box()
                     choices = page.locator("#season-choices")
                     expected = set(page.evaluate(
-                        "cat => SEASON_CARDS.filter(c => c.category === cat && c.quiz !== false).map(c => c.label)",
+                        "cat => SEASON_CARDS.filter(c => c.category === cat).map(c => c.label)",
                         category))
                     seen = set()
                     # Replay real rounds until every month/illustration has

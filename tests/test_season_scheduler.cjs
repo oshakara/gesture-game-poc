@@ -21,85 +21,88 @@ const seededShuffle = seed => input => {
   return items;
 };
 
-test("mixed 10-card rounds have 2/category, 3/3/2/2 by season, and no repeated month", () => {
-  for (let seed = 1; seed <= 32; seed++) {
+test("mixed rounds distribute category and season, rotating across all 12 months", () => {
+  for (let seed = 1; seed <= 12; seed++) {
     const d = dealer(cards, seededShuffle(seed));
-    let aggregate = [];
-    for (let round = 0; round < 12; round++) {
+    const months = new Set();
+    const covered = new Set();
+    const seasonTotals = {};
+    for (let round = 0; round < 30; round++) {
       const deck = Array.from(d.draw("all"));
       assert.equal(new Set(deck.map(c => c.id)).size, 10);
-      assert.equal(new Set(deck.map(c => c.month)).size, 10);
       assert.deepEqual(Object.values(count(deck.map(c => c.season))).sort(), [2,2,3,3]);
       assert.deepEqual(Object.values(count(deck.map(c => c.category))), [2,2,2,2,2]);
-      deck.forEach(c => d.show("all", c));
-      aggregate.push(...deck);
-      if (round % 2 === 1) {
-        assert.equal(new Set(aggregate.map(c => c.month)).size, 12);
-        assert.deepEqual(Object.values(count(aggregate.map(c => c.season))).sort(), [5,5,5,5]);
-        aggregate = [];
-      }
+      assert.ok(deck.slice(1).every((card, i) => card.season !== deck[i].season));
+      deck.forEach(c => {
+        d.show("all", c);
+        months.add(c.month);
+        covered.add(c.id);
+        seasonTotals[c.season] = (seasonTotals[c.season] || 0) + 1;
+      });
     }
+    assert.equal(months.size, 12);
+    assert.equal(covered.size, cards.length);
+    assert.ok(Math.max(...Object.values(seasonTotals)) - Math.min(...Object.values(seasonTotals)) <= 4);
   }
 });
 
-test("category rounds visit different months and eventually serve every card", () => {
+test("months do not outweigh card variety; known examples are favored but not fixed", () => {
+  const catalog = [
+    ...Array.from({length:8}, (_,n) => ({ id: "april"+n, category: "flower", season: "spring", month: 4, familiar: n === 0 })),
+    ...Array.from({length:2}, (_,n) => ({ id: "march"+n, category: "flower", season: "spring", month: 3 })),
+  ];
+  const totals = {};
+  let repeatedMonthRounds = 0;
+  const mixed = catalog.concat(
+    ...categories.filter(key => key !== "flower").map(category =>
+      seasons.map((season,i) => ({category,season,id:category+i,month:[5,8,11,2][i]}))));
+  for (let seed = 1; seed <= 20; seed++) {
+    const d = dealer(mixed, seededShuffle(seed));
+    const hand = Array.from(d.draw("all"));
+    repeatedMonthRounds += hand.filter(c => c.id.startsWith("april")).length === 2;
+    hand.filter(c => c.category === "flower").forEach(c => { totals[c.id] = (totals[c.id] || 0) + 1; });
+  }
+  assert.ok(repeatedMonthRounds > 0);
+  assert.ok(totals.april0 > 4 && totals.april0 < 20);
+  assert.ok((totals.march0 || 0) < 12 && (totals.march1 || 0) < 12);
+});
+
+test("category replay keeps broad seasonal variety but does not fix sparse-season cards", () => {
   for (const category of categories) {
-    const d = dealer(cards, seededShuffle(91));
-    const seen = new Set();
-    const eligible = cards.filter(c => c.category === category && c.quiz !== false);
-    const available = count(eligible.map(c => c.season));
-    for (let round = 0; round < 16; round++) {
-      const deck = Array.from(d.draw(category));
-      assert.equal(deck.length, Math.min(8, eligible.length));
-      assert.equal(new Set(deck.map(c => c.id)).size, deck.length);
-      assert.ok(deck.every(c => c.category === category && c.quiz !== false));
-      const allocated = count(deck.map(c => c.season));
-      for (const season of Object.keys(available)) {
-        assert.ok((allocated[season] || 0) >= Math.min(2, available[season]),
-          category + " should keep room for " + season);
+    for (let seed = 1; seed <= 12; seed++) {
+      const d = dealer(cards, seededShuffle(seed));
+      const seen = new Set();
+      const eligible = cards.filter(c => c.category === category);
+      let previous = new Set(), sharedCounts = [];
+      const shown = {};
+      for (let round = 0; round < 16; round++) {
+        const deck = Array.from(d.draw(category));
+        assert.equal(deck.length, 8);
+        assert.equal(new Set(deck.map(c => c.id)).size, deck.length);
+        assert.ok(deck.every(c => c.category === category));
+        assert.ok(new Set(deck.map(c => c.season)).size >= 3, category);
+        if (round) sharedCounts.push(deck.filter(c => previous.has(c.id)).length);
+        previous = new Set(deck.map(c => c.id));
+        deck.forEach(c => { d.show(category, c); seen.add(c.id); shown[c.id] = (shown[c.id] || 0) + 1; });
       }
-      const possibleMonths = seasons.reduce((n, season) => n +
-        Math.min(allocated[season] || 0, new Set(eligible.filter(c => c.season === season).map(c => c.month)).size), 0);
-      assert.equal(new Set(deck.map(c => c.month)).size, possibleMonths);
-      deck.forEach(c => { d.show(category, c); seen.add(c.id); });
+      assert.equal(seen.size, eligible.length);
+      assert.ok(Math.max(...sharedCounts) <= 3, category);
+      if (category === "fruit" || category === "life") {
+        assert.ok(Math.max(...Object.values(shown)) < 16, category + " has no fixed cards");
+        assert.ok(sharedCounts.reduce((a,b) => a+b,0) / sharedCounts.length <= 2, category);
+      }
     }
-    assert.equal(seen.size, eligible.length);
   }
 });
 
-const fixture = (id, category, season, month, quiz) => ({ id, category, season, month, quiz });
+const fixture = (id, category, season, month) => ({ id, category, season, month });
 const unchanged = input => [...input];
 
-test("a constrained month is reserved without losing a feasible balanced mixed hand", () => {
-  const f = fixture;
-  const catalog = [
-    f("flexible", "event", "spring", 3),
-    f("alternate", "event", "spring", 4),
-    f("constrained", "flower", "spring", 3),
-    f("spring", "fruit", "spring", 5),
-    f("event-summer", "event", "summer", 6),
-    f("life-summer", "life", "summer", 7),
-    f("vegetable-summer", "vegetable", "summer", 8),
-    f("flower-autumn", "flower", "autumn", 9),
-    f("life-autumn", "life", "autumn", 10),
-    f("vegetable-winter", "vegetable", "winter", 12),
-    f("fruit-winter", "fruit", "winter", 1),
-    f("gallery-only", "event", "winter", 2, false),
-  ];
-  const hand = Array.from(dealer(catalog, unchanged).draw("all"));
-  assert.equal(new Set(hand.map(c => c.month)).size, 10);
-  assert.ok(hand.some(c => c.id === "alternate"));
-  assert.ok(hand.some(c => c.id === "constrained"));
-  assert.ok(!hand.some(c => c.id === "gallery-only"));
-  assert.deepEqual(Object.values(count(hand.map(c => c.category))), [2,2,2,2,2]);
-  assert.ok(hand.slice(1).every((card, i) => card.season !== hand[i].season));
-});
-
-test("undersized or empty pools terminate, deduplicate IDs and exclude gallery-only cards", () => {
+test("undersized or empty pools terminate and deduplicate IDs", () => {
   const f = fixture;
   const a = f("a", "event", "winter", 1);
   const b = f("b", "event", "winter", 1);
-  const d = dealer([a, b, a, f("gallery", "life", "autumn", 9, false)], unchanged);
+  const d = dealer([a, b, a], unchanged);
   for (const category of ["all", "event"]) {
     const hand = Array.from(d.draw(category));
     assert.deepEqual(hand.map(c => c.id), ["a", "b"]);

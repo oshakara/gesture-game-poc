@@ -1,9 +1,9 @@
 // Choose the whole hand together. A residual path can move a previously
-// selected card to another month to make room for a more constrained card.
+// selected card between groups when this makes the full round more balanced.
 function makeSeasonDealer(cards, shuffle = shuffled) {
   const unique = new Map();
   for (const card of cards) {
-    if (card.quiz !== false && !unique.has(card.id)) unique.set(card.id, card);
+    if (!unique.has(card.id)) unique.set(card.id, card);
   }
   const eligible = [...unique.values()];
   const histories = new Map();
@@ -11,7 +11,7 @@ function makeSeasonDealer(cards, shuffle = shuffled) {
   const bump = (map, key) => map.set(key, frequency(map, key) + 1);
   function history(category) {
     if (!histories.has(category)) histories.set(category, {
-      months: new Map(), seasons: new Map(), cardIds: new Map(),
+      seasons: new Map(), cardIds: new Map(),
       lastShown: new Map(), shown: 0,
     });
     return histories.get(category);
@@ -58,24 +58,20 @@ function makeSeasonDealer(cards, shuffle = shuffled) {
 
     const categoryKey = card => card.category;
     const seasonKey = card => card.season;
-    const pairKey = card => card.category + "/" + card.season;
     // A calendar month belongs to one season in the catalog. Keep the season
     // in the key so malformed data cannot route a card to the wrong season.
     const monthKey = card => card.season + "/" + card.month;
     const groups = counts(categoryKey), seasons = counts(seasonKey);
-    const pairs = counts(pairKey), months = counts(monthKey);
+    const months = counts(monthKey);
     const seasonRank = ranks(seen.seasons, seasons.keys());
-    const monthRank = ranks(seen.months, months.keys());
-    const cardRank = ranks(seen.cardIds, pool.map(card => card.id));
-    // Costs, in priority order: overdue card, category balance, season
-    // balance, distinct months, spread within a category, season rotation,
-    // card coverage, month rotation. Bound lower priorities by hand size
-    // and available ranks to keep the scale independent of history length.
-    const cardUnit = 1 + size * months.size;
-    const rotationUnit = 1 + size * (pool.length * cardUnit + months.size);
-    const spreadUnit = 1 + size * (seasons.size * rotationUnit + pool.length * cardUnit + months.size);
-    const monthUnit = (size * size + 1) * spreadUnit;
-    const seasonUnit = (size * size + 1) * monthUnit;
+
+    // Mixed rounds keep both category and season balance; category-specific
+    // rounds trade some evenness for variety when a season has few cards.
+    // Months are a tiebreaker, never a reason to repeatedly pick a rare month.
+    const rotationUnit = 4 * Math.max(pool.length, 1);
+    const coverageUnit = 3 * pool.length;
+    const maxLag = 8;
+    const seasonUnit = 1 + size * (seasons.size * rotationUnit + (maxLag + 2) * coverageUnit + 44);
     const categoryUnit = (size * size + 1) * seasonUnit;
     const overdueUnit = (size * size + 1) * categoryUnit;
 
@@ -83,22 +79,40 @@ function makeSeasonDealer(cards, shuffle = shuffled) {
       parallel(source, node("category:" + key), capacity, n => n * categoryUnit);
     }
     for (const [key, capacity] of seasons) {
-      parallel(node("season:" + key), sink, capacity, n => n * seasonUnit + seasonRank(key) * rotationUnit);
+      parallel(node("season:" + key), sink, capacity,
+        n => mixed ? n * seasonUnit + seasonRank(key) * rotationUnit : (n ? n * 9 : -3));
     }
     const connected = new Set();
-    const selections = pool.map(card => {
-      const pair = pairKey(card), month = monthKey(card);
-      const pairNode = node("pair:" + pair), monthNode = node("month:" + month);
-      if (!connected.has(pairNode)) {
-        parallel(node("category:" + categoryKey(card)), pairNode, pairs.get(pair), n => mixed ? n * spreadUnit : 0);
-        connected.add(pairNode);
-      }
+    const leastSeenByCategory = new Map();
+    if (mixed) {
+      pool.forEach(card => {
+        const count = frequency(seen.cardIds, card.id);
+        const least = leastSeenByCategory.get(card.category) ?? Infinity;
+        leastSeenByCategory.set(card.category, Math.min(count, least));
+      });
+    }
+    const selections = pool.map((card, order) => {
+      const month = monthKey(card), monthNode = node("month:" + month);
       if (!connected.has(monthNode)) {
         parallel(monthNode, node("season:" + seasonKey(card)), months.get(month),
-          n => (n ? monthUnit : 0) + monthRank(month));
+          n => n ? 1 : 0);
         connected.add(monthNode);
       }
-      return connect(pairNode, monthNode, cardRank(card.id) * cardUnit -
+      // Prefer cards that have been absent longest. The recent-round
+      // penalty lets dense seasons fill a hand instead of replaying the
+      // only spring/winter card in a sparse category every time.
+      const age = seen.shown - frequency(seen.lastShown, card.id);
+      const recent = seen.lastShown.has(card.id) && age < size ? 25 : 0;
+      const waitCost = -3 * Math.min(2 * pool.length, age);
+      // In mixed play, an extra appearance has roughly the same weight as
+      // waiting one pass through the deck. Compare within each category
+      // because it receives the same number of slots despite different pool sizes.
+      const overuse = mixed
+        ? Math.min(maxLag, frequency(seen.cardIds, card.id) - leastSeenByCategory.get(card.category)) * coverageUnit
+        : 0;
+      const tie = Math.floor(order * 12 / pool.length);
+      const familiar = card.familiar ? 5 : 0;
+      return connect(node("category:" + categoryKey(card)), monthNode, overuse + recent + waitCost + tie - familiar -
         (overdue && card === oldest ? overdueUnit : 0));
     });
 
@@ -149,7 +163,6 @@ function makeSeasonDealer(cards, shuffle = shuffled) {
   function show(category, card) {
     // Opening an intro or abandoning a round must not mark unseen cards played.
     const seen = history(category);
-    bump(seen.months, card.season + "/" + card.month);
     bump(seen.seasons, card.season);
     bump(seen.cardIds, card.id);
     seen.lastShown.set(card.id, ++seen.shown);
