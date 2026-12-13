@@ -600,6 +600,8 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .fig.flip > img { transform: scaleX(-1); }
 .figFallback { display: grid; place-content: center; padding: 8px; font-size: .8rem; }
 
+/* The tallest/widest flag pose sets the cap for every person; leave the
+   painted soles on the same line, even when a younger character is shorter. */
 /* Centre the person in the full card. Answer text overlays the bottom
    gutter so its appearance does not push the art up. */
 #lCard:not(.quizFinished):has(#lIntro[hidden]) {
@@ -610,8 +612,12 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   padding-block: 0;
 }
 #lFig, #lFeedback { grid-area: figure; }
-#lFig { height: clamp(163px, 43dvh, 390px); }
-#lFig .fig { transform: translateX(var(--body-shift, 0%)); }
+#lFig { height: min(clamp(163px, 43dvh, 390px), 108cqi); }
+#lFig .flagArt { container-type: size; }
+#lFig .flagArt > img {
+  --sprite-unit: calc(100cqh / 520);
+  --sprite-lift: 10cqh;
+}
 #lFeedback { align-self: end; padding-bottom: clamp(4px, .8dvh, 8px); }
 #lFeedback .jp { font-family: var(--font-reading); font-weight: 700; font-size: clamp(1.1rem, 4.4dvh, 1.55rem); line-height: 1.15; }
 #lFeedback .en { font-size: clamp(.8rem, 2.8dvh, 1.1rem); }
@@ -654,8 +660,11 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 #mCard .cardCount { z-index: 3; }
 .mirrorScene {
   --scene-height: clamp(206px, 44dvh, 397px);
-  --compare-height: min(calc(var(--scene-height) * .435), 38cqi, 146px);
-  --compare-baseline: calc(var(--scene-height) * .2);
+  /* Largest alpha footprint, measured about the torso axis:
+     236px on one side (230px for front-view options), 429px high. */
+  --sprite-unit: min(calc((100cqi - 40px) / 474), calc(var(--scene-height) * .64 / 430));
+  --compare-frame-width: min(56cqi, 208px);
+  --compare-baseline: calc(var(--scene-height) * .51 - var(--sprite-unit) * 215);
   position: relative;
   width: 100%;
   height: var(--scene-height);
@@ -700,43 +709,47 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 #mFig {
   z-index: 3;
   width: min(72%, 231px);
-  height: 61%;
+  height: calc(var(--sprite-unit) * 430);
   bottom: 7px;
 }
-.mirrorArt {
+.measuredArt {
   position: relative;
-  container-type: size;
 }
-.mirrorArt > img {
+.measuredArt > img {
   position: absolute;
   width: auto;
   max-width: none;
-  height: var(--sprite-height);
-  left: calc(50% - var(--sprite-left));
-  bottom: var(--sprite-bottom);
+  height: calc(var(--sprite-height) * var(--sprite-unit));
+  left: calc(50% - var(--sprite-left) * var(--sprite-unit));
+  bottom: calc(var(--sprite-bottom) * var(--sprite-unit) + var(--sprite-lift, 0px));
+}
+.mirrorScene.isRevealed {
+  /* Inner glass spans ~85% of the SVG frame. Reserve 14px more on each side. */
+  --sprite-unit: min(calc((var(--compare-frame-width) * .84 - 28px) / 460),
+                     calc(var(--scene-height) * .49 / 430));
 }
 .mirrorScene.isRevealed .mirrorFrame {
   left: 75%;
   top: 9%;
-  width: min(50%, 188px);
+  width: var(--compare-frame-width);
   height: 76%;
 }
 .mirrorScene.isRevealed #mFig {
   left: 25%;
   bottom: var(--compare-baseline);
   width: min(47%, 184px);
-  height: var(--compare-height);
+  height: calc(var(--sprite-unit) * 430);
 }
 .mirrorScene.isRevealed .mirrorFrame .mirrorArt {
   position: absolute;
   left: 0;
   width: 100%;
-  height: var(--compare-height);
+  height: calc(var(--sprite-unit) * 430);
   bottom: calc(var(--compare-baseline) - var(--scene-height) * .15);
 }
 .mirrorLabel {
   position: absolute;
-  bottom: 1.5%;
+  bottom: 3%;
   left: 25%;
   transform: translateX(-50%);
   visibility: hidden;
@@ -756,15 +769,23 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.5vw, 16px); width: 100%; max-width: 544px; }
 .option {
   min-width: 0;
-  height: clamp(104px, 21dvh, 210px);
+  height: clamp(92px, 18dvh, 180px);
   background: var(--surface);
   border: 2px solid var(--action);
   border-radius: 14px;
   padding: 2px;
   overflow: hidden;
+  position: relative;
+  container-type: size;
 }
-.option .fig > img { transform: scale(1.13); }
-.option .fig.flip > img { transform: scale(-1.13, 1.13); }
+.option .mirrorArt {
+  /* 8px within the content box, in addition to the border and padding. */
+  --sprite-unit: min(calc((100cqi - 16px) / 460), calc((100cqb - 16px) / 430));
+  position: absolute;
+  inset: 0 0 calc(50% - var(--sprite-unit) * 215) 0;
+  width: auto;
+  height: auto;
+}
 .option:active { background: #e6efff; }
 .option:disabled { cursor: default; transform: none; }
 .option:disabled:not(.right):not(.wrong) { opacity: 0.45; }

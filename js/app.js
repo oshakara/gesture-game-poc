@@ -422,13 +422,7 @@ function focusStillOnAnswer(answered) {
     // reflection is the front view of the opposite-side pose.
     answer = mirrorPose(pose);
 
-    // The reflection, the un-mirrored front view (the classic mistake), then other poses.
-    const picks = [answer];
-    if (!pose.symmetric) picks.push(pose);
-    for (const p of shuffled(POSES)) {
-      if (picks.length === 3) break;
-      if (!picks.some(q => q.id === p.id)) picks.push(p);
-    }
+    const picks = mirrorChoices(pose);
 
     scene.classList.remove("isRevealed");
     figBox.replaceChildren(anchoredMirrorFigure(ch, pose, true));
@@ -443,7 +437,7 @@ function focusStillOnAnswer(answered) {
       const number = document.createElement("span");
       number.className = "srOnly";
       number.textContent = `${i + 1}番。`;
-      btn.append(number, figureEl(ch, p, false));
+      btn.append(number, mirrorOptionFigure(ch, p));
       options.appendChild(btn);
     });
     if (refocus) options.firstElementChild.focus();
