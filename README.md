@@ -47,7 +47,7 @@
 ### おはなしならべ
 にほんと せかいの むかしばなしから えらび、えを おはなしの
 じゅんばんに ならべます。はじめは「4まい」が えらばれます。
-ももたろうと シンデレラは「3まい」「4まい」「5まい」で あそべます。「ぜんぶ」でも えらんだ まいすうだけで あそびます。
+どの おはなしも「3まい」「4まい」「5まい」から えらべます。「ぜんぶ」でも えらんだ まいすうだけで あそびます。
 おすと おいた えを もどせます。せいかいの あとは、おはなしの なまえと
 えに そった おはなしを よめます。
 
@@ -76,7 +76,7 @@ The source and loading rules for each game are listed below.
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
 | Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 157 cards plus cover | `js/season-cards.js` |
-| Story ordering | `images/story-order/<story>-<scene>.webp` | 37 scenes across 9 stories | `js/story-order-data.js` |
+| Story ordering | `images/story-order/<story>-<scene>.webp` | 45 scenes across 9 stories | `js/story-order-data.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
