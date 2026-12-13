@@ -41,8 +41,9 @@
 .storyOrderVoid { background: color-mix(in srgb,var(--paper),var(--wash)); border: 1px solid color-mix(in srgb,var(--paper),var(--stroke) 22%); }
 .storyOrderFallback { padding: 1px; font-size: .7rem; line-height: 1.15; }
 #soFeedback { line-height: 1.3; min-height: 30px; font-size: .88rem; color: var(--ink); font-weight: 700; }
-.storyOrderActions { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.storyOrderActions .btn { padding-inline: 10px; }
+.storyOrderActions { width: min(100%, 310px); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.storyOrderActions .btn { min-width: 0; padding-inline: 5px; }
+#soCheck, #soNext { grid-column: 2; grid-row: 1; }
 #soCheck:disabled { opacity: .6; cursor: not-allowed; }
 /* Only shorten the board on genuinely short screens. The available-height
    cap maintains the artwork width at 480px and still protects both rows. */

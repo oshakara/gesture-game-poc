@@ -2,21 +2,12 @@
 import os
 import threading
 import unittest
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urljoin
+from http.server import ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
 
 
-class StaticFiles(SimpleHTTPRequestHandler):
-    def translate_path(self, path):
-        prefix = "/gesture-game-poc/"
-        if path.startswith(prefix):
-            path = "/" + path.removeprefix(prefix)
-        return super().translate_path(path)
-
-    def log_message(self, *args):
-        pass
+from test_games import StaticFiles
 
 
 class PresentationGame(unittest.TestCase):
@@ -103,7 +94,7 @@ class PresentationGame(unittest.TestCase):
 
     def test_all_cards_center_visible_art_and_keep_layout_on_reveal(self):
         page = self.page
-        anchors = ["#prArt", "#prArtFrame", "#prPrompt", ".presentationCard", "#prNext"]
+        anchors = ["#prArt", "#prArtFrame", "#prPrompt", ".presentationCard", "#prNext", "#prShowQuestions", "#prReset"]
 
         def verify_art():
             # Derive visible bounds and the optical focal point independently

@@ -68,6 +68,8 @@ The source and loading rules for each game are listed below.
 | --- | --- | --- | --- |
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
+| Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 24 cards plus cover | `js/season-cards.js` |
+| Story ordering | `images/story-order/<story>-<scene>.webp` | 9 scenes | `js/story-order-game.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
@@ -97,5 +99,5 @@ need Python and a Japanese font.
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
-python tests/test_games.py -v
+python -m unittest discover -s tests -v
 ```

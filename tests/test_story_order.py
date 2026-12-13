@@ -62,12 +62,17 @@ class StoryOrderTests(unittest.TestCase):
                     page.locator('#soCheck').tap()
                     self.assertIn("もういちど", page.locator('#soFeedback').inner_text())
                     page.locator('#soSlots button').first.tap()
+                    self.assertEqual(page.locator("#soSlots > :first-child").inner_text(), "1")
+                    self.assertEqual(page.locator("#soSlots > :nth-child(2)").get_attribute("data-scene"), order[1])
+                    self.assertEqual(page.locator("#soSlots > :nth-child(3)").get_attribute("data-scene"), order[0])
                     self.assertTrue(page.locator('#soCheck').is_disabled())
                     for scene in reversed(order[:2]):
                         page.locator(f'#soSlots [data-scene="{scene}"]').tap()
                     for scene in order:
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
+                    reset_before = page.locator("#soReset").bounding_box()
                     page.locator('#soCheck').tap()
+                    self.assertEqual(page.locator("#soReset").bounding_box()["x"], reset_before["x"])
                     self.assertIn("せいかい", page.locator('#soFeedback').inner_text())
                     self.assertEqual(page.locator('#soNext').is_visible(), True)
                     page.locator('#soNext').tap()
@@ -109,6 +114,13 @@ class StoryOrderTests(unittest.TestCase):
 
                 for scene in ("trip", "home", "river"):
                     activate(page.locator(f'#soPool [data-scene="{scene}"]'))
+                activate(page.locator('#soSlots [data-scene="home"]'))
+                self.assertIn("2ばんの", moves.text_content())
+                self.assertEqual(page.locator("#soSlots > :nth-child(2)").inner_text(), "2")
+                self.assertTrue(page.locator("#soCheck").is_disabled())
+                activate(page.locator('#soPool [data-scene="home"]'))
+                self.assertIn("2ばんに", moves.text_content())
+                self.assertEqual(page.locator("#soSlots > :nth-child(2)").get_attribute("data-scene"), "home")
                 self.assertEqual(result.inner_text(), "")
                 activate(page.locator("#soCheck"))
                 self.assertIn("もういちど", result.inner_text())

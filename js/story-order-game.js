@@ -11,7 +11,7 @@
       { id: "drink", alt: "こいしで みずが ふちまで あがり、からすが みずを のむ。" },
     ] },
     { id: "bremen", category: "grimm", title: "ブレーメンの おんがくたい", scenes: [
-      { id: "walk", alt: "ろば、いぬ、ねこ、にわとりが、あかりの ついた いえに むかって あるく。" },
+      { id: "walk", alt: "ろば、いぬ、ねこ、にわとりが、いえに むかって あるく。" },
       { id: "stack", alt: "まどの そとで、ろば、いぬ、ねこ、にわとりが うえに かさなる。" },
       { id: "meal", alt: "よんひきが いえの なかで、パンや くだものを たべる。" },
     ] },
@@ -30,14 +30,6 @@
   function showResult(text) {
     moveStatus.textContent = "";
     feedback.textContent = text;
-  }
-  function shuffle(list) {
-    const result = [...list];
-    for (let i = result.length - 1; i > 0; --i) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
   }
   function sceneCard(scene, onClick, label) {
     const button = document.createElement("button");
@@ -65,7 +57,7 @@
     state.order.forEach((scene, i) => {
       const placed = state.placed[i];
       if (placed) {
-        slots.append(sceneCard(placed, () => undo(placed), `${i + 1}ばん、もどす。 `));
+        slots.append(sceneCard(placed, () => undo(i), `${i + 1}ばん、もどす。 `));
       } else {
         const empty = document.createElement("span");
         empty.className = "storyOrderSlot";
@@ -83,20 +75,22 @@
       }
     });
     check.hidden = state.solved;
-    check.disabled = state.placed.length !== state.order.length;
+    check.disabled = state.placed.some(scene => scene === null);
     next.hidden = !state.solved;
   }
   function place(scene) {
-    state.placed.push(scene);
+    const slot = state.placed.indexOf(null);
+    if (state.solved || slot === -1 || state.placed.includes(scene)) return;
+    state.placed[slot] = scene;
     draw();
-    announceMove(`${state.placed.length}ばんに ならべたよ。`);
+    announceMove(`${slot + 1}ばんに ならべたよ。`);
     (pool.querySelector("button") || check).focus();
   }
-  function undo(scene) {
-    const position = state.placed.indexOf(scene) + 1;
-    state.placed = state.placed.filter(card => card !== scene);
+  function undo(slot) {
+    const scene = state.placed[slot];
+    state.placed[slot] = null;
     draw();
-    announceMove(`${position}ばんの えを もどしたよ。`);
+    announceMove(`${slot + 1}ばんの えを もどしたよ。`);
     [...pool.querySelectorAll("button")].find(button => button.dataset.scene === scene.id)?.focus();
   }
   function newRound() {
@@ -104,9 +98,9 @@
     const choices = available.length > 1 ? available.filter(story => story !== state.story) : available;
     state.story = choices[Math.floor(Math.random() * choices.length)];
     next.textContent = available.length > 1 ? "つぎの おはなし" : "もういちど";
-    state.order = shuffle(state.story.scenes);
+    state.order = shuffled(state.story.scenes);
     if (state.order.every((scene, index) => scene === state.story.scenes[index])) state.order.push(state.order.shift());
-    state.placed = [];
+    state.placed = Array(state.order.length).fill(null);
     state.solved = false;
     intro.hidden = true;
     play.hidden = false;

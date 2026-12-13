@@ -218,8 +218,10 @@
         </div>
         <div id="season-reveal" hidden>
           <p id="season-question-cue">どの きせつかな？</p>
-          <p id="season-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
-          <p id="season-answer-text"></p>
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <p id="season-feedback"></p>
+            <p id="season-answer-text"></p>
+          </div>
         </div>
         <div id="season-choices" role="group" aria-label="きせつを えらぶ" hidden>
           <button type="button" class="btn answer" data-season="spring">はる</button>
@@ -264,11 +266,11 @@
           <button class="btn primary" type="button" id="prNext">つぎの おだい</button>
         </div>
       </div>
+      <button class="btn secondary" type="button" id="prReset" hidden>リセット</button>
       <div class="presentationFollowups" id="prFollowups" role="region" aria-labelledby="prFollowupLabel" tabindex="-1" hidden>
         <p id="prFollowupLabel">もっと はなそう</p>
         <ol id="prQuestions"></ol>
       </div>
-      <button class="btn secondary" type="button" id="prReset" hidden>リセット</button>
     </section>
 
     <!-- story-order -->

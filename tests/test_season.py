@@ -53,21 +53,42 @@ class SeasonCards(TestCase):
         self.assertEqual(len(cards), 24)
         self.assertEqual(len({card["id"] for card in cards}), 24)
         self.assertEqual(set(Counter((card["category"], card["season"]) for card in cards).values()), {2})
+        expected = {
+            "spring": ["hina", "children-day", "sakura", "tulip", "horsetail", "bamboo-shoot"],
+            "summer": ["tanabata", "festival", "sunflower", "morning-glory", "watermelon", "shaved-ice"],
+            "autumn": ["tsukimi", "halloween", "cosmos", "spider-lily", "chestnut", "maple"],
+            "winter": ["new-year", "christmas", "poinsettia", "camellia", "snow", "sled"],
+        }
+        self.assertEqual({c["id"]: c["season"] for c in cards},
+                         {card_id: season for season, ids in expected.items() for card_id in ids})
         for card in cards:
             img=page.request.get(urljoin(self.url,"images/"+card["image"]+".png"))
             self.assertTrue(img.ok, card)
             self.assertTrue(img.body().startswith(b"\x89PNG"), card)
             self.assertTrue(card["note"], card)
 
+    def assert_whole_words(self, element):
+        broken = element.evaluate(r"""node => {
+          const text = node.firstChild;
+          const range = document.createRange();
+          return [...text.data.matchAll(/[^\s、。！？]+[、。！？]?/g)].flatMap(word => {
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            return range.getClientRects().length > 1 ? [word[0]] : [];
+          });
+        }""")
+        self.assertEqual(broken, [], element.inner_text())
+
     def test_rounds_category_selection_feedback_score_and_reset(self):
-        for cat,length in [("all",10),("event",8),("flower",8),("word",8)]:
+        for cat,length,height in [("all",10,480),("event",8,568),("flower",8,480),("word",8,568)]:
             with self.subTest(cat=cat):
-                page=self.page()
+                page=self.page(height=height)
                 page.goto(self.url+"#season")
                 page.clock.install()
                 page.add_style_tag(content="* { animation: none !important; }")
                 data={card["label"]: card for card in page.evaluate("SEASON_CARDS")}
                 page.locator(f'#season-filters [data-category="{cat}"]').click()
+                self.assert_whole_words(page.locator("#season-tip"))
                 page.locator("#season-start").click()
                 seen=[]
                 for i in range(length):
@@ -80,7 +101,8 @@ class SeasonCards(TestCase):
                     choice=page.locator(f'#season-choices [data-season="{key}"]')
                     choice.click()
                     self.assertIn("せいかい" if i else "おしい",page.get_by_role("status").inner_text())
-                    self.assertEqual(page.locator("#season-answer-text").inner_text(),card["note"])
+                    self.assertIn(card["note"], page.get_by_role("status").inner_text())
+                    self.assert_whole_words(page.locator("#season-answer-text"))
                     choice.evaluate("el=>el.click()") # Another tap during feedback must not count.
                     self.assertEqual(page.locator("#season-prompt").inner_text(),question)
                     page.clock.fast_forward(1_600)
@@ -88,6 +110,8 @@ class SeasonCards(TestCase):
                 if cat=="all":
                     self.assertEqual(sorted(Counter(data[q]["season"] for q in seen).values()),[2,2,3,3])
                 self.assertEqual(page.locator("#season-result").inner_text(),f"{length}もん ちゅう {length-1}もん せいかい！")
+                self.assert_whole_words(page.locator("#season-result"))
+                self.assert_whole_words(page.locator("#season-tip"))
                 page.get_by_role("button", name="もういちど").click()
                 self.assertEqual(page.locator("#season-count").inner_text(),f"1 / {length}")
                 page.locator("#season-choices button").first.click()

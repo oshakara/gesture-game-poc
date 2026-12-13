@@ -2,28 +2,25 @@
   const root = document.getElementById("game-season");
   const el = (id) => document.getElementById("season-" + id);
   const filters = el("filters"), start = el("start"), reset = el("reset");
-  const prompt = el("prompt"), art = el("art"), intro = el("intro"), tip = el("tip");
+  const prompt = el("prompt"), art = el("art"), tip = el("tip");
   const choices = el("choices"), answers = Array.from(choices.querySelectorAll("button"));
   const result = el("result"), count = el("count"), answerText = el("answer-text"), feedback = el("feedback");
   const seasonNames = { spring: "はる", summer: "なつ", autumn: "あき", winter: "ふゆ" };
-  const delays = { correct: 850, incorrect: 1500 };
-  let category = "all", phase = "intro", deck = [], index = 0, points = 0, timer = null;
+  let category = "all", phase = "intro", deck = [], index = 0, points = 0;
 
-  function shuffle(items) {
-    const list = [...items];
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  }
+  // Leave a little more time to read the seasonal explanation.
+  const advance = makeAdvance(() => {
+    const moveFocus = choices.contains(document.activeElement);
+    if (++index === deck.length) complete(moveFocus);
+    else showQuestion(moveFocus);
+  }, { right: 850, wrong: 1500 });
 
   function deal() {
-    if (category !== "all") return shuffle(SEASON_CARDS.filter(card => card.category === category));
+    if (category !== "all") return shuffled(SEASON_CARDS.filter(card => card.category === category));
     // Two cards per season, then one extra from two different seasons.
-    const groups = shuffle(Object.keys(seasonNames)).map(key =>
-      shuffle(SEASON_CARDS.filter(card => card.season === key)));
-    return shuffle(groups.flatMap((group, i) => group.slice(0, i < 2 ? 3 : 2)));
+    const groups = shuffled(Object.keys(seasonNames)).map(key =>
+      shuffled(SEASON_CARDS.filter(card => card.season === key)));
+    return shuffled(groups.flatMap((group, i) => group.slice(0, i < 2 ? 3 : 2)));
   }
 
   function display(visibility) {
@@ -53,7 +50,7 @@
   }
 
   function showIntro(moveFocus) {
-    clearTimeout(timer);
+    advance.cancel();
     phase = "intro";
     deck = [];
     index = points = 0;
@@ -102,7 +99,7 @@
   }
 
   function begin() {
-    clearTimeout(timer);
+    advance.cancel();
     deck = deal();
     index = points = 0;
     showQuestion(true);
@@ -120,11 +117,7 @@
     }
     answerText.textContent = card.note;
     feedback.textContent = (correct ? "せいかい。" : "おしい。") + "こたえは " + seasonNames[card.season] + "。";
-    timer = setTimeout(() => {
-      const moveFocus = choices.contains(document.activeElement);
-      if (++index === deck.length) complete(moveFocus);
-      else showQuestion(moveFocus);
-    }, correct ? delays.correct : delays.incorrect);
+    advance.after(correct);
   }
 
   filters.addEventListener("click", (event) => {

@@ -70,10 +70,10 @@
 #season-choices [aria-disabled="true"] { cursor: default; }
 #season-tip,
 #season-answer-text,
-#season-feedback { font-size: clamp(.8rem, 3.55vw, .95rem); line-height: 1.5; overflow-wrap: anywhere; }
+#season-feedback { font-size: clamp(.8rem, 3.55vw, .95rem); line-height: 1.5; word-break: keep-all; text-wrap: pretty; }
 #season-tip, #season-answer-text { color: var(--soft); }
 #season-feedback { font-weight: 700; }
-#season-result { font-size: clamp(1.25rem, 5vw, 1.6rem); line-height: 1.5; }
+#season-result { font-size: clamp(1.15rem, 5vw, 1.6rem); line-height: 1.5; word-break: keep-all; text-wrap: balance; }
 /* Keep the question centred in its card; reserve a separate stable feedback
    strip so showing the answer never pushes the card or answer buttons. */
 #game-season:has(#season-reveal:not([hidden])) #season-card {

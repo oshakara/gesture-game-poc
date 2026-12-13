@@ -1,4 +1,4 @@
-// Game picker plus the four games. Each game owns one <section id="game-...">.
+// Game picker plus the games. Each game owns one <section id="game-...">.
 
 const $ = (id) => document.getElementById(id);
 
@@ -335,10 +335,10 @@ function showMark(el, status, correct, detail = "") {
 // later when it was wrong so there is time to look at the correct answer.
 const ADVANCE_MS = { right: 650, wrong: 1000 };
 
-function makeAdvance(ask) {
+function makeAdvance(ask, delays = ADVANCE_MS) {
   let timer = null;
   return {
-    after(correct) { timer = setTimeout(ask, correct ? ADVANCE_MS.right : ADVANCE_MS.wrong); },
+    after(correct) { timer = setTimeout(ask, correct ? delays.right : delays.wrong); },
     cancel() { clearTimeout(timer); },
   };
 }
@@ -423,6 +423,7 @@ function focusStillOnAnswer(answered) {
     answer = mirrorPose(pose);
 
     const picks = mirrorChoices(pose);
+    options.style.setProperty("--option-fit-width", mirrorOptionFitWidth(ch, picks));
 
     scene.classList.remove("isRevealed");
     figBox.replaceChildren(anchoredMirrorFigure(ch, pose, true));
