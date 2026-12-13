@@ -77,7 +77,7 @@ The source and loading rules for each game are listed below.
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
 | Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 155 cards plus cover | `js/season-cards.js` |
-| Story ordering | `images/story-order/<story>-<scene>.webp` | 50 scenes across 10 stories | `js/story-order-data.js` |
+| Story ordering | `images/story-order/<story>-<scene>.webp` | 55 scenes across 11 stories | `js/story-order-data.js` |
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
