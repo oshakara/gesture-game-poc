@@ -67,8 +67,12 @@ front and on the viewer’s right in back. The browser mirrors the same PNG
 for the opposite-side pose. The roster lists only complete sets. If an
 image fails to load, the accessible pose description remains available.
 
-Both quiz games share torso and height measurements in `js/figure-anchors.js`.
-Update the relevant measurements whenever a character illustration changes.
+Both quiz games share torso and foot measurements in `js/figure-anchors.js`.
+Drawings are aligned by torso and feet, not by the outer edge of a prop or limb.
+Each type of card fits the largest pose at a shared scale, while children stay
+shorter than adults. Mirror options group similar stances, with small face-size
+corrections for a few source drawings. Update the measurements and rerun the
+fit tests when art changes.
 
 Cards use a neutral surface, a color for each game, and a shared blue primary
 button. Red and green are reserved for answer feedback, with matching text.

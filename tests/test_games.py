@@ -320,29 +320,55 @@ class Games(unittest.TestCase):
         self.page.route("**/images/people/full/**", lambda route: route.continue_())
         self.open_game("leftright")
         self.page.click("#lStart")
-        checks = self.page.evaluate("""() => {
-          const target = document.querySelector('#lFig');
-          const centered = r => [r.x + r.width / 2, r.y + r.height / 2];
-          const [cardX, cardY] = centered(document.querySelector('#lCard').getBoundingClientRect());
-          const results = [];
-          for (const character of CHARACTERS) {
-            for (const back of [false, true]) {
-              for (const pose of POSES.filter(p => p.base === 'flag')) {
-                const node = flagFigureEl(character, pose, back);
-                target.replaceChildren(node);
-                const box = node.getBoundingClientRect();
-                const authored = FIGURE_ANCHORS[character.id + "_flag" + (back ? "_back" : "")][0] / 400;
-                const bodyX = box.left + box.width * (pose.flip ? 1 - authored : authored);
-                results.push([bodyX - cardX, centered(box)[1] - cardY]);
-              }
-            }
-          }
-          return results;
-        }""")
-        self.assertEqual(len(checks), 24)
-        for dx, dy in checks:
-            self.assertAlmostEqual(dx, 0, delta=1)
-            self.assertAlmostEqual(dy, 0, delta=1)
+        for width, height in [(320, 480), (320, 568), (320, 844), (390, 844), (768, 1024)]:
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                checks = self.page.evaluate("""async () => {
+                  const target = document.querySelector('#lFig');
+                  const card = document.querySelector('#lCard').getBoundingClientRect();
+                  const cardX = (card.left + card.right) / 2;
+                  const results = [];
+                  for (const character of CHARACTERS) {
+                    for (const back of [false, true]) {
+                      for (const pose of POSES.filter(p => p.base === 'flag')) {
+                        const node = flagFigureEl(character, pose, back);
+                        target.replaceChildren(node);
+                        const image = node.querySelector('img');
+                        await image.decode();
+                        const box = image.getBoundingClientRect();
+                        const c = document.createElement('canvas');
+                        c.width = image.naturalWidth;
+                        c.height = image.naturalHeight;
+                        const ctx = c.getContext('2d', {willReadFrequently:true});
+                        ctx.drawImage(image,0,0);
+                        const bytes = ctx.getImageData(0,0,c.width,c.height).data;
+                        let l=c.width, r=0, t=c.height, b=0;
+                        for(let q=3;q<bytes.length;q+=4) {
+                          if(bytes[q]<112) continue;
+                          const p=(q-3)/4, x=p%c.width, y=Math.floor(p/c.width);
+                          l=Math.min(l,x);r=Math.max(r,x+1);t=Math.min(t,y);b=Math.max(b,y+1);
+                        }
+                        if(pose.flip) [l,r]=[c.width-r,c.width-l];
+                        const [axis] = FIGURE_ANCHORS[figureKey(character,pose,back)];
+                        const scale = box.height / c.height;
+                        const bodyX = box.left + (pose.flip ? c.width-axis : axis)*scale;
+                        results.push({child:character.id.startsWith('kid_'), axis:bodyX-cardX,
+                          edges:Math.min(box.left+l*scale-card.left, card.right-box.left-r*scale,
+                                         box.top+t*scale-card.top,card.bottom-box.top-b*scale),
+                          ground:box.top+b*scale, height:(b-t)*scale});
+                      }
+                    }
+                  }
+                  return results;
+                }""")
+                self.assertEqual(len(checks), 24)
+                self.assertLess(max(abs(row["axis"]) for row in checks), 1)
+                self.assertGreaterEqual(min(row["edges"] for row in checks), 14)
+                self.assertLess(max(row["ground"] for row in checks) - min(row["ground"] for row in checks), 1)
+                self.assertLess(max(row["height"] for row in checks if row["child"]),
+                                min(row["height"] for row in checks if not row["child"]))
+                self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth"), width)
+        self.page.set_viewport_size({"width": 320, "height": 568})
         self.page.click("#lReset")
         self.page.click("#lStart")
         self.page.locator("#lFig img").evaluate("img => img.decode()")
@@ -460,6 +486,38 @@ class Games(unittest.TestCase):
         self.assertTrue(any("/full/" in url and status == 200 for url, status in portraits))
         self.assertTrue(all("/full/" in url for url, _ in portraits), portraits)
         self.assertEqual([(url, status) for url, status in images if status >= 400], [])
+
+    def test_mirror_choices_compare_similar_stances_and_keep_one_answer(self):
+        cases = self.page.evaluate("""POSES.map(pose => {
+            const choices=mirrorChoices(pose), answer=mirrorPose(pose);
+            return {base:pose.base, answers:choices.filter(p => p.id === answer.id).length,
+                    unique:new Set(choices.map(p=>p.id)).size,
+                    flagChoices:choices.filter(p=>p.base === 'flag').length,
+                    stance:choices.map(p=>Number(Boolean(POSE_BASES[p.base].rightLeg || POSE_BASES[p.base].leftLeg)))};
+        })""")
+        for case in cases:
+            self.assertEqual(case["answers"], 1)
+            self.assertEqual(case["unique"], 3)
+            self.assertEqual(case["flagChoices"], 2 if case["base"] == "flag" else 0)
+            self.assertEqual(len(set(case["stance"])), 1)
+ 
+    def test_mirror_option_optical_corrections_preserve_feet_and_facing(self):
+        # The independently measured front drawings include oversize faces (up
+        # to ~11%). Keep small optical corrections local to the choice tiles.
+        stats = self.page.evaluate("""() => {
+            const ch=CHARACTERS.find(c=>c.id==='elder_m_ea');
+            const pose=POSES.find(p=>p.id==='flagL');
+            const option=mirrorOptionFigure(ch,pose);
+            const upper=anchoredMirrorFigure(ch,pose,false);
+            const baseline=FIGURE_ANCHORS[figureKey(ch,pose,false)][2]-520;
+            return {option:+option.style.getPropertyValue('--sprite-height'),
+              upper:+upper.style.getPropertyValue('--sprite-height'),
+              sole:(+option.style.getPropertyValue('--sprite-bottom'))/.94,
+              baseline, mirrored:option.classList.contains('flip')};
+        }""")
+        self.assertAlmostEqual(stats["option"] / stats["upper"], .94)
+        self.assertAlmostEqual(stats["sole"], stats["baseline"])
+        self.assertTrue(stats["mirrored"])
 
     def test_mirror_names_and_scoring(self):
         self.open_game("mirror")
@@ -987,7 +1045,7 @@ class Games(unittest.TestCase):
         front = question["mFig"]
         visible_height = front["bottom"] - front["top"]
         painted_overlap = min(front["bottom"], glass["y"] + glass["height"]) - max(front["top"], glass["y"])
-        self.assertGreaterEqual(visible_height, scene["height"] * .54)
+        self.assertGreaterEqual(visible_height, scene["height"] * .47)
         self.assertLessEqual(visible_height, scene["height"] * .74)
         self.assertGreater(front["left"], scene["x"] + 18)
         self.assertLess(front["right"], scene["x"] + scene["width"] - 18)
@@ -1008,7 +1066,7 @@ class Games(unittest.TestCase):
         for button in options:
             box = button.bounding_box()
             self.assertGreaterEqual(box["width"], 90)
-            self.assertGreaterEqual(box["height"], 104)
+            self.assertGreaterEqual(box["height"], 92)
             self.assertLessEqual(box["y"] + box["height"], 568)
         touch.evaluate("ADVANCE_MS.right = ADVANCE_MS.wrong = 10000")
         options[1].tap()
@@ -1021,13 +1079,130 @@ class Games(unittest.TestCase):
         self.assertGreaterEqual(glass["left"] - back["right"], 10)
         self.assertAlmostEqual(back["bottom"], glass["bottom"], delta=1)
         self.assertAlmostEqual(back["bottom"] - back["top"],
-                               glass["bottom"] - glass["top"], delta=1)
+                               glass["bottom"] - glass["top"], delta=1.5)
         self.assertFalse(touch.locator(".mirrorFloor").is_visible())
         for figure in (back, glass):
-            self.assertGreaterEqual(figure["bottom"] - figure["top"], 85)
+            self.assertGreaterEqual(figure["bottom"] - figure["top"], 62)
         touch.locator("#mReset").tap()
         self.assertFalse(touch.locator(".mirrorLabel").first.is_visible())
         self.assertEqual(touch.locator("#mMirror .fig").count(), 0)
+
+    def test_mirror_roster_uses_shared_scale_and_anatomical_axis(self):
+        # Read actual PNG alpha, not transparent canvas edges or an arm's centroid.
+        measure = """
+          async () => {
+            const params=Object.fromEntries(await Promise.all(Object.keys(FIGURE_ANCHORS).map(async key=>{
+              const img=new Image();img.src=`images/people/full/${key}.png`;await img.decode();
+              const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+              const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+              const a=ctx.getImageData(0,0,400,520).data;
+              let l=400,t=520,r=0,b=0;
+              for(let y=0;y<520;y++)for(let x=0;x<400;x++)if(a[(y*400+x)*4+3]>=32){
+                 l=Math.min(l,x);r=Math.max(r,x+1);t=Math.min(t,y);b=Math.max(b,y+1);
+              }
+              return [key,[l,t,r,b]];
+            })));
+            const scene=document.querySelector('#mScene'), fig=document.querySelector('#mFig'), frame=document.querySelector('#mMirror'), options=[...document.querySelectorAll('#mOptions button')];
+            function ink(node,ch,pose,back) {
+              const key=figureKey(ch,pose,back), r=node.querySelector('img').getBoundingClientRect(),
+                  [l,t,right,b]=params[key], axis=FIGURE_ANCHORS[key][0], unit=r.height/520;
+              return {l:r.x+(pose.flip?400-right:l)*unit,r:r.x+(pose.flip?400-l:right)*unit,
+                      t:r.y+t*unit,b:r.y+b*unit,h:(b-t)*unit,axis:r.x+(pose.flip?400-axis:axis)*unit,
+                      sourceUnit:unit/figureStature(ch)};
+            }
+            const metrics=[], card=scene.closest('.card').getBoundingClientRect();
+            for(const ch of CHARACTERS)for(const pose of POSES) {
+              const option=options[metrics.length%options.length];
+              scene.classList.remove('isRevealed');
+              const left=anchoredMirrorFigure(ch,pose,true);fig.replaceChildren(left);frame.replaceChildren();
+              option.classList.remove('right');
+              option.disabled=false;
+              const correct=mirrorPose(pose);
+              const picks=mirrorChoices(pose);
+              const row=option.parentElement;
+              row.style.setProperty('--option-fit-width', mirrorOptionFitWidth(ch,picks));
+              const ordered=[option,...options.filter(b=>b!==option)];
+              ordered.forEach((button,i)=>{
+                button.replaceChildren(mirrorOptionFigure(ch,picks[i]));
+              });
+              const tile=option.firstElementChild;
+              const tiles=ordered.map((button,i)=>{
+                const figure=button.firstElementChild, p=picks[i];
+                const art=ink(figure,ch,p,false), bounds=button.getBoundingClientRect();
+                return {h:art.h, unit:art.sourceUnit/mirrorOptionScale(ch,p), bottom:art.b,
+                  axis:Math.abs(art.axis-(bounds.left+bounds.width*.5)),
+                  inset:Math.min(art.l-bounds.left,bounds.right-art.r,art.t-bounds.top,bounds.bottom-art.b)};
+              });
+              const q=ink(left,ch,pose,true), qb=scene.getBoundingClientRect(), qf=frame.getBoundingClientRect(),
+                o=ink(tile,ch,correct,false), ob=option.getBoundingClientRect();
+              option.classList.add('right');option.disabled=true;
+              const so=ink(tile,ch,correct,false);
+              option.classList.replace('right','wrong');
+              const wo=ink(tile,ch,correct,false);
+              option.classList.remove('wrong'); option.disabled=false;
+              scene.classList.add('isRevealed');
+              const front=anchoredMirrorFigure(ch,correct,false);frame.replaceChildren(front);
+              const l=ink(left,ch,pose,true), r=ink(front,ch,correct,false), fb=frame.getBoundingClientRect();
+              const gl=fb.left+fb.width*10.2/128, gr=fb.right-fb.width*10.2/128,
+                 gt=fb.top+fb.height*10.2/168, gb=fb.bottom-fb.height*10.2/168;
+              metrics.push({id:ch.id,pose:pose.id,q:q.h,l:l.h,r:r.h,o:o.h,
+                 qAxis:Math.abs(q.axis-(qb.left+qb.width*.5)),
+                 lAxis:Math.abs(l.axis-(qb.left+qb.width*.25)),
+                 rAxis:Math.abs(r.axis-(fb.left+fb.width*.5)),
+                 oAxis:Math.abs(o.axis-(ob.left+ob.width*.5)),
+                 qInset:Math.min(q.l-card.left,card.right-q.r,q.t-card.top,card.bottom-q.b),
+                 qGround:q.b-qf.bottom,
+                 realInset:Math.min(l.l-qb.left,qb.right-l.r,l.t-qb.top,qb.bottom-l.b),
+                 glassInset:Math.min(r.l-gl,gr-r.r,r.t-gt,gb-r.b),
+                 optionInset:Math.min(o.l-ob.left,ob.right-o.r,o.t-ob.top,ob.bottom-o.b),
+                 optionSelectedShift:Math.max(...['l','r','t','b'].map(k=>Math.max(Math.abs(o[k]-so[k]),Math.abs(o[k]-wo[k])))),
+                 pairBaseline:Math.abs(l.b-r.b),pairHeight:Math.abs(l.h-r.h),
+                 gap:r.l-l.r, qUnit:q.sourceUnit, rUnit:r.sourceUnit,tiles});
+            }
+            return metrics;
+          }
+        """
+        for width, height in [(320, 480), (320, 568), (320, 844), (390, 844)]:
+            with self.subTest(viewport=(width, height)):
+                page = self.browser.new_page(
+                    viewport={"width": width, "height": height}, is_mobile=True,
+                    has_touch=True, reduced_motion="reduce")
+                self.addCleanup(page.close)
+                page.goto(self.url + "#mirror")
+                page.locator("#mStart").tap()
+                results = page.evaluate(measure)
+                self.assertEqual(len(results), 66)
+                for data in results:
+                    context = (data["id"], data["pose"], data)
+                    self.assertLess(max(data[k] for k in ("qAxis", "lAxis", "rAxis", "oAxis")), .5, context)
+                    self.assertGreaterEqual(data["qInset"], 17, context)
+                    self.assertGreaterEqual(data["qGround"], 16, context)
+                    self.assertGreaterEqual(data["realInset"], 15, context)
+                    self.assertGreaterEqual(data["glassInset"], 14, context)
+                    self.assertGreaterEqual(data["optionInset"], 6.5, context)
+                    self.assertLess(max(t["axis"] for t in data["tiles"]), .5, context)
+                    self.assertGreaterEqual(min(t["inset"] for t in data["tiles"]), 6.5, context)
+                    units = [t["unit"] for t in data["tiles"]]
+                    self.assertLess(max(units) - min(units), .001, context)
+                    soles = [t["bottom"] for t in data["tiles"]]
+                    self.assertLess(max(soles) - min(soles), .6, context)
+                    heights = [t["h"] for t in data["tiles"]]
+                    self.assertGreater(min(heights), .92 * max(heights), context)
+                    if height >= 568 and not data["pose"].startswith("flag"):
+                        short = data["id"].startswith("kid_")
+                        target = (67 if short else 89) if width == 320 else (88 if short else 110)
+                        self.assertGreaterEqual(min(heights), target, context)
+                    self.assertLess(data["optionSelectedShift"], .25, context)
+                    self.assertLess(data["pairBaseline"], .5, context)
+                    self.assertLess(data["pairHeight"], 1.5, context)
+                    self.assertGreaterEqual(data["gap"], 12, context)
+                for k in ("qUnit", "rUnit"):
+                    values = [r[k] for r in results]
+                    self.assertLess(max(values) - min(values), .001)
+                for k in ("q", "l", "r"):
+                    child_max = max(r[k] for r in results if r["id"].startswith("kid_"))
+                    adult_min = min(r[k] for r in results if r["id"].startswith("adult_"))
+                    self.assertLess(child_max, .90 * adult_min)
 
     def test_results_are_announced_and_keyboard_focus_stays(self):
         self.quick_advance(600)

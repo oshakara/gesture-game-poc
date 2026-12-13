@@ -38,6 +38,22 @@ function mirrorPose(pose) {
   return POSES.find(p => p.base === pose.base && p.flip !== pose.flip);
 }
 
+// Choices differ in the raised limb or its side, not by unrelated poses
+// whose props and stance make the same character look like a different size.
+function mirrorChoices(pose) {
+  const answer = mirrorPose(pose);
+  const get = (base, flip) => POSES.find(p => p.base === base && p.flip === flip);
+  if (pose.symmetric) return [answer, get("hand", false), get("hand", true)];
+  const other = {
+    flag: () => get("hand", answer.flip),
+    hand: () => get("hands", false),
+    leg:  () => get("cross", pose.flip),
+    same: () => get("cross", answer.flip),
+    cross: () => get("same", answer.flip),
+  };
+  return [answer, pose, other[pose.base]()];
+}
+
 function describeFigure(pose, back) {
   const view = back ? "後ろ姿" : "正面";
   // The character's right appears on our right from behind, reversed when flipped.
@@ -58,13 +74,12 @@ function figureKey(ch, pose, back) {
   return `${ch.id}_${pose.base}${back ? "_back" : ""}`;
 }
 
-// Centre the person (not the flag) using the shared authored 400px coordinates.
+function figureStature(ch) {
+  return ch.id.startsWith("kid_") ? .86 : 1;
+}
+
 function flagFigureEl(ch, pose, back) {
-  const el = figureEl(ch, pose, back);
-  const [axis] = FIGURE_ANCHORS[figureKey(ch, pose, back)];
-  const shift = (200 - axis) / 4;
-  el.style.setProperty("--body-shift", `${pose.flip ? -shift : shift}%`);
-  return el;
+  return measuredFigure(ch, pose, back, "flagArt");
 }
 
 function figureEl(ch, pose, back) {
@@ -87,23 +102,39 @@ function figureEl(ch, pose, back) {
   return el;
 }
 
-// A picture's transparent padding and a raised arm do not define where
-// a person is standing. Use the drawn body axis and painted foot baseline.
-function anchoredMirrorFigure(ch, pose, back) {
+// Keep scale relative across characters and align the authored torso and soles.
+// The card (question, reveal or option) supplies a scale for the entire roster.
+function measuredFigure(ch, pose, back, className, opticalScale = 1) {
   const el = figureEl(ch, pose, back);
-  const data = FIGURE_ANCHORS[figureKey(ch, pose, back)];
-  if (!data) return el;
-  const [axis, top, bottom] = data;
-  const inkHeight = bottom - top;
-  const canvasHeight = 520, canvasWidth = 400;
-  const x = pose.flip ? canvasWidth - axis : axis;
-  el.classList.add("mirrorArt");
+  const [axis, , bottom] = FIGURE_ANCHORS[figureKey(ch, pose, back)];
+  const unit = figureStature(ch) * opticalScale;
+  el.classList.add("measuredArt", className);
   for (const [name, value] of Object.entries({
-    "--sprite-height": canvasHeight,
-    "--sprite-left": x,
-    "--sprite-bottom": bottom - canvasHeight,
+    "--sprite-height": 520,
+    "--sprite-left": pose.flip ? 400 - axis : axis,
+    "--sprite-bottom": bottom - 520,
   })) {
-    el.style.setProperty(name, `${(value * 100 / inkHeight).toFixed(4)}cqh`);
+    el.style.setProperty(name, (value * unit).toFixed(4));
   }
   return el;
+}
+
+function anchoredMirrorFigure(ch, pose, back) {
+  return measuredFigure(ch, pose, back, "mirrorArt");
+}
+
+function mirrorOptionScale(ch, pose) {
+  return MIRROR_OPTION_OPTICAL_SCALE[figureKey(ch, pose, false)] ?? 1;
+}
+
+function mirrorOptionFigure(ch, pose) {
+  return measuredFigure(ch, pose, false, "mirrorArt", mirrorOptionScale(ch, pose));
+}
+
+// All choices in a row must share the same fit, regardless of order. Use
+// the widest posed sprite in that row, not the widest flag in the roster.
+function mirrorOptionFitWidth(ch, poses) {
+  return 2 * Math.max(...poses.map(pose =>
+    MIRROR_OPTION_HALF_SPAN[figureKey(ch, pose, false)] * mirrorOptionScale(ch, pose)
+  ));
 }
