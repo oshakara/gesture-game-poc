@@ -38,20 +38,27 @@ function mirrorPose(pose) {
   return POSES.find(p => p.base === pose.base && p.flip !== pose.flip);
 }
 
-// Choices differ in the raised limb or its side, not by unrelated poses
-// whose props and stance make the same character look like a different size.
-function mirrorChoices(pose) {
-  const answer = mirrorPose(pose);
-  const get = (base, flip) => POSES.find(p => p.base === base && p.flip === flip);
-  if (pose.symmetric) return [answer, get("hand", false), get("hand", true)];
-  const other = {
-    flag: () => get("hand", answer.flip),
-    hand: () => get("hands", false),
-    leg:  () => get("cross", pose.flip),
-    same: () => get("cross", answer.flip),
-    cross: () => get("same", answer.flip),
-  };
-  return [answer, pose, other[pose.base]()];
+// An opposite facing swaps the anatomical side without changing the gesture
+// that the player sees on the screen. This also flips symmetric art details.
+function turnMirrorChoice({ pose, back }) {
+  return { pose: mirrorPose(pose), back: !back };
+}
+
+function mirrorChoiceKey({ pose, back }) {
+  return `${back ? "back" : "front"}:${pose.id}:${Number(pose.flip)}`;
+}
+
+// Each facing shows two distinct screen-side gestures. A player has to
+// match both the opposite view and the screen-side limbs; either alone
+// leaves two possible choices. Both hands needs a one-hand contrast.
+function mirrorChoices(pose, back, singleHandOnRight) {
+  const person = { pose, back };
+  const distractorPose = pose.symmetric
+    ? POSES.find(p => p.base === "hand" && p.flip === (back !== singleHandOnRight))
+    : mirrorPose(pose);
+  const alternative = { pose: distractorPose, back };
+  const answer = turnMirrorChoice(person);
+  return { answer, choices: [answer, person, turnMirrorChoice(alternative), alternative] };
 }
 
 function describeFigure(pose, back) {
@@ -124,17 +131,17 @@ function anchoredMirrorFigure(ch, pose, back) {
 }
 
 function mirrorOptionScale(ch, pose) {
+  // Apply the same small pose correction to both views of a character.
   return MIRROR_OPTION_OPTICAL_SCALE[figureKey(ch, pose, false)] ?? 1;
 }
 
-function mirrorOptionFigure(ch, pose) {
-  return measuredFigure(ch, pose, false, "mirrorArt", mirrorOptionScale(ch, pose));
+function mirrorOptionFigure(ch, { pose, back }) {
+  return measuredFigure(ch, pose, back, "mirrorArt", mirrorOptionScale(ch, pose));
 }
 
-// All choices in a row must share the same fit, regardless of order. Use
-// the widest posed sprite in that row, not the widest flag in the roster.
-function mirrorOptionFitWidth(ch, poses) {
-  return 2 * Math.max(...poses.map(pose =>
-    MIRROR_OPTION_HALF_SPAN[figureKey(ch, pose, false)] * mirrorOptionScale(ch, pose)
+// All four tiles share the widest centered figure's fit for this question.
+function mirrorOptionFitWidth(ch, choices) {
+  return 2 * Math.max(...choices.map(({ pose, back }) =>
+    MIRROR_OPTION_HALF_SPAN[figureKey(ch, pose, back)] * mirrorOptionScale(ch, pose)
   ));
 }

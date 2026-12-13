@@ -87,6 +87,11 @@ shorter than adults. Mirror options group similar stances, with small face-size
 corrections for a few source drawings. Update the measurements and rerun the
 fit tests when art changes.
 
+Mirror choices always include two views of the same two screen-side gestures.
+A correct reflection faces the other way but keeps the raised hand or foot
+on the same side of the screen. The round presents five prompts in each
+facing and balances the four answer positions over ten questions.
+
 Cards use a neutral surface, a color for each game, and a shared blue primary
 button. Red and green are reserved for answer feedback, with matching text.
 See [the self-hosted font notes](fonts/README.md) to check glyph coverage.
