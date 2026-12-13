@@ -94,24 +94,10 @@
     if (moveFocus) liveFocus(prompt);
   }
 
-  function showScoreStars() {
-    const svg = "http://www.w3.org/2000/svg";
-    const stars = Array.from({ length: deck.length }, (_, i) => {
-      const star = document.createElementNS(svg, "svg");
-      star.setAttribute("viewBox", "0 0 24 24");
-      star.classList.toggle("earned", i < points);
-      const shape = document.createElementNS(svg, "path");
-      shape.setAttribute("d", "M12 2.6 14.8 8.6 21.5 9.5 16.6 14 17.9 20.6 12 17.4 6.1 20.6 7.4 14 2.5 9.5 9.2 8.6Z");
-      star.append(shape);
-      return star;
-    });
-    el("stars").replaceChildren(...stars);
-  }
-
   function complete(moveFocus) {
     phase = "result";
     result.textContent = deck.length + "もん ちゅう " + points + "もん せいかい！";
-    showScoreStars();
+    renderScoreStars(el("stars"), deck.length, points);
     answerText.textContent = "";
     feedback.textContent = "";
     feedbackEnglish.textContent = "";

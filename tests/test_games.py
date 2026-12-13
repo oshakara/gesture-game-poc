@@ -316,6 +316,47 @@ class Games(unittest.TestCase):
         self.open_game("story")
         self.assertFalse(self.page.evaluate("document.body.hasAttribute('data-quiz-ui')"))
 
+    def test_final_score_stars_for_hand_and_mirror(self):
+        self.page.clock.install(time=0)
+        self.page.clock.pause_at(100)
+        for mode, prefix in (("leftright", "l"), ("mirror", "m")):
+            for points in (0, 6, 10):
+                with self.subTest(mode=mode, points=points):
+                    self.page.set_viewport_size({"width": 320, "height": 480})
+                    self.open_game(mode)
+                    if prefix == "l":
+                        self.page.evaluate("Math.random = () => 0")
+                    self.page.locator(f"#{prefix}Start").click()
+                    row = self.page.locator(f"#{prefix}ResultStars")
+                    for i in range(10):
+                        self.assertTrue(row.is_hidden())
+                        answer = (self.mirror_answer(correct=i < points) if prefix == "m" else
+                                  self.page.locator('[data-side="right"]' if i < points else '[data-side="left"]'))
+                        answer.click()
+                        self.assertTrue(row.is_hidden())
+                        self.page.clock.fast_forward(1100)
+                    self.assertTrue(row.is_visible())
+                    self.assertEqual(row.get_attribute("aria-hidden"), "true")
+                    self.assertEqual(row.locator("svg").count(), 10)
+                    self.assertEqual(row.locator("svg.earned").count(), points)
+                    result = self.page.locator(f"#{prefix}Result")
+                    self.assertEqual(result.get_attribute("aria-describedby"), f"{prefix}ResultScore")
+                    self.assertEqual(self.page.locator(f"#{prefix}ResultScore").inner_text(),
+                                     f"10もん ちゅう {points}もん せいかい！")
+                    boxes = [star.bounding_box() for star in row.locator("svg").all()]
+                    self.assertEqual(len({b["y"] for b in boxes}), 1)
+                    self.assertGreaterEqual(boxes[0]["x"], 0)
+                    self.assertLessEqual(boxes[-1]["x"] + boxes[-1]["width"], 320)
+                    self.assertLessEqual(boxes[-1]["y"] + boxes[-1]["height"], 480)
+                    self.assertEqual(self.page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),
+                                     [320, 480])
+                    proof = os.getenv("STARS_SCREENSHOT_DIR")
+                    if proof:
+                        self.page.screenshot(path=os.path.join(proof, f"{mode}-{points}-320x480.png"))
+                    self.page.locator(f"#{prefix}Reset").click()
+                    self.assertTrue(row.is_hidden())
+                    self.page.locator(f"#{prefix}Reset").click()
+
     def test_left_right_body_centers_and_feedback_stays_below(self):
         self.page.route("**/images/people/full/**", lambda route: route.continue_())
         self.open_game("leftright")

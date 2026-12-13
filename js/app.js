@@ -243,6 +243,21 @@ function makeDeck(items) {
 // ==================== Shared by the two quiz games ====================
 const QUIZ_LENGTH = 10;
 
+function renderScoreStars(row, total, points) {
+  const svg = "http://www.w3.org/2000/svg";
+  const stars = Array.from({ length: total }, (_, i) => {
+    const star = document.createElementNS(svg, "svg");
+    star.setAttribute("viewBox", "0 0 24 24");
+    star.classList.toggle("earned", i < points);
+    const shape = document.createElementNS(svg, "path");
+    shape.setAttribute("d", "M12 2.6 14.8 8.6 21.5 9.5 16.6 14 17.9 20.6 12 17.4 6.1 20.6 7.4 14 2.5 9.5 9.2 8.6Z");
+    star.append(shape);
+    return star;
+  });
+  row.replaceChildren(...stars);
+}
+
+
 function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
@@ -262,6 +277,7 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
     answers.hidden = true;
     result.hidden = false;
     summary.textContent = `${QUIZ_LENGTH}もん ちゅう ${score}もん せいかい！`;
+    renderScoreStars($(prefix + "ResultStars"), QUIZ_LENGTH, score);
     reset.textContent = "もういちど";
     if (moveFocus) result.focus();
     else status.textContent = summary.textContent;
