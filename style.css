@@ -661,8 +661,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .mirrorScene {
   --scene-height: clamp(128px, calc(41dvh - 66px), 290px);
   /* Largest alpha footprint, measured about the torso axis:
-     236px on one side, 429px high. */
-  --sprite-unit: min(calc((100cqi - 40px) / 474), calc(var(--scene-height) * .64 / 430));
+     236px on one side, 429px high. The prompt can fill more of the
+     stage than the two smaller figures in the answer comparison. */
+  --sprite-unit: min(calc((100cqi - 40px) / 474), calc(var(--scene-height) * .89 / 430));
   --compare-frame-width: min(56cqi, 208px);
   --compare-baseline: calc(var(--scene-height) * .51 - var(--sprite-unit) * 215);
   position: relative;

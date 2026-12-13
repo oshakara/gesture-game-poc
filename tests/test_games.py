@@ -1094,7 +1094,7 @@ class Games(unittest.TestCase):
         visible_height = front["bottom"] - front["top"]
         painted_overlap = min(front["bottom"], glass["y"] + glass["height"]) - max(front["top"], glass["y"])
         self.assertGreaterEqual(visible_height, scene["height"] * .47)
-        self.assertLessEqual(visible_height, scene["height"] * .74)
+        self.assertLessEqual(visible_height, scene["height"] * .90)
         self.assertGreater(front["left"], scene["x"] + 18)
         self.assertLess(front["right"], scene["x"] + scene["width"] - 18)
         self.assertEqual(touch.inner_text("#mMirror"), "")
@@ -1243,6 +1243,10 @@ class Games(unittest.TestCase):
                     soles = [t["soleInset"] for t in data["tiles"]]
                     self.assertLess(max(soles) - min(soles), .6, context)
                     heights = [t["h"] for t in data["tiles"]]
+                    # The prompt must be easier to read than even the tallest choice.
+                    self.assertGreaterEqual(data["q"], max(heights) * 1.15, context)
+                    if height == 568:
+                        self.assertGreaterEqual(data["q"], 110, context)
                     self.assertGreater(min(heights), .92 * max(heights), context)
                     if height >= 568 and not data["pose"].startswith("flag"):
                         short = data["id"].startswith("kid_")
