@@ -53,6 +53,7 @@ const PRESENTATION_ART_FIT = {
   const get = id => document.getElementById("pr" + id);
   const filters = get("Filters");
   const start = get("Start");
+  const restart = get("Restart");
   const next = get("Next");
   const reset = get("Reset");
   const showQuestions = get("ShowQuestions");
@@ -65,9 +66,34 @@ const PRESENTATION_ART_FIT = {
   let art = coverArt;
   const tag = get("Tag");
   const categoryButtons = Array.from(filters.querySelectorAll("button"));
-  let deal, queued;
-  let pending = false, generation = 0;
+  const finished = get("Finished"), finishedTitle = get("FinishedTitle");
+  const storageKey = "asobi-cards.presentation.v1";
+  const cardIds = new Set(PRESENTATION_CARDS.map(card => card.id));
+  const categories = new Set(categoryButtons.map(button => button.dataset.category));
+  const seen = new Set();
   let activeCategory = "all";
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (Array.isArray(saved?.seen)) {
+      saved.seen.filter(id => cardIds.has(id)).forEach(id => seen.add(id));
+    }
+    if (categories.has(saved?.category)) activeCategory = saved.category;
+  } catch { /* Storage may be blocked; the current page still never repeats. */ }
+  let pile = null, queued = null, deferred = null;
+  let pending = false, generation = 0;
+
+  const availableCards = () => PRESENTATION_CARDS.filter(card =>
+    !seen.has(card.id) && (activeCategory === "all" || card.category === activeCategory));
+  function saveSession() {
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ seen: [...seen], category: activeCategory })); }
+    catch { /* Keep in-memory tracking when the browser blocks storage. */ }
+  }
+
+  function updateFilters() {
+    for (const button of categoryButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.category === activeCategory));
+    }
+  }
 
   // Artwork is illustrative, not a reading cue or an answer.
   function showArt(name, image) {
@@ -99,8 +125,10 @@ const PRESENTATION_ART_FIT = {
 
   function clearLoading() {
     start.textContent = "はじめる";
+    restart.textContent = "もういちど はじめる";
     next.textContent = "つぎの おだい";
     start.removeAttribute("aria-disabled");
+    restart.removeAttribute("aria-disabled");
     next.removeAttribute("aria-disabled");
   }
 
@@ -113,16 +141,22 @@ const PRESENTATION_ART_FIT = {
   function showStart() {
     generation++;
     pending = false;
-    deal = queued = null;
+    pile = queued = deferred = null;
     clearLoading();
     filters.hidden = false;
-    start.hidden = false;
+    const exhausted = availableCards().length === 0;
+    start.hidden = exhausted;
+    restart.hidden = !exhausted;
+    finished.hidden = !exhausted;
+    get("FinishedNote").textContent = activeCategory === "all"
+      ? "ぜんぶの おだいを、もういちど あそべるよ。"
+      : "この しゅるいを もういちど あそぶか、べつの しゅるいを えらべるよ。";
     get("Playing").hidden = true;
     reset.hidden = true;
-    intro.hidden = false;
+    intro.hidden = exhausted;
     title.hidden = true;
     title.textContent = "";
-    tag.textContent = "あそびかた";
+    tag.textContent = exhausted ? "おしまい" : "あそびかた";
     showArt("boy", coverArt);
     hideQuestions();
     list.replaceChildren();
@@ -130,12 +164,17 @@ const PRESENTATION_ART_FIT = {
 
   async function draw() {
     // Multiple taps while waiting all request the same next card.
-    if (pending) return;
+    if (pending || game.hidden) return;
+    if (!queued && !pile.length) {
+      showStart();
+      finishedTitle.focus({preventScroll: true});
+      return;
+    }
     pending = true;
     const token = generation;
-    const { card, image } = queued || prepareCard(deal());
+    const { card, image } = queued || prepareCard(pile.pop());
     queued = null;
-    const action = title.hidden ? start : next;
+    const action = !title.hidden ? next : restart.hidden ? start : restart;
     action.setAttribute("aria-disabled", "true");
     // Cached transitions are fast enough not to show an intermediate label.
     const loading = setTimeout(() => {
@@ -150,12 +189,23 @@ const PRESENTATION_ART_FIT = {
     ]);
     clearTimeout(loading);
     clearTimeout(deadline);
-    if (token !== generation) return; // Reset or a new round won.
+    if (token !== generation || game.hidden) return;
+    const commit = () => {
+      if (token !== generation || game.hidden) return;
+      paintCard(card, image, decoded);
+    };
+    if (document.hidden) deferred = commit;
+    else commit();
+  }
+
+  function paintCard(card, image, decoded) {
     image.hidden = !decoded;
     clearLoading();
 
     filters.hidden = true;
     start.hidden = true;
+    restart.hidden = true;
+    finished.hidden = true;
     reset.hidden = false;
     get("Playing").hidden = false;
     intro.hidden = true;
@@ -173,37 +223,62 @@ const PRESENTATION_ART_FIT = {
     hideQuestions();
     if (!game.hidden) title.focus({preventScroll: true});
 
+    // Only a visible card counts, not the next prepared image or a stale decode.
+    seen.add(card.id);
+    saveSession();
     pending = false;
-    // Warm only the next card, even when it starts a freshly shuffled deck.
-    queued = prepareCard(deal());
+    queued = pile.length ? prepareCard(pile.pop()) : null;
   }
 
   filters.addEventListener("click", event => {
     const choice = event.target.closest("button[data-category]");
-    if (!choice || filters.hidden || deal) return;
+    if (!choice || filters.hidden || pile) return;
     activeCategory = choice.dataset.category;
-    categoryButtons.forEach(button => button.setAttribute("aria-pressed", String(button === choice)));
+    saveSession();
+    updateFilters();
+    showStart();
   });
 
   start.addEventListener("click", () => {
-    if (deal) return;
-    const cards = activeCategory === "all" ? PRESENTATION_CARDS
-      : PRESENTATION_CARDS.filter(card => card.category === activeCategory);
-    deal = makeDeck(cards);
+    if (pile || start.hidden) return;
+    pile = shuffled(availableCards());
     draw();
   });
-  next.addEventListener("click", () => { if (deal) draw(); });
+  restart.addEventListener("click", () => {
+    if (game.hidden || pile || pending || restart.hidden || availableCards().length) return;
+    // Replaying one category must not make cards from other categories repeat.
+    if (activeCategory === "all") seen.clear();
+    else for (const card of PRESENTATION_CARDS) {
+      if (card.category === activeCategory) seen.delete(card.id);
+    }
+    saveSession();
+    pile = shuffled(availableCards());
+    draw();
+  });
+  next.addEventListener("click", () => { if (pile) draw(); });
   reset.addEventListener("click", () => {
     showStart();
-    start.focus();
+    (start.hidden ? finishedTitle : start).focus();
   });
   showQuestions.addEventListener("click", () => {
-    if (!deal || title.hidden) return;
+    if (!pile || title.hidden) return;
     const reveal = followups.hidden;
     showQuestions.textContent = reveal ? "しつもんを とじる" : "しつもんを みる";
     showQuestions.setAttribute("aria-expanded", String(reveal));
     followups.hidden = !reveal;
     if (reveal) followups.focus({preventScroll: true});
   });
+  // Leaving through the in-app chooser or browser history abandons the card.
+  new MutationObserver(() => {
+    if (game.hidden) showStart();
+  }).observe(game, { attributes: true, attributeFilter: ["hidden"] });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && deferred) {
+      const commit = deferred;
+      deferred = null;
+      commit();
+    }
+  });
+  updateFilters();
   showStart();
 })();

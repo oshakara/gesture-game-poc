@@ -256,11 +256,16 @@
             <h2 class="presentationPrompt">おだいを みて<br>はなしてみよう</h2>
             <p class="presentationIntroNote">もっと はなしたくなったら、<br>しつもんも みられるよ。</p>
           </div>
+          <div id="prFinished" hidden>
+            <h2 class="presentationPrompt" id="prFinishedTitle" tabindex="-1">おだいは おしまい</h2>
+            <p class="presentationIntroNote" id="prFinishedNote"></p>
+          </div>
           <h2 class="presentationPrompt" id="prPrompt" tabindex="-1" hidden></h2>
         </div>
       </div>
       <div class="actions">
         <button class="btn primary" type="button" id="prStart">はじめる</button>
+        <button class="btn primary" type="button" id="prRestart" hidden>もういちど はじめる</button>
       </div>
       <div id="prPlaying" hidden>
         <div class="actions presentationActions">
