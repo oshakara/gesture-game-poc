@@ -244,7 +244,7 @@ function makeDeck(items) {
 // ==================== Shared by the two quiz games ====================
 const QUIZ_LENGTH = 10;
 
-function makeQuizRound({ prefix, card, answers, ask }) {
+function makeQuizRound({ prefix, card, answers, ask, clearQuestion }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
   const reset = $(prefix + "Reset"), status = $(prefix + "Status");
@@ -268,8 +268,7 @@ function makeQuizRound({ prefix, card, answers, ask }) {
     else status.textContent = summary.textContent;
   });
 
-  function start() {
-    const moveFocus = document.activeElement === begin;
+  function start(moveFocus) {
     advance.cancel();
     begin.hidden = true;
     intro.hidden = true;
@@ -287,8 +286,30 @@ function makeQuizRound({ prefix, card, answers, ask }) {
     if (moveFocus) answers.querySelector("button").focus();
   }
 
-  begin.addEventListener("click", start);
-  reset.addEventListener("click", start);
+  function showIntro(moveFocus) {
+    advance.cancel();
+    score = total = 0;
+    answered = null;
+    clearQuestion();
+    count.hidden = true;
+    count.textContent = "";
+    answers.hidden = true;
+    question.forEach(el => { el.hidden = true; });
+    result.hidden = true;
+    summary.textContent = "";
+    card.classList.remove("quizFinished");
+    reset.hidden = true;
+    intro.hidden = false;
+    begin.hidden = false;
+    if (moveFocus) begin.focus();
+  }
+
+  begin.addEventListener("click", () => start(document.activeElement === begin));
+  reset.addEventListener("click", () => {
+    const moveFocus = document.activeElement === reset;
+    if (result.hidden) showIntro(moveFocus);
+    else start(moveFocus); // The same control reads もういちど on the result screen.
+  });
   return {
     answer(button, correct) {
       answered = document.activeElement === button ? button : null;
@@ -358,7 +379,7 @@ function focusStillOnAnswer(answered) {
 
   answers.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn || btn.disabled) return;
+    if (!pose || !btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
     round.answer(btn, correct);
     buttons.forEach(b => {
@@ -371,7 +392,16 @@ function focusStillOnAnswer(answered) {
     enEl.textContent = ANSWER[pose.side].en;
   });
 
-  const round = makeQuizRound({ prefix: "l", card, answers, ask });
+  const round = makeQuizRound({
+    prefix: "l", card, answers, ask,
+    clearQuestion() {
+      pose = null;
+      figBox.replaceChildren();
+      showMark(mark, status, null);
+      jpEl.textContent = enEl.textContent = "";
+      buttons.forEach(b => { b.disabled = true; b.classList.remove("right", "wrong"); });
+    },
+  });
 })();
 
 // ==================== Mirror game ====================
@@ -422,7 +452,7 @@ function focusStillOnAnswer(answered) {
 
   options.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!btn || btn.disabled) return;
+    if (!answer || !btn || btn.disabled) return;
     const correct = btn.dataset.pose === answer.id;
     round.answer(btn, correct);
     options.querySelectorAll("button").forEach(b => {
@@ -435,7 +465,17 @@ function focusStillOnAnswer(answered) {
     showMark(mark, status, correct);
   });
 
-  const round = makeQuizRound({ prefix: "m", card, answers: options, ask });
+  const round = makeQuizRound({
+    prefix: "m", card, answers: options, ask,
+    clearQuestion() {
+      ch = answer = null;
+      scene.classList.remove("isRevealed");
+      figBox.replaceChildren();
+      mirror.replaceChildren();
+      options.replaceChildren();
+      showMark(mark, status, null);
+    },
+  });
 })();
 
 // ==================== Game switcher ====================
