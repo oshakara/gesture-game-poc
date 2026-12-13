@@ -1,0 +1,133 @@
+/* Peach and plum distinguish the presentation game, with the shared blue action. */
+[data-game="presentation"] {
+  --paper: #faede6;
+  --fill: #f0b9af;
+  --wash: #f8d8d1;
+  --stroke: #844652;
+  --faint: #d6a3ae;
+}
+
+#game-presentation {
+  text-align: center;
+}
+#game-presentation .chips {
+  justify-content: center;
+  gap: 6px;
+}
+#game-presentation .chips button {
+  min-height: 44px;
+  padding-inline: 7px;
+  font-size: clamp(.78rem, 3.6vw, .92rem);
+}
+.presentationCard {
+  min-height: clamp(245px, 53dvh, 370px);
+  padding-inline: clamp(12px, 4vw, 24px);
+}
+#game-presentation:has(#prPrompt:not([hidden])) {
+  /* An optional lower panel may extend this stack but cannot shift the prompt. */
+  justify-content: flex-start;
+  padding-block-start: clamp(0px, calc(6dvh - 34px), 20px);
+  --gap: clamp(12px, 2.75dvh, 20px);
+  --pr-card-gap: clamp(10px, 2.5dvh, 21px);
+  --pr-card-pad: clamp(13px, 2.7dvh, 23px);
+}
+.presentationStage:has(#prPrompt:not([hidden])) {
+  flex: none;
+}
+#game-presentation:has(#prPrompt:not([hidden])) .presentationCard {
+  min-height: 0;
+  gap: var(--pr-card-gap);
+  padding-block: var(--pr-card-pad);
+}
+.presentationArtFrame {
+  --pr-art-width: clamp(132px, 43vw, 192px);
+  --pr-art-height: clamp(79px, 18dvh, 136px);
+  width: var(--pr-art-width);
+  height: var(--pr-art-height);
+  position: relative;
+  flex: none;
+  overflow: clip;
+}
+.presentationArt {
+  width: min(calc(var(--pr-art-width) * var(--pr-scale-x, 1)),
+             calc(var(--pr-art-height) * var(--pr-scale-y, 1)));
+  height: auto;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  transform: translate(var(--pr-focus-x, -50%), var(--pr-focus-y, -50%));
+}
+.presentationPrompt {
+  max-width: 28ch;
+  color: var(--ink);
+  font: 700 clamp(1.1rem, 4.9vw, 1.55rem)/1.42 var(--font-reading);
+  white-space: normal;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+#prPrompt {
+  display: grid;
+  place-items: center;
+  min-block-size: 2lh;
+}
+.presentationIntroNote {
+  margin-block-start: 6px;
+  font-size: clamp(.82rem, 3.5vw, .98rem);
+  line-height: 1.55;
+}
+.presentationFollowups {
+  width: min(100%, 440px);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 87%, var(--wash));
+  padding: clamp(9px, 1.7dvh, 15px) clamp(14px, 4.8vw, 22px);
+  text-align: left;
+}
+.presentationFollowups p { font-size: .83rem; color: var(--stroke); font-weight: 700; }
+.presentationFollowups ol {
+  margin: 5px 0 0 1.15em;
+  padding-inline-start: 3px;
+  font-size: clamp(.78rem, 3.8vw, 1rem);
+  line-height: 1.45;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+.presentationFollowups li + li { margin-top: clamp(7px, 1.55dvh, 13px); }
+#game-presentation .actions:has(#prStart[hidden]) { display: none; }
+#prPlaying {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+}
+#game-presentation .presentationActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  gap: clamp(10px, 3.5vw, 17px);
+  width: min(100%, 440px);
+}
+.presentationActions > button {
+  min-width: 0;
+  padding-inline: 5px;
+  font-size: clamp(.88rem, 4.25vw, 1.1rem);
+  white-space: nowrap;
+}
+
+/* Keep the primary action distinct from the helper and the reset. */
+#prShowQuestions { border-width: 1px; }
+
+@media (max-height: 520px) {
+  #game-presentation:has(#prPrompt:not([hidden])) {
+    padding-block-start: 0;
+    --gap: 6px;
+    --pr-card-gap: 5px;
+    --pr-card-pad: 9px;
+  }
+  #game-presentation:has(#prPrompt:not([hidden])) .presentationArtFrame {
+    --pr-art-height: clamp(65px, 15dvh, 78px);
+  }
+  .presentationFollowups { padding: 8px 11px; }
+  .presentationFollowups li + li { margin-top: 6px; }
+}

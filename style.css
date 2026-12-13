@@ -799,3 +799,31 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   .stage { flex: 0 1 auto; }
   .bigCard { width: min(100%, 480px); }
 }
+
+/* Seven tiles: keep each illustration recognizable, with the final tile
+   centered instead of stretching it into a different card shape. */
+.gameTiles {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(7px, 2vw, 12px);
+}
+.gameTiles > li { grid-column: span 2; }
+.gameTiles > li:last-child { grid-column: 2 / span 2; }
+.gameTile {
+  gap: 5px;
+  padding: 5px 4px;
+  border-radius: 16px;
+}
+.tileArt { height: clamp(46px, 10.7dvh, 106px); }
+.tileName { font-size: clamp(.92rem, 4.4vw, 1.18rem); }
+.gamePicker h1 { margin-block: 4px clamp(10px, 2dvh, 18px); }
+@media (max-height: 520px) and (max-width: 649px) {
+  .gamePicker { padding-block: 5px; }
+}
+@media (min-width: 650px) {
+  .gamePicker { width: min(100%, 760px); }
+  .gameTiles { grid-template-columns: repeat(8,minmax(0,1fr)); }
+  .gameTiles > li:nth-child(5) { grid-column: 2 / span 2; }
+  .gameTiles > li:last-child { grid-column: span 2; }
+  .tileArt { height: clamp(90px, 13dvh, 126px); }
+  .gameTile { padding-block: 8px; }
+}

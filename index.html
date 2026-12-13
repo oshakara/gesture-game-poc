@@ -9,6 +9,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/hamster-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/hamster-180.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="season.css">
+<link rel="stylesheet" href="presentation.css">
+<link rel="stylesheet" href="story-order.css">
 </head>
 <body>
   <header class="top">
@@ -50,6 +53,24 @@
           <a class="gameTile" href="#mirror" data-game="mirror">
             <span class="tileArt mirrorTileArt" aria-hidden="true"><img src="images/people/full/kid_f_ea_hand_back.png" alt=""></span>
             <span class="tileName">かがみゲーム</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#season" data-game="season">
+            <span class="tileArt" aria-hidden="true"><img src="images/season/seasons.png" alt=""></span>
+            <span class="tileName">きせつカード</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#presentation" data-game="presentation">
+            <span class="tileArt" aria-hidden="true"><img src="images/story/boy.png" alt=""></span>
+            <span class="tileName">はっぴょうゲーム</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#story-order" data-game="story-order">
+            <span class="tileArt" aria-hidden="true"><img src="images/story-order/peach-home.webp" alt=""></span>
+            <span class="tileName">おはなしならべ</span>
           </a>
         </li>
       </ul>
@@ -176,6 +197,109 @@
         <button class="btn primary" id="mStart">はじめる</button>
       </div>
     </section>
+    <!-- season -->
+    <section class="game" id="game-season" tabindex="-1" aria-label="きせつカード" hidden>
+      <div class="chips" id="season-filters" role="group" aria-label="カードの しゅるい">
+        <button type="button" data-category="all" aria-pressed="true">ぜんぶ</button>
+        <button type="button" data-category="event" aria-pressed="false">イベント</button>
+        <button type="button" data-category="flower" aria-pressed="false">はな</button>
+        <button type="button" data-category="word" aria-pressed="false">ことば</button>
+      </div>
+      <div class="stage">
+        <div class="card bigCard" id="season-card">
+          <p class="introTag" id="season-intro">あそびかた</p>
+          <span id="season-count" hidden></span>
+          <div id="season-art-slot">
+            <img id="season-art" src="images/season/seasons.png" alt="">
+          </div>
+          <h2 id="season-prompt" tabindex="-1">どの きせつかな？</h2>
+          <h2 id="season-result" tabindex="-1" hidden></h2>
+          <p id="season-tip">にほんで、よく みかける きせつを えらんでね。</p>
+        </div>
+        <div id="season-reveal" hidden>
+          <p id="season-question-cue">どの きせつかな？</p>
+          <p id="season-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p id="season-answer-text"></p>
+        </div>
+        <div id="season-choices" role="group" aria-label="きせつを えらぶ" hidden>
+          <button type="button" class="btn answer" data-season="spring">はる</button>
+          <button type="button" class="btn answer" data-season="summer">なつ</button>
+          <button type="button" class="btn answer" data-season="autumn">あき</button>
+          <button type="button" class="btn answer" data-season="winter">ふゆ</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="season-start" class="btn primary">はじめる</button>
+        <button type="button" id="season-reset" class="btn secondary" hidden>リセット</button>
+      </div>
+    </section>
+
+    <!-- presentation -->
+    <section class="game" id="game-presentation" tabindex="-1" aria-label="はっぴょうゲーム" hidden>
+      <div class="chips" id="prFilters" role="group" aria-label="おだいの しゅるい">
+        <button type="button" data-category="all" aria-pressed="true">ぜんぶ</button>
+        <button type="button" data-category="memory" aria-pressed="false">おもいで</button>
+        <button type="button" data-category="favorite" aria-pressed="false">すきなこと</button>
+        <button type="button" data-category="imagine" aria-pressed="false">もしも</button>
+      </div>
+      <div class="stage presentationStage">
+        <div class="card bigCard presentationCard">
+          <span class="introTag" id="prTag">あそびかた</span>
+          <div class="presentationArtFrame" id="prArtFrame">
+            <img class="presentationArt" id="prArt" src="images/story/boy.png" alt="" width="512" height="512" decoding="async">
+          </div>
+          <div id="prIntro">
+            <h2 class="presentationPrompt">おだいを みて<br>はなしてみよう</h2>
+            <p class="presentationIntroNote">もっと はなしたくなったら、<br>しつもんも みられるよ。</p>
+          </div>
+          <h2 class="presentationPrompt" id="prPrompt" tabindex="-1" hidden></h2>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" id="prStart">はじめる</button>
+      </div>
+      <div id="prPlaying" hidden>
+        <div class="actions presentationActions">
+          <button class="btn secondary" type="button" id="prShowQuestions" aria-expanded="false" aria-controls="prFollowups">しつもんを みる</button>
+          <button class="btn primary" type="button" id="prNext">つぎの おだい</button>
+        </div>
+      </div>
+      <div class="presentationFollowups" id="prFollowups" role="region" aria-labelledby="prFollowupLabel" tabindex="-1" hidden>
+        <p id="prFollowupLabel">もっと はなそう</p>
+        <ol id="prQuestions"></ol>
+      </div>
+      <button class="btn secondary" type="button" id="prReset" hidden>リセット</button>
+    </section>
+
+    <!-- story-order -->
+    <section class="game" id="game-story-order" tabindex="-1" aria-label="おはなしならべ" hidden>
+      <div class="storyOrder" id="soGame">
+        <div id="soIntro" class="storyOrderIntro">
+          <h2>おはなしならべ</h2>
+          <p>えを みて、はじめから じゅんに ならべよう。</p>
+          <img src="images/story-order/peach-home.webp" alt="" width="128" height="128" class="storyOrderCover">
+          <div id="soCategories" class="storyOrderCategories" role="group" aria-label="おはなしの しゅるい">
+            <button class="btn secondary" type="button" data-category="all" aria-pressed="true">ぜんぶ</button>
+            <button class="btn secondary" type="button" data-category="japan" aria-pressed="false">にほんの むかしばなし</button>
+            <button class="btn secondary" type="button" data-category="aesop" aria-pressed="false">イソップ</button>
+            <button class="btn secondary" type="button" data-category="grimm" aria-pressed="false">グリム</button>
+          </div>
+          <button type="button" class="btn primary" id="soStart">はじめる</button>
+        </div>
+        <div id="soPlay" class="storyOrderPlay" hidden>
+          <p id="soInstruction">えを おして、じゅんに ならべよう。</p>
+          <div id="soSlots" class="storyOrderRow" role="group" aria-label="ならべた え"></div>
+          <div id="soPool" class="storyOrderRow" role="group" aria-label="えらぶ え"></div>
+          <p id="soMoveStatus" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></p>
+          <p id="soFeedback" role="status" aria-live="polite"></p>
+          <div class="storyOrderActions">
+            <button type="button" class="btn secondary" id="soReset">リセット</button>
+            <button type="button" class="btn primary" id="soCheck" disabled>こたえあわせ</button>
+            <button type="button" class="btn primary" id="soNext" hidden>つぎの おはなし</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
 <script src="js/gesture-cards.js"></script>
@@ -183,5 +307,10 @@
 <script src="js/people.js"></script>
 <script src="js/figure-anchors.js"></script>
 <script src="js/app.js"></script>
+<script src="js/season-cards.js"></script>
+<script src="js/season-art-layout.js"></script>
+<script src="js/season-game.js"></script>
+<script src="js/presentation-game.js"></script>
+<script src="js/story-order-game.js"></script>
 </body>
 </html>

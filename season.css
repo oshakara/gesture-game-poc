@@ -1,0 +1,103 @@
+[data-game="season"] {
+  --paper: #eaf0d6;
+  --surface: #fffdf5;
+  --fill: #d1e3aa;
+  --wash: #e5efcb;
+  --stroke: #516538;
+  --faint: #a3ba72;
+}
+#game-season .chips { gap: 5px; }
+#game-season .chips button {
+  min-height: 44px;
+  padding-inline: 9px;
+  font-size: clamp(.77rem, 3.7vw, 1rem);
+  white-space: nowrap;
+}
+#season-card {
+  min-height: min(290px, 54dvh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  text-align: center;
+  padding: 10px 14px;
+}
+#season-art-slot {
+  width: min(74%, 198px);
+  height: clamp(116px, 26dvh, 200px);
+  position: relative;
+  container-type: size;
+}
+#season-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#season-art.season-measured-art {
+  --unit: min(calc((100cqw - 8px) / var(--span-x)), calc((100cqh - 8px) / var(--span-y)));
+  position: absolute;
+  width: calc(var(--w) * var(--unit));
+  height: auto;
+  max-width: none;
+  left: calc(50% - var(--cx) * var(--unit));
+  top: calc(50% - var(--cy) * var(--unit));
+}
+#season-intro { white-space: nowrap; }
+#season-prompt { font-size: clamp(1.2rem, 5.8vw, 1.75rem); line-height: 1.3; }
+#season-count {
+  color: var(--soft);
+  font-size: .8rem;
+  position: absolute;
+  top: 13px;
+  right: 16px;
+}
+#season-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 440px);
+}
+#season-choices .btn {
+  min-width: 0;
+  max-width: none;
+  min-height: 52px;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: clamp(1rem, 5.6vw, 1.42rem);
+}
+#season-choices [aria-disabled="true"] { cursor: default; }
+#season-tip,
+#season-answer-text,
+#season-feedback { font-size: clamp(.8rem, 3.55vw, .95rem); line-height: 1.5; overflow-wrap: anywhere; }
+#season-tip, #season-answer-text { color: var(--soft); }
+#season-feedback { font-weight: 700; }
+#season-result { font-size: clamp(1.25rem, 5vw, 1.6rem); line-height: 1.5; }
+/* Keep the question centred in its card; reserve a separate stable feedback
+   strip so showing the answer never pushes the card or answer buttons. */
+#game-season:has(#season-reveal:not([hidden])) #season-card {
+  min-height: min(224px, 40dvh);
+}
+#season-reveal {
+  width: min(100%, 440px);
+  min-height: 66px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding-inline: 10px;
+}
+
+#season-question-cue { color: var(--soft); font-weight: 700; }
+#season-reveal:has(#season-feedback:not(:empty)) #season-question-cue { display: none; }
+
+/* The extra answer row stays visible on shorter phones without scrolling. */
+@media (max-height: 520px) {
+  #game-season:has(#season-choices:not([hidden])) #season-card {
+    min-height: min(154px, 32dvh);
+  }
+  #game-season:has(#season-choices:not([hidden])) #season-art-slot {
+    height: clamp(76px, 18dvh, 124px);
+  }
+}
