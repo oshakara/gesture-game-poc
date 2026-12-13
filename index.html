@@ -286,6 +286,10 @@
             <button class="btn secondary" type="button" data-category="aesop" aria-pressed="false">イソップ</button>
             <button class="btn secondary" type="button" data-category="grimm" aria-pressed="false">グリム</button>
           </div>
+          <div id="soCounts" class="storyOrderCounts" role="group" aria-label="えの まいすう" hidden>
+            <button class="btn secondary" type="button" data-count="3" aria-pressed="true">3まい</button>
+            <button class="btn secondary" type="button" data-count="4" aria-pressed="false">4まい</button>
+          </div>
           <button type="button" class="btn primary" id="soStart">はじめる</button>
         </div>
         <div id="soPlay" class="storyOrderPlay" hidden>
@@ -294,6 +298,10 @@
           <div id="soPool" class="storyOrderRow" role="group" aria-label="えらぶ え"></div>
           <p id="soMoveStatus" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></p>
           <p id="soFeedback" role="status" aria-live="polite"></p>
+          <section id="soAnswer" class="storyOrderAnswer" aria-labelledby="soAnswerTitle" hidden>
+            <h3 id="soAnswerTitle" tabindex="-1"></h3>
+            <ol id="soAnswerSteps"></ol>
+          </section>
           <div class="storyOrderActions">
             <button type="button" class="btn secondary" id="soReset">リセット</button>
             <button type="button" class="btn primary" id="soCheck" disabled>こたえあわせ</button>
@@ -313,6 +321,7 @@
 <script src="js/season-art-layout.js"></script>
 <script src="js/season-game.js"></script>
 <script src="js/presentation-game.js"></script>
+<script src="js/story-order-data.js"></script>
 <script src="js/story-order-game.js"></script>
 </body>
 </html>
