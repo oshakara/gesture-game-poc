@@ -15,7 +15,6 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 
 | 題材 | 四択の正解 | 絵と説明の範囲 |
 | --- | --- | --- |
-| うめの はな | 冬（2月） | まだ寒い時期に咲く早咲きのウメ。[宮内庁の早咲き例](https://www.kunaicho.go.jp/visit/higashigyoen/list-plants/ume-yaeyabai.html)。すべてのウメが冬に咲くという意味ではない。 |
 | さざんか | 冬（12月） | 冬に咲く花を描く。開花は秋から冬にまたがる。[海の中道海浜公園の花期](https://uminaka-park.jp/enjoy_flower/four-seasons/post_12.html)、[横浜市のツバキとの見分け方](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/nochi/center/migoro/shokai/sazanka.html)。 |
 | ははの ひの カーネーション | 春（5月） | [農林水産省の母の日と花の解説](https://www.maff.go.jp/j/pr/aff/1702/spe1_02.html)に基づく贈り物の場面。花の姿を見分ける題材で、既存の行事カードとは別の絵にする。花が春にしか咲かないという意味ではない。 |
 | はなだんの ヒヤシンス | 春（4月） | 屋外の花壇で咲く例。[深谷市の花壇の見頃](https://www.city.fukaya.saitama.jp/greenkingdom/okokunoshizen/okokushokubutsudayori/1392170612468.html)は3月中旬から4月。室内での栽培時期には当てはめない。 |
@@ -24,7 +23,9 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 | ロウバイ | 冬（1月） | 冬の葉のない枝につく黄色い花を描く。白や桃色のウメとは別。[ふなばしアンデルセン公園の1〜2月の花期](https://www.park-funabashi.or.jp/and/tree/T-179.html)、[東京都建設局の葉が出る前に咲く例](https://www.kensetsu.metro.tokyo.lg.jp/park/hanamigoro/12roubai)。 |
 | ハナミズキ | 春（4月） | 白い総苞片4枚が中央の小花を囲む姿を描く。サクラとは形・葉を描き分ける。[環境省・皇居外苑の4〜5月の花期](https://www.env.go.jp/garden/kokyogaien/news/2021/04/post_421.html)、[白い部分と中央の小花の説明](https://www.env.go.jp/garden/kokyogaien/news/2022/06/post_486_00201.html)。 |
 
-アヤメやバラは、呼び名や品種・場面で季節がまたがりやすいので、今回は追加しない。
+ウメは[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)では冬、[総合教育研究所](https://jukenz.com/ume-8480)では春。[宮内庁の早咲き例](https://www.kunaicho.go.jp/visit/higashigyoen/list-plants/ume-yaeyabai.html)は2月ごろも咲く。幼児向けの四択で絵や名前から一つに絞れないため出題を保留し、春に付け替えない。アヤメやバラも呼び名や品種・場面で季節がまたがりやすいため追加しない。
+
+ヒヤシンスとハナミズキは上記の小学校受験協会の一覧にも掲載。スイレン・クチナシ・ロウバイは同一覧にはなく、この欄で示した公園・植物園の資料で花期を確認した補足題材。受験の頻出題材とはみなさず、優先出題の印は付けない。スイレンとハスはともに夏で、四択では両者の名前を選び分けることは求めない。区別がつきにくいという5歳児向けレビューの指摘は残るため、新しい補足題材の追加根拠とはしない。
 
 ## 野菜・くだものの追加題材
 
@@ -47,17 +48,17 @@ Node.js 20以上、Python、PlaywrightのChromiumが必要。リポジトリの�
 
 行事と暮らしでは、季節の風習や、その時期が伝わる場面を選んだ。活動や生き物が一年のうち一度しか見られないという意味ではない。受験教材と一次資料の照合、似た題材や保留理由は[ぎょうじ・くらしの題材監査](season-event-life-audit.md)に記載。既存の七五三では、答えの後の短い説明に「ちとせあめ」を足している。
 
-問題数・四択・カテゴリ構成・回答後の待ち時間は変えていない。追加題材の説明は短くし、スマートフォン画面で問題文と説明が途中で切れないことを確認する。
+1回に出る問題数・四択・カテゴリ構成・回答後の待ち時間は変えていない。追加題材の説明は短くし、スマートフォン画面で問題文と説明が途中で切れないことを確認する。
 
 ## 今回の出題範囲
 
 | カテゴリ | 春 | 夏 | 秋 | 冬 | 計 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ぎょうじ | 10 | 7 | 6 | 11 | 34 |
-| 花・草木 | 17 | 11 | 8 | 9 | 45 |
-| くらし | 8 | 11 | 7 | 11 | 37 |
+| ぎょうじ | 10 | 7 | 5 | 11 | 33 |
+| 花・草木 | 17 | 11 | 8 | 8 | 44 |
+| くらし | 7 | 11 | 7 | 11 | 36 |
 | 野菜 | 6 | 8 | 4 | 6 | 24 |
 | くだもの | 1 | 7 | 7 | 2 | 17 |
-| 計 | 42 | 44 | 32 | 39 | 157 |
+| 計 | 41 | 44 | 31 | 38 | 154 |
 
 くだものは春・冬を数合わせで増やさず、17題とした。[小学校受験協会の分類例](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)と[アトリエべるの受験カリキュラム](https://www.atelierbeurre.net/curriculum/examination_for_elementary_school/painting30-2024/)では、さくらんぼ・びわ・りんごの扱いも異なる。[藤田塾の教材見本](https://oyako.co.jp/adm/wp-content/uploads/2024/06/mlessone05.pdf)でも、いちご・みかんのような身近な代表例が使われている。品種や流通だけで答えが変わる題材は増やさず、絵とお題で季節の場面を示せるものを採用した。

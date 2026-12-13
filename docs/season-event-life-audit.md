@@ -11,8 +11,8 @@
 | 春 | しょうぶゆ | 収録。こいのぼり・柏餅とは別の風習。[農水省の行事食](https://www.maff.go.jp/j/syokuiku/kodomo_navi/learn/event.html)と[食文化解説](https://www.maff.go.jp/j/pr/aff/1712/characterinformation.html)を参照。細長い葉を浴槽に浮かべ、紫のハナショウブと混同しない。 |
 | 春 | ひなあられ、折り紙のかぶと、さくらもち、春のお彼岸 | 保留。菱餅・こいのぼりと同じ行事の小物を増やし過ぎない。お彼岸は春秋ともあり単一季節にしない。 |
 | 春 | つばめ・おたまじゃくし | 既存。巣づくりと池の観察で出題。 |
-| 春 | モンシロチョウ、てんとうむし、みつばち、うぐいす | 収録。[学研の家庭教師](https://www.kame.co.jp/column/column000331-html)・[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)の代表例。単にどの時期にも見える姿を描くのではなく、近くの春の花や若葉、春に活動を始める例と結びつける。ウグイスとメジロは別。 |
-| 春 | 日なたのかえる | 収録。[こぐま会が紹介する立教女学院小学校の問題](https://www.kogumakai.co.jp/column/saito/saito023.html)に春の蛙。[理英会の一覧](https://www.rieikai.com/notice/point/)では夏の例でもあり、[東京都公園協会](https://www.tokyo-park.or.jp/park/hachijo/creature/detail/0317.html)では冬眠後に春から見られると説明。タンポポのある日なたで成体を大きく描き、梅雨にも見られることを説明して、オタマジャクシや梅雨の絵と区別する。 |
+| 春 | モンシロチョウ、てんとうむし、みつばち、うぐいす | 収録。[学研の家庭教師](https://www.kame.co.jp/column/column000331-html)・[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)の代表例。単にどの時期にも見える姿を描くのではなく、近くの春の花や若葉、春に活動を始める例と結びつける。ウグイスはウメの花に寄る鳥として描かず、若葉と開いたくちばしに変え、名前に鳴き声「ホーホケキョ」を示す。[日本野鳥の会の聞き分け](https://mobile.wbsj.org/activity/spread-and-education/bbw/enjoy/)および[三鷹市の解説](https://www.city.mitaka.lg.jp/c_service/011/011211.html)。2月に聞こえる地域もあり、春を告げるさえずりの代表例として扱う。 |
+| 春・夏 | 日なたのかえる | 出題保留。[こぐま会が紹介する立教女学院小学校の問題](https://www.kogumakai.co.jp/column/saito/saito023.html)に春の例、[小学校受験協会](https://oyako.co.jp/shogakko-juken-kisetsu-tsuki/)では梅雨（夏）の代表例。日なたの成体だけでは時期が一つに決まらない。既存のオタマジャクシや梅雨のカードは変更しない。 |
 | 春 | しおひがり | 収録。[たつの市の春の潮干狩り](https://www.city.tatsuno.lg.jp/soshiki/1023/gyomu/2/4/1501.html)・[農水省の春のアサリ](https://www.maff.go.jp/j/syokuiku/kodomo_navi/learn/seasons1.html)。貝と手熊手、バケツが主役で、海水浴と違う。番号だけの確認では150pxで潮干狩りと判別、76pxで砂遊びにも見えるため表示名で補う。場所によって春以外にも行う。 |
 | 夏 | 父の日・七夕・海開き・盆踊り・花火大会 | 既存。短冊、海の浮き輪、やぐらと踊りなど、旧場面で識別可能。夏祭り・海水浴・七夕飾りを同義カードとして足さない。 |
 | 夏 | がっこうの プールびらき | 収録。海開きは海・浮き輪・パラソルを描いており、園のプールは別。[三島市立幼稚園](https://www.city.mishima.shizuoka.jp/site/yochien/3691.html)・[港区立幼稚園](https://nakanocho-kg.minato-tky.ed.jp/nenkangyouji)で6月の例。 |
@@ -21,7 +21,7 @@
 | 夏 | ひやしそうめん | 収録。[学研の家庭教師](https://www.kame.co.jp/column/column000331-html)に夏の題材。[農水省の播州手延べそうめん](https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/40_8_hyogo.html)によると一年中食べられるため、氷の入った冷たいそうめんの場面に限定。 |
 | 夏 | 金魚・夏休み・朝のラジオ体操 | 保留。金魚そのものは通年、金魚すくいは祭りの具体例だが既存の夏祭りとの独立性を要確認。夏休みを題名に書くと答えを含み、ラジオ体操自体も通年。 |
 | 秋 | お月見・敬老の日・ハロウィン・七五三 | 既存。七五三は絵に千歳飴の袋が見えるため、名称を説明に補い単独カードを作らない。十三夜・月見団子もお月見と区別する需要が出るまで増やさない。 |
-| 秋 | うんどうかい、えんそく | 収録。[学研の家庭教師](https://www.kame.co.jp/column/column000331-html)の秋の例。[文科省の行事例](https://www.mext.go.jp/a_menu/nihongo_kyoiku/kyoiku/seikatsusha/h25_nihongo_program_a/pdf/a_13.pdf#page=33)、[三島市立幼稚園の10月実施例](https://www.city.mishima.shizuoka.jp/site/yochien/3688.html)、[江東区立幼稚園のバス遠足例](https://midori-yo.koto.ed.jp/modules/hp_jpage6/)も参照。秋色のある校庭で走る競技／秋の枝を添えた遠足バスと通園かばんに分け、春などにも行うと明記。 |
+| 秋・春 | うんどうかい、えんそく | 運動会は秋の出題を維持。絵は紅葉の下でリレーをする場面であり、すべての運動会が秋にあるという意味ではない。[学研の家庭教師](https://www.kame.co.jp/column/column000331-html)の秋の例・[三島市立幼稚園の10月実施例](https://www.city.mishima.shizuoka.jp/site/yochien/3688.html)。遠足は学研の秋の例と[文科省の年間行事資料](https://www.mext.go.jp/a_menu/nihongo_kyoiku/kyoiku/seikatsusha/h25_nihongo_program_a/pdf/a_13.pdf#page=33)の春の例があり、小さい絵の紅葉だけに依存するため出題保留。 |
 | 秋 | 稲刈り・スズムシ・どんぐり・赤トンボ・もみじ狩り・イチョウの葉 | 既存。「もみじがり」には既に子2人と背負いかばんと大きな紅葉があるため、遠足は散歩絵を避ける。田植えは地域差で旧版から除外。 |
 | 秋 | さんま／きのこ観察 | サンマは収録。[農水省・サンマ](https://www.maff.go.jp/j/syokuiku/kodomo_navi/learn/seasons1.html)を参照し、細長い焼き魚と大根おろしを描く。きのこは [国立科学博物館の秋の観察例](https://www.kahaku.go.jp/pickup-science/nid00001004.html)があるが、別担当の秋のきのこ候補と同じ言葉・場面になるためこの追加では保留。 |
 | 秋 | いもほり・ぶどうがり・まつぼっくりひろい | 保留。既存さつまいもはつると土と掘り出した形が絵にあり、説明にも掘る時期を含む。ぶどう狩りは地域や時期が異なり、ぶどうとの違いを描ける場合のみ。松ぼっくりは通年見つかり、既存どんぐり拾いと活動が近い。 |
