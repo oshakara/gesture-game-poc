@@ -1,5 +1,8 @@
 """Run from this checkout: python tests/test_season.py -v."""
+import json
 import os
+from pathlib import Path
+import subprocess
 from collections import Counter
 from http.server import ThreadingHTTPServer
 from threading import Thread
@@ -38,7 +41,7 @@ class SeasonCards(TestCase):
         self.assertTrue(page.url.endswith("#season"))
         self.assertEqual(page.locator(".game:visible").count(),1)
         self.assertTrue(page.locator("#season-choices").is_hidden())
-        page.get_by_role("button", name="はな", exact=True).tap()
+        page.get_by_role("button", name="はな・くさき", exact=True).tap()
         self.assertEqual(page.evaluate("randomCalls"), 0)
         self.assertEqual(page.locator("#season-art").get_attribute("src"), "images/season/seasons.png")
         self.assertTrue(page.get_by_role("button", name="はじめる").is_visible())
@@ -50,17 +53,17 @@ class SeasonCards(TestCase):
         page=self.page()
         page.goto(self.url+"#season")
         cards=page.evaluate("SEASON_CARDS")
-        self.assertEqual(len(cards), 24)
-        self.assertEqual(len({card["id"] for card in cards}), 24)
-        self.assertEqual(set(Counter((card["category"], card["season"]) for card in cards).values()), {2})
-        expected = {
-            "spring": ["hina", "children-day", "sakura", "tulip", "horsetail", "bamboo-shoot"],
-            "summer": ["tanabata", "festival", "sunflower", "morning-glory", "watermelon", "shaved-ice"],
-            "autumn": ["tsukimi", "halloween", "cosmos", "spider-lily", "chestnut", "maple"],
-            "winter": ["new-year", "christmas", "poinsettia", "camellia", "snow", "sled"],
-        }
-        self.assertEqual({c["id"]: c["season"] for c in cards},
-                         {card_id: season for season, ids in expected.items() for card_id in ids})
+        self.assertEqual(len({card["id"] for card in cards}), len(cards))
+        self.assertEqual(len({card["image"] for card in cards}), len(cards))
+        expected = json.loads((Path(__file__).parent / "season-answer-key.json").read_text())
+        self.assertEqual({c["id"]: c["season"] for c in cards}, expected)
+        self.assertEqual(set(Counter(c["category"] for c in cards)),
+                         {"event", "flower", "life", "vegetable", "fruit"})
+        self.assertEqual(set(Counter(c["season"] for c in cards)),
+                         {"spring", "summer", "autumn", "winter"})
+        self.assertNotIn("rice-planting", expected)
+        self.assertNotIn("yellow-lemon", expected)
+        self.assertEqual(expected["japanese-pear"], "autumn")
         for card in cards:
             img=page.request.get(urljoin(self.url,"images/"+card["image"]+".png"))
             self.assertTrue(img.ok, card)
@@ -80,7 +83,7 @@ class SeasonCards(TestCase):
         self.assertEqual(broken, [], element.inner_text())
 
     def test_rounds_category_selection_feedback_score_and_reset(self):
-        for cat,length,height in [("all",10,480),("event",8,568),("flower",8,480),("word",8,568)]:
+        for cat,length,height in [("all",10,480),("event",8,568),("flower",8,480),("life",8,568),("vegetable",8,480),("fruit",8,568)]:
             with self.subTest(cat=cat):
                 page=self.page(height=height)
                 page.goto(self.url+"#season")
@@ -109,6 +112,8 @@ class SeasonCards(TestCase):
                 self.assertEqual(len(set(seen)),length)
                 if cat=="all":
                     self.assertEqual(sorted(Counter(data[q]["season"] for q in seen).values()),[2,2,3,3])
+                    self.assertEqual(Counter(data[q]["category"] for q in seen),
+                                     dict.fromkeys(("event", "flower", "life", "vegetable", "fruit"), 2))
                 self.assertEqual(page.locator("#season-result").inner_text(),f"{length}もん ちゅう {length-1}もん せいかい！")
                 self.assert_whole_words(page.locator("#season-result"))
                 self.assert_whole_words(page.locator("#season-tip"))
@@ -152,7 +157,7 @@ class SeasonCards(TestCase):
                 && picture.top + b * unit <= stage.bottom - 3;
         }"""
         for width, height in [(320, 480), (390, 844)]:
-            for category in ("event", "flower", "word"):
+            for category in ("event", "flower", "life", "vegetable", "fruit"):
                 with self.subTest(size=(width, height), category=category):
                     page = self.page(width, height)
                     page.goto(self.url + "#season")
@@ -161,14 +166,43 @@ class SeasonCards(TestCase):
                     page.locator("#season-start").tap()
                     stage = page.locator("#season-art-slot").bounding_box()
                     choices = page.locator("#season-choices")
-                    for _ in range(8):
-                        self.assertTrue(page.evaluate(measure), page.locator("#season-prompt").inner_text())
-                        self.assertEqual(page.locator("#season-art-slot").bounding_box(), stage)
-                        before = choices.bounding_box()
-                        choices.locator("button").first.tap()
-                        self.assertEqual(choices.bounding_box(), before)
-                        self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
-                        page.clock.fast_forward(1600)
+                    expected = set(page.evaluate(
+                        "cat => SEASON_CARDS.filter(c => c.category === cat).map(c => c.label)",
+                        category))
+                    seen = set()
+                    # Replay real rounds until every month/illustration has
+                    # appeared, rather than checking one randomized sample.
+                    for _ in range(35):
+                        for _ in range(8):
+                            label = page.locator("#season-prompt").inner_text()
+                            if label not in seen:
+                                self.assertTrue(page.evaluate(measure), label)
+                                self.assertEqual(page.locator("#season-art-slot").bounding_box(), stage)
+                                seen.add(label)
+                            before = choices.bounding_box()
+                            choices.locator("button").first.evaluate("el => el.click()")
+                            self.assertEqual(choices.bounding_box(), before)
+                            self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
+                            page.clock.fast_forward(1600)
+                        if seen == expected:
+                            break
+                        page.get_by_role("button", name="もういちど").evaluate("el => el.click()")
+                    self.assertEqual(seen, expected)
+
+    def test_normal_run_also_exercises_the_node_scheduler(self):
+        root = Path(__file__).resolve().parents[1]
+        completed = subprocess.run(
+            ["node", "--test", str(root / "tests" / "test_season_scheduler.cjs")],
+            cwd=root.parent, capture_output=True, text=True, timeout=90,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+
+    def test_only_the_existing_quiz_is_offered(self):
+        page = self.page()
+        page.goto(self.url + "#season")
+        self.assertEqual(page.locator("#game-season .actions button:visible").all_inner_texts(),
+                         ["はじめる"])
+        self.assertEqual(page.locator("#season-study-start, #season-next").count(), 0)
 
     def test_two_by_two_touch_answers_fit_and_stay_put(self):
         for width,height in [(320,480),(320,568),(390,844)]:
@@ -178,7 +212,15 @@ class SeasonCards(TestCase):
                 page.on("response", lambda response: failed.append(response.url) if response.status>=400 else None)
                 page.goto(self.url+"#season")
                 self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]"),[width,height])
-                self.assertGreaterEqual(page.locator("[data-category=flower]").bounding_box()["height"],44)
+                filters = page.locator("#season-filters button")
+                self.assertEqual(filters.all_inner_texts(),
+                                 ["ぜんぶ", "イベント", "はな・くさき", "くらし", "やさい", "くだもの"])
+                filter_boxes = [button.bounding_box() for button in filters.all()]
+                self.assertEqual(len({round(box["y"]) for box in filter_boxes}), 2)
+                for box in filter_boxes:
+                    self.assertGreaterEqual(box["width"], 44)
+                    self.assertGreaterEqual(box["height"], 44)
+                    self.assertLessEqual(box["x"] + box["width"], width)
                 page.locator("#season-start").tap()
                 page.locator("#season-art").evaluate("img=>img.decode()")
                 choices = page.locator("#season-choices button")

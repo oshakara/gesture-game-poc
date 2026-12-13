@@ -202,8 +202,10 @@
       <div class="chips" id="season-filters" role="group" aria-label="カードの しゅるい">
         <button type="button" data-category="all" aria-pressed="true">ぜんぶ</button>
         <button type="button" data-category="event" aria-pressed="false">イベント</button>
-        <button type="button" data-category="flower" aria-pressed="false">はな</button>
-        <button type="button" data-category="word" aria-pressed="false">ことば</button>
+        <button type="button" data-category="flower" aria-pressed="false">はな・くさき</button>
+        <button type="button" data-category="life" aria-pressed="false">くらし</button>
+        <button type="button" data-category="vegetable" aria-pressed="false">やさい</button>
+        <button type="button" data-category="fruit" aria-pressed="false">くだもの</button>
       </div>
       <div class="stage">
         <div class="card bigCard" id="season-card">
@@ -214,7 +216,7 @@
           </div>
           <h2 id="season-prompt" tabindex="-1">どの きせつかな？</h2>
           <h2 id="season-result" tabindex="-1" hidden></h2>
-          <p id="season-tip">にほんで、よく みかける きせつを えらんでね。</p>
+          <p id="season-tip">えを みて、いちばん にあう きせつを えらんでね。</p>
         </div>
         <div id="season-reveal" hidden>
           <p id="season-question-cue">どの きせつかな？</p>
@@ -318,6 +320,7 @@
 <script src="js/figure-anchors.js"></script>
 <script src="js/app.js"></script>
 <script src="js/season-cards.js"></script>
+<script src="js/season-dealer.js"></script>
 <script src="js/season-art-layout.js"></script>
 <script src="js/season-game.js"></script>
 <script src="js/presentation-game.js"></script>
