@@ -316,21 +316,26 @@
               <button class="btn secondary" type="button" data-category="world" aria-pressed="false">せかいの むかしばなし</button>
             </div>
           </div>
-          <div class="storyOrderSet">
-            <p class="storyOrderSettingLabel" id="soCountLabel">えの まいすう</p>
-            <div id="soCounts" class="storyOrderCounts" role="group" aria-labelledby="soCountLabel">
-              <button class="btn secondary" type="button" data-count="3" aria-pressed="false">3まい</button>
-              <button class="btn secondary" type="button" data-count="4" aria-pressed="false">4まい</button>
-              <button class="btn secondary" type="button" data-count="5" aria-pressed="false" hidden>5まい</button>
+          <details id="soSettings" class="storyOrderSettings">
+            <summary id="soSettingsToggle">おうちの ひとの せってい</summary>
+            <div class="storyOrderSettingsBody">
+              <div class="storyOrderSet">
+                <p class="storyOrderSettingLabel" id="soCountLabel">えの まいすう</p>
+                <div id="soCounts" class="storyOrderCounts" role="group" aria-labelledby="soCountLabel">
+                  <button class="btn secondary" type="button" data-count="3" aria-pressed="false">3まい</button>
+                  <button class="btn secondary" type="button" data-count="4" aria-pressed="false">4まい</button>
+                  <button class="btn secondary" type="button" data-count="5" aria-pressed="false" hidden>5まい</button>
+                </div>
+              </div>
+              <div class="storyOrderSet">
+                <div class="storyOrderPickHeading">
+                  <label class="storyOrderSettingLabel" id="soStoryPickLabel" for="soStoryPick">おはなし</label>
+                  <span id="soPickOrigin" class="storyOrderSource" hidden></span>
+                </div>
+                <select id="soStoryPick" class="storyOrderPick" aria-describedby="soPickOrigin"><option value="">おまかせ</option></select>
+              </div>
             </div>
-          </div>
-          <div class="storyOrderSet">
-            <div class="storyOrderPickHeading">
-              <label class="storyOrderSettingLabel" id="soStoryPickLabel" for="soStoryPick">おはなし</label>
-              <span id="soPickOrigin" class="storyOrderSource" hidden></span>
-            </div>
-            <select id="soStoryPick" class="storyOrderPick" aria-describedby="soPickOrigin"><option value="">おまかせ</option></select>
-          </div>
+          </details>
           <p id="soDeckStatus" class="storyOrderDeckStatus" role="status" hidden></p>
           <button type="button" class="btn primary" id="soStart">はじめる</button>
         </div>
