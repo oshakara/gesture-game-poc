@@ -15,6 +15,7 @@ STORY_ORDER = {
     "hanasaka": ("dog", "treasure", "ash", "bloom"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
+    "three-pigs": ("straw", "wood", "blow", "safe"),
     "snow-white": ("cottage", "apple", "rest", "wake"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("river", "home", "trip"),
@@ -28,6 +29,7 @@ ADDITIONAL_VARIANTS = {
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "moon", "arrive", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
+    "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
     "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
@@ -253,7 +255,7 @@ class StoryOrderTests(unittest.TestCase):
         page.locator('#soCounts [data-count="5"]').tap()
         page.locator("#soStoryPick").select_option("bremen")
         page.locator("#soStart").tap()
-        sequence = ("bremen", "tortoise", "red", "cinderella", "snow-white")
+        sequence = ("bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs")
         for current, following in zip(sequence, sequence[1:]):
             self.assertTrue(page.locator("#soNext").is_hidden())
             self.assertEqual(page.locator("#soChoose").inner_text(), "せってい")
@@ -270,7 +272,7 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(page.locator(f'#soPool img[src*="{following}-"]').count(), 5)
             self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
             self.assertEqual(page.evaluate("scrollY"), 0)
-        self.solve(page, ADDITIONAL_VARIANTS["snow-white"][5])
+        self.solve(page, ADDITIONAL_VARIANTS[sequence[-1]][5])
         self.assertEqual(page.locator("#soNext").inner_text(), "もういちど さいしょから")
         self.assertIn("この しゅるいは おしまい", page.locator("#soFeedback").inner_text())
         end_button = page.locator("#soNext").bounding_box()
@@ -432,7 +434,7 @@ class StoryOrderTests(unittest.TestCase):
         stories = page.evaluate("STORY_ORDER_STORIES")
         self.assertEqual(len(stories), len(STORY_ORDER))
         self.assertEqual({story["id"] for story in stories}, set(STORY_ORDER))
-        for category, size in (("japan", 8), ("world", 5)):
+        for category, size in (("japan", 8), ("world", 6)):
             self.assertEqual(sum(story["category"] == category for story in stories), size)
         visible = set()
         for story in stories:
@@ -443,7 +445,7 @@ class StoryOrderTests(unittest.TestCase):
             scenes = {scene for order in cuts.values() for scene in order}
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
             visible.update(f'{story["id"]}-{scene}.webp' for scene in scenes)
-        self.assertEqual(len(visible), 65)
+        self.assertEqual(len(visible), 70)
         self.assertEqual(visible, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible):
             response = page.request.get(f"{self.url}images/story-order/{filename}")
@@ -606,12 +608,12 @@ class StoryOrderTests(unittest.TestCase):
         self.assertIn("グリム", page.locator('#soStoryPick option[value="bremen"]').text_content())
         self.assertEqual(page.locator('#soStoryPick option[value="snow-white"]').text_content(), "しらゆきひめ")
         self.assertIn("ペロー", page.locator('#soStoryPick option[value="cinderella"]').text_content())
-        self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"), ["", "bremen", "tortoise", "red", "cinderella", "snow-white"])
+        self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"), ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs"])
         page.locator("#soStoryPick").select_option("bremen")
         page.locator('#soCounts [data-count="4"]').tap()
         self.assertEqual(page.locator("#soStoryPick").input_value(), "bremen")
         self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
-                         ["", "bremen", "tortoise", "red", "cinderella", "snow-white"])
+                         ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs"])
         page.locator("#soStoryPick").select_option("red")
         self.assertEqual(page.evaluate("draws"), 0)
         self.assertTrue(page.locator("#soPlay").is_hidden())
@@ -675,9 +677,9 @@ class StoryOrderTests(unittest.TestCase):
             page.locator('#soCategories [data-category="all"]').tap()
             page.locator('#soCounts [data-count="5"]').tap()
             self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
-                             ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori", "hanasaka", "kintaro", "kaguya"])
+                             ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori", "hanasaka", "kintaro", "kaguya", "three-pigs"])
             self.assertEqual(page.locator("#soStoryPick").input_value(), "")
-            for story in ('peach', 'bremen', 'urashima', 'kasa', 'tortoise', 'red', 'cinderella', 'snow-white', 'issun', 'kobutori', 'hanasaka', 'kintaro', 'kaguya'):
+            for story in ('peach', 'bremen', 'urashima', 'kasa', 'tortoise', 'red', 'cinderella', 'snow-white', 'issun', 'kobutori', 'hanasaka', 'kintaro', 'kaguya', 'three-pigs'):
                 with self.subTest(width=width, height=height, story=story):
                     page.locator("#soStart").tap()
                     expected = ADDITIONAL_VARIANTS[story][5]
@@ -721,6 +723,9 @@ class StoryOrderTests(unittest.TestCase):
                     elif story == "snow-white":
                         self.assertIn("おでこに キスを しました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("めを さまし", page.locator("#soAnswerSteps li").last.inner_text())
+                    elif story == "three-pigs":
+                        self.assertIn("びくともしません", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                        self.assertIn("だきあいました", page.locator("#soAnswerSteps li").last.inner_text())
                     page.locator("#soReset").tap()
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
                     self.assertEqual(check.bounding_box(), box)
@@ -874,7 +879,11 @@ class StoryOrderTests(unittest.TestCase):
                     page.locator("#soCheck").click()
                     result = page.locator("#soAnswerSteps li")
                     self.assertEqual(result.evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(scenes))
-                    self.assertTrue(all(line.strip() for line in result.locator("p").all_inner_texts()))
+                    captions = result.locator("p").all_inner_texts()
+                    self.assertTrue(all(line.strip() for line in captions))
+                    if title == "three-pigs" and count == 3:
+                        self.assertIn("わらの いえを ふきとばされ", captions[1])
+                        self.assertIn("きの いえにも いきを ふくと、きの いたが とびました", captions[1])
                     page.locator("#soChoose").click()
                     self.assertFalse(page.locator("#soPlay").is_visible())
         self.assertEqual(errors, [])
