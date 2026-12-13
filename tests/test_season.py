@@ -54,6 +54,7 @@ class SeasonCards(TestCase):
         page.goto(self.url+"#season")
         cards=page.evaluate("SEASON_CARDS")
         self.assertEqual(len({card["id"] for card in cards}), len(cards))
+        self.assertEqual(len({card["label"] for card in cards}), len(cards))
         self.assertEqual(len({card["image"] for card in cards}), len(cards))
         expected = json.loads((Path(__file__).parent / "season-answer-key.json").read_text())
         self.assertEqual({c["id"]: c["season"] for c in cards}, expected)
@@ -69,6 +70,122 @@ class SeasonCards(TestCase):
             self.assertTrue(img.ok, card)
             self.assertTrue(img.body().startswith(b"\x89PNG"), card)
             self.assertTrue(card["note"], card)
+
+    def test_added_flowers_have_distinct_subjects_and_representative_months(self):
+        page = self.page()
+        page.goto(self.url + "#season")
+        cards = {card["id"]: card for card in page.evaluate("SEASON_CARDS")}
+        examples = {
+            "early-plum": ("winter", 2, "うめの はな"),
+            "sasanqua": ("winter", 12, "さざんか"),
+            "mothers-day-carnation": ("spring", 5, "ははの ひの カーネーション"),
+            "outdoor-hyacinth": ("spring", 4, "はなだんの ヒヤシンス"),
+            "water-lily": ("summer", 6, "いけの スイレン"),
+            "gardenia": ("summer", 6, "クチナシ"),
+            "wintersweet": ("winter", 1, "ロウバイ"),
+            "dogwood": ("spring", 4, "ハナミズキ"),
+        }
+        for id, (season, month, label) in examples.items():
+            with self.subTest(id=id):
+                c = cards[id]
+                self.assertEqual((c["category"], c["season"], c["month"], c["label"], c["image"]),
+                                 ("flower", season, month, label, f"season/{id}"))
+        self.assertEqual(cards["mothers-day"]["category"], "event")
+        self.assertEqual((cards["lotus"]["season"], cards["lotus"]["month"], cards["lotus"]["image"]),
+                         ("summer", 7, "season/lotus"))
+        self.assertIn("みずに うかぶ は", cards["water-lily"]["note"])
+        self.assertIn("きれこみ", cards["water-lily"]["note"])
+        self.assertIn("4まい", cards["dogwood"]["note"])
+        self.assertIn("まんなかに ちいさな はな", cards["dogwood"]["note"])
+        self.assertGreaterEqual(sum(c["category"] == "flower" and c["season"] == "winter"
+                                    for c in cards.values()), 8)
+
+    def test_added_produce_scores_the_cultivation_or_food_context(self):
+        page = self.page()
+        page.goto(self.url + "#season")
+        cards = {card["id"]: card for card in page.evaluate("SEASON_CARDS")}
+        examples = {
+            "field-eggplant": ("vegetable", "summer", 7),
+            "vine-pumpkin": ("vegetable", "summer", 8),
+            "okinawa-mango": ("fruit", "summer", 7),
+            "woodland-mushrooms": ("vegetable", "autumn", 10),
+            "winter-long-onion": ("vegetable", "winter", 1),
+            "white-turnip": ("vegetable", "winter", 1),
+            "lotus-root": ("vegetable", "winter", 12),
+            "yellow-yuzu": ("fruit", "winter", 12),
+        }
+        for id, values in examples.items():
+            with self.subTest(id=id):
+                c = cards[id]
+                self.assertEqual((c["category"], c["season"], c["month"]), values)
+                self.assertEqual(c["image"], f"season/{id}")
+                self.assertNotRegex(c["label"], r"(?:はる|なつ|あき|ふゆ)")
+        self.assertEqual(cards["yuzu"]["category"], "event")
+        self.assertNotEqual(cards["yuzu"]["image"], cards["yellow-yuzu"]["image"])
+        self.assertNotEqual(cards["mikan"]["image"], cards["yellow-yuzu"]["image"])
+
+
+    def test_new_card_feedback_stays_within_the_short_note_budget(self):
+        page = self.page()
+        page.goto(self.url + "#season")
+        ids = {
+            "early-plum", "sasanqua", "mothers-day-carnation", "outdoor-hyacinth",
+            "dogwood", "water-lily", "gardenia", "wintersweet",
+            "field-eggplant", "vine-pumpkin", "okinawa-mango", "woodland-mushrooms",
+            "winter-long-onion", "white-turnip", "lotus-root", "yellow-yuzu",
+        }
+        cards = {card["id"]: card for card in page.evaluate("SEASON_CARDS")}
+        for id in ids:
+            with self.subTest(id=id):
+                self.assertLessEqual(len(cards[id]["note"]), 33)
+
+    def test_event_life_expansion_keeps_context_and_four_choice(self):
+        page = self.page()
+        page.goto(self.url + "#season")
+        cards = {c["id"]: c for c in page.evaluate("SEASON_CARDS")}
+        expected = {
+            "hishi-mochi": ("event", "spring", 3),
+            "kashiwa-mochi": ("event", "spring", 5),
+            "chimaki": ("event", "spring", 5),
+            "iris-bath": ("event", "spring", 5),
+            "cabbage-white": ("life", "spring", 4),
+            "ladybug": ("life", "spring", 4),
+            "honeybee": ("life", "spring", 3),
+            "bush-warbler": ("life", "spring", 3),
+            "clam-digging": ("life", "spring", 5),
+            "spring-frog": ("life", "spring", 4),
+            "pool-opening": ("event", "summer", 6),
+            "bon-vegetable-animals": ("event", "summer", 8),
+            "cold-somen": ("life", "summer", 7),
+            "autumn-sports-day": ("event", "autumn", 10),
+            "autumn-field-trip": ("event", "autumn", 10),
+            "saury": ("life", "autumn", 9),
+            "new-year-cleaning": ("event", "winter", 12),
+            "mochi-pounding": ("event", "winter", 12),
+            "kadomatsu": ("event", "winter", 1),
+            "osechi": ("event", "winter", 1),
+            "holly-sardine": ("event", "winter", 2),
+            "snowman": ("life", "winter", 2),
+            "spinning-top": ("life", "winter", 1),
+            "hanetsuki": ("life", "winter", 1),
+            "sleeping-bear-den": ("life", "winter", 2),
+        }
+        for key, (category, season, month) in expected.items():
+            with self.subTest(card=key):
+                card = cards[key]
+                self.assertEqual((card["category"], card["season"], card["month"]), (category, season, month))
+                self.assertFalse(card["label"].startswith(("はるの", "なつの", "あきの", "ふゆの")))
+                self.assertEqual(card["image"], "season/" + key)
+                self.assertLessEqual(len(card["note"]), 33)
+        for key, comment in {"autumn-sports-day":"はる", "autumn-field-trip":"はる",
+                             "spring-frog":"つゆ"}.items():
+            self.assertIn(comment, cards[key]["note"])
+        self.assertIn("ちとせあめ", cards["shichi-go-san"]["note"])
+        selected = Counter(c["category"] for c in cards.values())
+        self.assertGreaterEqual(selected["event"], 24)
+        self.assertGreaterEqual(selected["life"], 24)
+        self.assertEqual(len(selected), 5)
+        self.assertEqual(page.locator("#season-choices button").count(), 4)
 
     def assert_whole_words(self, element):
         broken = element.evaluate(r"""node => {
@@ -169,18 +286,28 @@ class SeasonCards(TestCase):
                     expected = set(page.evaluate(
                         "cat => SEASON_CARDS.filter(c => c.category === cat).map(c => c.label)",
                         category))
+                    prompt = page.locator("#season-prompt")
+                    feedback = page.locator("#season-answer-text")
                     seen = set()
                     # Replay real rounds until every month/illustration has
                     # appeared, rather than checking one randomized sample.
                     for _ in range(35):
                         for _ in range(8):
                             label = page.locator("#season-prompt").inner_text()
-                            if label not in seen:
+                            first_appearance = label not in seen
+                            if first_appearance:
                                 self.assertTrue(page.evaluate(measure), label)
                                 self.assertEqual(page.locator("#season-art-slot").bounding_box(), stage)
+                                self.assert_whole_words(prompt)
+                                self.assertEqual(feedback.inner_text(), "", label)
                                 seen.add(label)
                             before = choices.bounding_box()
                             choices.locator("button").first.evaluate("el => el.click()")
+                            if first_appearance:
+                                self.assertTrue(feedback.inner_text(), label)
+                                self.assert_whole_words(feedback)
+                                note_box = feedback.bounding_box()
+                                self.assertLessEqual(note_box["y"] + note_box["height"], before["y"] + 1, label)
                             self.assertEqual(choices.bounding_box(), before)
                             self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
                             page.clock.fast_forward(1600)
