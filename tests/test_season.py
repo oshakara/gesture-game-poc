@@ -76,7 +76,6 @@ class SeasonCards(TestCase):
         page.goto(self.url + "#season")
         cards = {card["id"]: card for card in page.evaluate("SEASON_CARDS")}
         examples = {
-            "early-plum": ("winter", 2, "うめの はな"),
             "sasanqua": ("winter", 12, "さざんか"),
             "mothers-day-carnation": ("spring", 5, "ははの ひの カーネーション"),
             "outdoor-hyacinth": ("spring", 4, "はなだんの ヒヤシンス"),
@@ -129,7 +128,7 @@ class SeasonCards(TestCase):
         page = self.page()
         page.goto(self.url + "#season")
         ids = {
-            "early-plum", "sasanqua", "mothers-day-carnation", "outdoor-hyacinth",
+            "sasanqua", "mothers-day-carnation", "outdoor-hyacinth",
             "dogwood", "water-lily", "gardenia", "wintersweet",
             "field-eggplant", "vine-pumpkin", "okinawa-mango", "woodland-mushrooms",
             "winter-long-onion", "white-turnip", "lotus-root", "yellow-yuzu",
@@ -153,12 +152,10 @@ class SeasonCards(TestCase):
             "honeybee": ("life", "spring", 3),
             "bush-warbler": ("life", "spring", 3),
             "clam-digging": ("life", "spring", 5),
-            "spring-frog": ("life", "spring", 4),
             "pool-opening": ("event", "summer", 6),
             "bon-vegetable-animals": ("event", "summer", 8),
             "cold-somen": ("life", "summer", 7),
             "autumn-sports-day": ("event", "autumn", 10),
-            "autumn-field-trip": ("event", "autumn", 10),
             "saury": ("life", "autumn", 9),
             "new-year-cleaning": ("event", "winter", 12),
             "mochi-pounding": ("event", "winter", 12),
@@ -177,8 +174,8 @@ class SeasonCards(TestCase):
                 self.assertFalse(card["label"].startswith(("はるの", "なつの", "あきの", "ふゆの")))
                 self.assertEqual(card["image"], "season/" + key)
                 self.assertLessEqual(len(card["note"]), 33)
-        for key, comment in {"autumn-sports-day":"はる", "autumn-field-trip":"はる",
-                             "spring-frog":"つゆ"}.items():
+        for key, comment in {"autumn-sports-day": "いろづいた はっぱ",
+                             "bush-warbler": "わかば"}.items():
             self.assertIn(comment, cards[key]["note"])
         self.assertIn("ちとせあめ", cards["shichi-go-san"]["note"])
         selected = Counter(c["category"] for c in cards.values())
@@ -186,6 +183,19 @@ class SeasonCards(TestCase):
         self.assertGreaterEqual(selected["life"], 24)
         self.assertEqual(len(selected), 5)
         self.assertEqual(page.locator("#season-choices button").count(), 4)
+
+    def test_temporarily_deferred_subjects_are_not_scored(self):
+        page = self.page()
+        page.goto(self.url + "#season")
+        cards = {c["id"]: c for c in page.evaluate("SEASON_CARDS")}
+        self.assertEqual(len(cards), 154)
+        for id in ("early-plum", "autumn-field-trip", "spring-frog"):
+            self.assertNotIn(id, cards)
+            self.assertFalse(page.request.get(self.url + f"images/season/{id}.png").ok)
+        self.assertEqual(cards["bush-warbler"]["label"], "ホーホケキョの うぐいす")
+        self.assertIn("ホーホケキョ", cards["bush-warbler"]["note"])
+        self.assertEqual(cards["autumn-sports-day"]["label"], "うんどうかい")
+        self.assertIn("リレー", cards["autumn-sports-day"]["note"])
 
     def assert_whole_words(self, element):
         broken = element.evaluate(r"""node => {
