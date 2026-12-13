@@ -586,9 +586,10 @@ class Games(unittest.TestCase):
         self.assertEqual(self.visible_games(), [])
         tiles = self.page.locator(".gameTile")
         self.assertEqual([x.inner_text() for x in tiles.all()],
-                         ["ジェスチャー", "おはなしづくり", "みぎ？ ひだり？", "かがみゲーム"])
+                         ["ジェスチャー", "おはなしづくり", "みぎ？ ひだり？", "かがみゲーム",
+                          "きせつカード", "はっぴょうゲーム", "おはなしならべ"])
         self.assertTrue(self.page.is_hidden("#gameHome"))
-        for game in ["story", "leftright", "mirror", "gesture"]:
+        for game in ["story", "leftright", "mirror", "gesture", "season", "presentation", "story-order"]:
             self.open_game(game)
             self.assertEqual(self.visible_games(), ["game-" + game])
             self.assertEqual(self.page.url, self.url + "#" + game)
@@ -596,7 +597,7 @@ class Games(unittest.TestCase):
             self.assertTrue(self.page.is_visible("#gameHome"))
             self.assertTrue(self.page.get_by_role("button", name="はじめる").is_visible())
 
-        for game in ("gesture", "story", "leftright", "mirror"):
+        for game in ("gesture", "story", "leftright", "mirror", "season", "presentation", "story-order"):
             self.page.goto(self.url + "#" + game)
             self.page.locator(f"#game-{game}").wait_for(state="visible")
             self.assertEqual(self.visible_games(), ["game-" + game])
@@ -636,7 +637,7 @@ class Games(unittest.TestCase):
         self.page.goto(self.project_url + "?previous")
         self.page.goto(self.project_url)
         baseline = self.page.evaluate("history.length")
-        for game in ("gesture", "story", "leftright", "mirror") * 2:
+        for game in ("gesture", "story", "leftright", "mirror", "season", "presentation", "story-order") * 2:
             with self.subTest(game=game):
                 self.open_game(game)
                 self.assertEqual(self.page.evaluate("history.length"), baseline + 1)
@@ -683,7 +684,7 @@ class Games(unittest.TestCase):
         self.page.locator("#game-gesture:focus").wait_for(state="visible")
 
     def test_picker_touch_layout_and_artwork_at_two_phone_sizes(self):
-        for width, height in [(320, 568), (390, 844)]:
+        for width, height in [(320, 480), (320, 568), (390, 844)]:
             with self.subTest(size=(width, height)):
                 touch = self.browser.new_page(viewport={"width": width, "height": height},
                                              is_mobile=True, has_touch=True)
@@ -693,12 +694,14 @@ class Games(unittest.TestCase):
                 touch.wait_for_function("""() =>
                     [...document.querySelectorAll('.tileArt img')].every(i => i.naturalWidth > 0)""")
                 boxes = [tile.bounding_box() for tile in touch.locator(".gameTile").all()]
-                self.assertEqual(len(boxes), 4)
+                self.assertEqual(len(boxes), 7)
                 self.assertEqual(boxes[0]["y"], boxes[1]["y"])
                 self.assertEqual(boxes[2]["y"], boxes[3]["y"])
                 self.assertEqual(boxes[0]["x"], boxes[2]["x"])
                 self.assertEqual(boxes[1]["x"], boxes[3]["x"])
                 self.assertGreater(boxes[2]["y"], boxes[0]["y"])
+                self.assertAlmostEqual(boxes[6]["x"] + boxes[6]["width"] / 2, width / 2, delta=1)
+                self.assertGreater(boxes[6]["y"], boxes[4]["y"])
                 for box in boxes:
                     self.assertGreaterEqual(min(box["width"], box["height"]), 44)
                     self.assertLessEqual(box["y"] + box["height"], height)
