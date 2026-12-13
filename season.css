@@ -101,3 +101,37 @@
     height: clamp(76px, 18dvh, 124px);
   }
 }
+
+/* Six filters use two complete rows on narrow phones; no sideways scroll. */
+#season-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .88fr) minmax(0, 1.18fr);
+  width: min(100%, 440px);
+  gap: 6px;
+}
+#season-filters button { min-width: 0; padding-inline: 4px; }
+#season-prompt { word-break: keep-all; text-wrap: balance; }
+#game-season:has(#season-choices:not([hidden])) #season-prompt {
+  min-height: 2.6em;
+  display: grid;
+  place-items: center;
+}
+@media (max-height: 520px) {
+  #game-season:has(#season-start:not([hidden])) #season-card {
+    min-height: min(194px, 40dvh);
+  }
+  #game-season:has(#season-start:not([hidden])) #season-art-slot {
+    height: clamp(95px, 22dvh, 116px);
+  }
+}
+
+/* Compact the fixed scaffolding, not the picture or touch targets. */
+@media (max-height: 520px) {
+  #game-season:has(#season-choices:not([hidden])) {
+    --gap: 6px;
+  }
+  #game-season:has(#season-choices:not([hidden])) #season-card {
+    padding-block: 6px;
+  }
+  #season-reveal { min-height: 58px; }
+}

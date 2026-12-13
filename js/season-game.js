@@ -6,6 +6,7 @@
   const choices = el("choices"), answers = Array.from(choices.querySelectorAll("button"));
   const result = el("result"), count = el("count"), answerText = el("answer-text"), feedback = el("feedback");
   const seasonNames = { spring: "はる", summer: "なつ", autumn: "あき", winter: "ふゆ" };
+  const dealer = makeSeasonDealer(SEASON_CARDS);
   let category = "all", phase = "intro", deck = [], index = 0, points = 0;
 
   // Leave a little more time to read the seasonal explanation.
@@ -15,13 +16,6 @@
     else showQuestion(moveFocus);
   }, { right: 850, wrong: 1500 });
 
-  function deal() {
-    if (category !== "all") return shuffled(SEASON_CARDS.filter(card => card.category === category));
-    // Two cards per season, then one extra from two different seasons.
-    const groups = shuffled(Object.keys(seasonNames)).map(key =>
-      shuffled(SEASON_CARDS.filter(card => card.season === key)));
-    return shuffled(groups.flatMap((group, i) => group.slice(0, i < 2 ? 3 : 2)));
-  }
 
   function display(visibility) {
     for (const [name, shown] of Object.entries(visibility)) {
@@ -68,6 +62,7 @@
   function showQuestion(moveFocus) {
     phase = "question";
     const card = deck[index];
+    dealer.show(category, card);
     count.textContent = (index + 1) + " / " + deck.length;
     setArt(card.image);
     prompt.textContent = card.label;
@@ -100,7 +95,7 @@
 
   function begin() {
     advance.cancel();
-    deck = deal();
+    deck = dealer.draw(category);
     index = points = 0;
     showQuestion(true);
   }
