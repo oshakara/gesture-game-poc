@@ -600,8 +600,6 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .fig.flip > img { transform: scaleX(-1); }
 .figFallback { display: grid; place-content: center; padding: 8px; font-size: .8rem; }
 
-/* The tallest/widest flag pose sets the cap for every person; leave the
-   painted soles on the same line, even when a younger character is shorter. */
 /* Centre the person in the full card. Answer text overlays the bottom
    gutter so its appearance does not push the art up. */
 #lCard:not(.quizFinished):has(#lIntro[hidden]) {
@@ -614,6 +612,8 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 #lFig, #lFeedback { grid-area: figure; }
 #lFig { height: min(clamp(163px, 43dvh, 390px), 108cqi); }
 #lFig .flagArt { container-type: size; }
+/* The tallest/widest flag pose sets the cap for every person; leave the
+   painted soles on the same line, even when a younger character is shorter. */
 #lFig .flagArt > img {
   --sprite-unit: calc(100cqh / 520);
   --sprite-lift: 10cqh;
@@ -661,7 +661,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .mirrorScene {
   --scene-height: clamp(206px, 44dvh, 397px);
   /* Largest alpha footprint, measured about the torso axis:
-     236px on one side (230px for front-view options), 429px high. */
+     236px on one side, 429px high. */
   --sprite-unit: min(calc((100cqi - 40px) / 474), calc(var(--scene-height) * .64 / 430));
   --compare-frame-width: min(56cqi, 208px);
   --compare-baseline: calc(var(--scene-height) * .51 - var(--sprite-unit) * 215);
@@ -769,7 +769,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.5vw, 16px); width: 100%; max-width: 544px; }
 .option {
   min-width: 0;
-  height: clamp(92px, 18dvh, 180px);
+  height: clamp(92px, 19.5dvh, 180px);
   background: var(--surface);
   border: 2px solid var(--action);
   border-radius: 14px;
@@ -779,8 +779,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   container-type: size;
 }
 .option .mirrorArt {
-  /* 8px within the content box, in addition to the border and padding. */
-  --sprite-unit: min(calc((100cqi - 16px) / 460), calc((100cqb - 16px) / 430));
+  /* The row supplies a width limit shared across all three centered poses.
+     Leave 3px inside each side of the content box, plus border and padding. */
+  --sprite-unit: min(calc((100cqi - 6px) / var(--option-fit-width)), calc((100cqb - 6px) / 430));
   position: absolute;
   inset: 0 0 calc(50% - var(--sprite-unit) * 215) 0;
   width: auto;

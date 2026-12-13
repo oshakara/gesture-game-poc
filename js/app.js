@@ -423,6 +423,7 @@ function focusStillOnAnswer(answered) {
     answer = mirrorPose(pose);
 
     const picks = mirrorChoices(pose);
+    options.style.setProperty("--option-fit-width", mirrorOptionFitWidth(ch, picks));
 
     scene.classList.remove("isRevealed");
     figBox.replaceChildren(anchoredMirrorFigure(ch, pose, true));

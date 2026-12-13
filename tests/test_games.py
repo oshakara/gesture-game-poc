@@ -1118,7 +1118,21 @@ class Games(unittest.TestCase):
               option.classList.remove('right');
               option.disabled=false;
               const correct=mirrorPose(pose);
-              const tile=mirrorOptionFigure(ch,correct);option.replaceChildren(tile);
+              const picks=mirrorChoices(pose);
+              const row=option.parentElement;
+              row.style.setProperty('--option-fit-width', mirrorOptionFitWidth(ch,picks));
+              const ordered=[option,...options.filter(b=>b!==option)];
+              ordered.forEach((button,i)=>{
+                button.replaceChildren(mirrorOptionFigure(ch,picks[i]));
+              });
+              const tile=option.firstElementChild;
+              const tiles=ordered.map((button,i)=>{
+                const figure=button.firstElementChild, p=picks[i];
+                const art=ink(figure,ch,p,false), bounds=button.getBoundingClientRect();
+                return {h:art.h, unit:art.sourceUnit/mirrorOptionScale(ch,p), bottom:art.b,
+                  axis:Math.abs(art.axis-(bounds.left+bounds.width*.5)),
+                  inset:Math.min(art.l-bounds.left,bounds.right-art.r,art.t-bounds.top,bounds.bottom-art.b)};
+              });
               const q=ink(left,ch,pose,true), qb=scene.getBoundingClientRect(), qf=frame.getBoundingClientRect(),
                 o=ink(tile,ch,correct,false), ob=option.getBoundingClientRect();
               option.classList.add('right');option.disabled=true;
@@ -1143,7 +1157,7 @@ class Games(unittest.TestCase):
                  optionInset:Math.min(o.l-ob.left,ob.right-o.r,o.t-ob.top,ob.bottom-o.b),
                  optionSelectedShift:Math.max(...['l','r','t','b'].map(k=>Math.max(Math.abs(o[k]-so[k]),Math.abs(o[k]-wo[k])))),
                  pairBaseline:Math.abs(l.b-r.b),pairHeight:Math.abs(l.h-r.h),
-                 gap:r.l-l.r, qUnit:q.sourceUnit, rUnit:r.sourceUnit,oUnit:o.sourceUnit/mirrorOptionScale(ch,correct)});
+                 gap:r.l-l.r, qUnit:q.sourceUnit, rUnit:r.sourceUnit,tiles});
             }
             return metrics;
           }
@@ -1165,15 +1179,27 @@ class Games(unittest.TestCase):
                     self.assertGreaterEqual(data["qGround"], 16, context)
                     self.assertGreaterEqual(data["realInset"], 15, context)
                     self.assertGreaterEqual(data["glassInset"], 14, context)
-                    self.assertGreaterEqual(data["optionInset"], 12, context)
+                    self.assertGreaterEqual(data["optionInset"], 6.5, context)
+                    self.assertLess(max(t["axis"] for t in data["tiles"]), .5, context)
+                    self.assertGreaterEqual(min(t["inset"] for t in data["tiles"]), 6.5, context)
+                    units = [t["unit"] for t in data["tiles"]]
+                    self.assertLess(max(units) - min(units), .001, context)
+                    soles = [t["bottom"] for t in data["tiles"]]
+                    self.assertLess(max(soles) - min(soles), .6, context)
+                    heights = [t["h"] for t in data["tiles"]]
+                    self.assertGreater(min(heights), .92 * max(heights), context)
+                    if height >= 568 and not data["pose"].startswith("flag"):
+                        short = data["id"].startswith("kid_")
+                        target = (67 if short else 89) if width == 320 else (88 if short else 110)
+                        self.assertGreaterEqual(min(heights), target, context)
                     self.assertLess(data["optionSelectedShift"], .25, context)
                     self.assertLess(data["pairBaseline"], .5, context)
                     self.assertLess(data["pairHeight"], 1.5, context)
                     self.assertGreaterEqual(data["gap"], 12, context)
-                for k in ("qUnit", "rUnit", "oUnit"):
+                for k in ("qUnit", "rUnit"):
                     values = [r[k] for r in results]
                     self.assertLess(max(values) - min(values), .001)
-                for k in ("q", "l", "r", "o"):
+                for k in ("q", "l", "r"):
                     child_max = max(r[k] for r in results if r["id"].startswith("kid_"))
                     adult_min = min(r[k] for r in results if r["id"].startswith("adult_"))
                     self.assertLess(child_max, .90 * adult_min)

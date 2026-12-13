@@ -123,11 +123,18 @@ function anchoredMirrorFigure(ch, pose, back) {
   return measuredFigure(ch, pose, back, "mirrorArt");
 }
 
-
 function mirrorOptionScale(ch, pose) {
   return MIRROR_OPTION_OPTICAL_SCALE[figureKey(ch, pose, false)] ?? 1;
 }
 
 function mirrorOptionFigure(ch, pose) {
   return measuredFigure(ch, pose, false, "mirrorArt", mirrorOptionScale(ch, pose));
+}
+
+// All choices in a row must share the same fit, regardless of order. Use
+// the widest posed sprite in that row, not the widest flag in the roster.
+function mirrorOptionFitWidth(ch, poses) {
+  return 2 * Math.max(...poses.map(pose =>
+    MIRROR_OPTION_HALF_SPAN[figureKey(ch, pose, false)] * mirrorOptionScale(ch, pose)
+  ));
 }

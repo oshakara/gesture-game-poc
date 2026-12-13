@@ -78,7 +78,6 @@ const FIGURE_ANCHORS = {
   "kid_m_ea_same_back": [196, 95, 470],
 };
 
-
 // Some separately drawn fronts have noticeably larger heads in small adjacent
 // tiles. These modest optical corrections were measured on face landmarks,
 // excluding the flag, limbs and feet; the torso axis and sole anchor stay fixed.
@@ -90,4 +89,45 @@ const MIRROR_OPTION_OPTICAL_SCALE = {
   elder_m_ea_hand: .95,
   elder_m_ea_hands: .97,
   elder_m_ea_same: .95,
+};
+
+// Max distance from the torso to painted pixels (alpha >= 32) on either side.
+// A flip only swaps the sides, so each front sprite needs one half-span.
+const MIRROR_OPTION_HALF_SPAN = {
+  adult_f_af_cross: 135,
+  adult_f_af_flag: 200,
+  adult_f_af_hand: 139,
+  adult_f_af_hands: 166,
+  adult_f_af_leg: 99,
+  adult_f_af_same: 141,
+  adult_m_af_cross: 146,
+  adult_m_af_flag: 222,
+  adult_m_af_hand: 154,
+  adult_m_af_hands: 171,
+  adult_m_af_leg: 173,
+  adult_m_af_same: 136,
+  elder_f_eu_cross: 153,
+  elder_f_eu_flag: 182,
+  elder_f_eu_hand: 150,
+  elder_f_eu_hands: 151,
+  elder_f_eu_leg: 130,
+  elder_f_eu_same: 150,
+  elder_m_ea_cross: 155,
+  elder_m_ea_flag: 228,
+  elder_m_ea_hand: 158,
+  elder_m_ea_hands: 153,
+  elder_m_ea_leg: 100,
+  elder_m_ea_same: 164,
+  kid_f_ea_cross: 133,
+  kid_f_ea_flag: 203,
+  kid_f_ea_hand: 135,
+  kid_f_ea_hands: 150,
+  kid_f_ea_leg: 109,
+  kid_f_ea_same: 146,
+  kid_m_ea_cross: 136,
+  kid_m_ea_flag: 223,
+  kid_m_ea_hand: 127,
+  kid_m_ea_hands: 146,
+  kid_m_ea_leg: 90,
+  kid_m_ea_same: 143,
 };
