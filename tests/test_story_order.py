@@ -798,7 +798,11 @@ class StoryOrderTests(unittest.TestCase):
                 page.locator("#soCheck").tap()
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), story["title"])
                 self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("e=>e.map(x=>x.dataset.scene)"), expected)
-                captions = [story["scenes"][scene][1] for scene in expected]
+                overrides = story.get("cutCaptions", {}).get(str(count), {})
+                captions = [overrides.get(scene, story["scenes"][scene][1]) for scene in expected]
+                if story["id"] == "peach":
+                    self.assertIn("きびだんご", captions[1])
+                    self.assertIn("こうさん", captions[1])
                 self.assertEqual(page.locator("#soAnswerSteps p").all_text_contents(), captions)
                 page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
