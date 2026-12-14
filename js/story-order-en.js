@@ -149,7 +149,7 @@ const STORY_ORDER_EN = {
   northwind: {title: "The North Wind and the Sun", sourceLabel: "Aesop", scenes: {
     challenge: ["The North Wind and the Sun face each other. A traveler in a cloak walks below.", "The North Wind and the Sun wanted to see who was stronger. Whoever got the traveler to take off his cloak would win."],
     gust: ["The North Wind blows hard. The traveler holds his cloak tight with both hands.", "The harder the North Wind blew, the tighter the traveler held his cloak."],
-    warmth: ["The Sun shines. The traveler loosens the clasp but still wears his cloak.", "Then it was the Sun's turn. As it grew warmer, the traveler opened his cloak."],
+    warmth: ["The Sun shines. The traveler opens the front of the cloak without taking it off.", "Then it was the Sun's turn. As it grew warmer, the traveler opened his cloak."],
     off: ["The traveler has taken off his cloak and holds it in one hand. The Sun shines.", "It grew warmer still, and the traveler took off his cloak himself."],
     concede: ["The North Wind turns toward the Sun. Below them, the traveler walks away carrying his cloak.", "'You win,' said the North Wind. The Sun's warmth had done what the strong wind could not."],
   }, cutCaptions: {
@@ -181,16 +181,16 @@ const STORY_ORDER_EN = {
   }, scenes: {
     paste:["A sparrow licks paste from a dish. The old woman looks angry.", "The sparrow licked some laundry paste. The old woman got angry and cut its tongue, and the sparrow flew away."],
     meet:["The old man meets a sparrow at a red doorway.", "The old man worried about the sparrow. He searched and finally found it."],
-    choice:["Two baskets sit beside the sparrow. The old man rests a hand on the smaller one.", "The sparrow brought out two baskets. The old man chose the lighter one."],
+    choice:["Two woven chests sit by the sparrow. The old man points to the smaller one.", "The sparrow brought out two baskets. The old man chose the lighter one."],
     treasure:["The old couple see coins and jewels inside a small basket.", "They opened the basket at home. It was full of treasure."],
     monsters:["Little monsters pop out of the old woman's big basket.", "The old woman took the heavier basket. When she opened it, monsters jumped out and gave her a fright."],
   }},
   "jack-beanstalk": {title: "Jack and the Beanstalk", sourceLabel: "Jacobs", scenes: {
     trade: ["A man offers Jack beans while Jack holds a cow's lead.", "Jack set out to sell his cow, but he traded it for magic beans. His mother threw the beans out of the window."],
     climb: ["Jack climbs a thick green beanstalk into the clouds.", "By morning the beanstalk reached the sky. Jack climbed it and found a giant's house above the clouds."],
-    hen: ["Jack carries a hen. A golden egg is beside her.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
+    hen: ["Jack walks with a hen in his arms. A golden egg peeks out of the pouch at his waist.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
     harp: ["Jack runs with a golden harp while the giant chases him.", "When Jack took the golden harp, it called out. The giant woke up and chased him."],
-    cut: ["Jack takes an axe to the beanstalk. His mother is nearby.", "When Jack cut the beanstalk, the giant fell and could no longer follow him. Jack and his mother lived in comfort."],
+    cut: ["Jack holds an axe and looks up with his mother. The beanstalk tilts over and the giant falls.", "When Jack cut the beanstalk, the giant fell and could no longer follow him. Jack and his mother lived in comfort."],
   }, cutCaptions: {3: {harp: "Jack climbed the beanstalk and found a giant's house. He took a golden harp, and the giant chased him."}}},
   "elves-shoemaker": {title: "The Elves and the Shoemaker", sourceLabel: "Grimm", scenes: {
     leather: ["A shoemaker cuts a piece of leather on his worktable.", "A poor shoemaker had just enough leather for one pair. He cut it, left it on his table, and went to bed."],
