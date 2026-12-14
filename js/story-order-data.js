@@ -1,6 +1,7 @@
 // Original retellings. Each count is edited for the scenes it shows.
 const STORY_READING_STORIES = [
   { id: "peach", category: "japan", title: "ももたろう",
+    art: { "friends": "friends-clear" },
     cuts: {
       3: ["home", "oni", "return"],
       4: ["home", "friends", "oni", "return"],
@@ -18,6 +19,7 @@ const STORY_READING_STORIES = [
       return: ["たからものの はこを まえに、おとこのこと ふたりが むかいあう。","ももたろうは、おにがしまから たからものを もって、ふたりの ところへ かえりました。"],
     } },
   { id: "bremen", category: "world", sourceLabel: "グリム", title: "ブレーメンの おんがくたい",
+    art: { "stack": "stack-clear", "flee": "flee-clear" },
     cuts: {
       3: ["walk", "flee", "meal"],
       4: ["walk", "stack", "flee", "meal"],
@@ -71,6 +73,7 @@ const STORY_READING_STORIES = [
       mochi: ["いえの いりぐちで、おじいさんと おばあさんが おもちと おこめを みる。", "おじいさんと おばあさんは、おれいの おみやげに よろこび、ふたりで おしょうがつを むかえました。"],
     } },
   { id: "tortoise", category: "world", sourceLabel: "イソップ", title: "うさぎと かめ",
+    art: { "near": "near-clear" },
     cuts: {
       3: ["start-racers", "nap", "finish"],
       4: ["start-racers", "lead", "nap", "finish"],
@@ -104,6 +107,7 @@ const STORY_READING_STORIES = [
       hug: ["おんなのこが、おばあさんと だきあう。みどりの ぼうしの ひとが そばに いる。","とおりかかった りょうしは おおきな いびきを きき、ふたりを おおかみの おなかから たすけて くれて、ふたりは ぶじに あえました。"],
     } },
   { id:"cinderella", category:"world", sourceLabel:"ペロー", title:"シンデレラ",
+    art: { "fit": "fit-clear", "stairs": "stairs-clear" },
     cuts: {
       3: ["carriage", "stairs", "fit"],
       4: ["carriage", "dance", "stairs", "fit"],
@@ -124,6 +128,7 @@ const STORY_READING_STORIES = [
       fit: ["ふだんの ふくの おんなのこが、いえで ガラスの くつを はく。", "おしろの つかいが とどけた くつは、シンデレラに ぴったりでした。おうじさまには、おどった あいてが シンデレラだと わかりました。ふたりは けっこんしました。"],
     }},
   { id:"snow-white", category:"world", title:"しらゆきひめ",
+    art: { "wake-prince": "wake-prince-clear" },
     cuts: {
       3: ["cottage", "apple", "wake-prince"],
       4: ["cottage", "apple", "wake-prince", "wedding"],
