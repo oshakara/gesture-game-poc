@@ -1058,17 +1058,24 @@ class Games(unittest.TestCase):
 
     def test_story_card_counts_and_reset(self):
         self.open_game("story")
+        grid = self.page.get_by_role("list", name="おはなしの じゅんばん")
         for n in (3, 4, 5):
+            numbers = list(map(str, range(1, n + 1)))
             self.page.click(f'#sCounts [data-n="{n}"]')
             self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), n)
+            self.assertEqual(grid.get_by_role("listitem").count(), n)
+            self.assertEqual(grid.locator(".storyStep").all_inner_texts(), numbers)
             self.page.click("#sDraw")
             self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), 0)
             cards = self.page.evaluate("[...document.querySelectorAll('#sGrid .storyCard')].map(c =>"
                                        " [c.querySelector('.jp').textContent, c.querySelector('.en').textContent])")
             self.assertEqual(len(cards), n)
             self.assertTrue(all(jp and en for jp, en in cards), cards)
+            self.assertEqual(grid.locator(".storyStep[aria-hidden='true']").all_inner_texts(), numbers)
+            self.assertEqual(grid.get_by_role("listitem").count(), n)
         self.page.click("#sReset")
         self.assertEqual(self.page.locator("#sGrid .storyCard.back").count(), 5)
+        self.assertEqual(grid.locator(".storyStep").all_inner_texts(), ["1", "2", "3", "4", "5"])
 
     def test_every_story_label_uses_one_reading_size_per_layout(self):
         for width, height in ((320, 480), (320, 568), (360, 640),

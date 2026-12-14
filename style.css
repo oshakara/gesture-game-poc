@@ -470,6 +470,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 
 /* ---------- Story-making game ---------- */
 .storyGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   --cols: 3;
   --g: clamp(8px, 2vw, 16px);
   width: 100%;
@@ -487,6 +490,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 
 .storyCard {
+  position: relative;
   width: calc((100% - var(--g) * (var(--cols) - 1)) / var(--cols));
   max-width: 190px;
   border-width: 2px;
@@ -505,6 +509,25 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .storyCard.back {
   border-color: var(--stroke);
   background: #fffefa;
+}
+
+.storyStep {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border: 1px solid #c0cde5;
+  border-radius: 50%;
+  background: #f4f7ff;
+  color: #224272;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .storyCard .storyCover {
