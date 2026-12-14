@@ -37,6 +37,7 @@ const STORY_READING_STORIES = [
       meal: ["よんひきが テーブルを かこみ、なかよく パンを たべる。","よんひきは いえに はいって ごはんを たべました。その いえが きにいり、なかよく くらしました。"],
     } },
   { id: "urashima", category: "japan", title: "うらしまたろう",
+    art: { gift: "gift-clear" },
     cuts: {
       3: ["shore", "gift", "smoke"],
       4: ["shore", "ride", "gift", "smoke"],
