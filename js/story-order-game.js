@@ -27,7 +27,7 @@
       parentSettings: "おうちの ひとの せってい", pick: "おはなし", auto: "おまかせ", start: "はじめる", next: "つぎの おはなし",
       restart: "もういちど さいしょから", exhausted: "この しゅるいは おしまい。",
       retry: "やりなおす", check: "こたえあわせ", settings: "せってい",
-      another: "べつの おはなし", slots: "ならべた え", pool: "えらぶ え",
+      another: "さいしょの がめんへ", slots: "ならべた え", pool: "えらぶ え",
       leave: "ならべた えを もどして、せっていに もどる？",
       stay: "つづける", leaveButton: "せっていへ",
       answer: "ただしい じゅんばんを みてみよう。", undo: "おいた えは おすと もどるよ。",
@@ -48,7 +48,7 @@
       count: "How many pictures?", cards: n => `${n} cards`,
       parentSettings: "Grown-up settings", pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
       restart: "Start over", exhausted: "You played every story here.",
-      retry: "Try again", check: "Check order", settings: "Setup", another: "Pick a story",
+      retry: "Try again", check: "Check order", settings: "Setup", another: "Back to setup",
       slots: "Pictures in order", pool: "Pictures to choose",
       leave: "Clear these pictures and go to setup?", stay: "Keep playing", leaveButton: "Setup",
       answer: "See the pictures in the right order.", undo: "Tap a placed picture to take it back.",
@@ -415,11 +415,11 @@
     draw();
     showResult(correct ? "correct" : "wrong");
     showAnswer();
-    // Preserve the board's position unless the fixed actions cover
-    // the first explanation row on a short screen.
+    // The first illustrated explanation must clear the fixed controls.
+    // Use the actual overlap: card size and translated text affect where it lands.
     answerTitle.focus({ preventScroll: true });
     const firstStep = answerSteps.firstElementChild;
-    if (firstStep && matchMedia("(max-height: 520px)").matches) {
+    if (firstStep) {
       const footer = game.querySelector(".storyOrderActions").getBoundingClientRect();
       const overlap = firstStep.getBoundingClientRect().bottom - footer.top;
       const titleRoom = Math.floor(answerTitle.getBoundingClientRect().top - 8);
