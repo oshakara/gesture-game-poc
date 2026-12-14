@@ -112,10 +112,10 @@ const STORY_ORDER_EN = {
     wood: ["A pig in green builds with boards. A pig holding straw is nearby.", "The wolf blew down the straw house. The first pig ran to his brother's wooden house."],
     blow: ["A wolf blows. Boards fly as two pigs run away.", "The wolf blew down both the straw house and the wooden house. The two pigs ran away."],
     brick: ["A wolf blows at a brick house, but the house stands firm.", "The two pigs ran into their little brother's brick house. The wolf blew hard, but the house did not budge."],
-    safe: ["A steaming pot stands below the chimney. The wolf's feet and tail hang above it. All three pigs are nearby.", "The youngest pig put a pot of hot water under the chimney. The wolf fell into it and ran away. The three pigs were safe."],
+    "safe-pot": ["A steaming pot stands below the chimney. The wolf's feet and tail hang above it. All three pigs are nearby.", "The youngest pig put a pot of hot water under the chimney. The wolf fell into it and ran away. The three pigs were safe."],
   }, cutCaptions: {
-    3: {blow: "The wolf blew down the straw house. The pig ran to his brother's wooden house, but the wolf blew that one down too. Both pigs ran away.", safe: "The pigs took shelter in the brick house, which the wolf could not blow down. He tried the chimney, fell into a pot of hot water, and ran away. The pigs were safe."},
-    4: {safe: "The pigs took shelter in the brick house, which the wolf could not blow down. He tried the chimney, fell into a pot of hot water, and ran away. The pigs were safe."},
+    3: {blow: "The wolf blew down the straw house. The pig ran to his brother's wooden house, but the wolf blew that one down too. Both pigs ran away.", "safe-pot": "The pigs took shelter in the brick house, which the wolf could not blow down. He tried the chimney, fell into a pot of hot water, and ran away. The pigs were safe."},
+    4: {"safe-pot": "The pigs took shelter in the brick house, which the wolf could not blow down. He tried the chimney, fell into a pot of hot water, and ran away. The pigs were safe."},
   }},
   turnip: {title: "The Giant Turnip", scenes: {
     plant: ["An old man waters a turnip seedling with a watering can.", "An old man planted a turnip seed and watered it. The turnip grew bigger and bigger."],

@@ -1,5 +1,6 @@
 """Browser and card asset regression tests for story ordering."""
 import os
+from hashlib import sha256
 from pathlib import Path
 import threading
 import unittest
@@ -17,7 +18,7 @@ STORY_ORDER = {
     "turnip": ("plant", "solo", "team", "out"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
-    "three-pigs": ("straw", "wood", "blow", "safe"),
+    "three-pigs": ("straw", "wood", "blow", "safe-pot"),
     "snow-white": ("cottage", "apple", "rest", "wake"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("home", "oni", "return"),
@@ -80,7 +81,7 @@ ADDITIONAL_VARIANTS = {
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
-    "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
+    "three-pigs": {3: ("straw", "blow", "safe-pot"), 5: ("straw", "wood", "blow", "brick", "safe-pot")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
@@ -145,7 +146,11 @@ READING_ONLY = frozenset('rapunzel ofuda chikara three-wishes pinocchio snow-que
 ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in READING_ONLY}
 
 # Public assets retained for browser tabs with older story data already loaded.
-LEGACY_STORY_ORDER_ART = {"peach-river.webp", "kaguya-arrive.webp"}
+LEGACY_STORY_ORDER_ART = {"peach-river.webp", "kaguya-arrive.webp", "three-pigs-safe.webp"}
+
+VERSIONED_LEGACY_ART_SHA256 = {
+    "three-pigs-safe.webp": "bea0ae567db1d520b5c1d2905c04196e267302c9ce1de3e61f9087310f06acd3",
+}
 
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
@@ -468,9 +473,9 @@ class StoryOrderTests(unittest.TestCase):
                         if count == 3:
                             self.assertIn("straw house", lines[scenes.index("blow")])
                             self.assertIn("wooden house", lines[scenes.index("blow")])
-                        self.assertIn("chimney", lines[scenes.index("safe")])
-                        self.assertIn("pot of hot water", lines[scenes.index("safe")])
-                        self.assertIn("were safe", lines[scenes.index("safe")])
+                        self.assertIn("chimney", lines[scenes.index("safe-pot")])
+                        self.assertIn("pot of hot water", lines[scenes.index("safe-pot")])
+                        self.assertIn("were safe", lines[scenes.index("safe-pot")])
                     if title == "kaguya":
                         self.assertIn("hagoromo robe", lines[scenes.index("return")])
                         if count == 5:
@@ -941,6 +946,9 @@ class StoryOrderTests(unittest.TestCase):
         page, errors = self.open()
         for filename in sorted(LEGACY_STORY_ORDER_ART):
             with self.subTest(filename=filename):
+                if filename in VERSIONED_LEGACY_ART_SHA256:
+                    original = (Path("images/story-order") / filename).read_bytes()
+                    self.assertEqual(sha256(original).hexdigest(), VERSIONED_LEGACY_ART_SHA256[filename])
                 self.assertEqual(page.evaluate("""async filename => {
                     const image = new Image();
                     image.src = "images/story-order/" + filename;
