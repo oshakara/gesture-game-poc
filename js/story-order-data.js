@@ -300,7 +300,7 @@ const STORY_READING_STORIES = [
       decline: ["アリたちは キリギリスに せを むけ、たべものを ほしている。", "アリたちは たべものを わけず、しごとに もどりました。"],
     }},
   { id:"tsuru", category:"japan", title:"つるの おんがえし",
-    art: { "peek": "peek-clear" },
+    art: { "rescue": "rescue-clear", "loom": "loom-clear", "peek": "peek-clear" },
     cuts: {
       3: ["rescue", "peek", "fly"],
       4: ["rescue", "loom", "peek", "fly"],
@@ -384,6 +384,7 @@ const STORY_READING_STORIES = [
       pasture: ["ちいさい やぎ、まんなかの やぎ、おおきい やぎが くさを たべる。", "さんびきとも ぶじに はしを わたりました。はしの むこうで、おなか いっぱい くさを たべました。"],
     }},
   { id: "seven-kids", category: "world", sourceLabel: "グリム", title: "おおかみと ななひきの こやぎ",
+    art: { "clock": "clock-clear" },
     cuts: {3: ["leave", "white-paw", "reunion"], 4: ["leave", "white-paw", "clock", "reunion"], 5: ["leave", "dark-paw", "white-paw", "clock", "reunion"]},
     cutCaptions: {
       3: {
