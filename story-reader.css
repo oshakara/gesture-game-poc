@@ -96,7 +96,18 @@
   overflow-wrap: anywhere;
 }
 .readerProgress { margin: 0; font-size: .92rem; white-space: nowrap; }
-.readerControls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.readerControls {
+  display: grid;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1.05fr) minmax(0, 1.35fr);
+  width: min(100%, 380px);
+  gap: 6px;
+}
+.readerControls .btn {
+  padding-inline: 4px;
+  min-width: 0;
+  font-size: clamp(.86rem, 4vw, 1rem);
+  white-space: nowrap;
+}
 .readerControls button:disabled { opacity: .55; }
 .readerSrOnly {
   position: absolute;
