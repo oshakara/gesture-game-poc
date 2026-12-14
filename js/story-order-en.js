@@ -77,7 +77,7 @@ const STORY_ORDER_EN = {
     3: {double: "The neighbor went to the ogre to have his lump taken away too. He couldn't dance, so the ogre gave him a second lump instead."},
   }},
   hanasaka: {title: "The Blossom Maker", cutCaptions: {
-    3: {burn: "The neighbor found no gold and killed the dog. The old man made a magic mortar from a pine he planted at the dog's grave. It made rice multiply. The neighbor burned it, and the old man gathered the ashes.", reward: "When the old man scattered the ashes, the bare tree burst into cherry blossoms. The lord was delighted and gave him a reward. The neighbor tried it too, but no flowers grew and he was taken away."}, 4: {burn: "The neighbor found no gold and killed the dog. The old man made a magic mortar from a pine he planted at the dog's grave. It made rice multiply. The neighbor burned it, and the old man gathered the ashes."},
+    3: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes.", reward: "The ash made blossoms bloom, and the lord rewarded the old man. The neighbor tried it too, but nothing bloomed."}, 4: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes."},
   }, scenes: {
     treasure: ["A white dog and an old man look at gold coins in a hole.", "The dog showed the old man where to dig. He found gold coins."],
     mortar: ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor copied him, but found no gold. In his anger, he killed the dog. The old man planted a pine at the dog's grave and made a mortar from its wood. The rice he pounded in it kept multiplying."],
