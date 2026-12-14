@@ -1,8 +1,8 @@
 # あそびカード
 
-ブラウザでひらくだけで あそべる、7つの カードゲームです。
+ブラウザでひらくだけで あそべる、8つの ゲームです。
 インストールも とうろくも いりません。さいしょの 画面で、えの ついた タイルから ゲームを えらびます。「ゲームをえらぶ」で もどれます。
-ゲームを えらびなおしても ブラウザの りれきは ふえません。同じ ゲームを えらぶと、つづきから あそべます。
+ゲームを えらびなおしても ブラウザの りれきは ふえません。ゲームに よっては、つづきから あそべます。
 スマートフォンに あわせて つくって あり、タブレットや パソコンでも あそべます。
 
 かんじには ふりがなが ついていて、カードには えいごも のっています。
@@ -50,19 +50,23 @@
 じゅんばんに ならべます。はじめは「4まい」が えらばれます。
 「おうちの ひとの せってい」で えの まいすうや おはなしの なまえを えらべます。
 なまえを えらばないと、「はじめる」を おした ときに おまかせで きまります。
-どの おはなしも「3まい」「4まい」「5まい」から えらべます。「ぜんぶ」でも えらんだ まいすうだけで あそびます。
+ならべて あそべる おはなしは 45わ あります。どの おはなしも「3まい」「4まい」「5まい」から えらべます。「ぜんぶ」でも えらんだ まいすうだけで あそびます。
 おすと おいた えを もどせます。せいかいの あとは、おはなしの なまえと
 えに そった おはなしを よめます。
 おまかせでは、この タブで みた おはなしは、しゅるいや えの まいすうを かえても くりかえしません。
 すべて みたら おしまいです。「もういちど さいしょから」を おすと、いまの しゅるいだけ はじめから あそべます。なまえを えらんで ひとつの おはなしを もういちど あそぶことも できます。
 おはなしならべは、はじめる まえの せっていで「日本語」「English」を えらべます。
 
+### おはなしを よむ
+えの ついた いちらんから、おはなしを えらびます。おうちの ひとに よんでもらいながら、じぶんで ページを めくれます。
+ぜんぶで 64わ、「にほんご」と「English」で よめます。「おはなしならべ」には でない おはなしも あります。おとや よみあげは ありません。
+
 ## あそびかた
 
 てもとで うごかす ばあいは、この フォルダを ひらいて `index.html` を
 ダブルクリックしてください。
 
-どのゲームも「はじめる」を押すまで、見本だけを表示し、出題・抽選・採点はしません。
+「はじめる」のあるゲームは、ボタンを押すまで出題・抽選・採点をしません。
 
 ### ホーム画面に 追加する（おこのみで）
 
@@ -82,7 +86,10 @@ The source and loading rules for each game are listed below.
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
 | Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 155 cards plus cover | `js/season-cards.js` |
-| Story ordering | `images/story-order/<story>-<scene>.webp` | 320 scenes across 64 stories | `js/story-order-data.js` |
+| Story ordering and reading | `images/story-order/<story>-<scene>.webp` | 320 scenes across 64 reading stories, of which 45 are available for ordering | `js/story-order-data.js` (Japanese and scene IDs), `js/story-order-en.js` (English) |
+
+The reader defaults to each story's five-card sequence and its captions.
+To expand a story, add canonical scene IDs and localized text to the shared data, and reference the new sequence in the story's optional `reading` list. Do not change the ordering game's `cuts` simply to add a reading page.
 
 To add a dedicated illustration for a story card that reuses gesture art,
 remove its `art` entry from `js/story-cards.js` when you add the PNG.
