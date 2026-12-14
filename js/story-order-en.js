@@ -109,7 +109,7 @@ const STORY_ORDER_EN = {
   }, scenes: {
     bank: ["A boy and a bear stop by a river with no bridge.", "Kintaro and the bear reached a river with no bridge."],
     sumo: ["A boy in a red bib and a bear smile as they wrestle.", "Kintaro lived on Mount Ashigara. He was very strong and liked to wrestle with his friend the bear."],
-    bridge: ["A fallen trunk with roots rests across the river. A boy and a bear look at it from the bank.", "There was no bridge. Kintaro brought down a large tree to make one."],
+    bridge: ["The boy in red pushes a tree trunk. Its roots lift as its top reaches the far bank. A samurai watches.", "There was no bridge. Kintaro brought down a large tree to make one."],
     invite: ["A grown-up in blue holds out a hand to a boy.", "A samurai saw how strong Kintaro was and invited him to the capital."],
     depart: ["A boy in a samurai helmet sits beside a grown-up in blue.", "Kintaro went to the capital and became a samurai."],
   }},
@@ -425,7 +425,7 @@ const STORY_ORDER_EN = {
         "After the mouse came a frog, then a hare. Next came a fox, and they let the fox in too."
       ],
       "bear": [
-        "A big bear tries to squeeze into the mitten.",
+        "A big bear tries to squeeze into the red mitten. The mouse, frog, and hare crowd together inside the cuff.",
         "After the fox came a wolf, then a wild boar. A bear squeezed in last. The seven animals were packed tight."
       ],
       "return": [

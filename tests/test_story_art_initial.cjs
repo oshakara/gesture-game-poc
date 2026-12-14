@@ -30,12 +30,6 @@ const replacements = [
     "5336d711f2e271b8bfb96b172ae9e13bae2424c6b0bfc56a0de9bde8ff20d22a"
   ],
   [
-    "kintaro",
-    "bridge",
-    "kintaro-bridge-clear.webp",
-    "ad40128ac04613bb7749ea5e4931fa10f32173ca790ef58759570924e3b5f433"
-  ],
-  [
     "mitten",
     "bear",
     "mitten-bear-clear.webp",
