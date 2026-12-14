@@ -103,7 +103,13 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 }
 /* These spots held a different picture in the submitted order. */
 /* A large ! and a dashed frame distinguish changed positions without color. */
-.storyOrderCard[data-changed] { position: relative; border: 3px dashed #65351d; }
+/* Draw the stronger frame without changing the image's content box. */
+.storyOrderCard[data-changed] {
+  position: relative;
+  border-color: transparent;
+  outline: 3px dashed #65351d;
+  outline-offset: -3px;
+}
 .storyOrderCard[data-changed]::after {
   content: "!";
   position: absolute;

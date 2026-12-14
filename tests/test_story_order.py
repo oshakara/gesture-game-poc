@@ -715,7 +715,7 @@ class StoryOrderTests(unittest.TestCase):
                                  ["2ばんめは ちがっていたよ。", "4ばんめは ちがっていたよ。"] if language == "ja"
                                  else ["Spot 2 was different.", "Spot 4 was different."])
                 self.assertTrue(page.locator("#soAnswer").is_visible())
-                self.assertEqual(marked.first.evaluate("el => getComputedStyle(el).borderTopStyle"), "dashed")
+                self.assertEqual(marked.first.evaluate("el => getComputedStyle(el).outlineStyle"), "dashed")
                 self.assertGreaterEqual(marked.first.evaluate(
                     "el => parseInt(getComputedStyle(el, '::after').width, 10)"), 24)
                 comparison = page.locator(".storyOrderComparison")
