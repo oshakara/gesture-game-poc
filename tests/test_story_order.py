@@ -19,12 +19,12 @@ STORY_ORDER = {
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
     "three-pigs": ("straw", "wood", "blow", "safe"),
-    "snow-white": ("cottage", "apple", "wake", "wedding"),
+    "snow-white": ("cottage", "apple", "wake-prince", "wedding"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("home", "oni", "return"),
     "bremen": ("walk", "stack", "meal"),
     "urashima": ("shore", "ride", "gift", "smoke"),
-    "kasa": ("market", "hats", "deliver", "mochi"),
+    "kasa": ("market", "hats-cloth", "deliver", "mochi"),
     "tortoise": ("start", "lead", "nap", "finish"),
     "red": ("basket", "flowers", "bed", "hug"),
     "northwind": ('challenge', 'gust', 'warmth', 'off'),
@@ -87,10 +87,10 @@ ADDITIONAL_VARIANTS = {
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
     "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
     "urashima": {3: ('shore', 'gift', 'smoke'), 5: ('shore', 'ride', 'gift', 'strangers', 'smoke')},
-    "kasa": {3: ('hats', 'deliver', 'mochi'), 5: ('market', 'snow', 'hats', 'deliver', 'mochi')},
+    "kasa": {3: ('hats-cloth', 'deliver', 'mochi'), 5: ('market', 'snow', 'hats-cloth', 'deliver', 'mochi')},
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
     "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("meet", "walk", "stack", "flee", "meal")},
-    "snow-white": {3: ("cottage", "apple", "wake"), 5: ("mirror", "cottage", "apple", "wake", "wedding")},
+    "snow-white": {3: ("cottage", "apple", "wake-prince"), 5: ("mirror", "cottage", "apple", "wake-prince", "wedding")},
     "peach": {4: ("home", "friends", "oni", "return"), 5: ("home", "trip", "friends", "oni", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
     "northwind": {3: ('challenge', 'gust', 'off'), 5: ('challenge', 'gust', 'warmth', 'off', 'concede')},
@@ -147,6 +147,8 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "kasa-hats.webp": "80a9303eb5805aeabbcac62d4b8de50e41c4f43aad03ca790d9ce594bd8e237b",
+    "snow-white-wake.webp": "a239ddc6ac1093170272427c1a0e59384a1dc23e7084f472eab1862875848b7a",
     "kaguya-arrive.webp": "2b187ab23ca125ef9a7f56d1d2f3a18138d8625e4648ea4d9bde0f0c919d12a8",
     "kasa-sled.webp": "374cfb290708b8ee4c8ab12003929a3c333a79e6c7c04dbe9188ba01b20dfd5f",
     "peach-river.webp": "8926cd7efefa8ddc62106f6f160b7c75211d5aa954ff78d7bde64615ed1d849f",
@@ -1104,7 +1106,7 @@ class StoryOrderTests(unittest.TestCase):
     def test_answer_keeps_new_tale_captions_with_their_scenes(self):
         examples = {
             "cinderella": ("world", (("carriage", "かぼちゃが ばしゃに"), ("dance", "おどりました"), ("stairs", "ガラスの くつを おとしました"), ("fit", "ぴったり"))),
-            "snow-white": ("world", (("cottage", "こびとたち"), ("apple", "ガラスの はこ"), ("wake", "おうじが やってきて、しらゆきひめは めを さましました"), ("wedding", "けっこんしました"))),
+            "snow-white": ("world", (("cottage", "こびとたち"), ("apple", "ガラスの はこ"), ("wake-prince", "おうじが やってきて、しらゆきひめは めを さましました"), ("wedding", "けっこんしました"))),
             "issun": ("japan", (("bowl", "おわんの ふね"), ("princess", "おひめさま"), ("mallet", "うちでの こづち"), ("grown", "のびました"))),
         }
         for story, (category, scenes) in examples.items():
@@ -1329,14 +1331,14 @@ class StoryOrderTests(unittest.TestCase):
     def test_snow_white_and_kasa_full_arcs_both_languages(self):
         cases = {
             "snow-white": ("world",
-                {3: ("cottage", "apple", "wake"), 4: ("cottage", "apple", "wake", "wedding"),
-                 5: ("mirror", "cottage", "apple", "wake", "wedding")},
+                {3: ("cottage", "apple", "wake-prince"), 4: ("cottage", "apple", "wake-prince", "wedding"),
+                 5: ("mirror", "cottage", "apple", "wake-prince", "wedding")},
                 {"ja": ("おきさき", "どくの りんご", "めを さましました", "けっこんしました"),
                  "en": ("queen", "poisoned apple", "woke up", "married")},
                 {"ja": ("キス", "グリム", "りんごの かけら"), "en": ("kiss", "Grimm", "apple piece")}),
             "kasa": ("japan",
-                {3: ("hats", "deliver", "mochi"), 4: ("market", "hats", "deliver", "mochi"),
-                 5: ("market", "snow", "hats", "deliver", "mochi")},
+                {3: ("hats-cloth", "deliver", "mochi"), 4: ("market", "hats-cloth", "deliver", "mochi"),
+                 5: ("market", "snow", "hats-cloth", "deliver", "mochi")},
                 {"ja": ("うれませんでした", "ごにん", "てぬぐい", "おれい", "おしょうがつ"),
                  "en": ("straw hats", "five", "cloth", "thank him", "New Year")},
                 {"ja": ("そり",), "en": ("sled",)}),
@@ -1376,11 +1378,11 @@ class StoryOrderTests(unittest.TestCase):
             ("cinderella", "world", 3, "おうじさまと おどった あと", "stairs"),
             ("peach", "japan", 4, "たからものを もって", "return"),
             ("bremen", "world", 4, "おどろいて", "flee"),
-            ("snow-white", "world", 3, "けっこんしました", "wake"),
+            ("snow-white", "world", 3, "けっこんしました", "wake-prince"),
             ("red", "world", 3, "たすけて くれて", "hug"),
             ("tortoise", "world", 3, "かめが おいぬきました", "nap"),
             ("urashima", "japan", 3, "かめの せなかに のって", "gift"),
-            ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats"),
+            ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats-cloth"),
             ("issun", "japan", 3, "みやこで おひめさまに であいました", "mallet"),
         ):
             with self.subTest(title=title, count=count):

@@ -28,12 +28,12 @@ const STORY_ORDER_EN = {
   kasa: {title: "Hats for the Jizo Statues", scenes: {
     market: ["An old man sets out straw hats in a snowy town.", "An old man went to town to sell straw hats, but he didn't sell any."],
     snow: ["An old man finds statues covered in snow.", "On his way home, the old man found six Jizo statues covered in snow."],
-    hats: ["An old man covers one statue's head with a cloth. Other statues wear straw hats.", "He gave five statues straw hats and covered the sixth statue's head with his own cloth."],
+    "hats-cloth": ["An old man covers one statue's head with a cloth. Other statues wear straw hats.", "He gave five statues straw hats and covered the sixth statue's head with his own cloth."],
     deliver: ["At night, the statues walk with rice and rice cakes.", "That night, the Jizo statues brought rice and rice cakes to thank him."],
     mochi: ["An old couple finds rice and rice cakes at their door.", "The old man and woman were happy to find the gifts, and celebrated the New Year together."],
   }, cutCaptions: {
-    3: {hats: "On his way home after selling no hats, the old man found six Jizo statues in the snow. He gave five straw hats and covered the sixth one's head with his own cloth."},
-    4: {hats: "On his way home, the old man found six Jizo statues in the snow. He gave five straw hats and covered the sixth one's head with his own cloth."},
+    3: {"hats-cloth": "On his way home after selling no hats, the old man found six Jizo statues in the snow. He gave five straw hats and covered the sixth one's head with his own cloth."},
+    4: {"hats-cloth": "On his way home, the old man found six Jizo statues in the snow. He gave five straw hats and covered the sixth one's head with his own cloth."},
   }},
   tortoise: {title: "The Tortoise and the Hare", sourceLabel: "Aesop", scenes: {
     near: ["The tortoise nears the finish ribbon. The hare is behind.", "The hare woke and ran, but the tortoise was already close to the finish."],
@@ -60,10 +60,10 @@ const STORY_ORDER_EN = {
     mirror: ["The queen looks into a magic mirror and sees Snow White.", "The magic mirror said Snow White was the fairest of all. That made the queen jealous."],
     cottage: ["A princess carrying a bundle reaches a cottage and is welcomed inside.", "A magic mirror made the queen jealous of Snow White. Snow White fled and lived with seven dwarfs in a cottage in the woods."],
     apple: ["At a cottage window, a princess takes a red apple from an old woman.", "The queen dressed as an old woman and gave Snow White a poisoned apple. Snow White ate it and fell down. The dwarfs laid her in a glass box."],
-    wake: ["Snow White opens her eyes and sits up in a glass box. A prince is beside her.", "A prince came, and Snow White woke up."],
+    "wake-prince": ["Snow White opens her eyes and sits up in a glass box. A prince is beside her.", "A prince came, and Snow White woke up."],
     wedding: ["Snow White holds a bouquet and smiles beside the prince.", "After that, Snow White and the prince were married."],
   }, cutCaptions: {
-    3: {wake: "A prince came, and Snow White woke up. Later, they were married."},
+    3: {"wake-prince": "A prince came, and Snow White woke up. Later, they were married."},
     5: {cottage: "Snow White fled from the queen and lived with seven dwarfs in a cottage in the woods."},
   }},
   issun: {title: "The One-Inch Boy", scenes: {
