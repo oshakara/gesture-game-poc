@@ -18,7 +18,7 @@ STORY_ORDER = {
     "turnip": ("solo", "team", "mouse", "out-tumble"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
-    "three-pigs": ("straw", "wood", "blow", "safe"),
+    "three-pigs": ("straw", "wood", "blow", "safe-pot"),
     "snow-white": ("cottage", "apple", "wake-prince", "wedding"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("home", "oni", "return"),
@@ -81,7 +81,7 @@ ADDITIONAL_VARIANTS = {
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar-rice", "burn", "reward", "fail")},
-    "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
+    "three-pigs": {3: ("straw", "blow", "safe-pot"), 5: ("straw", "wood", "blow", "brick", "safe-pot")},
     "turnip": {3: ("solo", "team", "out-tumble"), 5: ("solo", "team", "pets", "mouse", "out-tumble")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'snore', 'hug')},
@@ -160,6 +160,7 @@ LEGACY_STORY_ORDER_ART_SHA256 = {
     "snow-white-kiss.webp": "933ac7817c5fe89e0c64cb2074e9b43fa6623d1a1f6a20aca782a5e10bad4732",
     "snow-white-rest.webp": "3aa424efda73e19de4decbd1ba0e11e431d2b6fe0ab31b7f721eec59d3d289b9",
     "snow-white-wake.webp": "a239ddc6ac1093170272427c1a0e59384a1dc23e7084f472eab1862875848b7a",
+    "three-pigs-safe.webp": "bea0ae567db1d520b5c1d2905c04196e267302c9ce1de3e61f9087310f06acd3",
     "tortoise-start.webp": "801eeb18ec74bb390a8fec4febd2309309b233ef5b6333511225b2f2c79f6345",
     "turnip-out.webp": "eff7bf6a738886e7844830f721542c2beb9a72b22f7434d6bb2a5160d154cfec",
     "turnip-plant.webp": "4dafd9ac264d768fb55f358a0446b1dff8776d4fbd728ea7ffd245f6f05dbbcb",
@@ -490,8 +491,9 @@ class StoryOrderTests(unittest.TestCase):
                         if count == 3:
                             self.assertIn("straw house", lines[scenes.index("blow")])
                             self.assertIn("wooden house", lines[scenes.index("blow")])
-                        if count == 5:
-                            self.assertIn("The wolf gave up", lines[scenes.index("safe")])
+                        self.assertIn("chimney", lines[scenes.index("safe-pot")])
+                        self.assertIn("pot of hot water", lines[scenes.index("safe-pot")])
+                        self.assertIn("were safe", lines[scenes.index("safe-pot")])
                     if title == "kaguya":
                         self.assertIn("hagoromo robe", lines[scenes.index("return")])
                         if count == 5:
@@ -1488,7 +1490,7 @@ class StoryOrderTests(unittest.TestCase):
                         self.assertIn("けっこんしました", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "three-pigs":
                         self.assertIn("びくともしません", page.locator("#soAnswerSteps li").nth(3).inner_text())
-                        self.assertIn("だきあいました", page.locator("#soAnswerSteps li").last.inner_text())
+                        self.assertIn("おゆの なべ", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "turnip":
                         self.assertIn("ねずみも いちばん うしろに つながりました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("とうとう、かぶが すぽんと ぬけました", page.locator("#soAnswerSteps li").last.inner_text())
@@ -1721,8 +1723,11 @@ class StoryOrderTests(unittest.TestCase):
                     captions = result.locator("p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in captions))
                     if title == "three-pigs" and count == 3:
-                        self.assertIn("わらの いえを ふきとばされ", captions[1])
-                        self.assertIn("きの いえにも いきを ふくと、きの いたが とびました", captions[1])
+                        self.assertIn("わらの いえを ふきとばす", captions[1])
+                        self.assertIn("きの いえへ にげました", captions[1])
+                        self.assertIn("きの いえも ふきとばされ", captions[1])
+                        self.assertIn("えんとつ", captions[2])
+                        self.assertIn("なべに おち", captions[2])
                     page.locator("#soChoose").click()
                     self.assertFalse(page.locator("#soPlay").is_visible())
         self.assertEqual(errors, [])

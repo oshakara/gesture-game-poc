@@ -70,6 +70,7 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
     "snow-white-kiss.webp",
     "snow-white-rest.webp",
     "snow-white-wake.webp",
+    "three-pigs-safe.webp",
     "tortoise-start.webp",
     "turnip-out.webp",
     "turnip-plant.webp",

@@ -122,39 +122,16 @@ const STORY_ORDER_EN = {
   }, cutCaptions: {
     3: {return: "Princess Kaguya was from the moon. People came for her. She put on her hagoromo robe and returned to the moon."},
   }},
-  "three-pigs": {
-    "title": "The Three Little Pigs",
-    "scenes": {
-      "straw": [
-        "A pig in a yellow scarf bundles straw to build a house.",
-        "The three little pigs each decided to build a house. The first pig built with straw."
-      ],
-      "wood": [
-        "A pig in green builds with wooden boards. A pig carrying straw comes over.",
-        "The wolf blew down the straw house. The first pig ran to the second pig's wooden house."
-      ],
-      "blow": [
-        "A wolf blows. Boards fly as two pigs run away.",
-        "The wolf blew down the wooden house too. The two pigs ran away together."
-      ],
-      "brick": [
-        "A wolf blows at a brick house, but the house stands firm.",
-        "The pigs ran into the third pig's brick house. The wolf blew, but the house didn't budge."
-      ],
-      "safe": [
-        "Inside a brick house, the three pigs smile and hug.",
-        "The two pigs ran into the brick house. The wolf couldn't blow it down, and all three pigs were safe."
-      ]
-    },
-    "cutCaptions": {
-      "3": {
-        "blow": "The wolf blew down the straw house. The first pig ran to the wooden house, but the wolf blew that one down too."
-      },
-      "5": {
-        "safe": "The wolf gave up and went home. The three pigs were glad to be safe. They hugged inside the brick house."
-      }
-    }
-  },
+  "three-pigs": {title: "The Three Little Pigs", scenes: {
+    straw: ["A pig in a yellow scarf bundles straw to build a house.", "The three pigs each set out to build a house. The oldest built his house out of straw."],
+    wood: ["A pig in green builds with boards. A pig holding straw is nearby.", "The wolf blew down the straw house. The first pig ran to his brother's wooden house."],
+    blow: ["A wolf blows. Boards fly as two pigs run away.", "The wolf blew down both the straw house and the wooden house. The two pigs ran away."],
+    brick: ["A wolf blows at a brick house, but the house stands firm.", "The two pigs ran into their little brother's brick house. The wolf blew hard, but the house did not budge."],
+    "safe-pot": ["A steaming pot stands below the chimney. The wolf's feet and tail hang above it. All three pigs are nearby.", "The youngest pig put a pot of hot water under the chimney. The wolf fell into it and ran away. The three pigs were safe."],
+  }, cutCaptions: {
+    3: {blow: "The wolf blew down the straw house. The pig ran to his brother's wooden house, but the wolf blew that one down too. Both pigs ran away.", "safe-pot": "The pigs took shelter in the brick house, which the wolf could not blow down. He tried the chimney, fell into a pot of hot water, and ran away. The pigs were safe."},
+    4: {"safe-pot": "The pigs took shelter in the brick house, which the wolf could not blow down. He tried the chimney, fell into a pot of hot water, and ran away. The pigs were safe."},
+  }},
   turnip: {title: "The Giant Turnip", scenes: {
     pets: ["The dog calls to the cat, and the cat runs toward the dog.", "The granddaughter called the dog, and the dog called the cat. The turnip still would not come out."],
     solo: ["An old man pulls a giant turnip on his own. It is still in the ground.", "Grandpa's turnip grew huge. He pulled and pulled, but he couldn't get it out on his own."],
