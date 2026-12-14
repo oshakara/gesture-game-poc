@@ -158,7 +158,7 @@ const SEASON_ENGLISH = Object.freeze({
   "amanatsu": "Amanatsu citrus",
   "dekopon": "Dekopon citrus",
   "miyazaki-kumquat": "Kumquat",
-  "japanese-kiwi": "Japan-grown kiwi",
+  "summer-plum": "Japanese plum",
   "chiba-blueberry": "Blueberries",
   "ume-fruit": "Ume fruit",
   "la-france": "La France pear",

@@ -76,7 +76,7 @@ class SeasonCards(TestCase):
     def test_popular_additions_touch_play_on_the_smallest_phone(self):
         expected = {
             "amanatsu": ("fruit", "spring", 4), "dekopon": ("fruit", "spring", 3),
-            "miyazaki-kumquat": ("fruit", "winter", 2), "japanese-kiwi": ("fruit", "winter", 1),
+            "miyazaki-kumquat": ("fruit", "winter", 2), "summer-plum": ("fruit", "summer", 7),
             "chiba-blueberry": ("fruit", "summer", 7), "ume-fruit": ("fruit", "summer", 6),
             "la-france": ("fruit", "autumn", 11), "hatsumode": ("event", "winter", 1),
             "sakura-mochi": ("event", "spring", 3), "icicle": ("life", "winter", 1),
