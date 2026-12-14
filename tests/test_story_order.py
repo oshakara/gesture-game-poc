@@ -484,11 +484,12 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator("#soSlots > :nth-child(2)").get_attribute("data-scene"), "oni")
                 self.assertEqual(result.inner_text(), "")
                 activate(page.locator("#soCheck"))
-                self.assertIn("もういちど", result.inner_text())
+                self.assertEqual(result.inner_text(), "おしい！")
                 self.assertEqual(moves.text_content(), "")
-                for scene in ("return", "oni", "home"):
-                    activate(page.locator(f'#soSlots [data-scene="{scene}"]'))
+                self.assertTrue(page.locator("#soAnswer").is_visible())
+                activate(page.locator("#soReset"))
                 self.assertEqual(result.inner_text(), "")
+                self.assertTrue(page.locator("#soAnswer").is_hidden())
                 for scene in ("home", "oni", "return"):
                     activate(page.locator(f'#soPool [data-scene="{scene}"]'))
                 activate(page.locator("#soCheck"))
