@@ -88,3 +88,28 @@
 @media (min-width: 600px) {
   .readerShelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Keep page-turning controls reachable when the picture and caption need scrolling. */
+.storyReader:has(.readerBook:not([hidden])) { gap: 2px; }
+.storyReader:has(.readerBook:not([hidden])) .readerHeader :is(h2, p) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.readerControls {
+  position: sticky;
+  bottom: max(0px, env(safe-area-inset-bottom));
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: 5px;
+  background: var(--paper);
+}
+@media (max-height: 520px) {
+  .readerBook { margin-top: 4px; gap: 4px; }
+  .readerPage img { width: min(100%, 165px, max(120px, 34dvh)); }
+  .readerPage figcaption { line-height: 1.48; }
+}

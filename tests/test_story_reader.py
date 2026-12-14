@@ -83,6 +83,8 @@ class StoryReader(unittest.TestCase):
                         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                         for id_ in ["srPrevious", "srNext", "srShelf"]:
                             self.assertGreaterEqual(page.locator("#" + id_).bounding_box()["height"], 44)
+                        controls = page.locator(".readerControls").bounding_box()
+                        self.assertLessEqual(controls["y"] + controls["height"], height)
                         if i < 5:
                             page.locator("#srNext").tap()
                     expect(page.locator("#srNext")).to_be_disabled()
