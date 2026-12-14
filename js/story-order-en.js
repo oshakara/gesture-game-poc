@@ -608,4 +608,137 @@ const STORY_ORDER_EN = {
     3:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They flew off, lifting Gonbe with them. He called for help above Mount Koya.",land:"The monks spread out a quilt. As Gonbe killed the ducks one by one, he dropped onto it. Their heads bumped and a spark flew. In this tall tale, it set Mount Koya on fire."},
     4:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They took off all at once, lifting Gonbe into the sky."},
   }},
+  "hamelin": {"title": "The Pied Piper of Hamelin", "sourceLabel": "Browning", "scenes": {"rats": ["Rats crowd around the bread. The mayor looks worried.", "Hamelin was overrun with rats, and the people did not know what to do."], "promise": ["The mayor holds out a money bag to the piper.", "The piper said he could get rid of the rats. The mayor promised to pay him."], "river": ["The piper plays by the river. Rats follow him into the water.", "When the piper played his pipe, the rats followed him into the river."], "refuse": ["The mayor pulls the bag back and turns away.", "Once the rats were gone, the mayor would not pay what he had promised."], "hill": ["The children follow the piper toward an opening in the hill.", "The piper played again. The children followed him into the hill, and the opening closed. One child could not keep up and was left behind."]}, "cutCaptions": {"3": {"river": "The piper said he could get rid of the rats. The mayor promised to pay him. When the piper played his pipe, the rats followed him into the river.", "hill": "Once the rats were gone, the mayor would not pay what he had promised. The piper played again. The children followed him into the hill, and the opening closed. One child could not keep up and was left behind."}, "4": {"river": "The piper said he could get rid of the rats. The mayor promised to pay him. When the piper played his pipe, the rats followed him into the river."}}},
+  "swan-lake": {"title": "Swan Lake", "sourceLabel": "1895 Ballet", "scenes": {"swan": ["A prince watches a crowned swan at the lake.", "The prince followed a flock of swans to the lake."], "promise": ["The prince and a princess in white take each other's hands by the lake.", "A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."], "trick": ["The prince takes Odile's hand while a white swan is at the window.", "At the ball, the prince mistook the sorcerer's daughter Odile for Odette. He promised to marry her before realizing the mistake."], "forgive": ["Back at the lake, the prince kneels before Odette.", "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end."], "beyond": ["The prince and Odette stand together among the clouds.", "They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."]}, "cutCaptions": {"3": {"promise": "The prince followed a flock of swans to the lake. A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love.", "beyond": "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end. They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."}, "4": {"promise": "The prince followed a flock of swans to the lake. A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."}}},
+  "pancake": {"title": "The Runaway Pancake", "sourceLabel": "Norwegian folktale", "scenes": {"pan": ["A mother cooks a pancake in a frying pan. Children watch.", "The mother was cooking a pancake for her hungry children."], "escape": ["The pancake rolls out the door.", "The pancake did not want to be eaten. It jumped out of the pan and rolled outside."], "hen": ["The pancake rolls past a hen.", "The pancake met a hen and other birds. They didn't catch it, and it kept rolling."], "brook": ["The pancake stops by a stream. The pig holds out its snout.", "The pancake could not cross the stream. The pig offered to carry it on its snout."], "gulp": ["The pig gulps up the pancake from its snout.", "The pancake climbed onto the pig's snout. The pig swallowed it in one gulp."]}, "cutCaptions": {"3": {"escape": "The mother was cooking a pancake for her hungry children. The pancake did not want to be eaten. It jumped out of the pan and rolled outside.", "brook": "The pancake met a hen and other birds. They didn't catch it, and it kept rolling. The pancake could not cross the stream. The pig offered to carry it on its snout."}, "4": {"escape": "The mother was cooking a pancake for her hungry children. The pancake did not want to be eaten. It jumped out of the pan and rolled outside."}}},
+  "north-wind-cloth": {"title": "The North Wind's Tablecloth", "sourceLabel": "Norwegian folktale", "scenes": {"flour": ["The North Wind blows flour from the boy's scoop.", "The North Wind blew away the flour for the boy's meal. The boy went to ask for it back."], "cloth": ["Bread and fruit appear on a tablecloth.", "The North Wind gave him a tablecloth that could make food instead. At an inn on his way home, he spread it out, and a meal appeared."], "swap": ["While the boy sleeps, the woman who runs the inn swaps his tablecloth.", "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food."], "stick": ["A stick moves by itself, and the innkeeper holds out the missing cloth.", "The innkeeper also swapped the North Wind's second gift, a ram that could make gold coins. The third gift was a stick that moved by itself. When it started hitting the innkeeper, he gave back the cloth and the ram. The boy told the stick to stop."], "home": ["The boy brings the tablecloth, the stick and the ram home to his mother.", "The boy brought the cloth and the ram he had got back home to his mother, along with the stick."]}, "cutCaptions": {"3": {"home": "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food. The innkeeper also swapped the North Wind's second gift, a ram that could make gold coins. The third gift was a stick that moved by itself. When it started hitting the innkeeper, he gave back the cloth and the ram. The boy told the stick to stop. The boy brought the cloth and the ram he had got back home to his mother, along with the stick."}, "4": {"home": "The innkeeper also swapped the North Wind's second gift, a ram that could make gold coins. The third gift was a stick that moved by itself. When it started hitting the innkeeper, he gave back the cloth and the ram. The boy told the stick to stop. The boy brought the cloth and the ram he had got back home to his mother, along with the stick."}}},
+  "yuki-onna": {title:"Yuki-onna, the Snow Woman", cutCaptions:{
+    3: {
+      secret:"On a stormy night, the Snow Woman told Minokichi never to tell anyone he had seen her.",
+      mist:"Minokichi told his wife he once saw the Snow Woman. 'I was the Snow Woman,' she said. 'Take good care of our children.' She turned into mist and vanished.",
+    },
+    4: {secret:"On a stormy night, the Snow Woman told Minokichi never to tell anyone he had seen her."},
+  }, scenes:{
+    shelter:["Two men take shelter in a hut as snow falls outside.", "A snowstorm drove Minokichi and Mosaku into a small hut to take shelter."],
+    secret:["The Snow Woman, dressed in white, puts a finger to her lips.", "The Snow Woman told Minokichi never to tell anyone he had seen her."],
+    family:["Minokichi and O-Yuki sit happily with their children.", "Later, Minokichi met O-Yuki. They got married, had children, and lived together."],
+    tell:["By the light of a lamp, Minokichi speaks to O-Yuki as she sews.", "One night, Minokichi told O-Yuki he had seen the Snow Woman."],
+    mist:["O-Yuki fades into white mist.", "'I was the Snow Woman,' said O-Yuki. 'Take good care of our children.' She turned into mist and vanished."],
+  }},
+  "tiger-persimmon": {title:"The Tiger and the Dried Persimmon", cutCaptions:{
+    3: {quiet:"The baby kept crying even when Mother said a tiger was coming, but stopped for a dried persimmon. Tiger heard this. It must be scarier than me, he thought.", flee:"A thief mistook Tiger for a cow and jumped on his back. Tiger thought it was the dried persimmon and ran away."},
+    4: {quiet:"The baby kept crying even when Mother said a tiger was coming, but stopped for a dried persimmon. Tiger heard this. It must be scarier than me, he thought."},
+  }, scenes:{
+    prowl:["Tiger creeps up to the window of a house.", "A hungry tiger crept up to a house."],
+    cry:["A mother holds her crying baby.", "The baby kept crying. Even when Mother said a tiger was coming, the baby wouldn't stop."],
+    quiet:["The mother offers a dried persimmon. The baby smiles.", "A dried persimmon made the baby stop crying. Tiger heard this and thought the persimmon must be scarier than him."],
+    rider:["A man dressed in blue sits on Tiger's back.", "In the dark, a thief mistook Tiger for a cow and jumped on his back."],
+    flee:["Tiger races away in fright with the man on his back.", "Tiger thought a dried persimmon had jumped on his back. He was so scared he ran away."],
+  }},
+  "ikkyu-bridge": {title: "Ikkyu and the Bridge Sign", scenes: {
+    approach: ["Ikkyu and his teacher walk toward a wooden bridge over a stream.", "Ikkyu and his teacher were invited to a house. A wooden bridge led to the front gate."],
+    sign: ["Ikkyu and his teacher stop to look at a sign beside the bridge.", "A sign said not to cross this hashi. His teacher thought it meant the bridge and did not know what to do."],
+    middle: ["Ikkyu and his teacher walk down the middle of the bridge.", "Ikkyu said they could walk down the middle. He crossed there, and his teacher followed."],
+    host: ["The surprised host talks to Ikkyu and his teacher at the far end of the bridge.", "The host was surprised. He asked why they had crossed when they could see his sign."],
+    answer: ["Ikkyu points to the middle of the bridge. The host and the teacher listen.", "Ikkyu explained that hashi can also mean edge. They had not walked along the edges: they had crossed down the middle. The host was amazed."],
+  }, cutCaptions: {
+    3: {sign: "Ikkyu and his teacher were invited to a house. A bridge led there, but a sign said not to cross this hashi. His teacher thought the sign meant the bridge."},
+    4: {sign: "Ikkyu and his teacher were invited to a house. A bridge led there, but a sign said not to cross this hashi. His teacher thought the sign meant the bridge."},
+  }},
+  "pear-immortal": {title: "The Pear Seller and the Immortal", sourceLabel: "Strange Tales from a Chinese Studio", scenes: {
+    ask: ["A traveler in blue holds out his hand beside a cart full of pears.", "At the market, a traveling Taoist asked for just one pear. The pear seller refused to give him any."],
+    buy: ["Another person hands the traveler one pear.", "A shop worker bought a pear and gave it to the traveler, who thanked him."],
+    plant: ["The traveler pours water onto the ground. A little shoot comes up.", "The traveler ate the pear, planted a seed and poured hot water on it. A shoot came up right away."],
+    give: ["The traveler gives away a pear beside a tree full of pears.", "The shoot quickly grew into a tree full of pears. The traveler handed the pears out to the people who had gathered."],
+    empty: ["The seller looks at his empty cart. A wooden shaft lies nearby.", "The traveler cut down the tree and left with it. The seller found his cart empty. The pears had been his all along, and the tree had been made from one of the cart's wooden shafts."],
+  }, cutCaptions: {
+    3: {give: "A shop worker bought a pear for the traveler. He ate it, planted a seed and poured hot water on it. A tree sprang up, and he gave its pears to the crowd."},
+    4: {plant: "A shop worker bought a pear for the traveler. He ate it, planted a seed and poured hot water on it."},
+  }},
+  "sun-wukong": {title: "Sun Wukong, the Monkey King", sourceLabel: "Journey to the West", scenes: {
+    stone: ["A little monkey peers out between two pieces of stone.", "A monkey was born from a magical stone. He became king of the monkeys. During his training, his teacher named him Sun Wukong."],
+    staff: ["A monkey holds a long staff underwater. A dragon king stands nearby.", "In the Dragon King's underwater palace, Wukong found a magic staff that could grow bigger or smaller."],
+    heaven: ["A monkey with a staff stands in front of a gate above a cloud.", "Wukong went to Heaven. He was not happy with the duties they gave him, and he caused a great uproar."],
+    mountain: ["The monkey's head peeks out from under a mountain shaped like a hand.", "Wukong caused an uproar in Heaven. The Buddha challenged him to leap out of his palm. He could not, and the hand became a mountain that held him underneath."],
+    journey: ["The monkey and a monk in red robes walk side by side.", "Much later, the monk Tripitaka removed a seal from the mountain and freed Wukong. Wukong became his pupil, and they set out to seek sacred writings."],
+  }, cutCaptions: {
+    3: {mountain: "Wukong found a magic staff that could grow or shrink. Later he caused an uproar in Heaven. The Buddha turned his hand into a mountain that held Wukong underneath."},
+    5: {mountain: "The Buddha challenged Wukong to leap out of his palm. He could not, and the hand became a mountain that held him underneath."},
+  }},
+  "blue-bird": {
+    "title": "The Blue Bird",
+    "cutCaptions": {
+      "3": {
+        "home": "Tyltyl and Mytyl searched the Land of Memory and the Palace of Night, but they could not bring back the Blue Bird. When they woke up at home, their own dove looked blue. Tyltyl gave it to the sick girl next door."
+      },
+      "4": {
+        "home": "The birds from the Palace of Night could not live in sunlight. When they woke up at home, their own dove looked blue. Tyltyl gave it to the sick girl next door."
+      }
+    },
+    "scenes": {
+      "fairy": [
+        "A fairy in the form of an old woman offers two children a green hat.",
+        "A fairy asked Tyltyl and Mytyl to find the Blue Bird for a sick girl. She gave Tyltyl a magic hat, and the two children set out."
+      ],
+      "memory": [
+        "Tyltyl and Mytyl see a blue bird beside their grandparents.",
+        "In the Land of Memory, they saw their grandparents. The grandparents gave them a bird that looked blue, but it turned black when the children left."
+      ],
+      "night": [
+        "Tyltyl and Mytyl see blue birds flying at the Palace of Night.",
+        "They found many blue birds in the Palace of Night. They caught some, but those birds could not live in the sunlight."
+      ],
+      "home": [
+        "Tyltyl and Mytyl look at their blue dove in its cage at home.",
+        "They looked in other lands without success. When they woke up at home, their own dove looked blue. Tyltyl gave the dove to the sick girl next door."
+      ],
+      "flight": [
+        "The Blue Bird flies out in front of Tyltyl and the girl.",
+        "The girl got well after receiving the bird. When Tyltyl tried to take it from her hands, the bird slipped away and flew out."
+      ]
+    }
+  },
+  "seven-stars": {
+    "title": "The Seven Stars",
+    "cutCaptions": {
+      "3": {
+        "stars": "The girl brought her mother the water, but her mother offered it back. The silver dipper turned gold. When the girl offered the water to a traveler, fresh water poured out and seven jewels rose into the sky and became seven stars shaped like a dipper."
+      },
+      "4": {
+        "stars": "When the girl gave the traveler water, fresh water poured from the dipper. Seven jewels flew into the sky and became seven stars shaped like a dipper."
+      }
+    },
+    "scenes": {
+      "water": [
+        "A girl finds water in a wooden dipper.",
+        "No rain fell and the land dried up. A girl went looking for water for her sick mother. She grew tired and fell asleep. When she awoke, her wooden dipper was full of water."
+      ],
+      "dog": [
+        "A little dog drinks from the girl's palm. A silver dipper is beside them.",
+        "On her way home, the girl tripped over a little dog. When she shared some water with the dog, her wooden dipper turned to silver."
+      ],
+      "mother": [
+        "The mother gives the girl a gold dipper from her bed.",
+        "The girl offered the water to her mother. Her mother told her to drink it instead and handed it back. The silver dipper turned to gold."
+      ],
+      "traveler": [
+        "The girl offers a gold dipper to a traveler.",
+        "Just as the girl was about to drink, a traveler asked for water. She gave it to him instead."
+      ],
+      "stars": [
+        "The girl looks up at seven stars in the shape of a dipper.",
+        "Fresh water poured from the dipper and seven jewels flew out. They rose into the sky and became seven stars in the shape of a dipper."
+      ]
+    }
+  },
+  maya:{title:"Maya the Bee",sourceLabel:"Bonsels",scenes:{
+    leave:["Maya the little honeybee flies from the hive entrance.","On her first day of flying, Maya left the hive to see the world."],
+    dragonfly:["Maya flies beside a dragonfly by the water.","Maya met all kinds of insects. By the water she got to know a dragonfly."],
+    prison:["Maya is inside a hornets' nest. A large hornet is outside.","The hornets caught Maya. She overheard their plan to attack her hive at dawn."],
+    escape:["Maya flies from the hornets' nest as the guard steps aside.","The hornet guard was looking for the dragonfly. Maya told him where to find her, and he kept his promise to let Maya go."],
+    queen:["Maya talks to the queen bee at the hive.","Maya warned the queen that the hornets were coming. The bees defended their hive and the queen thanked Maya. Maya stayed and helped the queen."],
+  },cutCaptions:{
+    3:{prison:"Maya met a dragonfly on her journey. Later the hornets caught her, and she overheard their plan to attack her hive.",queen:"The hornet guard let Maya go when she told him where to find the dragonfly. Maya warned the queen. The bees defended their hive, and the queen thanked her. Maya stayed to help the queen."},
+    4:{queen:"The hornet guard let Maya go when she told him where to find the dragonfly. Maya warned the queen. The bees defended their hive, and the queen thanked her. Maya stayed to help the queen."},
+  }},
 };
