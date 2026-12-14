@@ -362,8 +362,9 @@ class StoryOrderTests(unittest.TestCase):
                         if count == 3:
                             self.assertIn("straw house", lines[scenes.index("blow")])
                             self.assertIn("wooden house", lines[scenes.index("blow")])
-                        if count == 5:
-                            self.assertIn("The wolf gave up", lines[scenes.index("safe")])
+                        self.assertIn("chimney", lines[scenes.index("safe")])
+                        self.assertIn("pot of hot water", lines[scenes.index("safe")])
+                        self.assertIn("were safe", lines[scenes.index("safe")])
                     if title == "kaguya" and count == 5:
                         self.assertIn("white robe called a hagoromo", lines[scenes.index("arrive")])
                     self.assertTrue(all(line.strip() and line.isascii() for line in lines))
@@ -1205,7 +1206,7 @@ class StoryOrderTests(unittest.TestCase):
                         self.assertIn("めを さまし", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "three-pigs":
                         self.assertIn("びくともしません", page.locator("#soAnswerSteps li").nth(3).inner_text())
-                        self.assertIn("だきあいました", page.locator("#soAnswerSteps li").last.inner_text())
+                        self.assertIn("おゆの なべ", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "turnip":
                         self.assertIn("ねずみも つながりました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("とうとう、かぶが すぽんと ぬけました", page.locator("#soAnswerSteps li").last.inner_text())
@@ -1430,8 +1431,9 @@ class StoryOrderTests(unittest.TestCase):
                     captions = result.locator("p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in captions))
                     if title == "three-pigs" and count == 3:
-                        self.assertIn("わらの いえを ふきとばされ", captions[1])
-                        self.assertIn("きの いえにも いきを ふくと、きの いたが とびました", captions[1])
+                        self.assertIn("わらの いえも きの いえも", captions[1])
+                        self.assertIn("えんとつ", captions[2])
+                        self.assertIn("なべに おち", captions[2])
                     page.locator("#soChoose").click()
                     self.assertFalse(page.locator("#soPlay").is_visible())
         self.assertEqual(errors, [])
