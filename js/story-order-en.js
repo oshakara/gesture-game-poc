@@ -244,8 +244,8 @@ const STORY_ORDER_EN = {
   "gold-silver-axe": {title: "Mercury and the Woodman", sourceLabel: "Aesop", scenes: {
     drop: ["A woodman in a brown cap reaches for his axe as it falls into a pond.", "A woodman was cutting a tree beside a pond. His axe slipped from his hands and fell into the water."],
     gold: ["Mercury lifts a golden axe from the pond. The woodman waves it away.", "Mercury brought up a golden axe. The woodman said it was not his."],
-    silver: ["Mercury lifts a silver axe. The gold one lies on the bank. The woodman waves it away.", "Next Mercury brought up a silver axe. The woodman said that one was not his either."],
-    reward: ["The happy woodman reaches for three axes: gold, silver, and plain gray.", "When Mercury brought up the old axe, the woodman said it was his. Mercury rewarded his honesty by giving him all three axes."],
+    silver: ["Mercury lifts a silver axe. The gold one lies on the bank. The woodman raises a hand to say no.", "Next Mercury brought up a silver axe. The woodman said that one was not his either."],
+    reward: ["Gold, silver, and plain gray axes lie on the pond bank. The happy woodman reaches toward them.", "When Mercury brought up the old axe, the woodman said it was his. Mercury rewarded his honesty by giving him all three axes."],
     lie: ["A different woodman in a green cap leaves. Mercury is still holding the golden axe.", "Another woodman heard the story and lied that the golden axe was his. Mercury did not give him the axe."],
   }, cutCaptions: {
     3: {gold: "Mercury brought up a golden axe and then a silver one. The woodman told him that neither axe belonged to him."},
@@ -303,7 +303,7 @@ const STORY_ORDER_EN = {
     4: {oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
   }},
   rapunzel: {title: "Rapunzel", sourceLabel: "Grimm", scenes: {
-    tower: ["Rapunzel's long braid hangs from a high window. An enchantress stands below.", "An enchantress shut Rapunzel in a tower with no door. She climbed up the long hair Rapunzel let down from her window."],
+    tower: ["Rapunzel's long braid hangs from a high window. Below, the enchantress takes hold of it.", "An enchantress shut Rapunzel in a tower with no door. She climbed up the long hair Rapunzel let down from her window."],
     climb: ["A prince climbs the braid hanging from the tower window.", "A prince heard Rapunzel sing. He climbed her hair, and the two grew close."],
     cut: ["The enchantress cuts Rapunzel's long braid.", "When the enchantress learned of the visits, she cut Rapunzel's hair and sent her far away."],
     wander: ["The prince walks alone with his eyes closed and a walking stick.", "The prince leapt from the tower and lost his sight. He kept looking for Rapunzel."],
