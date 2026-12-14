@@ -323,7 +323,7 @@ const STORY_ORDER_EN = {
     4: {jar: "This time the stork invited the fox. He served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."},
   }},
   "shepherd-wolf": {title: "The Shepherd Boy and the Wolf", sourceLabel: "Aesop", scenes: {
-    watch: ["A boy in a yellow hat sits by his sheep.", "A boy watched a flock of sheep near the village. He grew bored with watching them all day."],
+    watch: ["A boy in a yellow hat rests his cheek on his hand beside the sheep.", "A boy watched a flock of sheep near the village. He grew bored with watching them all day."],
     trick: ["Villagers hurry over. The boy laughs, and the sheep are safe.", "The boy called out that a wolf had come, though there was no wolf. The villagers rushed over. The boy laughed at them."],
     again: ["The boy laughs again. The villagers fold their arms and look upset.", "A few days later the boy called for help again. The villagers came, but there was still no wolf."],
     wolf: ["A wolf chases the sheep. The boy waves and cries for help.", "One evening a real wolf came and attacked the sheep. The frightened boy called for help."],
