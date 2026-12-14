@@ -853,6 +853,11 @@ class StoryOrderTests(unittest.TestCase):
                     check.tap()
                     self.assertTrue(page.locator("#soAnswer").is_visible())
                     next_bbox, settings_bbox = next_story.bounding_box(), settings.bounding_box()
+                    reset_bbox = reset.bounding_box()
+                    result_footer_top = page.locator(".storyOrderActions").bounding_box()["y"]
+                    self.assertEqual(settings.inner_text(), "さいしょの がめんへ")
+                    self.assertLessEqual(next_bbox["y"] + next_bbox["height"], settings_bbox["y"])
+                    self.assertAlmostEqual(reset_bbox["y"], settings_bbox["y"], delta=.25)
                     self.assertGreater(next_bbox["width"], settings_bbox["width"])
                     self.assertGreaterEqual(next_bbox["width"], 106)
                     self.assertGreaterEqual(next_story.evaluate("el => parseFloat(getComputedStyle(el).fontSize)"), 14)
@@ -862,7 +867,7 @@ class StoryOrderTests(unittest.TestCase):
                     check_visible(next_story, next_bbox)
                     check_visible(reset, reset_bbox)
                     last_line = page.locator("#soAnswerSteps li").last.bounding_box()
-                    self.assertLessEqual(last_line["y"] + last_line["height"], footer_top)
+                    self.assertLessEqual(last_line["y"] + last_line["height"], result_footer_top)
                     reset.tap()
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
                     self.assertEqual(page.evaluate("scrollY"), 0)
@@ -896,6 +901,35 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertGreaterEqual(first.locator("img").bounding_box()["width"], 76)
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 self.assertEqual(errors, [])
+
+    def test_long_answer_keeps_primary_and_first_line_visible_on_short_screen(self):
+        examples = (("japan", "kobutori", 5), ("world", "cinderella", 4), ("japan", "omusubi", 5))
+        for language in ("ja", "en"):
+            for exhausted in (False, True):
+                for category, story, count in examples:
+                    with self.subTest(language=language, exhausted=exhausted, story=story):
+                        page, errors = self.open(320, 480, configure=False)
+                        if exhausted:
+                            page.evaluate("(id) => STORY_ORDER_STORIES.splice(0, STORY_ORDER_STORIES.length, STORY_ORDER_STORIES.find(s => s.id === id))", story)
+                        page.locator(f'#soLanguage [data-language="{language}"]').tap()
+                        page.locator(f'#soCategories [data-category="{category}"]').tap()
+                        self.expand_settings(page)
+                        page.locator(f'#soCounts [data-count="{count}"]').tap()
+                        page.locator("#soStoryPick").select_option(story)
+                        page.locator("#soStart").tap()
+                        cuts = {len(STORY_ORDER[story]): STORY_ORDER[story], **ADDITIONAL_VARIANTS[story]}
+                        self.solve(page, cuts[count])
+                        first = page.locator("#soAnswerSteps li").first.bounding_box()
+                        footer = page.locator(".storyOrderActions").bounding_box()
+                        heading = page.locator("#soAnswerTitle").bounding_box()
+                        self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
+                        self.assertGreaterEqual(heading["y"], 0)
+                        self.assertLessEqual(first["y"] + first["height"], footer["y"])
+                        expected = ("もういちど さいしょから" if exhausted else "つぎの おはなし") if language == "ja" else ("Start over" if exhausted else "Next story")
+                        self.assertEqual(page.locator("#soNext").inner_text(), expected)
+                        self.assertEqual(page.locator("#soChoose").inner_text(), "さいしょの がめんへ" if language == "ja" else "Back to setup")
+                        self.assertTrue(page.locator("#soReset").is_visible())
+                        self.assertEqual(errors, [])
 
     def test_answer_keeps_new_tale_captions_with_their_scenes(self):
         examples = {

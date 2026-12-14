@@ -141,6 +141,21 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 #soChoose.primary { grid-column: 2 / span 2; grid-row: 1; }
 #soCheck, #soNext { grid-column: 2; grid-row: 1; }
 #soChoose.secondary { grid-column: 3; grid-row: 1; }
+/* Answer only: give the primary action its own row and make room to
+   scroll the last explanation line past the taller fixed footer. */
+.storyOrderPlay:has(.storyOrderAnswer:not([hidden])) {
+  padding-bottom: calc(var(--storyActionHeight) + 44px + 6px + var(--storyActionBottom) + 8px);
+}
+.storyOrderPlay:has(.storyOrderAnswer:not([hidden])) .storyOrderActions {
+  grid-template-columns: repeat(2, minmax(0, 140px));
+}
+.storyOrderPlay:has(.storyOrderAnswer:not([hidden])) #soNext { grid-column: 1 / -1; }
+.storyOrderPlay:has(.storyOrderAnswer:not([hidden])) :is(#soReset, #soChoose) {
+  height: 44px;
+  font-size: .875rem;
+}
+.storyOrderPlay:has(.storyOrderAnswer:not([hidden])) #soReset { grid-column: 1; grid-row: 2; }
+.storyOrderPlay:has(.storyOrderAnswer:not([hidden])) #soChoose { grid-column: 2; grid-row: 2; }
 /* Separate settings from a child's answer during play. */
 #soCheck:not([hidden]) + #soChoose { margin-inline-start: 10px; padding-inline: 2px; }
 #soCheck:disabled { opacity: .6; cursor: not-allowed; }

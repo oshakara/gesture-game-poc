@@ -20,7 +20,7 @@
       restart: "もういちど さいしょから", exhausted: "この しゅるいは おしまい。",
       correctExhausted: "せいかい！ この しゅるいは おしまい。",
       retry: "やりなおす", check: "こたえあわせ", settings: "せってい",
-      another: "べつの おはなし", slots: "ならべた え", pool: "えらぶ え",
+      another: "さいしょの がめんへ", slots: "ならべた え", pool: "えらぶ え",
       leave: "ならべた えを もどして、せっていに もどる？",
       stay: "つづける", leaveButton: "せっていへ",
       answer: "おはなしを よもう。", undo: "おいた えは おすと もどるよ。",
@@ -39,7 +39,7 @@
       parentSettings: "Grown-up settings", pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
       restart: "Start over", exhausted: "You played every story here.",
       correctExhausted: "That's right! You played every story here.",
-      retry: "Try again", check: "Check order", settings: "Setup", another: "Pick a story",
+      retry: "Try again", check: "Check order", settings: "Setup", another: "Back to setup",
       slots: "Pictures in order", pool: "Pictures to choose",
       leave: "Clear these pictures and go to setup?", stay: "Keep playing", leaveButton: "Setup",
       answer: "Let's read the story.", undo: "Tap a placed picture to take it back.",
@@ -355,11 +355,11 @@
     draw();
     showResult(unseenStories().length ? "correct" : "correctExhausted");
     showAnswer();
-    // Preserve the solved board's position unless the fixed actions cover
-    // the first explanation row on a short screen.
+    // Move only enough to uncover the first explanation row under the
+    // two-row result actions, while keeping the focused title in view.
     answerTitle.focus({ preventScroll: true });
     const firstStep = answerSteps.firstElementChild;
-    if (firstStep && matchMedia("(max-height: 520px)").matches) {
+    if (firstStep) {
       const footer = game.querySelector(".storyOrderActions").getBoundingClientRect();
       const overlap = firstStep.getBoundingClientRect().bottom - footer.top;
       const titleRoom = Math.floor(answerTitle.getBoundingClientRect().top - 8);
