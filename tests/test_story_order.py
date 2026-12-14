@@ -858,16 +858,12 @@ class StoryOrderTests(unittest.TestCase):
                     for scene in reversed(expected_order):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     check.tap()
-                    self.assertTrue(page.locator("#soAnswer").is_hidden())
-                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
-                    self.assertLessEqual(page.locator("#soFeedback").bounding_box()["y"] + page.locator("#soFeedback").bounding_box()["height"], footer_top)
-                    check_visible(check, check_bbox)
-                    for scene in expected_order:
-                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
-                    for scene in expected_order:
-                        page.locator(f'#soPool [data-scene="{scene}"]').tap()
-                    check.tap()
                     self.assertTrue(page.locator("#soAnswer").is_visible())
+                    self.assertTrue(check.is_hidden())
+                    self.assertEqual(page.locator("#soFeedback .storyOrderVerdict").inner_text(), "おしい！")
+                    self.assertLessEqual(page.locator("#soFeedback").bounding_box()["y"] + page.locator("#soFeedback").bounding_box()["height"], footer_top)
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(expected_order))
                     next_bbox, settings_bbox = next_story.bounding_box(), settings.bounding_box()
                     self.assertGreater(next_bbox["width"], settings_bbox["width"])
                     self.assertGreaterEqual(next_bbox["width"], 106)
@@ -1202,13 +1198,9 @@ class StoryOrderTests(unittest.TestCase):
                     for scene in reversed(expected):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     check.tap()
-                    self.assertTrue(page.locator("#soAnswer").is_hidden())
-                    self.assertEqual(check.bounding_box(), box)
-                    for scene in expected:
-                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
-                    for scene in expected:
-                        page.locator(f'#soPool [data-scene="{scene}"]').tap()
-                    check.tap()
+                    self.assertTrue(page.locator("#soAnswer").is_visible())
+                    self.assertTrue(check.is_hidden())
+                    self.assertEqual(page.locator("#soFeedback .storyOrderVerdict").inner_text(), "おしい！")
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(expected))
                     if story == "peach":
                         self.assertIn("こうさん", page.locator("#soAnswerSteps [data-scene=oni]").inner_text())
