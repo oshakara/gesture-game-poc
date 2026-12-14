@@ -1,0 +1,145 @@
+[data-game="story-reader"] {
+  --paper: #f1ecfb;
+  --surface: #fffdfd;
+  --ink: #30273c;
+  --stroke: #795c93;
+  --wash: #e9def4;
+  --action: #533579;
+  --action-active: #3b2458;
+}
+.storyReader {
+  width: min(100%, 850px);
+  margin: 0 auto;
+  padding-block: 4px 24px;
+  color: var(--ink);
+}
+.readerHeader, .readerBook { text-align: center; }
+.readerHeader h2, .readerBook h3 { margin: 0; }
+.readerHeaderActions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.readerHeader p { margin: 6px auto 10px; line-height: 1.55; }
+.readerLibrary {
+  display: grid;
+  width: 100%;
+  gap: 18px;
+  margin-block-start: 10px;
+}
+.readerRegion h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.readerShelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.readerShelf button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 4px;
+  border: 2px solid var(--stroke);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.readerStoryName {
+  max-width: 100%;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.readerLongWord { font-size: clamp(.8rem, 4vw, 1rem); }
+.readerShelf button:active { background: var(--wash); }
+.readerShelf img { width: min(100%, 120px); height: auto; }
+.readerBook {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 0 auto;
+  width: min(100%, 560px);
+}
+.readerPage {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid var(--stroke);
+  border-radius: 16px;
+  background: var(--surface);
+}
+/* Reserve text and controls first. The illustration takes the remaining room. */
+.readerPageArt { min-height: 90px; flex: 1 1 216px; position: relative; }
+.readerPageArt img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.readerPage figcaption {
+  margin: 6px auto 0;
+  max-width: 42ch;
+  font-size: clamp(1rem, 4.8vw, 1.27rem);
+  flex: 0 0 auto;
+  line-height: 1.5;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.readerProgress { margin: 0; font-size: .92rem; white-space: nowrap; }
+.readerControls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.readerControls button:disabled { opacity: .55; }
+.readerSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 600px) {
+  .readerShelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+
+/* The controls occupy their own bottom row, never a layer over the caption. */
+body[data-game="story-reader"]:has(.readerBook:not([hidden])) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  justify-content: flex-start;
+}
+body[data-game="story-reader"]:has(.readerBook:not([hidden])) main { min-height: 0; }
+.storyReader:has(.readerBook:not([hidden])) { min-height: 0; padding-block: 0; gap: 4px; }
+.storyReader:has(.readerBook:not([hidden])) .readerHeader :is(h2, p) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.readerBook { flex: 1 1 0; min-height: 0; }
+.readerBook :is(h3, .readerProgress, .readerControls) { flex-shrink: 0; }
+.readerBook h3 { line-height: 1.15; }
+.readerPage { flex: 1 1 0; min-height: 0; overflow: auto; }
+.readerPageArt { max-height: 360px; }
+
+/* A few English captions need more lines on the shortest supported screens. */
+@media (max-height: 520px) {
+  .readerPage { padding: 5px 9px; }
+  .readerPage figcaption { margin-block-start: 4px; }
+  .storyReader[lang="en"] .readerPage figcaption {
+    font-size: .94rem;
+    line-height: 1.32;
+  }
+}
