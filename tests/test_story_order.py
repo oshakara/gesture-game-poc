@@ -22,7 +22,7 @@ STORY_ORDER = {
     "snow-white": ("cottage", "apple", "rest", "wake"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("home", "oni", "return"),
-    "bremen": ("walk", "stack", "meal"),
+    "bremen": ("walk", "flee", "meal"),
     "urashima": ("shore", "ride", "gift", "smoke"),
     "kasa": ("snow", "hats", "sled", "mochi"),
     "tortoise": ("start", "lead", "nap", "finish"),
@@ -84,12 +84,12 @@ ADDITIONAL_VARIANTS = {
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
-    "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
+    "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'snore', 'hug')},
     "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
     "urashima": {3: ('shore', 'gift', 'smoke'), 5: ('shore', 'ride', 'gift', 'strangers', 'smoke')},
     "kasa": {3: ('hats', 'sled', 'mochi'), 5: ('market', 'snow', 'hats', 'sled', 'mochi')},
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
-    "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("meet", "walk", "stack", "flee", "meal")},
+    "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("walk", "peek", "stack", "flee", "meal")},
     "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "kiss", "wake")},
     "peach": {4: ("home", "friends", "oni", "return"), 5: ("home", "trip", "friends", "oni", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
@@ -147,12 +147,14 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
-    "hanasaka-mortar.webp": "c744cd19c6f333915c7a48d8dca4e301f3d0bde8706fefb5d9e084deebf0b4b2",
+    "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
     "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
     "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
     "hanasaka-dog.webp": "7789a0d8d8e6562d5d8feef9b9154690fa16a2e579a94902a96a47490802b591",
+    "hanasaka-mortar.webp": "c744cd19c6f333915c7a48d8dca4e301f3d0bde8706fefb5d9e084deebf0b4b2",
     "kaguya-arrive.webp": "2b187ab23ca125ef9a7f56d1d2f3a18138d8625e4648ea4d9bde0f0c919d12a8",
     "peach-river.webp": "8926cd7efefa8ddc62106f6f160b7c75211d5aa954ff78d7bde64615ed1d849f",
+    "red-door.webp": "fc4304cd84d903ea819e1e16cc98eefe0e0fe58929424c917a8694be71cd7597",
 }
 LEGACY_STORY_ORDER_ART = set(LEGACY_STORY_ORDER_ART_SHA256)
 
@@ -493,7 +495,7 @@ class StoryOrderTests(unittest.TestCase):
     def test_choose_story_return_any_card_and_retry_in_place_by_touch(self):
         keys = {
             ("japan", "peach", ""): ["home", "oni", "return"],
-            ("world", "bremen", "グリム"): ["walk", "stack", "meal"],
+            ("world", "bremen", "グリム"): ["walk", "flee", "meal"],
         }
         for width, height in ((320, 568), (390, 844)):
             page, errors = self.open(width, height)
@@ -610,7 +612,7 @@ class StoryOrderTests(unittest.TestCase):
 
     def test_all_nine_pictures_keep_the_same_fit_from_pool_to_feedback(self):
         orders = {("japan", "peach"): ("home", "oni", "return"),
-                  ("world", "bremen"): ("walk", "stack", "meal")}
+                  ("world", "bremen"): ("walk", "flee", "meal")}
         bounds_js = """card => {
           const pic = card.querySelector('img');
           const frame = card.getBoundingClientRect(), image = pic.getBoundingClientRect();
@@ -1355,7 +1357,7 @@ class StoryOrderTests(unittest.TestCase):
             ("peach", "japan", 4, "たからものを もって", "return"),
             ("bremen", "world", 4, "おどろいて", "flee"),
             ("snow-white", "world", 3, "もりの いえ", "apple"),
-            ("red", "world", 3, "たすけて くれて", "hug"),
+            ("red", "world", 3, "いびき", "hug"),
             ("tortoise", "world", 3, "かめが おいぬきました", "nap"),
             ("urashima", "japan", 3, "かめの せなかに のって", "gift"),
             ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats"),
@@ -1423,7 +1425,8 @@ class StoryOrderTests(unittest.TestCase):
                     elif story == "cinderella":
                         self.assertIn("おねえさんたちは", page.locator("#soAnswerSteps li").first.inner_text())
                     elif story == "bremen":
-                        self.assertIn("ねこと にわとりも", page.locator("#soAnswerSteps li").nth(1).inner_text())
+                        self.assertIn("どろぼうたちが ごはんを たべて", page.locator("#soAnswerSteps li").nth(1).inner_text())
+                        self.assertIn("なかよく くらしました", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "snow-white":
                         self.assertIn("おでこに キスを しました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("めを さまし", page.locator("#soAnswerSteps li").last.inner_text())

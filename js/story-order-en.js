@@ -12,12 +12,15 @@ const STORY_ORDER_EN = {
     4: {friends: "On his way to Oni Island, Momotaro shared his dumplings with a dog, a monkey and a pheasant. They joined him."},
   }},
   bremen: {title: "The Bremen Town Musicians", sourceLabel: "Grimm", scenes: {
-    meet: ["A donkey meets a dog on the road.", "On his way to Bremen, a donkey met a dog."],
-    walk: ["A donkey, a dog, a cat and a rooster walk toward a house.", "The donkey, dog, cat and rooster walked together and found a house."],
-    stack: ["Four animals stand on each other outside a window.", "The four animals climbed on top of each other and made noise all at once."],
-    flee: ["People are startled by a shadow in the window and run away.", "The sounds of the animals scared the robbers away."],
-    meal: ["Four animals eat bread and fruit inside the house.", "The house was empty. The four animals went inside and ate."],
-  }, cutCaptions: {5: {walk: "A cat and a rooster joined them. The four friends found a house with a light on."}}},
+    walk: ["A donkey, a dog, a cat and a rooster walk toward a house.", "The donkey, dog, cat and rooster set out to become musicians in Bremen. On the way, they found a house with a light on."],
+    peek: ["A donkey looks through a window. Inside, two people sit at a table.", "The donkey looked through the window and saw robbers eating inside."],
+    stack: ["Four animals climb on top of one another outside the window.", "Outside the window, the four animals climbed on top of one another and called out as loudly as they could."],
+    flee: ["Four animals are stacked outside the window. Two people run out through a separate door.", "The loud noise startled the robbers. They ran out through the door."],
+    meal: ["The four animals share bread around the table.", "The four animals went inside and ate. They liked the house so much that they made it their home."],
+  }, cutCaptions: {
+    3: {flee: "The donkey looked through the window and saw robbers. The animals climbed on top of one another outside and called out loudly. The startled robbers ran out through the door."},
+    4: {stack: "The donkey looked through the window and saw robbers eating. The animals climbed on top of one another and called out as loudly as they could."},
+  }},
   urashima: {title: "Urashima Taro", scenes: {
     strangers: ["Taro holds a box tied with red string and talks to people on the beach.", "Back on the beach, Taro looked around. He didn't know anyone."],
     shore: ["A man in blue reaches toward a small turtle on the beach.", "Urashima Taro helped a turtle get back to the sea."],
@@ -40,11 +43,14 @@ const STORY_ORDER_EN = {
     finish: ["The tortoise is past the broken ribbon. The hare is still behind.", "The tortoise finished first. The hare got there later."],
   }, cutCaptions: {3: {nap: "The hare ran ahead, then slept under a tree. While he slept, the tortoise passed him."}}},
   red: {title: "Little Red Riding Hood", sourceLabel: "Grimm", scenes: {
-    door: ["Little Red reaches toward a person in a green hat at the door.", "Little Red asked the hunter who came in to help her."],
     basket: ["A mother gives Little Red a basket.", "Little Red's mother gave her a basket to take to Grandma."],
-    flowers: ["Little Red picks flowers as a wolf walks away.", "Little Red met a wolf in the woods, then left the path to pick flowers."],
-    bed: ["A wolf in a nightcap lies in bed in front of Little Red.", "At the house, Little Red found a wolf in bed pretending to be Grandma."],
-    hug: ["Little Red hugs Grandma. The hunter is beside them.", "The hunter helped, and Little Red and Grandma were safe together."],
+    flowers: ["Little Red picks flowers as a wolf walks away.", "The wolf showed Little Red the flowers. While she picked them, the wolf went ahead to Grandma's house."],
+    bed: ["A wolf in a nightcap lies in bed. Little Red stands beside the bed with her basket.", "The wolf swallowed Grandma. He pretended to be her, then swallowed Little Red when she arrived."],
+    snore: ["A wolf sleeps in bed. A person in a green hat stops to listen.", "A passing hunter heard loud snoring and looked inside the house."],
+    hug: ["Little Red hugs Grandma. The hunter is beside them.", "A passing hunter heard loud snoring. He rescued Little Red and Grandma from the wolf's belly, and they were safe together."],
+  }, cutCaptions: {
+    3: {bed: "While Little Red picked flowers, the wolf went ahead and swallowed Grandma. He pretended to be her and swallowed Little Red when she arrived."},
+    5: {hug: "The hunter rescued Little Red and Grandma from the wolf's belly, and they were safe together."},
   }},
   cinderella: {title: "Cinderella", sourceLabel: "Perrault", scenes: {
     invitation: ["A girl holds a broom. Two dressed-up sisters leave with a letter.", "Cinderella's stepsisters went to the palace ball. They made her stay home and work."],
