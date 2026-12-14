@@ -277,4 +277,168 @@ const STORY_ORDER_EN = {
     3:{show:"The kettle was a tanuki in disguise. A kind dealer gave him a home. To say thank you, the tanuki put on a tightrope show."},
     4:{show:"A kind dealer gave the tanuki a home. To say thank you, the tanuki put on a tightrope show, and many people came to see it."},
   }},
+  "mouse-sumo": {title:"The Mice Who Wrestled", cutCaptions:{
+    3: {friends:"The rice cakes gave the little mouse strength, and he won a match. The two mice kept wrestling as friends."},
+    4: {friends:"Both mice got rice cakes and red sumo belts. From then on, they wrestled as friends."},
+  }, scenes:{
+    lose:["A big brown mouse pushes a little gray mouse.", "The little mouse wrestled the big mouse, but he always lost."],
+    mochi:["An old man holds a wooden mallet while an old woman handles white rice cakes.", "The old couple made rice cakes for their little mouse. He ate them and felt stronger."],
+    win:["This time, the little mouse pushes, and the big mouse falls back.", "The mice wrestled again. This time the little mouse won."],
+    belts:["The old woman holds out red sumo belts to the two mice.", "The big mouse wanted to try the rice cakes too. The old couple gave both mice rice cakes and red sumo belts."],
+    friends:["The two mice wear red sumo belts and bow to each other.", "The mice put on their new belts. They kept wrestling as friends."],
+  }},
+  zodiac: {title:"How the Zodiac Began", cutCaptions:{
+    3: {
+      leap:"Rat jumped off Ox's back and reached the gate first. Ox came second.",
+      late:"The first twelve animals became the zodiac. Rat had told Cat the wrong day, so Cat arrived too late.",
+    },
+  }, scenes:{
+    invite:["A god speaks to Ox, Cat, and Rabbit.", "A god invited the animals to visit on New Year's Day. The first twelve to arrive would be chosen."],
+    lie:["Cat bends down to listen to Rat.", "Cat asked when to go. Rat told Cat the wrong day on purpose."],
+    ride:["Rat sits on the back of a walking ox.", "Ox walked slowly, so he set out early. Rat quietly climbed onto Ox's back."],
+    leap:["Rat jumps off Ox's back toward the gate.", "Rat jumped off Ox's back near the gate. Rat came in first, and Ox came in second."],
+    late:["Cat stands outside a closed gate.", "The first twelve animals became the zodiac. Cat got there too late to join them."],
+  }},
+  "hansel-gretel": {title: "Hansel and Gretel", sourceLabel: "Grimm", scenes: {
+    crumbs: ["A boy and girl look back at a bird pecking bread crumbs.", "There was too little food at home, and the children were left in the woods. Hansel left a trail of bread crumbs, but the birds ate them."],
+    house: ["The children look up at a house made of sweets.", "The children got lost and found a house made of sweets. They began to eat it."],
+    cage: ["Hansel is behind wooden bars. Gretel and the witch are outside.", "The witch caught them and locked Hansel up. She made Gretel do chores."],
+    oven: ["Gretel closes the oven door.", "Gretel got the witch to look inside the oven, pushed her in, shut the door and freed Hansel."],
+    home: ["The children hug their father. Treasure is beside them.", "The children took the treasure home to their father. They never went hungry again."],
+  }, cutCaptions: {
+    3: {house: "There was too little food at home, and the children were left in the woods. Birds ate the bread crumbs Hansel left to mark the way back. Lost, they found a house made of sweets.", oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
+    4: {oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
+  }},
+  rapunzel: {title: "Rapunzel", sourceLabel: "Grimm", scenes: {
+    tower: ["Rapunzel's long braid hangs from a high window. An enchantress stands below.", "Rapunzel's parents had to give their baby to an enchantress after taking greens from her garden. When Rapunzel grew older, the enchantress shut her in a tower with no door. The enchantress climbed up Rapunzel's long hair."],
+    climb: ["A prince climbs the braid hanging from the tower window.", "A prince heard Rapunzel sing. He climbed her hair, and the two grew close."],
+    cut: ["The enchantress cuts Rapunzel's long braid.", "When the enchantress learned of the visits, she cut Rapunzel's hair and sent her far away."],
+    wander: ["The prince walks alone with his eyes closed and a walking stick.", "When the prince came back, he leapt from the tower and lost his sight in the thorns. He wandered in search of Rapunzel."],
+    tears: ["Rapunzel cries beside the prince, with two little children nearby.", "The prince heard Rapunzel sing and found her with her twins. Her tears fell into his eyes, and he could see again. They went to his kingdom and lived happily."],
+  }, cutCaptions: {
+    3: {cut: "A prince climbed Rapunzel's hair to visit. When the enchantress found out, she cut Rapunzel's hair and sent her away. The prince leapt from the tower and lost his sight in the thorns."},
+    4: {cut: "The enchantress found out about the visits, cut Rapunzel's hair and sent her away. When the prince came back, he leapt from the tower and lost his sight in the thorns."},
+  }},
+  "fox-stork": {title: "The Fox and the Stork", sourceLabel: "Aesop", scenes: {
+    invite: ["A fox in a green vest greets a stork with a long bill.", "The fox invited the stork to dinner. He planned to play a trick on him."],
+    dish: ["The fox laps up soup from a flat dish. The stork's bill barely touches the soup.", "The fox served soup on a flat dish. He lapped it up, but the stork could not drink it."],
+    return: ["The stork stretches out a wing to welcome the fox.", "Some time later, the stork invited the fox to dinner in return."],
+    jar: ["The stork reaches into a tall jar with his long bill. The fox's muzzle will not fit.", "The stork served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."],
+    lesson: ["The fox walks away from the tall jar. The stork stays beside it.", "The fox was cross. The stork told him not to play tricks he would not like done to himself."],
+  }, cutCaptions: {
+    3: {jar: "The stork invited the fox to dinner and served fish in a narrow jar. This time the fox could not eat. The stork told him not to play tricks he would not like done to himself."},
+    4: {jar: "This time the stork invited the fox. He served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."},
+  }},
+  "shepherd-wolf": {title: "The Shepherd Boy and the Wolf", sourceLabel: "Aesop", scenes: {
+    watch: ["A boy in a yellow hat sits by his sheep.", "A boy watched a flock of sheep near the village. He grew bored with watching them all day."],
+    trick: ["Villagers hurry over. The boy laughs, and the sheep are safe.", "The boy called out that a wolf had come, though there was no wolf. The villagers rushed over. The boy laughed at them."],
+    again: ["The boy laughs again. The villagers fold their arms and look upset.", "A few days later the boy called for help again. The villagers came, but there was still no wolf."],
+    wolf: ["A wolf chases the sheep. The boy waves and cries for help.", "One evening a real wolf came and attacked the sheep. The frightened boy called for help."],
+    ignored: ["The boy sits sadly near a sheep. The villagers turn away.", "The villagers thought it was another lie, so they did not come. The wolf killed many of the sheep."],
+  }, cutCaptions: {
+    3: {trick: "A boy grew bored watching the sheep. He said there was a wolf, though there was none. The villagers ran over. He laughed and tried the same trick again."},
+    4: {trick: "The boy called out that a wolf had come. The villagers rushed to help, but there was no wolf. A few days later he fooled them again."},
+  }},
+  kachikachi:{title:"Kachi-Kachi Mountain",scenes:{
+    grief:["A white rabbit listens to a crying old man.","A captured tanuki tricked the old woman into untying him, then killed her. He disguised himself as her and tricked the old man with a bowl of soup. When the rabbit heard what had happened, it promised to avenge her."],
+    fire:["A rabbit follows a tanuki carrying a bundle of sticks. A small flame rises from the bundle.","The rabbit had the tanuki carry sticks. A flint clicked behind him, setting the sticks on fire. The tanuki was burned."],
+    paste:["The rabbit offers a little bowl to the tanuki. A chili pepper lies nearby.","The rabbit said it had some medicine, but rubbed hot chili paste on the tanuki instead. His back hurt even more."],
+    boats:["The rabbit rides in a wooden boat and the tanuki in a clay boat.","The rabbit invited the tanuki to catch fish. The rabbit went out in a wooden boat and the tanuki in a clay one."],
+    sink:["The wooden boat still floats. The clay boat breaks apart and sinks.","The clay boat soaked up water and fell apart. The tanuki sank beneath the waves."],
+  },cutCaptions:{
+    3:{fire:"The rabbit set the tanuki's bundle of sticks on fire with a click of flint. The next day it put hot chili paste on his back, pretending it was medicine.",sink:"The rabbit went out in a wooden boat and the tanuki in a clay one. The clay boat fell apart, and the tanuki sank beneath the waves."},
+    4:{fire:"The rabbit set the tanuki's bundle of sticks on fire with a click of flint. The next day it put hot chili paste on his back, pretending it was medicine."},
+  }},
+  warashibe:{title:"The Straw Millionaire",scenes:{
+    straw:["A young man picks up a single straw near a temple. A horsefly hovers nearby.","A young man prayed at a temple. In a dream he was told to keep the first thing he picked up. Outside the temple he found a single straw."],
+    fruit:["The young man offers a straw with a fly tied to it, and a child offers oranges.","The man tied a horsefly to his straw. A child wanted it and gave him three oranges in return."],
+    cloth:["The young man offers oranges, and a traveler offers bolts of cloth.","He gave the oranges to a thirsty traveler, who thanked him with bolts of cloth."],
+    horse:["The young man puts his hands together as a horse lifts its head. A bolt of cloth is nearby.","He traded a bolt of cloth for a horse that had fallen and died. He prayed to Kannon, and the horse came back to life."],
+    fields:["The young man leads a horse to someone with a sack of rice. A rice field lies behind them.","The man traded the horse for a rice field and some rice. In time he built a home and became wealthy. He kept returning to the temple to give thanks."],
+  },cutCaptions:{
+    3:{cloth:"A child gave him three oranges for the straw with a horsefly tied to it. Then the man gave the oranges to a thirsty traveler, who thanked him with cloth.",fields:"He traded cloth for a horse that had died, then prayed to Kannon and it came back to life. He traded the horse for a rice field and some rice. In time he built a home and became wealthy. He returned to the temple to give thanks."},
+    4:{horse:"A thirsty traveler thanked him for the oranges with some cloth. He traded cloth for a horse that had died, then prayed to Kannon and it came back to life."},
+  }},
+  "country-town-mouse": {title: "The Town Mouse and the Country Mouse", sourceLabel: "Aesop",
+    cutCaptions: {"3": {"alarm": "The town mouse invited the country mouse to come to town. At the big house in town, there was plenty of cheese and pastry left on the table. A cat scratched at the door. The two mice were so scared they hid."}, "4": {"feast": "The town mouse invited the country mouse to come to town. At the big house in town, there was plenty of cheese and pastry left on the table."}}, scenes: {
+      country: ["A brown mouse serves wheat and acorns to the gray mouse.", "The town mouse came to visit. The country mouse served wheat and acorns."],
+      invite: ["One mouse points toward town. The other holds a bag.", "The town mouse invited the country mouse to come to town."],
+      feast: ["Cheese and pastries sit in front of both mice.", "At the big house in town, there was plenty of cheese and pastry left on the table."],
+      alarm: ["A cat scratches the door. Both mice hide in a hole.", "A cat scratched at the door. The two mice were so scared they hid."],
+      leave: ["The brown mouse leaves town with a bag and umbrella.", "People came in with a dog. The country mouse went back home, where she could eat in peace."],
+    }},
+  "ugly-duckling": {title: "The Ugly Duckling", sourceLabel: "Andersen",
+    cutCaptions: {"3": {"winter": "The other birds pecked at him and teased him, so he ran away. In autumn he saw swans flying away. In winter the pond froze and the chick got stuck in the ice. A farmer rescued him."}, "4": {"winter": "In autumn he saw swans flying away. In winter the pond froze and the chick got stuck in the ice. A farmer rescued him."}}, scenes: {
+      hatch: ["A gray chick comes out of a big egg.", "The biggest egg in the duck's nest hatched last. The chick was larger than the others and had gray feathers."],
+      leave: ["A gray chick runs away from a duck.", "The other birds pecked at him and teased him, so he ran away."],
+      migrate: ["The chick looks up at swans flying overhead.", "In autumn he saw swans flying away."],
+      winter: ["A man reaches toward the chick on the frozen pond.", "In winter the pond froze and the chick got stuck in the ice. A farmer rescued him."],
+      reflect: ["A white swan looks down at its reflection.", "In spring, the young bird swam up to the swans. Looking at his reflection, he saw that he, too, was a swan. They welcomed him."],
+    }},
+  "three-bears": {
+    "title": "Goldilocks and the Three Bears",
+    "cutCaptions": {
+      "3": {
+        "porridge": "The porridge in the big bowl was too hot, the middle bowl too cold, and the little bowl just right. Goldilocks ate it all. Then the little chair broke, and she fell asleep in the little bed."
+      },
+      "4": {
+        "sleep": "The little chair felt just right, but it broke. Upstairs, Goldilocks found three beds and fell asleep in the little one."
+      }
+    },
+    "scenes": {
+      "enter": [
+        "A girl with golden hair opens the door and enters a cottage.",
+        "Three bears went for a walk while their breakfast cooled. While they were out, a girl named Goldilocks went into their cottage."
+      ],
+      "porridge": [
+        "Goldilocks eats porridge from the smallest of three bowls.",
+        "The porridge in the big bowl was too hot, the middle bowl too cold, and the little bowl just right. Goldilocks ate it all."
+      ],
+      "chair": [
+        "Goldilocks looks surprised beside a broken little chair.",
+        "The big chair was too hard, the middle chair too soft, and the little chair just right. Then the little chair broke."
+      ],
+      "sleep": [
+        "Goldilocks sleeps with her eyes closed in the little bed.",
+        "Upstairs, Goldilocks tried three beds. The little one suited her, and she fell asleep."
+      ],
+      "escape": [
+        "Goldilocks goes out the open window while the three bears look on.",
+        "The bears came home and noticed the missing porridge and the broken chair. The little bear's voice woke Goldilocks. She jumped out the window, and the bears never saw her again."
+      ]
+    }
+  },
+  "mitten": {
+    "title": "The Mitten",
+    "cutCaptions": {
+      "3": {
+        "bear": "A mouse, a frog, a hare, a fox, a wolf, and a wild boar climbed in, in that order. A bear squeezed in last, and the mitten was packed tight."
+      },
+      "4": {
+        "bear": "After the mouse came a frog, a hare, a fox, a wolf, and a wild boar, one by one. A bear squeezed in last, and the mitten was packed tight."
+      }
+    },
+    "scenes": {
+      "drop": [
+        "An old man drops a red mitten as he walks in the snow with his dog.",
+        "An old man was walking in the snowy woods with his dog when he dropped one of his mittens."
+      ],
+      "mouse": [
+        "A little mouse peeks out of the red mitten.",
+        "A mouse came by first and climbed into the mitten."
+      ],
+      "fox": [
+        "A fox comes to a mitten with a mouse, frog, and hare inside.",
+        "After the mouse came a frog, then a hare. Next came a fox, and they let the fox in too."
+      ],
+      "bear": [
+        "A big bear tries to squeeze into the mitten.",
+        "After the fox came a wolf, then a wild boar. A bear squeezed in last. The seven animals were packed tight."
+      ],
+      "return": [
+        "The dog barks and the old man picks up the mitten.",
+        "The old man and his dog came back to look. When the dog barked, the animals ran into the woods. The old man picked up his mitten."
+      ]
+    }
+  },
 };

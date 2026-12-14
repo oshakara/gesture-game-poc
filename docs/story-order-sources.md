@@ -30,3 +30,18 @@ The review consulted [こぐま会](https://www.kogumakai.co.jp/info/suport_qa/2
 
 - Sarukani: [楠山正雄「猿かに合戦」](https://www.aozora.gr.jp/cards/000329/files/18334_11947.html). The crab’s death and the monkey’s defeat are told without depicting physical violence.
 - Bunbuku: [楠山正雄「文福茶がま」](https://www.aozora.gr.jp/cards/000329/files/18336_11941.html). The temple, performance, gratitude, and return preserve this particular variant.
+
+## Second group of additional stories
+- ねずみのすもう and 十二支: documented Japanese picture-book versions, preserving the shared mochi, rematch, and friendship; invitation, rat and ox, and cat's absence. Details are not drawn solely to test all twelve animals' order.
+- [Hänsel und Grethel](https://de.wikisource.org/wiki/H%C3%A4nsel_und_Grethel_(1857)) and [Rapunzel](https://de.wikisource.org/wiki/Rapunzel_(1857)), Grimm 1857.
+- [かちかち山](https://www.aozora.gr.jp/cards/000329/files/18377_11982.html), 楠山正雄; [わらしべ長者](https://kotenlibrary.jp/konjaku/16-28/), 今昔物語集 XVI.28.
+- [Town and Country Mouse](https://www.loc.gov/static/collections/childrens-book-selections/articles-and-essays/aesop/004.html), 1919; [The Ugly Duckling](https://da.wikisource.org/wiki/Den_grimme_%C3%86lling), Andersen 1843.
+- **The Fox and the Stork**, Library of Congress, *The Æsop for Children* (1919): https://read.gov/aesop/016.html . A shallow soup plate defeats the stork's bill; the stork's return invitation substitutes a tall narrow-necked vessel of fish, which the fox cannot eat from. The fox gets cross and the stork gives the same-treatment lesson. Shorter cuts combine the invitation and lesson with the jar scene as needed.
+- **The Shepherd Boy and the Wolf**, Library of Congress, same edition: https://read.gov/aesop/043.html . Two false calls; the villagers rush to both, then ignore the real plea. The wolf kills many sheep; text says so but the art shows only pursuit without contact and aftermath without bodies or injuries.
+- Edition: https://www.loc.gov/item/19014083/ . Original ImageGen illustrations, not taken from the printed books. All images prepared as 360×360 WebPs.
+
+# 世界のお話カード追補：三びきのくま・てぶくろ
+
+- 三びきのくま：Flora Annie Steel, “The Story of the Three Bears”, *English Fairy Tales* (1918), [Project Gutenberg](https://www.gutenberg.org/cache/epub/17034/pg17034-images.html). 広く読まれている金髪の少女版を採用し、先行する老婆版や椅子を先に試す版とは混ぜない。くまは大・中・小で、原文にない親子関係は足さない。おかゆ→椅子→ベッド→発見→窓から出る順。小さいくまの声で起き、くまたちがその少女を二度と見なかったことまで残し、その後の危害についての原文の憶測は省く。絵は窓をくぐる動きだけで転落を描かない。
+- てぶくろ：ウクライナ民話「Рукавичка」。[ウクライナ国立児童図書館の採録版紹介](https://chl.kiev.ua/default.aspx?id=4220)、[通しの伝承本文](https://www.kazka.in.ua/rukavychka.html)。ねずみ→かえる→うさぎ（hare）→きつね→おおかみ→いのしし→くま。犬がほえてみなが逃げ、手袋は破れずおじいさんの手に戻る。他版のくしゃみ・破裂は混ぜない。全枚数で動物の登場順は解説に残す。
+- 絵は既存プロジェクト内の画調を参照して新規制作。出典書籍や絵本の絵は使わない。
