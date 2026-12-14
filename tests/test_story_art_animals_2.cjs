@@ -23,7 +23,8 @@ test("fables and folktales wave 2 use the repaired image in both modes", () => {
   ];
   for (const [id, scene, oldHash] of rows) {
     const originalPath = `images/story-order/${id}-${scene}.webp`;
-    const revisedPath = `images/story-order/${id}-${scene}-clear.webp`;
+    const revision = id === "jack-beanstalk" ? "clear-v2" : "clear";
+    const revisedPath = `images/story-order/${id}-${scene}-${revision}.webp`;
     const original = readFileSync(join(root, originalPath));
     assert.equal(createHash("sha256").update(original).digest("hex"), oldHash);
     const revised = readFileSync(join(root, revisedPath));

@@ -337,7 +337,7 @@ const STORY_READING_STORIES = [
       monsters: ["おばあさんの おおきい はこから、おばけが でてくる。", "おばあさんは おもい つづらを もらいました。あけると、おばけが とびだしました。"],
     }},
   { id: "jack-beanstalk", category: "world", sourceLabel: "ジェイコブズ", title: "ジャックと まめの き",
-    art: { "hen": "hen-clear", "cut": "cut-clear" },
+    art: { "hen": "hen-clear-v2", "cut": "cut-clear-v2" },
     cuts: {
       3: ["trade", "harp", "cut"],
       4: ["trade", "climb", "harp", "cut"],

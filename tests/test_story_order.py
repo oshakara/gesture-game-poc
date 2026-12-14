@@ -147,6 +147,8 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "jack-beanstalk-cut-clear.webp": "40c0c6dfafaeb7f6f40283a811569f85578eae837a87bdf2366477878f9afa97",
+    "jack-beanstalk-hen-clear.webp": "424148daf4b1a7c596f217902ae779c7b3fe47514032a6b1b2d2aad77c37efd8",
     "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
     "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
     "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
