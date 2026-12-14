@@ -197,9 +197,9 @@ const STORY_READING_STORIES = [
       3: { depart: "その ちからを みた おさむらいに さそわれ、きんたろうは みやこで おさむらいに なりました。" },
     },
     scenes: {
-      bank: ["おとこのこと くまが、はしの ない かわの そばで とまる。となりに すぎの きが たつ。", "きんたろうと くまは、はしの ない かわに つきました。"],
+      bank: ["おとこのこと くまが、はしの ない かわの そばで とまる。となりに えだの わかれた きが たつ。", "きんたろうと くまは、はしの ない かわに つきました。"],
       sumo: ["あかい はらがけの おとこのこと くまが、にこにこしながら すもうを とる。", "あしがらやまの きんたろうは ちからもち。なかよしの くまと すもうを とって あそびました。"],
-      bridge: ["あかい はらがけの おとこのこが すぎの みきを おす。ねが うき、きの さきが むこうぎしに とどく。おさむらいが みている。", "かわに はしが ありません。きんたろうは おおきな きを たおして、はしを つくりました。"],
+      bridge: ["あかい はらがけの おとこのこが きの みきを おす。たおれた きが かわを またいで むこうぎしに とどく。", "かわに はしが ありません。きんたろうは おおきな きを たおして、はしを つくりました。"],
       invite: ["あおい ふくの おとなが、おとこのこに てを さしだす。", "きんたろうの ちからを みた おさむらいが、みやこへ さそいました。"],
       depart: ["かぶとを かぶった おとこのこが、あおい きものの おとなと ならんで すわる。", "みやこへ いった きんたろうは、おさむらいに なりました。"],
     }},
@@ -563,7 +563,7 @@ const STORY_READING_STORIES = [
     scenes:{
       grief:["ないている おじいさんの そばで、しろい うさぎが はなしを きく。","たぬきが わるさを して、おばあさんは なくなりました。おじいさんの はなしを きいた うさぎは、たぬきを こらしめると いいました。"],
       fire:["しばを せおった たぬきの うしろに うさぎが いる。しばから ちいさな ひが でる。","たぬきが しばを せおって あるいて いると、「かちかち」と おとが しました。うしろから うさぎが しばに ひを つけました。"],
-      paste:["うさぎが たぬきに うつわを さしだす。そばに とうがらしが ある。","うさぎは くすりの ふりを して、たぬきの せなかに からい みそを ぬりました。"],
+      paste:["うさぎが たぬきの せなかに あかい みそを ぬる。そばに うつわと とうがらしが ある。","うさぎは くすりの ふりを して、たぬきの せなかに からい みそを ぬりました。"],
       boats:["うさぎが きの ふねに、たぬきが つちの ふねに のっている。","うさぎは さかなを とりに いこうと さそいました。うさぎは きの ふねで、たぬきは つちの ふねで うみへ でました。"],
       sink:["きの ふねは うかんだまま。つちの ふねは こわれて しずむ。","つちの ふねは みずを すって くずれました。たぬきは とうとう しずんで しまいました。"],
     }},
@@ -933,7 +933,7 @@ const STORY_READING_STORIES = [
       peek:["あなの あいた きを おとこが のぞく。てんぐが みている。","おとこは あなの あいた きを のぞいて、とおくが みえる ふりを しました。"],
       swap:["おとこが きを わたし、てんぐが わらの みのと かさを わたす。","てんぐは その きを ほしがり、きると すがたが きえる みのと かさを わたしました。"],
       cup:["さかやの みせで、のみものの はいった うつわが ういている。おとこの すがたは みえない。","おとこは みのと かさで すがたを かくし、さかやで おさけを のみました。ねている あいだに、みのと かさが ひに ふれて やけて しまいました。"],
-      ash:["おとこが はいに てを のばす。からだの いちぶが きえかけている。","おとこは のこった はいを からだに ぬりました。すると また すがたが きえましたが、めだまだけは みえていました。"],
+      ash:["はいと こげた かさの そばに、めが ふたつだけ ういている。","おとこは のこった はいを からだに ぬりました。すると また すがたが きえましたが、めだまだけは みえていました。"],
       wash:["みずしぶきの なかに おとこが たつ。まわりの ひとが おどろく。","めだまだけが ういているので、ひとびとは びっくり。みずを かけると はいが ながれ、おとこの すがたが あらわれました。"],
     }},
   { id:"kamo", category:"japan", title:"かもとりごんべえ",
@@ -1170,6 +1170,22 @@ const STORY_READER_ONLY_IDS = new Set([
 ]);
 const STORY_ORDER_STORIES = STORY_READING_STORIES.filter(story => !STORY_READER_ONLY_IDS.has(story.id));
 
+// Keep published paths usable in tabs still running an earlier release.
+const STORY_ART_REVISIONS = Object.freeze({
+  "sarukani-toss.webp": "sarukani-toss-clear.webp",
+  "hanasaka-burn.webp": "hanasaka-burn-clear.webp",
+  "tsuru-peek.webp": "tsuru-peek-clear.webp",
+  "kintaro-bridge.webp": "kintaro-bridge-clear.webp",
+  "kintaro-bank.webp": "kintaro-bank-clear.webp",
+  "mitten-bear.webp": "mitten-bear-clear.webp",
+  "tengu-ash.webp": "tengu-ash-clear.webp",
+  "kachikachi-paste.webp": "kachikachi-paste-clear.webp",
+});
+function storySceneImagePath(storyId, sceneId) {
+  const original = `${storyId}-${sceneId}.webp`;
+  return `images/story-order/${STORY_ART_REVISIONS[original] ?? original}`;
+}
+
 // An expanded reading sequence can reference extra canonical scenes without changing any quiz cut.
 // Until then, use the same art and narration as the five-card answer (including authored overrides).
 function storyReadingPages(story, language = "ja") {
@@ -1178,7 +1194,7 @@ function storyReadingPages(story, language = "ja") {
     const [alt, narration] = localized.scenes[id];
     return {
       id,
-      image: `images/story-order/${story.id}-${id}.webp`,
+      image: storySceneImagePath(story.id, id),
       alt,
       caption: localized.cutCaptions?.[5]?.[id] ?? narration,
     };

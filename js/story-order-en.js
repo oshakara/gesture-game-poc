@@ -109,7 +109,7 @@ const STORY_ORDER_EN = {
   }, scenes: {
     bank: ["A boy and a bear stop by a river with no bridge.", "Kintaro and the bear reached a river with no bridge."],
     sumo: ["A boy in a red bib and a bear smile as they wrestle.", "Kintaro lived on Mount Ashigara. He was very strong and liked to wrestle with his friend the bear."],
-    bridge: ["The boy in red pushes a tree trunk. Its roots lift as its top reaches the far bank. A samurai watches.", "There was no bridge. Kintaro pushed over a big tree to make one."],
+    bridge: ["The boy in red pushes a tree trunk. The fallen tree reaches across the river to the far bank.", "There was no bridge. Kintaro pushed over a big tree to make one."],
     invite: ["A grown-up in blue holds out a hand to a boy.", "A samurai saw how strong Kintaro was and invited him to the capital."],
     depart: ["A boy in a samurai helmet sits beside a grown-up in blue.", "Kintaro went to the capital and became a samurai."],
   }},
@@ -335,7 +335,7 @@ const STORY_ORDER_EN = {
   kachikachi:{title:"Kachi-Kachi Mountain",scenes:{
     grief:["A white rabbit listens to a crying old man.","Because of what the tanuki did, the old woman died. When the rabbit heard the old man's story, it decided to teach the tanuki a lesson."],
     fire:["A rabbit follows a tanuki carrying a bundle of sticks. A small flame rises from the bundle.","As the tanuki carried the sticks, he heard a click. Behind him, the rabbit had set the sticks on fire."],
-    paste:["The rabbit offers a little bowl to the tanuki. A chili pepper lies nearby.","The rabbit put hot chili paste on the tanuki's back, pretending it was medicine."],
+    paste:["The rabbit spreads red paste on the tanuki's back. A bowl and chili pepper lie nearby.","The rabbit put hot chili paste on the tanuki's back, pretending it was medicine."],
     boats:["The rabbit rides in a wooden boat and the tanuki in a clay boat.","The rabbit invited the tanuki to catch fish. The rabbit went out in a wooden boat and the tanuki in a clay one."],
     sink:["The wooden boat still floats. The clay boat breaks apart and sinks.","The clay boat soaked up water and fell apart. The tanuki sank beneath the waves."],
   },cutCaptions:{
@@ -585,7 +585,7 @@ const STORY_ORDER_EN = {
     peek:["A man peers through a hole in a piece of wood. A tengu looks on.","The man pretended he could see far away through a knot-hole in a piece of wood."],
     swap:["The man offers the wood, and the tengu offers a straw cloak and hat.","The tengu wanted the wood, so he gave the man his straw cloak and hat. They made whoever wore them invisible."],
     cup:["A cup appears to float at a shop counter. The man cannot be seen.","The man wore the cloak and hat to a sake shop and drank unseen. While he slept, the straw caught fire and burned up."],
-    ash:["The man reaches into the ashes. Part of him fades from sight.","He rubbed the ashes on himself. He vanished again, but his eyes were still visible."],
+    ash:["Only two eyes float beside a pile of ash and a burnt hat.","He rubbed the ashes on himself. He vanished again, but his eyes were still visible."],
     wash:["A splash of water washes over the man. The people around him look surprised.","People saw a pair of eyes floating and got a fright. They splashed water, the ash washed off, and the man came into view."],
   },cutCaptions:{
     3:{peek:"A man pretended he could see far away through a knot-hole. The tengu traded his magic straw cloak and hat for the wood.",wash:"He rubbed on the ashes until only his eyes showed. People splashed him, washing away the ashes and making him visible again."},
