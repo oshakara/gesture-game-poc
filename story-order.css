@@ -102,20 +102,21 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
   padding: clamp(5px, 1.65vw, 8px);
 }
 /* These spots held a different picture in the submitted order. */
-.storyOrderCard[data-changed] { position: relative; }
+/* A large ! and a dashed frame distinguish changed positions without color. */
+.storyOrderCard[data-changed] { position: relative; border: 3px dashed #65351d; }
 .storyOrderCard[data-changed]::after {
   content: "!";
   position: absolute;
-  inset: 2px 2px auto auto;
+  inset: 1px 1px auto auto;
   display: grid;
   place-items: center;
-  width: 17px;
-  height: 17px;
-  border: 1px solid #fff;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
   border-radius: 50%;
-  background: #774316;
+  background: #65351d;
   color: #fff;
-  font: 700 13px/1 var(--font-reading);
+  font: 700 17px/1 var(--font-reading);
 }
 .storyOrderCard > img {
   display: block;
@@ -229,13 +230,50 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 .storyOrderAnswer h3 { font: 700 clamp(1.12rem,5vw,1.4rem) / 1.35 var(--font-reading); padding-bottom: 6px; }
 .storyOrderAnswer h3:focus-visible { outline: 3px solid #236b9d; outline-offset: 3px; border-radius: 4px; }
 .storyOrderAnswer .storyOrderSource { margin-bottom: 6px; }
-.storyOrderAnswer ol { padding: 0; margin: 0; list-style: none; display: grid; gap: 6px; }
-.storyOrderAnswer li {
+#soAnswerSteps { padding: 0; margin: 0; list-style: none; display: grid; gap: 6px; }
+#soAnswerSteps > li {
   display: flex;
   align-items: center;
   gap: 7px;
   padding-block: 6px;
   border-top: 1px solid var(--wash);
+}
+.storyOrderComparison {
+  margin-bottom: 4px;
+  border-top: 1px solid var(--wash);
+}
+.storyOrderComparison summary {
+  min-height: 44px;
+  align-content: center;
+  padding-inline: 4px;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 700;
+  border-radius: 4px;
+}
+.storyOrderComparison summary:focus-visible { outline: 3px solid var(--action); outline-offset: -2px; }
+.storyOrderComparison ol {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  padding: 0 0 6px;
+  margin: 0;
+}
+.storyOrderComparison li {
+  width: min(18.5%, 58px);
+  min-width: 0;
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.storyOrderComparison img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
 }
 .storyOrderAnswerNumber { font-weight: 700; color: var(--stroke); padding-inline: 2px; }
 .storyOrderAnswerArt { width: clamp(72px,24vw,96px); flex-shrink: 0; aspect-ratio: 1; overflow: hidden; border-radius: 6px; }

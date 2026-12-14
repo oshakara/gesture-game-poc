@@ -12,7 +12,7 @@ from test_games import StaticFiles
 STORY_ORDER = {
     "omusubi": ("roll", "welcome", "gift", "home"),
     "kaguya": ("find", "grow", "moon", "return"),
-    "kintaro": ("sumo", "bank", "bridge", "depart"),
+    "kintaro": ("sumo", "bridge", "invite", "depart"),
     "hanasaka": ("dog", "treasure", "ash", "bloom"),
     "turnip": ("plant", "solo", "team", "out"),
     "kobutori": ("dance", "remove", "double"),
@@ -29,7 +29,7 @@ STORY_ORDER = {
 }
 ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
-    "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "moon", "arrive", "return")},
+    "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
@@ -45,6 +45,9 @@ ADDITIONAL_VARIANTS = {
     "peach": {4: ("home", "friends", "oni", "return"), 5: ("home", "trip", "friends", "oni", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
 }
+# Public assets retained for browser tabs with older story data already loaded.
+LEGACY_STORY_ORDER_ART = {"peach-river.webp", "kaguya-arrive.webp"}
+
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
 class StoryOrderTests(unittest.TestCase):
@@ -91,7 +94,7 @@ class StoryOrderTests(unittest.TestCase):
             page.locator(f'#soPool [data-scene="{scene}"]').tap()
         page.locator("#soCheck").tap()
 
-    def test_kintaro_english_keeps_log_bridge_and_capital_cues(self):
+    def test_kintaro_english_keeps_bridge_and_samurai_ending(self):
         page, errors = self.open(320, 480)
         page.get_by_role("button", name="English", exact=True).tap()
         page.get_by_role("button", name="Japan", exact=True).tap()
@@ -103,13 +106,11 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "Kintaro")
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertIn("A bear crosses a log", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
-                if "bank" in order:
-                    self.assertIn("There is no bridge.", page.locator('#soPool [data-scene="bank"]').get_attribute("aria-label"))
+                self.assertIn("pushes a tree trunk", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
                 self.solve(page, order)
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
-                self.assertIn("knocked down a big tree", lines[order.index("bridge")])
-                self.assertIn("capital", lines[order.index("depart")])
+                self.assertIn("pushed over a big tree", lines[order.index("bridge")])
+                self.assertIn("became a samurai", lines[order.index("depart")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
         self.assertEqual(errors, [])
@@ -370,8 +371,10 @@ class StoryOrderTests(unittest.TestCase):
                             self.assertIn("wooden house", lines[scenes.index("blow")])
                         if count == 5:
                             self.assertIn("The wolf gave up", lines[scenes.index("safe")])
-                    if title == "kaguya" and count == 5:
-                        self.assertIn("white robe called a hagoromo", lines[scenes.index("arrive")])
+                    if title == "kaguya":
+                        self.assertIn("hagoromo robe", lines[scenes.index("return")])
+                        if count == 5:
+                            self.assertIn("fake", lines[scenes.index("task")])
                     self.assertTrue(all(line.strip() and line.isascii() for line in lines))
                     self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                     page.locator("#soChoose").tap()
@@ -667,7 +670,16 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(page.locator("#soPool").is_hidden())
                 self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
                     "rows => rows.map(row => row.dataset.scene)"), list(STORY_ORDER["peach"]))
+                comparison = page.locator(".storyOrderComparison")
+                self.assertEqual(comparison.is_visible(), not correct)
                 page.keyboard.press("Tab")
+                if not correct:
+                    self.assertTrue(comparison.locator("summary").evaluate("el => el === document.activeElement"))
+                    page.keyboard.press("Enter")
+                    self.assertTrue(comparison.evaluate("el => el.open"))
+                    self.assertEqual(comparison.locator("li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(reversed(STORY_ORDER["peach"])))
+                    page.keyboard.press("Tab")
                 self.assertEqual(page.evaluate("document.activeElement.id"), "soNext")
                 page.keyboard.press("Enter")
                 self.assertTrue(page.locator("#soAnswer").is_hidden())
@@ -696,17 +708,34 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(marked.evaluate_all("cards => cards.map(card => card.dataset.scene)"),
                                  [expected[1], expected[3]])
                 self.assertEqual(marked.first.evaluate("el => getComputedStyle(el, '::after').content"), '"!"')
-                self.assertIn("ちがった ばしょ" if language == "ja" else "changed spot",
+                self.assertIn("！の ところが ちがったよ" if language == "ja" else "shows what changed",
                               page.locator("#soInstruction").inner_text())
                 notes = page.locator("#soAnswerSteps .storyOrderChangedSpot")
                 self.assertEqual(notes.all_text_contents(),
                                  ["2ばんめは ちがっていたよ。", "4ばんめは ちがっていたよ。"] if language == "ja"
                                  else ["Spot 2 was different.", "Spot 4 was different."])
                 self.assertTrue(page.locator("#soAnswer").is_visible())
+                self.assertEqual(marked.first.evaluate("el => getComputedStyle(el).borderTopStyle"), "dashed")
+                self.assertGreaterEqual(marked.first.evaluate(
+                    "el => parseInt(getComputedStyle(el, '::after').width, 10)"), 24)
+                comparison = page.locator(".storyOrderComparison")
+                summary = comparison.locator("summary")
+                self.assertEqual(summary.inner_text(), "じぶんの ならべかた" if language == "ja" else "Your order")
+                self.assertGreaterEqual(summary.bounding_box()["height"], 44)
+                self.assertTrue(comparison.locator("ol").is_hidden())
+                summary.tap()
+                self.assertTrue(comparison.locator("ol").is_visible())
+                self.assertEqual(comparison.locator("li").evaluate_all(
+                    "rows => rows.map(row => row.dataset.scene)"), order)
+                self.assertTrue(all(comparison.locator("img").evaluate_all("imgs => imgs.map(img => Boolean(img.alt))")))
+                self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                    "rows => rows.map(row => row.dataset.scene)"), list(expected))
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                 page.locator("#soNext").tap()
                 self.assertTrue(page.locator("#soAnswer").is_hidden())
                 self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0)
+                self.assertTrue(comparison.is_hidden())
+                self.assertEqual(comparison.locator("li").count(), 0)
                 self.assertEqual(errors, [])
                 page.close()
 
@@ -798,8 +827,7 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
             visible.update(f'{story["id"]}-{scene}.webp' for scene in scenes)
         self.assertEqual(len(visible), 80)
-        # Tabs opened before #95 can still request the retired river picture.
-        legacy = {"peach-river.webp"}
+        legacy = LEGACY_STORY_ORDER_ART
         self.assertTrue(visible.isdisjoint(legacy), "Legacy art must not return to the current quiz")
         self.assertEqual(visible | legacy, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible | legacy):
@@ -808,14 +836,16 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(response.headers.get("content-type"), "image/webp")
         self.assertEqual(errors, [])
 
-    def test_legacy_momotaro_image_still_decodes(self):
+    def test_legacy_story_order_images_still_decode(self):
         page, errors = self.open()
-        self.assertEqual(page.evaluate("""async () => {
-            const image = new Image();
-            image.src = "images/story-order/peach-river.webp";
-            await image.decode();
-            return [image.naturalWidth, image.naturalHeight];
-        }"""), [360, 360])
+        for filename in sorted(LEGACY_STORY_ORDER_ART):
+            with self.subTest(filename=filename):
+                self.assertEqual(page.evaluate("""async filename => {
+                    const image = new Image();
+                    image.src = "images/story-order/" + filename;
+                    await image.decode();
+                    return [image.naturalWidth, image.naturalHeight];
+                }""", filename), [360, 360])
         self.assertEqual(errors, [])
 
     def test_curated_variants_phone_geometry_and_result_captions(self):
@@ -1439,8 +1469,9 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("items=>items.map(x=>x.dataset.scene)"), list(scenes))
                     lines = page.locator("#soAnswerSteps p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in lines))
-                    if "arrive" in scenes:
-                        self.assertIn("はごろもという しろい きもの", lines[scenes.index("arrive")])
+                    self.assertIn("はごろも", lines[scenes.index("return")])
+                    if count == 5:
+                        self.assertIn("にせもの", lines[scenes.index("task")])
                     page.locator("#soChoose").tap()
                 self.assertEqual(errors, [])
 
