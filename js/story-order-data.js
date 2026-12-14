@@ -174,6 +174,7 @@ const STORY_READING_STORIES = [
       double: ["むらさきの ふくの おじいさんが、りょうほうの ほっぺに こぶが ついて、びっくりする。", "おには、さきの おじいさんから とった こぶを、となりの おじいさんに つけました。こぶは ふたつに なりました。"],
     } },
   { id: "hanasaka", category: "japan", title: "はなさかじいさん",
+    art: { "burn": "burn-clear" },
     cuts: {
       3: ["treasure", "burn", "reward"],
       4: ["treasure", "burn", "reward", "fail"],
@@ -188,6 +189,7 @@ const STORY_READING_STORIES = [
       fail: ["はなが さかず、かぜで はいが とび、とのさまが かおを おおう。", "となりの おじいさんも まねを しましたが、はなは さきませんでした。かぜで はいが とのさまの かおに かかり、となりの おじいさんは つれて いかれました。"],
     } },
   { id:"kintaro", category:"japan", title:"きんたろう",
+    art: { "bridge": "bridge-clear" },
     cuts: {
       3: ["sumo", "bridge", "depart"],
       4: ["sumo", "bridge", "invite", "depart"],
@@ -197,9 +199,9 @@ const STORY_READING_STORIES = [
       3: { depart: "その ちからを みた おさむらいに さそわれ、きんたろうは みやこで おさむらいに なりました。" },
     },
     scenes: {
-      bank: ["おとこのこと くまが、はしの ない かわの そばで とまる。となりに えだの わかれた きが たつ。", "きんたろうと くまは、はしの ない かわに つきました。"],
+      bank: ["おとこのこと くまが、はしの ない かわの そばで とまる。となりに すぎの きが たつ。", "きんたろうと くまは、はしの ない かわに つきました。"],
       sumo: ["あかい はらがけの おとこのこと くまが、にこにこしながら すもうを とる。", "あしがらやまの きんたろうは ちからもち。なかよしの くまと すもうを とって あそびました。"],
-      bridge: ["あかい はらがけの おとこのこが きの みきを おす。たおれた きが かわを またいで むこうぎしに とどく。", "かわに はしが ありません。きんたろうは おおきな きを たおして、はしを つくりました。"],
+      bridge: ["ねの ついた おおきな みきが、かわの りょうがわに かかっている。おとこのこと くまが きしから みている。", "かわに はしが ありません。きんたろうは おおきな きを たおして、はしを つくりました。"],
       invite: ["あおい ふくの おとなが、おとこのこに てを さしだす。", "きんたろうの ちからを みた おさむらいが、みやこへ さそいました。"],
       depart: ["かぶとを かぶった おとこのこが、あおい きものの おとなと ならんで すわる。", "みやこへ いった きんたろうは、おさむらいに なりました。"],
     }},
@@ -298,6 +300,7 @@ const STORY_READING_STORIES = [
       decline: ["アリたちは キリギリスに せを むけ、たべものを ほしている。", "アリたちは たべものを わけず、しごとに もどりました。"],
     }},
   { id:"tsuru", category:"japan", title:"つるの おんがえし",
+    art: { "peek": "peek-clear" },
     cuts: {
       3: ["rescue", "peek", "fly"],
       4: ["rescue", "loom", "peek", "fly"],
@@ -433,6 +436,7 @@ const STORY_READING_STORIES = [
       lie: ["みどりの ぼうしの べつの きこりが たちさる。きんの おのは かみさまの てに ある。", "はなしを きいた べつの きこりは、きんの おのが じぶんの ものだと うそを つきました。かみさまは、おのを わたしませんでした。"],
     }},
   { id:"sarukani", category:"japan", title:"さるかにばなし",
+    art: { "toss": "toss-clear" },
     cuts:{3:["trade","toss","settle"],4:["trade","toss","allies","settle"],5:["trade","grow","toss","allies","settle"]},
     cutCaptions:{
       3:{toss:"かにが そだてた きに、かきが なりました。さるが かたい かきを なげ、かには しんで しまいました。",settle:"こがにを たすけに、くり、はち、こんぶ、うすが きました。みんなで さるを こらしめました。"},
@@ -555,6 +559,7 @@ const STORY_READING_STORIES = [
       ignored: ["おとこのこが しょんぼり すわる。そばに ひつじが いる。むらの ひとは せを むける。", "むらの ひとは また うそだと おもい、たすけに きませんでした。おおかみに おそわれ、たくさんの ひつじが しにました。"],
     }},
   { id:"kachikachi", category:"japan", title:"かちかちやま",
+    art: { "paste": "paste-clear" },
     cuts:{3:["grief","fire","sink"],4:["grief","fire","boats","sink"],5:["grief","fire","paste","boats","sink"]},
     cutCaptions:{
       3:{fire:"うさぎは、たぬきの せおった しばに「かちかち」と ひを つけました。つぎの ひには、くすりだと いって からい みそを ぬりました。",sink:"うさぎは きの ふねで、たぬきは つちの ふねで うみへ でました。つちの ふねは くずれ、たぬきは しずんで しまいました。"},
@@ -653,6 +658,7 @@ const STORY_READING_STORIES = [
   },
   {
     "id": "mitten",
+    art: { "bear": "bear-clear" },
     "category": "world",
     "title": "てぶくろ",
     "cuts": {
@@ -924,6 +930,7 @@ const STORY_READING_STORIES = [
     }
   },
   { id:"tengu", category:"japan", title:"てんぐの かくれみの",
+    art: { "ash": "ash-clear" },
     cuts:{3:["peek","cup","wash"],4:["peek","swap","cup","wash"],5:["peek","swap","cup","ash","wash"]},
     cutCaptions:{
       3:{peek:"おとこは あなの あいた きを のぞいて、とおくが みえる ふりを しました。てんぐは それを ほしがり、かくれみのと かさを くれました。",wash:"おとこが はいを ぬると、めだまだけが うかびました。みんなが みずを かけて はいを ながし、おとこが みえるように なりました。"},
@@ -1170,20 +1177,10 @@ const STORY_READER_ONLY_IDS = new Set([
 ]);
 const STORY_ORDER_STORIES = STORY_READING_STORIES.filter(story => !STORY_READER_ONLY_IDS.has(story.id));
 
-// Keep published paths usable in tabs still running an earlier release.
-const STORY_ART_REVISIONS = Object.freeze({
-  "sarukani-toss.webp": "sarukani-toss-clear.webp",
-  "hanasaka-burn.webp": "hanasaka-burn-clear.webp",
-  "tsuru-peek.webp": "tsuru-peek-clear.webp",
-  "kintaro-bridge.webp": "kintaro-bridge-clear.webp",
-  "kintaro-bank.webp": "kintaro-bank-clear.webp",
-  "mitten-bear.webp": "mitten-bear-clear.webp",
-  "tengu-ash.webp": "tengu-ash-clear.webp",
-  "kachikachi-paste.webp": "kachikachi-paste-clear.webp",
-});
-function storySceneImagePath(storyId, sceneId) {
-  const original = `${storyId}-${sceneId}.webp`;
-  return `images/story-order/${STORY_ART_REVISIONS[original] ?? original}`;
+// Revisions use new filenames while old tabs can still load their original art.
+function storySceneImagePath(story, sceneId) {
+  const fileId = story.art?.[sceneId] ?? sceneId;
+  return `images/story-order/${story.id}-${fileId}.webp`;
 }
 
 // An expanded reading sequence can reference extra canonical scenes without changing any quiz cut.
@@ -1194,7 +1191,7 @@ function storyReadingPages(story, language = "ja") {
     const [alt, narration] = localized.scenes[id];
     return {
       id,
-      image: storySceneImagePath(story.id, id),
+      image: storySceneImagePath(story, id),
       alt,
       caption: localized.cutCaptions?.[5]?.[id] ?? narration,
     };

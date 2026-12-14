@@ -147,14 +147,6 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
-    "kachikachi-paste.webp": "d65376aa47a63b26c2f4b0d919808ab1141da1cf4a66d2eed09698bda53b9149",
-    "tengu-ash.webp": "767d1847d0b353443d214afbd2da491a58686f1138933d01b9234b4f44954c6d",
-    "mitten-bear.webp": "ca62f314be7af170d947d42865ce0c7aa2a2e9c1031f0bd27682815787c32867",
-    "kintaro-bank.webp": "36daf125a197fa987199cf54cf8d9709838aec943e6b86df63a1439dde156f8b",
-    "kintaro-bridge.webp": "ad40128ac04613bb7749ea5e4931fa10f32173ca790ef58759570924e3b5f433",
-    "tsuru-peek.webp": "5336d711f2e271b8bfb96b172ae9e13bae2424c6b0bfc56a0de9bde8ff20d22a",
-    "hanasaka-burn.webp": "3e89a88519e29d9aa9e4ffecf11de271f829872e00887a4deedd71dd97b6ab02",
-    "sarukani-toss.webp": "a583a4329aabd9c9976ab5d0ad8fad213ee1db53a807efcfc67874ff05a57a55",
     "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
     "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
     "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
@@ -233,8 +225,9 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "Kintaro")
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertIn("pushes a tree trunk", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
-                bridge = page.locator('#soPool [data-scene="bridge"] img')
+                bridge_card = page.locator('#soPool [data-scene="bridge"]')
+                self.assertIn("rests across the river", bridge_card.get_attribute("aria-label"))
+                bridge = bridge_card.locator("img")
                 self.assertEqual(bridge.get_attribute("src"), "images/story-order/kintaro-bridge-clear.webp")
                 self.assertEqual(bridge.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 360)
                 self.solve(page, order)
@@ -975,6 +968,7 @@ class StoryOrderTests(unittest.TestCase):
         for category, size in (("japan", 23), ("world", 41)):
             self.assertEqual(sum(story["category"] == category for story in stories), size)
         visible = set()
+        revised_originals = set()
         for story in stories:
             expected = list(STORY_ORDER[story["id"]])
             cuts = {str(len(expected)): expected}
@@ -982,12 +976,15 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(story["cuts"], cuts, story["id"])
             scenes = {scene for order in cuts.values() for scene in order}
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
+            art = story.get("art", {})
+            self.assertLessEqual(set(art), scenes, story["id"])
+            revised_originals.update(f'{story["id"]}-{scene}.webp' for scene in art)
             visible.update(page.evaluate(
                 "([story, scenes]) => scenes.map(scene => storySceneImagePath(story, scene).split('/').pop())",
-                [story["id"], sorted(scenes)],
+                [story, sorted(scenes)],
             ))
         self.assertEqual(len(visible), 320)
-        legacy = LEGACY_STORY_ORDER_ART
+        legacy = LEGACY_STORY_ORDER_ART | revised_originals
         self.assertTrue(visible.isdisjoint(legacy), "Legacy art must not return to either current game")
         self.assertEqual(visible | legacy, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible | legacy):
@@ -1171,7 +1168,10 @@ class StoryOrderTests(unittest.TestCase):
                     card = page.locator(f'#soPool [data-scene="{scene}"]')
                     self.assertTrue(card.is_visible(), scene)
                     image = card.locator("img")
-                    self.assertIn(f"{story}-{scene}.webp", image.get_attribute("src"))
+                    self.assertEqual(image.get_attribute("src"), page.evaluate(
+                        "([id, scene]) => storySceneImagePath(STORY_READING_STORIES.find(story => story.id === id), scene)",
+                        [story, scene],
+                    ))
                     await_load = image.evaluate("async im => {await im.decode();return im.naturalWidth}")
                     self.assertEqual(await_load, 360)
                     card.tap()

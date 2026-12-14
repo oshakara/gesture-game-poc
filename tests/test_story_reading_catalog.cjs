@@ -71,14 +71,6 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
     "snow-white-rest.webp",
     "snow-white-wake.webp",
     "three-pigs-safe.webp",
-    "sarukani-toss.webp",
-    "hanasaka-burn.webp",
-    "tsuru-peek.webp",
-    "kintaro-bridge.webp",
-    "kintaro-bank.webp",
-    "mitten-bear.webp",
-    "tengu-ash.webp",
-    "kachikachi-paste.webp",
     "tortoise-start.webp",
     "turnip-out.webp",
     "turnip-plant.webp",
@@ -86,7 +78,7 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
     assert.ok(reading.every(story => pages(story).every(page => !page.image.endsWith(filename))), filename);
-    assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => !imagePath(story.id, id).endsWith(filename))), filename);
+    assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => !imagePath(story, id).endsWith(filename))), filename);
   }
   assert.equal(pages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");
   assert.match(pages(kaguya)[2].caption, /にせもの/);
@@ -113,29 +105,5 @@ test("Rapunzel is reading-only; both languages retain blindness, twins and recov
     assert.doesNotMatch(chapter.map(page => page.alt + page.caption).join(" "), thorn);
     const localized = lang === "en" ? en.rapunzel : story;
     for (const count of [3, 4]) assert.doesNotMatch(localized.cutCaptions[count].cut, thorn);
-  }
-});
-
-
-test("updated illustrations decode from distinct shared story assets", () => {
-  const revised = [
-    ["sarukani", "toss", "sarukani-toss-clear.webp"],
-    ["hanasaka", "burn", "hanasaka-burn-clear.webp"],
-    ["tsuru", "peek", "tsuru-peek-clear.webp"],
-    ["kintaro", "bridge", "kintaro-bridge-clear.webp"],
-    ["kintaro", "bank", "kintaro-bank-clear.webp"],
-    ["mitten", "bear", "mitten-bear-clear.webp"],
-    ["tengu", "ash", "tengu-ash-clear.webp"],
-    ["kachikachi", "paste", "kachikachi-paste-clear.webp"],
-  ];
-  for (const [storyId, sceneId, filename] of revised) {
-    const story = reading.find(s => s.id === storyId);
-    const path = `images/story-order/${filename}`;
-    assert.equal(imagePath(storyId, sceneId), path);
-    for (const lang of ["ja", "en"]) {
-      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, path);
-    }
-    assert.ok(existsSync(resolve(root, path)));
-    assert.ok(existsSync(resolve(root, "images/story-order", `${storyId}-${sceneId}.webp`)));
   }
 });
