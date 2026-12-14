@@ -4,19 +4,19 @@
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
   const progress = get("srProgress"), status = get("srStatus"), languages = get("srLanguages");
-  const previous = get("srPrevious"), next = get("srNext"), shelf = get("srShelf");
+  const previous = get("srPrevious"), next = get("srNext");
 
   const nextStory = get("srNextStory"), home = get("gameHome");
   const homeLabel = home.querySelector(".homeDefaultLabel");
   const gameChooserLabel = homeLabel.textContent;
-  let closing = false, shelfOrder = [], opener = null;
+  let closing = false, shelfOrder = [];
 
   const copy = {
     ja: {
       title: "おはなしを よむ",
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
-      language: "おはなしの ことば", previous: "まえへ", previousPage: "まえへ（まえのページ）", next: "つぎのページ",
-      nextStory: "つぎのおはなし", shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
+      language: "おはなしの ことば", previous: "まえへ", previousPage: "まえへ（まえのページ）", next: "つぎの ページ",
+      nextStory: "つぎの おはなし", shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
       end: "おしまい",
     },
     en: {
@@ -91,13 +91,12 @@
     const item = STORY_READING_STORIES.find(candidate => candidate.id === entry?.asobiReaderBook);
     if (!inReader() || !item) return false;
     story = item;
-    opener = entry.asobiReaderOpener ?? item.id;
     pages = storyReadingPages(story, language);
     const initial = entry.asobiReaderPage;
     index = Number.isInteger(initial) && initial >= 0 && initial < pages.length ? initial : 0;
     list.hidden = true;
     book.hidden = false;
-    shelf.hidden = false;
+    nextStory.hidden = false;
     paintPage();
     if (focus) focusTop(bookTitle);
     return true;
@@ -108,7 +107,6 @@
     const entry = {
       ...history.state,
       asobiReaderBook: item.id,
-      asobiReaderOpener: replace ? history.state.asobiReaderOpener : item.id,
       asobiReaderPage: 0,
     };
     // The hash still identifies the app's reader. History distinguishes shelf and book.
@@ -149,30 +147,28 @@
     status.textContent = announce ? `${progress.textContent}。 ${page.caption}` : "";
     const focused = announce ? document.activeElement : null;
     previous.disabled = index === 0;
-    next.disabled = last;
-    nextStory.disabled = !followingStory();
-    const promote = last && !nextStory.disabled;
-    next.classList.toggle("primary", !promote);
-    next.classList.toggle("secondary", promote);
-    nextStory.classList.toggle("primary", promote);
-    nextStory.classList.toggle("secondary", !promote);
+    const hasFollowing = Boolean(followingStory());
+    next.dataset.action = last ? "story" : "page";
+    next.textContent = last && hasFollowing ? t.nextStory : t.next;
+    next.disabled = last && !hasFollowing;
+    // Keep the header row's dimensions stable without showing duplicate actions.
+    nextStory.disabled = last || !hasFollowing;
+    nextStory.classList.toggle("readerQuietUnavailable", nextStory.disabled);
     updateHomeLabel();
-    if (announce) {
-      if (focused === next && last) (promote ? nextStory : previous).focus({ preventScroll: true });
-      if (focused === previous && !index) next.focus({ preventScroll: true });
-    }
+    if (focused === next && next.disabled) previous.focus({ preventScroll: true });
+    if (focused === previous && !index) next.focus({ preventScroll: true });
   }
 
-  function showShelf(opener = null) {
+  function showShelf(selected = null) {
     story = null;
     pages = [];
     index = 0;
     book.hidden = true;
-    shelf.hidden = true;
+    nextStory.hidden = true;
     list.hidden = false;
     status.textContent = "";
     updateHomeLabel();
-    if (opener) list.querySelector(`[data-story="${opener}"]`)?.focus();
+    if (selected) list.querySelector(`[data-story="${selected}"]`)?.focus();
   }
 
   function paintLanguage() {
@@ -188,7 +184,6 @@
     previous.setAttribute("aria-label", t.previousPage);
     next.textContent = t.next;
     nextStory.textContent = t.nextStory;
-    shelf.textContent = t.shelf;
     paintShelf();
     if (story) {
       const scene = pages[index].id;
@@ -205,12 +200,15 @@
     paintLanguage();
   });
   previous.addEventListener("click", () => flipPage(-1));
-  next.addEventListener("click", () => flipPage(1));
-  nextStory.addEventListener("click", () => {
+  function advanceStory() {
     const item = followingStory();
     if (item) openBook(item, true);
+  }
+  next.addEventListener("click", () => {
+    if (index === pages.length - 1) advanceStory();
+    else flipPage(1);
   });
-  shelf.addEventListener("click", closeBook);
+  nextStory.addEventListener("click", advanceStory);
   // Let the existing game chooser handle the same link normally from the shelf.
   home.addEventListener("click", event => {
     if (!story || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -220,8 +218,7 @@
   function restoreEntry() {
     closing = false;
     if (readEntry(history.state)) return;
-    if (story) showShelf(inReader() ? opener : null);
-    opener = null;
+    if (story) showShelf(inReader() ? story.id : null);
   }
   window.addEventListener("popstate", restoreEntry);
   root.addEventListener("beforegamehide", () => { closing = false; showShelf(); });
