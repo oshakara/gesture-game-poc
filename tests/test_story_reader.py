@@ -53,6 +53,69 @@ class StoryReader(unittest.TestCase):
         }""")
         self.assertEqual(failures, [])
 
+    def test_captions_controls_and_title_words_fit_small_phone_screens(self):
+        for width, height in [(320, 480), (320, 568), (360, 640), (390, 844)]:
+            with self.subTest(width=width, height=height):
+                with self.browser.new_context(viewport={"width": width, "height": height},
+                                              has_touch=True, is_mobile=True) as ctx:
+                    page = ctx.new_page()
+                    page.goto(self.url + "#story-reader")
+                    failures = page.evaluate(r"""async () => {
+                      await document.fonts.ready;
+                      const failures = [], list = document.querySelector('#srList');
+                      const shelf = document.querySelector('#srShelf');
+                      const next = document.querySelector('#srNext');
+                      const prev = document.querySelector('#srPrevious');
+                      const figure = document.querySelector('.readerPage');
+                      const caption = document.querySelector('#srCaption');
+                      const progress = document.querySelector('#srProgress');
+                      const image = document.querySelector('#srImage');
+                      const bounds = el => el.getBoundingClientRect();
+                      for (const locale of ['ja', 'en']) {
+                        let origin = null;
+                        document.querySelector(`#srLanguages [data-language="${locale}"]`).click();
+                        for (const button of list.querySelectorAll('[data-story]')) {
+                          const name = button.querySelector('.readerStoryName');
+                          for (const word of name.textContent.matchAll(/\S+/g)) {
+                            const selection = new Range();
+                            selection.setStart(name.firstChild, word.index);
+                            selection.setEnd(name.firstChild, word.index + word[0].length);
+                            const wordRects = [...selection.getClientRects()];
+                            if (locale === 'ja' && (wordRects.length !== 1 ||
+                                wordRects[0].left < bounds(button).left ||
+                                wordRects[0].right > bounds(button).right)) {
+                              failures.push([locale, button.dataset.story, 'word', word[0]]);
+                            }
+                          }
+                        }
+                        for (const button of list.querySelectorAll('[data-story]')) {
+                          button.click();
+                          let count = 0;
+                          while (++count <= 5) {
+                            const controls = [bounds(prev), bounds(next)];
+                            const coordinates = controls.flatMap(box => [box.x, box.y]);
+                            origin ??= coordinates;
+                            if (coordinates.some((value, i) => Math.abs(value - origin[i]) > 1) ||
+                                controls.some(box => box.height < 44 || box.bottom > innerHeight + 1) ||
+                                bounds(caption).bottom > bounds(figure).bottom + 1 ||
+                                bounds(progress).bottom > controls[0].top + 1 ||
+                                figure.scrollHeight > figure.clientHeight + 1 ||
+                                Math.min(bounds(image).width, bounds(image).height) < 80) {
+                              failures.push([locale, button.dataset.story, count, 'page geometry',
+                                ...coordinates, bounds(caption).bottom, bounds(figure).bottom,
+                                figure.scrollHeight, figure.clientHeight,
+                                bounds(image).width, bounds(image).height, bounds(progress).bottom]);
+                            }
+                            if (next.disabled) break;
+                            next.click();
+                          }
+                          shelf.click();
+                        }
+                      }
+                      return failures;
+                    }""")
+                    self.assertEqual(len(failures), 0, failures[:10])
+
     def test_phone_reader_flow_in_both_languages(self):
         for width, height in [(320, 480), (390, 844)]:
             with self.subTest(width=width):

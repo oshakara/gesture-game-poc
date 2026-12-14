@@ -76,17 +76,22 @@ class PresentationGame(unittest.TestCase):
     def test_each_deck_matches_followup_and_ends_without_wrap(self):
         self.page.goto(self.project_url + "#presentation")
         cards = self.page.evaluate("PRESENTATION_CARDS")
-        self.assertEqual(len(cards), 18)
+        self.assertEqual(len(cards), 30)
         self.assertEqual(len({card["prompt"] for card in cards}), len(cards))
         self.assertTrue(any("なつやすみ" in c["prompt"] for c in cards))
         by_id = {c["id"]: c for c in cards}
+        self.assertEqual(len(by_id), 30)
+        self.assertEqual(
+            {by_id[k]["art"] for k in ("helping-at-home", "favorite-song", "treehouse")},
+            {"broom", "piano", "tree"},
+        )
         self.assertIn("よろこばせた？", by_id["gift"]["prompt"])
         self.assertIn("たべもの", by_id["family-food"]["prompt"])
         self.assertIn("おとうさん", by_id["family-food"]["questions"][0])
         self.assertIn("おかあさん", by_id["family-food"]["questions"][0])
         self.assertEqual({category: sum(c["category"] == category for c in cards)
                           for category in ("memory", "favorite", "imagine")},
-                         {"memory": 6, "favorite": 6, "imagine": 6})
+                         {"memory": 10, "favorite": 10, "imagine": 10})
         for category in ["memory", "favorite", "imagine"]:
             indexed = {c["prompt"]: c for c in cards if category in (c["category"], "all")}
             self.page.locator(f"#prFilters [data-category={category}]").tap()
@@ -181,7 +186,7 @@ class PresentationGame(unittest.TestCase):
                 [width, height])
             page.locator("#prStart").tap()
             expect(page.locator("#prPrompt")).to_be_visible()
-            for i in range(18):
+            for i in range(30):
                 verify_art()
                 self.assertTrue(page.is_hidden("#prFollowups"))
                 self.assertEqual(page.locator("#prFollowups").evaluate("el=>getComputedStyle(el).display"), "none")
@@ -198,7 +203,7 @@ class PresentationGame(unittest.TestCase):
                     [width, height], self.page.inner_text("#prPrompt .presentationJa"))
                 for selector in ["#prNext", "#prReset", "#prShowQuestions"]:
                     self.assertGreaterEqual(page.locator(selector).bounding_box()["height"], 44)
-                if i < 17:
+                if i < 29:
                     self.next_prompt()
 
     def test_explicit_category_restart_preserves_other_history(self):
@@ -212,14 +217,14 @@ class PresentationGame(unittest.TestCase):
         expect(restart).to_be_hidden()
         start.tap()
         shown = []
-        for i in range(6):
+        for i in range(10):
             expect(page.locator("#prPrompt")).to_be_visible()
             shown.append(page.inner_text("#prPrompt .presentationJa"))
-            if i < 5:
+            if i < 9:
                 self.next_prompt()
             else:
                 page.locator("#prNext").tap()
-        self.assertEqual(len(set(shown)), 6)
+        self.assertEqual(len(set(shown)), 10)
         expect(page.locator("#prFinishedTitle")).to_be_focused()
         expect(restart.locator(".presentationJa")).to_have_text("もういちど はじめる")
         expect(restart.locator("[lang=en]")).to_have_text("Play again")
@@ -342,10 +347,12 @@ class PresentationGame(unittest.TestCase):
             }""")
             page.locator('#prFilters [data-category="favorite"]').tap()
             page.locator("#prStart").tap()
-            for _ in range(6):
+            count = page.evaluate("PRESENTATION_CARDS.filter(c => c.category === 'favorite').length")
+            for i in range(count):
                 if page.inner_text("#prPrompt .presentationJa") == card["prompt"]:
                     break
-                self.next_prompt()
+                if i + 1 < count:
+                    self.next_prompt()
             expect(page.locator("#prPrompt [lang=en]")).to_have_text(card["en"]["prompt"])
             page.locator("#prShowQuestions").tap()
             self.assertEqual(page.locator("#prQuestions li [lang=en]").all_text_contents(),

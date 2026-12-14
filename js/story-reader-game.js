@@ -2,6 +2,7 @@
   const get = id => document.getElementById(id);
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
+  const sheet = image.closest(".readerPage");
   const progress = get("srProgress"), status = get("srStatus"), languages = get("srLanguages");
   const previous = get("srPrevious"), next = get("srNext"), shelf = get("srShelf");
 
@@ -10,14 +11,14 @@
       title: "おはなしを よむ",
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
       language: "おはなしの ことば", previous: "まえへ", next: "つぎへ",
-      shelf: "おはなしの いちらんへ", progress: (n, total) => `${n} / ${total}`,
+      shelf: "いちらんへ", progress: (n, total) => `${n} / ${total}`,
       end: "おしまい",
     },
     en: {
       title: "Read a Story",
       grownup: "Ask a grown-up to read with you. You can turn the pages!",
       language: "Story language", previous: "Back", next: "Next",
-      shelf: "Back to stories", progress: (n, total) => `${n} / ${total}`,
+      shelf: "Story list", progress: (n, total) => `${n} / ${total}`,
       end: "The end",
     },
   };
@@ -47,6 +48,10 @@
       cover.src = storyReadingPages(item, language)[0].image;
       const title = document.createElement("span");
       title.textContent = titleOf(item);
+      title.className = "readerStoryName";
+      if (language === "ja" && title.textContent.split(" ").some(word => word.length >= 8)) {
+        title.classList.add("readerLongWord");
+      }
       button.append(cover, title);
       button.addEventListener("click", () => {
         story = item;
@@ -54,6 +59,7 @@
         pages = storyReadingPages(item, language);
         list.hidden = true;
         book.hidden = false;
+        shelf.hidden = false;
         paintPage();
         focusTop(bookTitle);
       });
@@ -67,6 +73,7 @@
     const page = pages[index], t = copy[language];
     const last = index === pages.length - 1;
     bookTitle.textContent = titleOf(story);
+    sheet.scrollTop = 0;
     image.src = page.image;
     image.alt = page.alt;
     caption.textContent = page.caption;
@@ -87,6 +94,7 @@
     pages = [];
     index = 0;
     book.hidden = true;
+    shelf.hidden = true;
     list.hidden = false;
     status.textContent = "";
     if (restoreFocus) list.querySelector(`[data-story="${opened}"]`)?.focus();

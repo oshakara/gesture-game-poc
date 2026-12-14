@@ -85,7 +85,7 @@ The source and loading rules for each game are listed below.
 | --- | --- | --- | --- |
 | Story | `images/story/<id>.png` or the gesture PNG specified in `art` | 159 dedicated + 41 reused | `js/story-cards.js` |
 | Left/right, mirror | `images/people/full/<id>_<pose>.png` (front), `<id>_<pose>_back.png` (back) | 12 illustrations per character | `js/people.js` |
-| Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 155 cards plus cover | `js/season-cards.js` |
+| Seasonal quiz | `images/season/<id>.png` or a shared story illustration | 165 cards plus cover | `js/season-cards.js` |
 | Story ordering and reading | `images/story-order/<story>-<scene>.webp` | 320 scenes across 64 reading stories, of which 45 are available for ordering | `js/story-order-data.js` (Japanese and scene IDs), `js/story-order-en.js` (English) |
 
 The reader defaults to each story's five-card sequence and its captions.

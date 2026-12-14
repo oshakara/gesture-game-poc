@@ -377,16 +377,19 @@
       <header class="readerHeader">
         <h2 id="srTitle">おはなしを よむ</h2>
         <p id="srGrownup">おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。</p>
-        <div id="srLanguages" class="storyOrderLanguage" role="group" aria-label="おはなしの ことば">
-          <button type="button" lang="ja" data-language="ja" aria-pressed="true">にほんご</button>
-          <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+        <div class="readerHeaderActions">
+          <div id="srLanguages" class="storyOrderLanguage" role="group" aria-label="おはなしの ことば">
+            <button type="button" lang="ja" data-language="ja" aria-pressed="true">にほんご</button>
+            <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+          </div>
+          <button type="button" class="btn secondary" id="srShelf" hidden>おはなしの いちらんへ</button>
         </div>
       </header>
       <ul id="srList" class="readerShelf"></ul>
       <article id="srBook" class="readerBook" aria-labelledby="srBookTitle" hidden>
         <h3 id="srBookTitle" tabindex="-1"></h3>
         <figure class="readerPage">
-          <img id="srImage" width="360" height="360" alt="">
+          <div class="readerPageArt"><img id="srImage" width="360" height="360" alt=""></div>
           <figcaption id="srCaption"></figcaption>
         </figure>
         <p id="srProgress" class="readerProgress"></p>
@@ -395,7 +398,6 @@
           <button type="button" class="btn secondary" id="srPrevious">まえへ</button>
           <button type="button" class="btn primary" id="srNext">つぎへ</button>
         </div>
-        <button type="button" class="btn secondary" id="srShelf">おはなしの いちらんへ</button>
       </article>
     </section>
   </main>
