@@ -317,7 +317,7 @@ const STORY_ORDER_EN = {
     dish: ["The fox laps up soup from a flat dish. The stork holds its long bill above the soup and cannot scoop it up.", "The fox served soup on a flat dish. He lapped it up, but the stork could not drink it."],
     return: ["The stork stretches out a wing to welcome the fox.", "Some time later, the stork invited the fox to dinner in return."],
     jar: ["The stork reaches into a tall jar with his long bill. The fox's muzzle will not fit.", "The stork served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."],
-    lesson: ["The fox walks away from the tall jar. The stork stays beside it.", "The fox was cross. The stork told him not to play tricks he would not like done to himself."],
+    lesson: ["The fox gestures in frustration while the stork speaks beside the jug.", "The fox was cross. The stork told him not to play tricks he would not like done to himself."],
   }, cutCaptions: {
     3: {jar: "The stork invited the fox and served fish in a jar too narrow for him. Don't do to others what you don't like done to you, said the stork."},
     4: {jar: "This time the stork invited the fox. He served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."},
@@ -392,11 +392,11 @@ const STORY_ORDER_EN = {
         "The big chair was too hard, the middle chair too soft, and the little chair just right. Then the little chair broke."
       ],
       "sleep": [
-        "Goldilocks sleeps with her eyes closed in the little bed.",
+        "Three beds of different sizes stand side by side. Goldilocks is asleep in the smallest one.",
         "Upstairs, Goldilocks tried three beds. The little one suited her, and she fell asleep."
       ],
       "escape": [
-        "Goldilocks goes out the open window while the three bears look on.",
+        "Goldilocks looks back while climbing down through the open window. The three bears are inside.",
         "The bears came home and found the porridge and the broken chair. Goldilocks woke up and ran away."
       ]
     }
