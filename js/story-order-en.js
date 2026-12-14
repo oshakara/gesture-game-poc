@@ -2,12 +2,15 @@
 // with the Japanese stories. Scene pairs are [description, narration].
 const STORY_ORDER_EN = {
   peach: {title: "Momotaro", scenes: {
-    river: ["An old woman sees a big peach in the river.", "An old woman picked up a big peach floating down the river."],
-    home: ["A baby comes out of the peach.", "A baby came out of the peach. The couple named him Momotaro."],
-    trip: ["A boy walks away from home with a bundle.", "The couple waved goodbye as Momotaro set off for Oni Island."],
+    home: ["A baby comes out of the peach.", "A baby was born from the big peach the old woman found in the river. The couple named him Momotaro."],
+    trip: ["A boy walks away from home with a bundle.", "When Momotaro grew up, he set out for Oni Island to stop the oni."],
     friends: ["A boy gives dumplings to a dog, a monkey and a pheasant.", "Momotaro shared his dumplings with a dog, a monkey and a pheasant. They became friends."],
+    oni: ["An ogre kneels before Momotaro, the dog, the monkey and the pheasant.", "Momotaro and his friends fought together on Oni Island. The ogre gave up and handed over the treasure."],
     return: ["A boy shows the old couple a chest of treasure.", "Momotaro came home from Oni Island with treasure."],
-  }, cutCaptions: {5: {return: "Momotaro went to Oni Island with his friends. He came home with treasure."}}},
+  }, cutCaptions: {
+    3: {oni: "Momotaro set out for Oni Island. A dog, a monkey and a pheasant joined him after he shared his dumplings. They fought together, and the ogre gave up."},
+    4: {friends: "On his way to Oni Island, Momotaro shared his dumplings with a dog, a monkey and a pheasant. They joined him."},
+  }},
   bremen: {title: "The Bremen Town Musicians", sourceLabel: "Grimm", scenes: {
     meet: ["A donkey meets a dog on the road.", "On his way to Bremen, a donkey met a dog."],
     walk: ["A donkey, a dog, a cat and a rooster walk toward a house.", "The donkey, dog, cat and rooster walked together and found a house."],
@@ -164,7 +167,7 @@ const STORY_ORDER_EN = {
     4: {off: "Once he was warm, the traveler took off his cloak himself. The Sun won."},
   }},
   "ant-grasshopper": {title: "The Ants and the Grasshopper", sourceLabel: "Aesop",
-    cutCaptions: {3: {ask: "In late autumn, the ants spread out the grain they had gathered to dry. The grasshopper had not gathered any food. Now he was hungry. The grasshopper asked the ants to share some food." }, 4: {ask: "The grasshopper had not gathered any food. Now he was hungry. The grasshopper asked the ants to share some food." }},
+    cutCaptions: {3: {ask: "The ants spread out their food to dry. The hungry grasshopper asked them to share it." }, 4: {ask: "The grasshopper had gathered no food and was hungry. He asked the ants to share theirs." }},
     scenes: {
       summer: ["Ants carry grain while a grasshopper plays a violin.", "In summer, the ants gathered food. The grasshopper spent the summer playing his violin."],
       dry: ["Ants spread grains out to dry.", "In late autumn, the ants spread out the grain they had gathered to dry."],
@@ -198,7 +201,7 @@ const STORY_ORDER_EN = {
     hen: ["Jack carries a hen. A golden egg is beside her.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
     harp: ["Jack runs with a golden harp while the giant chases him.", "When Jack took the golden harp, it called out. The giant woke up and chased him."],
     cut: ["Jack takes an axe to the beanstalk. His mother is nearby.", "Jack climbed down first and cut the beanstalk. The giant fell and could not follow. Jack and his mother lived in comfort."],
-  }, cutCaptions: {3: {harp: "The beanstalk grew to the sky. Jack climbed it and found a giant's house. When he took a golden harp, it called out and the giant chased him."}}},
+  }, cutCaptions: {3: {harp: "Jack climbed the beanstalk and found a giant's house. He took a golden harp, and the giant chased him."}}},
   "elves-shoemaker": {title: "The Elves and the Shoemaker", sourceLabel: "Grimm", scenes: {
     leather: ["A shoemaker cuts a piece of leather on his worktable.", "A poor shoemaker had just enough leather for one pair. He cut it, left it on his table, and went to bed."],
     shoes: ["A pair of shoes sits on a worktable. A customer offers coins.", "In the morning the shoes were already made. A customer paid well for them, so the shoemaker could buy more leather."],
@@ -208,7 +211,7 @@ const STORY_ORDER_EN = {
   }, cutCaptions: {
     3: {
       watch: "In the morning the shoes were made, and they sold well. One night the couple hid and watched. Two little elves were making the shoes.",
-      dance: "The couple made clothes and shoes to thank the elves. The elves put them on and danced away. The shoemaker and his wife did well from then on.",
+      dance: "The shoemaker and his wife made clothes and shoes to thank the elves. The elves put them on and danced away.",
     },
     4: {watch: "In the morning the shoes were made, and they sold well. One night the couple hid and watched. Two little elves were making the shoes."},
   }},
@@ -219,21 +222,21 @@ const STORY_ORDER_EN = {
     troll: ["A big goat stands on the bridge. The troll falls into the stream.", "The biggest goat came last. When the troll came after him, the goat used his horns to knock the troll into the stream."],
     pasture: ["The little, middle-sized and big goats graze together.", "All three goats crossed safely and ate their fill of grass."],
   }, cutCaptions: {
-    3: {troll: "The two smaller goats got past by telling the troll a bigger goat was coming. The biggest goat knocked the troll into the stream with his horns."},
-    4: {small: "The smallest goat told the troll to wait for the next, bigger goat. The middle goat said the same, and the troll let both of them cross."},
+    3: {troll: "The two smaller goats told the troll to wait for a bigger goat. The biggest goat knocked him into the stream."},
+    4: {small: "The little goat told the troll that a bigger goat was coming. The middle goat said the same, and both got across."},
   }},
   "seven-kids": {title: "The Wolf and the Seven Little Kids", sourceLabel: "Grimm", scenes: {
     leave: ["A mother goat with a basket waves to the little goats.", "The mother goat warned her seven kids to watch out for the wolf while she was away."],
-    "dark-paw": ["A wolf shows a dark paw. The little goats keep the door closed.", "The wolf pretended to be their mother. The kids knew his rough voice. He changed his voice and came back, but then they saw his dark paw and kept the door shut."],
-    "white-paw": ["A wolf shows a white paw. The little goats open the door.", "The wolf made his paw white with flour. The kids opened the door, and he swallowed six of them. The smallest hid."],
+    "dark-paw": ["A wolf shows a dark paw. The little goats keep the door closed.", "The wolf pretended to be their mother. The kids recognized his rough voice and dark paw."],
+    "white-paw": ["A wolf shows a white paw. The little goats open the door.", "The wolf whitened his paw with flour. The kids opened the door, and he swallowed six of them."],
     clock: ["A little goat comes out of a tall clock to meet its mother.", "When Mother Goat came home, the smallest kid climbed out of the clock and told her what had happened."],
-    reunion: ["Mother Goat and her little goats gather happily.", "Mother Goat rescued the six kids from the sleeping wolf's belly and put stones in their place. The wolf fell into the well when he went to drink. All seven kids were safe."],
+    reunion: ["Mother Goat and her little goats gather happily.", "Mother Goat rescued the six kids from the wolf's belly and put stones in their place. The wolf fell into the well."],
   }, cutCaptions: {
     3: {
-      "white-paw": "The kids recognized the wolf by his voice and his dark paw. When he changed his voice and whitened his paw with flour, they let him in. He swallowed six of them. The smallest hid inside the clock.",
-      reunion: "The smallest kid told Mother Goat what had happened. She rescued the six from the sleeping wolf's belly and put stones in their place. The wolf fell into the well. All seven kids were safe.",
+      "white-paw": "The wolf changed his voice and whitened his paw with flour. The kids opened the door, and he swallowed six of them.",
+      reunion: "One little goat hid in the clock and told Mother Goat. She rescued the six kids from the wolf's belly.",
     },
-    4: {"white-paw": "The kids recognized the wolf by his voice and his dark paw. When he changed his voice and whitened his paw with flour, they let him in. He swallowed six of them, but the smallest hid."},
+    4: {"white-paw": "The wolf changed his voice and whitened his paw with flour. The kids opened the door, and he swallowed six of them."},
   }},
   "lion-mouse": {title: "The Lion and the Mouse", sourceLabel: "Aesop", scenes: {
     sleep: ["A lion sleeps with his head on his paws. A mouse runs across his nose.", "A lion was sleeping when a little mouse ran across his nose."],
@@ -264,8 +267,8 @@ const STORY_ORDER_EN = {
     allies:["A chestnut, a bee, a strip of kelp, and a mortar gather around the little crab.","The little crab was upset. A chestnut, a bee, some kelp, and a mortar said they would help."],
     settle:["The monkey sits stunned in front of the little crab and its friends.","Together they defeated the monkey, and the little crab avenged its parent."],
   },cutCaptions:{
-    3:{toss:"The crab grew a persimmon tree from the seed. The monkey kept the sweet fruit and threw a hard persimmon at the crab, who died.",settle:"A chestnut, a bee, some kelp, and a mortar helped the little crab defeat the monkey and avenge its parent."},
-    4:{toss:"The crab grew a persimmon tree from the seed. The monkey kept the sweet fruit and threw a hard persimmon at the crab, who died."},
+    3:{toss:"The crab's tree grew persimmons. The monkey threw a hard one at the crab, and the crab died.",settle:"A chestnut, a bee, some kelp, and a mortar came to help the baby crab. Together they taught the monkey a lesson."},
+    4:{toss:"The crab's tree grew persimmons. The monkey threw a hard one at the crab, and the crab died."},
   }},
   bunbuku:{title:"Bunbuku, the Magic Teakettle",scenes:{
     buy:["A priest buys a dark teakettle from a shop.","A priest bought a teakettle and brought it back to his temple."],
@@ -282,7 +285,7 @@ const STORY_ORDER_EN = {
     4: {friends:"Both mice got rice cakes and red sumo belts. From then on, they wrestled as friends."},
   }, scenes:{
     lose:["A big brown mouse pushes a little gray mouse.", "The little mouse wrestled the big mouse, but he always lost."],
-    mochi:["An old man holds a wooden mallet while an old woman handles white rice cakes.", "The old couple made rice cakes for their little mouse. He ate them and felt stronger."],
+    mochi:["An old man holds a wooden mallet while an old woman handles white rice cakes.", "The old man and woman made rice cakes for their little mouse. He ate them and felt stronger."],
     win:["This time, the little mouse pushes, and the big mouse falls back.", "The mice wrestled again. This time the little mouse won."],
     belts:["The old woman holds out red sumo belts to the two mice.", "The big mouse wanted to try the rice cakes too. The old couple gave both mice rice cakes and red sumo belts."],
     friends:["The two mice wear red sumo belts and bow to each other.", "The mice put on their new belts. They kept wrestling as friends."],
@@ -306,18 +309,18 @@ const STORY_ORDER_EN = {
     oven: ["Gretel closes the oven door.", "Gretel got the witch to look inside the oven, pushed her in, shut the door and freed Hansel."],
     home: ["The children hug their father. Treasure is beside them.", "The children took the treasure home to their father. They never went hungry again."],
   }, cutCaptions: {
-    3: {house: "There was too little food at home, and the children were left in the woods. Birds ate the bread crumbs Hansel left to mark the way back. Lost, they found a house made of sweets.", oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
+    3: {house: "The children were left in the woods, and birds ate the crumbs they had left to mark the way home. Lost, they found a house made of sweets.", oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
     4: {oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
   }},
   rapunzel: {title: "Rapunzel", sourceLabel: "Grimm", scenes: {
-    tower: ["Rapunzel's long braid hangs from a high window. An enchantress stands below.", "Rapunzel's parents had to give their baby to an enchantress after taking greens from her garden. When Rapunzel grew older, the enchantress shut her in a tower with no door. The enchantress climbed up Rapunzel's long hair."],
+    tower: ["Rapunzel's long braid hangs from a high window. An enchantress stands below.", "An enchantress shut Rapunzel in a tower with no door. She climbed up the long hair Rapunzel let down from her window."],
     climb: ["A prince climbs the braid hanging from the tower window.", "A prince heard Rapunzel sing. He climbed her hair, and the two grew close."],
     cut: ["The enchantress cuts Rapunzel's long braid.", "When the enchantress learned of the visits, she cut Rapunzel's hair and sent her far away."],
     wander: ["The prince walks alone with his eyes closed and a walking stick.", "When the prince came back, he leapt from the tower and lost his sight in the thorns. He wandered in search of Rapunzel."],
-    tears: ["Rapunzel cries beside the prince, with two little children nearby.", "The prince heard Rapunzel sing and found her with her twins. Her tears fell into his eyes, and he could see again. They went to his kingdom and lived happily."],
+    tears: ["Rapunzel cries beside the prince, with two little children nearby.", "The prince followed Rapunzel's singing and found her with her two children. Her tears fell into his eyes, and he could see again."],
   }, cutCaptions: {
-    3: {cut: "A prince climbed Rapunzel's hair to visit. When the enchantress found out, she cut Rapunzel's hair and sent her away. The prince leapt from the tower and lost his sight in the thorns."},
-    4: {cut: "The enchantress found out about the visits, cut Rapunzel's hair and sent her away. When the prince came back, he leapt from the tower and lost his sight in the thorns."},
+    3: {cut: "When the enchantress learned that a prince climbed Rapunzel's hair, she cut it and sent her away. The prince lost his sight in the thorns below the tower."},
+    4: {cut: "When the enchantress learned about the prince, she cut Rapunzel's hair and sent her away. The prince lost his sight in the thorns below the tower."},
   }},
   "fox-stork": {title: "The Fox and the Stork", sourceLabel: "Aesop", scenes: {
     invite: ["A fox in a green vest greets a stork with a long bill.", "The fox invited the stork to dinner. He planned to play a trick on him."],
@@ -336,11 +339,11 @@ const STORY_ORDER_EN = {
     wolf: ["A wolf chases the sheep. The boy waves and cries for help.", "One evening a real wolf came and attacked the sheep. The frightened boy called for help."],
     ignored: ["The boy sits sadly near a sheep. The villagers turn away.", "The villagers thought it was another lie, so they did not come. The wolf killed many of the sheep."],
   }, cutCaptions: {
-    3: {trick: "A boy grew bored watching the sheep. He said there was a wolf, though there was none. The villagers ran over. He laughed and tried the same trick again."},
-    4: {trick: "The boy called out that a wolf had come. The villagers rushed to help, but there was no wolf. A few days later he fooled them again."},
+    3: {trick: "The boy cried wolf, and the villagers ran to help. He laughed, then played the same trick again."},
+    4: {trick: "The boy cried wolf, and the villagers rushed to help. A few days later he fooled them again."},
   }},
   kachikachi:{title:"Kachi-Kachi Mountain",scenes:{
-    grief:["A white rabbit listens to a crying old man.","A captured tanuki tricked the old woman into untying him, then killed her. He disguised himself as her and tricked the old man with a bowl of soup. When the rabbit heard what had happened, it promised to avenge her."],
+    grief:["A white rabbit listens to a crying old man.","The tanuki tricked the old woman into untying him and killed her. When the rabbit heard what happened, it promised to avenge her."],
     fire:["A rabbit follows a tanuki carrying a bundle of sticks. A small flame rises from the bundle.","The rabbit had the tanuki carry sticks. A flint clicked behind him, setting the sticks on fire. The tanuki was burned."],
     paste:["The rabbit offers a little bowl to the tanuki. A chili pepper lies nearby.","The rabbit said it had some medicine, but rubbed hot chili paste on the tanuki instead. His back hurt even more."],
     boats:["The rabbit rides in a wooden boat and the tanuki in a clay boat.","The rabbit invited the tanuki to catch fish. The rabbit went out in a wooden boat and the tanuki in a clay one."],
@@ -354,13 +357,13 @@ const STORY_ORDER_EN = {
     fruit:["The young man offers a straw with a fly tied to it, and a child offers oranges.","The man tied a horsefly to his straw. A child wanted it and gave him three oranges in return."],
     cloth:["The young man offers oranges, and a traveler offers bolts of cloth.","He gave the oranges to a thirsty traveler, who thanked him with bolts of cloth."],
     horse:["The young man puts his hands together as a horse lifts its head. A bolt of cloth is nearby.","He traded a bolt of cloth for a horse that had fallen and died. He prayed to Kannon, and the horse came back to life."],
-    fields:["The young man leads a horse to someone with a sack of rice. A rice field lies behind them.","The man traded the horse for a rice field and some rice. In time he built a home and became wealthy. He kept returning to the temple to give thanks."],
+    fields:["The young man leads a horse to someone with a sack of rice. A rice field lies behind them.","The man traded the horse for a rice field and some rice and lived in comfort. He returned to the temple to give thanks."],
   },cutCaptions:{
-    3:{cloth:"A child gave him three oranges for the straw with a horsefly tied to it. Then the man gave the oranges to a thirsty traveler, who thanked him with cloth.",fields:"He traded cloth for a horse that had died, then prayed to Kannon and it came back to life. He traded the horse for a rice field and some rice. In time he built a home and became wealthy. He returned to the temple to give thanks."},
+    3:{cloth:"A child gave him three oranges for the straw with a horsefly tied to it. Then the man gave the oranges to a thirsty traveler, who thanked him with cloth.",fields:"He traded his cloth for a horse that came back to life after he prayed. He traded the horse for a rice field and rice and lived in comfort."},
     4:{horse:"A thirsty traveler thanked him for the oranges with some cloth. He traded cloth for a horse that had died, then prayed to Kannon and it came back to life."},
   }},
   "country-town-mouse": {title: "The Town Mouse and the Country Mouse", sourceLabel: "Aesop",
-    cutCaptions: {"3": {"alarm": "The town mouse invited the country mouse to come to town. At the big house in town, there was plenty of cheese and pastry left on the table. A cat scratched at the door. The two mice were so scared they hid."}, "4": {"feast": "The town mouse invited the country mouse to come to town. At the big house in town, there was plenty of cheese and pastry left on the table."}}, scenes: {
+    cutCaptions: {"3": {"alarm": "The town mouse invited the country mouse to a feast. When a cat scratched at the door, the two mice hid."}, "4": {"feast": "The town mouse invited the country mouse to come to town. At the big house in town, there was plenty of cheese and pastry left on the table."}}, scenes: {
       country: ["A brown mouse serves wheat and acorns to the gray mouse.", "The town mouse came to visit. The country mouse served wheat and acorns."],
       invite: ["One mouse points toward town. The other holds a bag.", "The town mouse invited the country mouse to come to town."],
       feast: ["Cheese and pastries sit in front of both mice.", "At the big house in town, there was plenty of cheese and pastry left on the table."],
@@ -368,7 +371,7 @@ const STORY_ORDER_EN = {
       leave: ["The brown mouse leaves town with a bag and umbrella.", "People came in with a dog. The country mouse went back home, where she could eat in peace."],
     }},
   "ugly-duckling": {title: "The Ugly Duckling", sourceLabel: "Andersen",
-    cutCaptions: {"3": {"winter": "The other birds pecked at him and teased him, so he ran away. In autumn he saw swans flying away. In winter the pond froze and the chick got stuck in the ice. A farmer rescued him."}, "4": {"winter": "In autumn he saw swans flying away. In winter the pond froze and the chick got stuck in the ice. A farmer rescued him."}}, scenes: {
+    cutCaptions: {"3": {"winter": "The other birds picked on the chick, so he ran away. When the pond froze, a farmer rescued him from the ice."}, "4": {"winter": "In autumn the chick saw swans fly away. When the pond froze, a farmer rescued him from the ice."}}, scenes: {
       hatch: ["A gray chick comes out of a big egg.", "The biggest egg in the duck's nest hatched last. The chick was larger than the others and had gray feathers."],
       leave: ["A gray chick runs away from a duck.", "The other birds pecked at him and teased him, so he ran away."],
       migrate: ["The chick looks up at swans flying overhead.", "In autumn he saw swans flying away."],
@@ -379,7 +382,7 @@ const STORY_ORDER_EN = {
     "title": "Goldilocks and the Three Bears",
     "cutCaptions": {
       "3": {
-        "porridge": "The porridge in the big bowl was too hot, the middle bowl too cold, and the little bowl just right. Goldilocks ate it all. Then the little chair broke, and she fell asleep in the little bed."
+        "porridge": "Goldilocks ate the porridge in the smallest bowl. After the smallest chair broke, she fell asleep in the smallest bed."
       },
       "4": {
         "sleep": "The little chair felt just right, but it broke. Upstairs, Goldilocks found three beds and fell asleep in the little one."
@@ -404,7 +407,7 @@ const STORY_ORDER_EN = {
       ],
       "escape": [
         "Goldilocks goes out the open window while the three bears look on.",
-        "The bears came home and noticed the missing porridge and the broken chair. The little bear's voice woke Goldilocks. She jumped out the window, and the bears never saw her again."
+        "The bears came home and found the porridge and the broken chair. Goldilocks woke up and ran away."
       ]
     }
   },
@@ -489,10 +492,10 @@ const STORY_ORDER_EN = {
     castle: ["The young man and the princess stand at a castle gate. The cat is beside them.", "The cat welcomed the king to the castle. The young man married the princess, and the cat lived well too."],
   }, cutCaptions: {
     3: {
-      boots: "A miller's youngest son was left only a cat. The cat put on tall boots and took the king a rabbit from the Marquis of Carabas, the name he made up for his master.",
+      boots: "A miller's youngest son was left only a cat. The cat called him the Marquis of Carabas and gave the king a rabbit in his name.",
       ogre: "The cat called the king to the river, where the king gave the young man fine clothes. Next the cat tricked an ogre into becoming a mouse and swallowed him.",
     },
-    4: {boots: "A miller's youngest son was left only a cat. The cat put on tall boots and took the king a rabbit from the Marquis of Carabas, the name he made up for his master."},
+    4: {boots: "A miller's youngest son was left only a cat. The cat called him the Marquis of Carabas and gave the king a rabbit in his name."},
   }},
   pinocchio: {title: "Pinocchio", sourceLabel: "Collodi", scenes: {
     carve: ["Geppetto carves a wooden puppet at a worktable.", "Geppetto made a wooden puppet named Pinocchio. The puppet came to life and began to move and talk."],
@@ -505,11 +508,11 @@ const STORY_ORDER_EN = {
     4: {rescue: "A huge shark swallowed Pinocchio. Inside it, he found Geppetto. He carried his father out, and a tuna helped them reach the shore."},
   }},
   "aladdin": {title: "Aladdin and the Magic Lamp", sourceLabel: "One Thousand and One Nights",
-    cutCaptions: {"3": {"cave": "A magician tricked Aladdin into fetching a lamp. When he shut Aladdin in the cave, a spirit from a ring helped him escape with it. When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace.", "recover": "The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away. Aladdin found the princess and together they took back the lamp."}, "4": {"trade": "When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace. The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away."}}, scenes: {
+    cutCaptions: {"3": {"cave": "A ring spirit helped Aladdin escape the cave with the lamp. With the lamp spirit's help, he married the princess.", "recover": "The magician tricked the princess out of the lamp and sent her and the palace away. The ring spirit took Aladdin to her, and they got the lamp back together."}, "4": {"trade": "With the lamp spirit's help, Aladdin married the princess. The magician tricked her out of the lamp and sent her and the palace far away."}}, scenes: {
       cave: ["Aladdin reaches for an old lamp in a cave.", "A magician tricked Aladdin into fetching a lamp. When he shut Aladdin in the cave, a spirit from a ring helped him escape with it."],
       spirit: ["A spirit appears as Aladdin's mother rubs the lamp.", "When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace."],
       trade: ["The princess's attendant trades the old lamp for a new one.", "The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away."],
-      recover: ["Aladdin takes back the lamp beside the princess.", "Aladdin found the princess and together they took back the lamp."],
+      recover: ["Aladdin takes back the lamp beside the princess.", "Aladdin asked the ring spirit to take him to the princess. Together they got the lamp back."],
       return: ["The ruler welcomes Aladdin and the princess.", "The lamp spirit brought the princess and the palace home. The ruler welcomed them both."],
     }},
   "thumbelina": {title: "Thumbelina", sourceLabel: "Andersen",
@@ -611,7 +614,7 @@ const STORY_ORDER_EN = {
   "hamelin": {"title": "The Pied Piper of Hamelin", "sourceLabel": "Browning", "scenes": {"rats": ["Rats crowd around the bread. The mayor looks worried.", "Hamelin was overrun with rats, and the people did not know what to do."], "promise": ["The mayor holds out a money bag to the piper.", "The piper said he could get rid of the rats. The mayor promised to pay him."], "river": ["The piper plays by the river. Rats follow him into the water.", "When the piper played his pipe, the rats followed him into the river."], "refuse": ["The mayor pulls the bag back and turns away.", "Once the rats were gone, the mayor would not pay what he had promised."], "hill": ["The children follow the piper toward an opening in the hill.", "The piper played again. The children followed him into the hill, and the opening closed. One child could not keep up and was left behind."]}, "cutCaptions": {"3": {"river": "The piper said he could get rid of the rats. The mayor promised to pay him. When the piper played his pipe, the rats followed him into the river.", "hill": "Once the rats were gone, the mayor would not pay what he had promised. The piper played again. The children followed him into the hill, and the opening closed. One child could not keep up and was left behind."}, "4": {"river": "The piper said he could get rid of the rats. The mayor promised to pay him. When the piper played his pipe, the rats followed him into the river."}}},
   "swan-lake": {"title": "Swan Lake", "sourceLabel": "1895 Ballet", "scenes": {"swan": ["A prince watches a crowned swan at the lake.", "The prince followed a flock of swans to the lake."], "promise": ["The prince and a princess in white take each other's hands by the lake.", "A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."], "trick": ["The prince takes Odile's hand while a white swan is at the window.", "At the ball, the prince mistook the sorcerer's daughter Odile for Odette. He promised to marry her before realizing the mistake."], "forgive": ["Back at the lake, the prince kneels before Odette.", "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end."], "beyond": ["The prince and Odette stand together among the clouds.", "They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."]}, "cutCaptions": {"3": {"promise": "The prince followed a flock of swans to the lake. A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love.", "beyond": "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end. They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."}, "4": {"promise": "The prince followed a flock of swans to the lake. A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."}}},
   "pancake": {"title": "The Runaway Pancake", "sourceLabel": "Norwegian folktale", "scenes": {"pan": ["A mother cooks a pancake in a frying pan. Children watch.", "The mother was cooking a pancake for her hungry children."], "escape": ["The pancake rolls out the door.", "The pancake did not want to be eaten. It jumped out of the pan and rolled outside."], "hen": ["The pancake rolls past a hen.", "The pancake met a hen and other birds. They didn't catch it, and it kept rolling."], "brook": ["The pancake stops by a stream. The pig holds out its snout.", "The pancake could not cross the stream. The pig offered to carry it on its snout."], "gulp": ["The pig gulps up the pancake from its snout.", "The pancake climbed onto the pig's snout. The pig swallowed it in one gulp."]}, "cutCaptions": {"3": {"escape": "The mother was cooking a pancake for her hungry children. The pancake did not want to be eaten. It jumped out of the pan and rolled outside.", "brook": "The pancake met a hen and other birds. They didn't catch it, and it kept rolling. The pancake could not cross the stream. The pig offered to carry it on its snout."}, "4": {"escape": "The mother was cooking a pancake for her hungry children. The pancake did not want to be eaten. It jumped out of the pan and rolled outside."}}},
-  "north-wind-cloth": {"title": "The North Wind's Tablecloth", "sourceLabel": "Norwegian folktale", "scenes": {"flour": ["The North Wind blows flour from the boy's scoop.", "The North Wind blew away the flour for the boy's meal. The boy went to ask for it back."], "cloth": ["Bread and fruit appear on a tablecloth.", "The North Wind gave him a tablecloth that could make food instead. At an inn on his way home, he spread it out, and a meal appeared."], "swap": ["While the boy sleeps, the woman who runs the inn swaps his tablecloth.", "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food."], "stick": ["A stick moves by itself, and the innkeeper holds out the missing cloth.", "The innkeeper also swapped the North Wind's second gift, a ram that could make gold coins. The third gift was a stick that moved by itself. When it started hitting the innkeeper, he gave back the cloth and the ram. The boy told the stick to stop."], "home": ["The boy brings the tablecloth, the stick and the ram home to his mother.", "The boy brought the cloth and the ram he had got back home to his mother, along with the stick."]}, "cutCaptions": {"3": {"home": "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food. The innkeeper also swapped the North Wind's second gift, a ram that could make gold coins. The third gift was a stick that moved by itself. When it started hitting the innkeeper, he gave back the cloth and the ram. The boy told the stick to stop. The boy brought the cloth and the ram he had got back home to his mother, along with the stick."}, "4": {"home": "The innkeeper also swapped the North Wind's second gift, a ram that could make gold coins. The third gift was a stick that moved by itself. When it started hitting the innkeeper, he gave back the cloth and the ram. The boy told the stick to stop. The boy brought the cloth and the ram he had got back home to his mother, along with the stick."}}},
+  "north-wind-cloth": {"title": "The North Wind's Tablecloth", "sourceLabel": "Norwegian folktale", "scenes": {"flour": ["The North Wind blows flour from the boy's scoop.", "The North Wind blew away the flour for the boy's meal. The boy went to ask for it back."], "cloth": ["Bread and fruit appear on a tablecloth.", "The North Wind gave him a tablecloth that could make food instead. At an inn on his way home, he spread it out, and a meal appeared."], "swap": ["While the boy sleeps, the woman who runs the inn swaps his tablecloth.", "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food."], "stick": ["A stick moves by itself, and the innkeeper holds out the missing cloth.", "The innkeeper also took the ram that made coins. When the North Wind's stick came to life, the innkeeper gave both gifts back."], "home": ["The boy brings the tablecloth, the stick and the ram home to his mother.", "The boy brought the cloth and the ram he had got back home to his mother, along with the stick."]}, "cutCaptions": {"3": {"cloth": "The North Wind gave the boy a cloth that made food. The woman at the inn swapped it for an ordinary one while he slept.", "home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}, "4": {"home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}}},
   "yuki-onna": {title:"Yuki-onna, the Snow Woman", cutCaptions:{
     3: {
       secret:"On a stormy night, the Snow Woman told Minokichi never to tell anyone he had seen her.",
