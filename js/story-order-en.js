@@ -34,7 +34,7 @@ const STORY_ORDER_EN = {
   }, cutCaptions: {3: {hats: "An old man found Jizo statues in the snow. They looked cold, so he gave them his hats."}}},
   tortoise: {title: "The Tortoise and the Hare", sourceLabel: "Aesop", scenes: {
     near: ["The tortoise nears the finish ribbon. The hare is behind.", "The hare woke and ran, but the tortoise was already close to the finish."],
-    start: ["The hare and tortoise line up to race.", "'I'm faster than you,' said the hare. The hare and the tortoise agreed to race."],
+    "start-racers": ["The hare and tortoise line up to race.", "'I'm faster than you,' said the hare. The hare and the tortoise agreed to race."],
     lead: ["The hare runs ahead of the tortoise.", "The race began. The hare quickly ran ahead."],
     nap: ["The hare sleeps under a tree as the tortoise passes.", "Sure he would win, the hare fell asleep under a tree. The tortoise kept going and passed him."],
     finish: ["The tortoise is past the broken ribbon. The hare is still behind.", "The tortoise finished first. The hare got there later."],
@@ -146,8 +146,8 @@ const STORY_ORDER_EN = {
     solo: ["An old man pulls a giant turnip on his own. It is still in the ground.", "Grandpa's turnip grew huge. He pulled and pulled, but he couldn't get it out on his own."],
     team: ["The granddaughter pulls Grandma. Grandma pulls Grandpa, and he pulls the turnip.", "Grandma and their granddaughter joined in. They pulled and pulled, but the turnip still would not come out."],
     mouse: ["A little mouse joins the line behind the dog and cat. The turnip is still in the ground.", "The cat called the mouse. The mouse joined the end of the line."],
-    out: ["The giant turnip pops out and the whole team tumbles backward. A hole is left in the ground.", "They pulled and pulled. At last, out popped the turnip!"],
-  }, cutCaptions: {3: {out: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. They all pulled. Out popped the turnip!"}, 4: {mouse: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. It joined the end of the line."}}},
+    "out-tumble": ["The giant turnip pops out and the whole team tumbles backward. A hole is left in the ground.", "They pulled and pulled. At last, out popped the turnip!"],
+  }, cutCaptions: {3: {"out-tumble": "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. They all pulled. Out popped the turnip!"}, 4: {mouse: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. It joined the end of the line."}}},
   omusubi: {title: "The Rolling Rice Ball", scenes: {
     roll: ["An old man's rice ball rolls downhill toward a hole.", "An old man was about to eat lunch when his rice ball rolled down the hill and fell into a hole. He heard a song: 'Roll, rice ball, roll! Down you go!'"],
     down: ["An old man slides into a hole. A mouse is below.", "When he peered in, he tumbled inside too. 'Roll, old man, roll! Down you go!'"],

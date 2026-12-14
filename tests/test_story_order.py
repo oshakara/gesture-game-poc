@@ -1,5 +1,6 @@
 """Browser and card asset regression tests for story ordering."""
 import os
+from hashlib import sha256
 from pathlib import Path
 import threading
 import unittest
@@ -14,7 +15,7 @@ STORY_ORDER = {
     "kaguya": ("find", "grow", "moon", "return"),
     "kintaro": ("sumo", "bridge", "invite", "depart"),
     "hanasaka": ("dog", "treasure", "ash", "bloom"),
-    "turnip": ("solo", "team", "mouse", "out"),
+    "turnip": ("solo", "team", "mouse", "out-tumble"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
     "three-pigs": ("straw", "wood", "blow", "safe"),
@@ -24,7 +25,7 @@ STORY_ORDER = {
     "bremen": ("walk", "stack", "meal"),
     "urashima": ("shore", "ride", "gift", "smoke"),
     "kasa": ("snow", "hats", "sled", "mochi"),
-    "tortoise": ("start", "lead", "nap", "finish"),
+    "tortoise": ("start-racers", "lead", "nap", "finish"),
     "red": ("basket", "flowers", "bed", "hug"),
     "northwind": ('challenge', 'gust', 'warmth', 'off'),
     "ant-grasshopper": ('summer', 'dry', 'ask', 'decline'),
@@ -81,10 +82,10 @@ ADDITIONAL_VARIANTS = {
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
-    "turnip": {3: ("solo", "team", "out"), 5: ("solo", "team", "pets", "mouse", "out")},
+    "turnip": {3: ("solo", "team", "out-tumble"), 5: ("solo", "team", "pets", "mouse", "out-tumble")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
-    "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
+    "tortoise": {3: ('start-racers', 'nap', 'finish'), 5: ('start-racers', 'lead', 'nap', 'near', 'finish')},
     "urashima": {3: ('shore', 'gift', 'smoke'), 5: ('shore', 'ride', 'gift', 'strangers', 'smoke')},
     "kasa": {3: ('hats', 'sled', 'mochi'), 5: ('market', 'snow', 'hats', 'sled', 'mochi')},
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
@@ -145,7 +146,12 @@ READING_ONLY = frozenset('rapunzel ofuda chikara three-wishes pinocchio snow-que
 ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in READING_ONLY}
 
 # Public assets retained for browser tabs with older story data already loaded.
-LEGACY_STORY_ORDER_ART = {"peach-river.webp", "kaguya-arrive.webp", "turnip-plant.webp"}
+LEGACY_STORY_ORDER_ART = {"peach-river.webp", "kaguya-arrive.webp", "turnip-plant.webp", "tortoise-start.webp", "turnip-out.webp"}
+
+VERSIONED_LEGACY_ART_SHA256 = {
+    "tortoise-start.webp": "801eeb18ec74bb390a8fec4febd2309309b233ef5b6333511225b2f2c79f6345",
+    "turnip-out.webp": "eff7bf6a738886e7844830f721542c2beb9a72b22f7434d6bb2a5160d154cfec",
+}
 
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
@@ -940,6 +946,9 @@ class StoryOrderTests(unittest.TestCase):
         page, errors = self.open()
         for filename in sorted(LEGACY_STORY_ORDER_ART):
             with self.subTest(filename=filename):
+                if filename in VERSIONED_LEGACY_ART_SHA256:
+                    original = (Path("images/story-order") / filename).read_bytes()
+                    self.assertEqual(sha256(original).hexdigest(), VERSIONED_LEGACY_ART_SHA256[filename])
                 self.assertEqual(page.evaluate("""async filename => {
                     const image = new Image();
                     image.src = "images/story-order/" + filename;
@@ -1488,7 +1497,7 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "おおきな かぶ")
                     answer = page.locator("#soAnswerSteps")
                     self.assertEqual(answer.locator("li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(order))
-                    end = answer.locator('[data-scene="out"] p').inner_text()
+                    end = answer.locator('[data-scene="out-tumble"] p').inner_text()
                     self.assertIn("かぶが すぽんと ぬけました", end)
                     all_lines = " ".join(answer.locator("li p").all_inner_texts())
                     self.assertIn("おばあさん", all_lines)
