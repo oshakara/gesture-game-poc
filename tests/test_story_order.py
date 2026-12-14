@@ -232,7 +232,7 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(bridge.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 360)
                 self.solve(page, order)
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
-                self.assertIn("pushed over a big tree", lines[order.index("bridge")])
+                self.assertIn("brought down a large tree", lines[order.index("bridge")])
                 self.assertIn("became a samurai", lines[order.index("depart")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
