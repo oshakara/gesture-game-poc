@@ -864,14 +864,12 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   .bigCard { width: min(100%, 480px); }
 }
 
-/* Seven tiles: keep each illustration recognizable, with the final tile
-   centered instead of stretching it into a different card shape. */
+/* Keep all eight game illustrations at the same size. */
 .gameTiles {
   grid-template-columns: repeat(4,minmax(0,1fr));
   gap: clamp(7px, 2vw, 12px);
 }
 .gameTiles > li { grid-column: span 2; }
-.gameTiles > li:last-child { grid-column: 2 / span 2; }
 .gameTile {
   gap: 5px;
   padding: 5px 4px;
@@ -886,8 +884,6 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 @media (min-width: 650px) {
   .gamePicker { width: min(100%, 760px); }
   .gameTiles { grid-template-columns: repeat(8,minmax(0,1fr)); }
-  .gameTiles > li:nth-child(5) { grid-column: 2 / span 2; }
-  .gameTiles > li:last-child { grid-column: span 2; }
   .tileArt { height: clamp(90px, 13dvh, 126px); }
   .gameTile { padding-block: 8px; }
 }
