@@ -15,17 +15,17 @@ STORY_ORDER = {
     "kaguya": ("find", "grow", "moon", "return"),
     "kintaro": ("sumo", "bridge", "invite", "depart"),
     "hanasaka": ("treasure", "burn", "reward", "fail"),
-    "turnip": ("plant", "solo", "team", "out"),
+    "turnip": ("solo", "team", "mouse", "out-tumble"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
     "three-pigs": ("straw", "wood", "blow", "safe-pot"),
-    "snow-white": ("cottage", "apple", "rest", "wake"),
+    "snow-white": ("cottage", "apple", "wake-prince", "wedding"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("home", "oni", "return"),
     "bremen": ("walk", "flee", "meal"),
     "urashima": ("shore", "ride", "gift", "smoke"),
-    "kasa": ("snow", "hats", "sled", "mochi"),
-    "tortoise": ("start", "lead", "nap", "finish"),
+    "kasa": ("market", "hats-cloth", "deliver", "mochi"),
+    "tortoise": ("start-racers", "lead", "nap", "finish"),
     "red": ("basket", "flowers", "bed", "hug"),
     "northwind": ('challenge', 'gust', 'warmth', 'off'),
     "ant-grasshopper": ('summer', 'dry', 'ask', 'decline'),
@@ -82,15 +82,15 @@ ADDITIONAL_VARIANTS = {
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar-rice", "burn", "reward", "fail")},
     "three-pigs": {3: ("straw", "blow", "safe-pot"), 5: ("straw", "wood", "blow", "brick", "safe-pot")},
-    "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
+    "turnip": {3: ("solo", "team", "out-tumble"), 5: ("solo", "team", "pets", "mouse", "out-tumble")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'snore', 'hug')},
-    "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
+    "tortoise": {3: ('start-racers', 'nap', 'finish'), 5: ('start-racers', 'lead', 'nap', 'near', 'finish')},
     "urashima": {3: ('shore', 'gift', 'smoke'), 5: ('shore', 'ride', 'gift', 'strangers', 'smoke')},
-    "kasa": {3: ('hats', 'sled', 'mochi'), 5: ('market', 'snow', 'hats', 'sled', 'mochi')},
+    "kasa": {3: ('hats-cloth', 'deliver', 'mochi'), 5: ('market', 'snow', 'hats-cloth', 'deliver', 'mochi')},
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
     "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("walk", "peek", "stack", "flee", "meal")},
-    "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "kiss", "wake")},
+    "snow-white": {3: ("cottage", "apple", "wake-prince"), 5: ("mirror", "cottage", "apple", "wake-prince", "wedding")},
     "peach": {4: ("home", "friends", "oni", "return"), 5: ("home", "trip", "friends", "oni", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
     "northwind": {3: ('challenge', 'gust', 'off'), 5: ('challenge', 'gust', 'warmth', 'off', 'concede')},
@@ -153,9 +153,17 @@ LEGACY_STORY_ORDER_ART_SHA256 = {
     "hanasaka-dog.webp": "7789a0d8d8e6562d5d8feef9b9154690fa16a2e579a94902a96a47490802b591",
     "hanasaka-mortar.webp": "c744cd19c6f333915c7a48d8dca4e301f3d0bde8706fefb5d9e084deebf0b4b2",
     "kaguya-arrive.webp": "2b187ab23ca125ef9a7f56d1d2f3a18138d8625e4648ea4d9bde0f0c919d12a8",
+    "kasa-hats.webp": "80a9303eb5805aeabbcac62d4b8de50e41c4f43aad03ca790d9ce594bd8e237b",
+    "kasa-sled.webp": "374cfb290708b8ee4c8ab12003929a3c333a79e6c7c04dbe9188ba01b20dfd5f",
     "peach-river.webp": "8926cd7efefa8ddc62106f6f160b7c75211d5aa954ff78d7bde64615ed1d849f",
     "red-door.webp": "fc4304cd84d903ea819e1e16cc98eefe0e0fe58929424c917a8694be71cd7597",
+    "snow-white-kiss.webp": "933ac7817c5fe89e0c64cb2074e9b43fa6623d1a1f6a20aca782a5e10bad4732",
+    "snow-white-rest.webp": "3aa424efda73e19de4decbd1ba0e11e431d2b6fe0ab31b7f721eec59d3d289b9",
+    "snow-white-wake.webp": "a239ddc6ac1093170272427c1a0e59384a1dc23e7084f472eab1862875848b7a",
     "three-pigs-safe.webp": "bea0ae567db1d520b5c1d2905c04196e267302c9ce1de3e61f9087310f06acd3",
+    "tortoise-start.webp": "801eeb18ec74bb390a8fec4febd2309309b233ef5b6333511225b2f2c79f6345",
+    "turnip-out.webp": "eff7bf6a738886e7844830f721542c2beb9a72b22f7434d6bb2a5160d154cfec",
+    "turnip-plant.webp": "4dafd9ac264d768fb55f358a0446b1dff8776d4fbd728ea7ffd245f6f05dbbcb",
 }
 LEGACY_STORY_ORDER_ART = set(LEGACY_STORY_ORDER_ART_SHA256)
 
@@ -337,7 +345,7 @@ class StoryOrderTests(unittest.TestCase):
                 self.solve(page, order[1:])
                 self.assertTrue(group.is_hidden())
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "Snow White")
-                self.assertIn("kissed Snow White on the forehead", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                self.assertIn("A prince came, and Snow White woke up.", page.locator("#soAnswerSteps li").nth(3).inner_text())
                 page.locator("#soChoose").tap()
                 self.assertEqual(page.evaluate("document.activeElement.id"), "soSettingsToggle")
                 self.assertTrue(page.locator("#soStoryPick").is_hidden())
@@ -1131,7 +1139,7 @@ class StoryOrderTests(unittest.TestCase):
     def test_answer_keeps_new_tale_captions_with_their_scenes(self):
         examples = {
             "cinderella": ("world", (("carriage", "かぼちゃが ばしゃに"), ("dance", "おどりました"), ("stairs", "ガラスの くつを おとしました"), ("fit", "ぴったり"))),
-            "snow-white": ("world", (("cottage", "こびとたち"), ("apple", "りんご"), ("rest", "ガラスの はこ"), ("wake", "しらゆきひめは めを さましました"))),
+            "snow-white": ("world", (("cottage", "こびとたち"), ("apple", "ガラスの はこ"), ("wake-prince", "おうじが やってきて、しらゆきひめは めを さましました"), ("wedding", "けっこんしました"))),
             "issun": ("japan", (("bowl", "おわんの ふね"), ("princess", "おひめさま"), ("mallet", "うちでの こづち"), ("grown", "のびました"))),
         }
         for story, (category, scenes) in examples.items():
@@ -1353,16 +1361,61 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.locator('#soSlots button').count(), 1)
         self.assertEqual(errors, [])
 
+    def test_snow_white_and_kasa_full_arcs_both_languages(self):
+        cases = {
+            "snow-white": ("world",
+                {3: ("cottage", "apple", "wake-prince"), 4: ("cottage", "apple", "wake-prince", "wedding"),
+                 5: ("mirror", "cottage", "apple", "wake-prince", "wedding")},
+                {"ja": ("おきさき", "どくの りんご", "めを さましました", "けっこんしました"),
+                 "en": ("queen", "poisoned apple", "woke up", "married")},
+                {"ja": ("キス", "グリム", "りんごの かけら"), "en": ("kiss", "Grimm", "apple piece")}),
+            "kasa": ("japan",
+                {3: ("hats-cloth", "deliver", "mochi"), 4: ("market", "hats-cloth", "deliver", "mochi"),
+                 5: ("market", "snow", "hats-cloth", "deliver", "mochi")},
+                {"ja": ("うれませんでした", "ごにん", "てぬぐい", "おれい", "おしょうがつ"),
+                 "en": ("straw hats", "five", "cloth", "thank him", "New Year")},
+                {"ja": ("そり",), "en": ("sled",)}),
+        }
+        for story, (category, cuts, cues, excluded) in cases.items():
+            for locale in ("ja", "en"):
+                for count, beats in cuts.items():
+                    with self.subTest(story=story, locale=locale, count=count):
+                        page, errors = self.open(320, 480, configure=False)
+                        if locale == "en":
+                            page.locator('#soLanguage [data-language="en"]').tap()
+                        page.locator(f'#soCategories [data-category="{category}"]').tap()
+                        self.expand_settings(page)
+                        page.locator(f'#soCounts [data-count="{count}"]').tap()
+                        page.locator("#soStoryPick").select_option(story)
+                        self.assertTrue(page.locator("#soPickOrigin").is_hidden())
+                        page.locator("#soStart").tap()
+                        for scene in beats:
+                            card = page.locator(f'#soPool [data-scene="{scene}"]')
+                            self.assertTrue(card.is_visible(), scene)
+                            self.assertEqual(card.locator("img").evaluate("async e => {await e.decode(); return e.naturalWidth}"), 360)
+                            card.tap()
+                        page.locator("#soCheck").tap()
+                        self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(beats))
+                        self.assertTrue(page.locator("#soAnswerSource").is_hidden())
+                        answer = page.locator("#soAnswerSteps").inner_text()
+                        for cue in cues[locale]:
+                            if not (story == "kasa" and count == 3 and cue == "うれませんでした"):
+                                self.assertIn(cue, answer)
+                        for tip in excluded[locale]:
+                            self.assertNotIn(tip, answer)
+                        self.assertEqual(errors, [])
+                        page.close()
+
     def test_short_cinderella_and_four_card_momotaro_are_complete(self):
         for title, category, count, cue, scene in (
             ("cinderella", "world", 3, "おうじさまと おどった あと", "stairs"),
             ("peach", "japan", 4, "たからものを もって", "return"),
             ("bremen", "world", 4, "おどろいて", "flee"),
-            ("snow-white", "world", 3, "もりの いえ", "apple"),
+            ("snow-white", "world", 3, "けっこんしました", "wake-prince"),
             ("red", "world", 3, "いびき", "hug"),
-            ("tortoise", "world", 3, "かめが おいぬきました", "nap"),
-            ("urashima", "japan", 3, "かめの せなかに のって", "gift"),
-            ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats"),
+            ("tortoise", "world", 3, "おいぬきました", "nap"),
+            ("urashima", "japan", 3, "あけては いけません", "gift"),
+            ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats-cloth"),
             ("issun", "japan", 3, "みやこで おひめさまに であいました", "mallet"),
         ):
             with self.subTest(title=title, count=count):
@@ -1430,13 +1483,13 @@ class StoryOrderTests(unittest.TestCase):
                         self.assertIn("どろぼうたちが ごはんを たべて", page.locator("#soAnswerSteps li").nth(1).inner_text())
                         self.assertIn("なかよく くらしました", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "snow-white":
-                        self.assertIn("おでこに キスを しました", page.locator("#soAnswerSteps li").nth(3).inner_text())
-                        self.assertIn("めを さまし", page.locator("#soAnswerSteps li").last.inner_text())
+                        self.assertIn("おうじが やってきて、しらゆきひめは めを さましました", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                        self.assertIn("けっこんしました", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "three-pigs":
                         self.assertIn("びくともしません", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("おゆの なべ", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "turnip":
-                        self.assertIn("ねずみも つながりました", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                        self.assertIn("ねずみも いちばん うしろに つながりました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("とうとう、かぶが すぽんと ぬけました", page.locator("#soAnswerSteps li").last.inner_text())
                     page.locator("#soReset").tap()
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
@@ -1527,16 +1580,15 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "おおきな かぶ")
                     answer = page.locator("#soAnswerSteps")
                     self.assertEqual(answer.locator("li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(order))
-                    end = answer.locator('[data-scene="out"] p').inner_text()
-                    self.assertIn("とうとう、かぶが すぽんと ぬけました", end)
-                    self.assertNotIn("みんなで", end)
-                    self.assertIn("おばあさんと まごも", answer.locator('[data-scene="team"] p').inner_text())
-                    if count == 3:
-                        self.assertIn("ひとりでは", answer.locator('[data-scene="team"] p').inner_text())
-                    if count < 5:
-                        self.assertIn("いぬと ねこと ねずみも", end)
-                    else:
-                        self.assertIn("ねずみも つながりました", answer.locator('[data-scene="mouse"] p').inner_text())
+                    end = answer.locator('[data-scene="out-tumble"] p').inner_text()
+                    self.assertIn("かぶが すぽんと ぬけました", end)
+                    all_lines = " ".join(answer.locator("li p").all_inner_texts())
+                    self.assertIn("おばあさん", all_lines)
+                    self.assertIn("まご", all_lines)
+                    self.assertIn("ひとりで", all_lines)
+                    self.assertTrue(all_lines.index("いぬ") < all_lines.index("ねこ") < all_lines.index("ねずみ"))
+                    if count == 5:
+                        self.assertIn("ねずみも いちばん うしろに", answer.locator('[data-scene="mouse"] p').inner_text())
                     page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
 

@@ -49,9 +49,17 @@ class StoryReader(unittest.TestCase):
         self.addCleanup(page.close)
         page.goto(self.url + "#story-reader")
         failures = page.evaluate("""async () => {
+  // The bulk render sweep would exceed Chromium's history-call rate limit.
+  // Real Back/Forward/reload are exercised separately in the phone test below.
+  let state = history.state;
+  let shelfEntry = state;
+  Object.defineProperty(history, "state", { get: () => state });
+  history.pushState = value => { shelfEntry = state; state = value; };
+  history.replaceState = value => { state = value; };
+  history.back = () => { state = shelfEntry; dispatchEvent(new PopStateEvent("popstate", {state})); };
           const fail = [], img = document.querySelector('#srImage');
           const next = document.querySelector('#srNext');
-          const shelf = document.querySelector('#srShelf');
+          const shelf = document.querySelector('#gameHome');
           const list = document.querySelector('#srList');
           for (const button of list.querySelectorAll('[data-story]')) {
             button.click();
@@ -66,7 +74,7 @@ class StoryReader(unittest.TestCase):
                     bounds.width < 100 || bounds.height < 100 ||
                     getComputedStyle(img).visibility !== 'visible') fail.push(path);
               } catch { fail.push(path); }
-              if (next.disabled) break;
+              if (next.dataset.action !== "page") break;
               next.click();
             } while (displayed < 100);
             if (displayed !== 5) fail.push(button.dataset.story + ': ' + displayed + ' pages');
@@ -84,9 +92,17 @@ class StoryReader(unittest.TestCase):
                     page = ctx.new_page()
                     page.goto(self.url + "#story-reader")
                     failures = page.evaluate(r"""async () => {
+  // The bulk render sweep would exceed Chromium's history-call rate limit.
+  // Real Back/Forward/reload are exercised separately in the phone test below.
+  let state = history.state;
+  let shelfEntry = state;
+  Object.defineProperty(history, "state", { get: () => state });
+  history.pushState = value => { shelfEntry = state; state = value; };
+  history.replaceState = value => { state = value; };
+  history.back = () => { state = shelfEntry; dispatchEvent(new PopStateEvent("popstate", {state})); };
                       await document.fonts.ready;
                       const failures = [], list = document.querySelector('#srList');
-                      const shelf = document.querySelector('#srShelf');
+                      const shelf = document.querySelector('#gameHome');
                       const next = document.querySelector('#srNext');
                       const prev = document.querySelector('#srPrevious');
                       const figure = document.querySelector('.readerPage');
@@ -116,10 +132,21 @@ class StoryReader(unittest.TestCase):
                           let count = 0;
                           while (++count <= 5) {
                             const controls = [bounds(prev), bounds(next)];
+                            const optional = document.querySelector("#srNextStory");
+                            const optionalShown = getComputedStyle(optional).visibility === "visible";
+                            if (optionalShown && (bounds(optional).height < 44 ||
+                                bounds(optional).bottom > bounds(figure).top + 1 ||
+                                optional.scrollWidth > optional.clientWidth + 1)) {
+                              failures.push([locale, button.dataset.story, count, 'optional story action']);
+                            }
                             const coordinates = controls.flatMap(box => [box.x, box.y]);
                             origin ??= coordinates;
                             if (coordinates.some((value, i) => Math.abs(value - origin[i]) > 1) ||
-                                controls.some(box => box.height < 44 || box.bottom > innerHeight + 1) ||
+                                controls.some(box => box.height < 44 || box.width < 44 || box.bottom > innerHeight + 1) ||
+                                controls.some((box, i) => i > 0 && box.left < controls[i - 1].right) ||
+                                [prev, next].some(
+                                  button => button.scrollWidth > button.clientWidth + 1
+                                ) ||
                                 bounds(caption).bottom > bounds(figure).bottom + 1 ||
                                 bounds(progress).bottom > controls[0].top + 1 ||
                                 figure.scrollHeight > figure.clientHeight + 1 ||
@@ -129,7 +156,7 @@ class StoryReader(unittest.TestCase):
                                 figure.scrollHeight, figure.clientHeight,
                                 bounds(image).width, bounds(image).height, bounds(progress).bottom]);
                             }
-                            if (next.disabled) break;
+                            if (next.dataset.action !== "page") break;
                             next.click();
                           }
                           shelf.click();
@@ -138,6 +165,70 @@ class StoryReader(unittest.TestCase):
                       return failures;
                     }""")
                     self.assertEqual(len(failures), 0, failures[:10])
+
+    def test_book_navigation_uses_real_history_and_distinguishes_next_story(self):
+        with self.browser.new_context(viewport={"width": 320, "height": 480},
+                                      has_touch=True, is_mobile=True) as ctx:
+            page = ctx.new_page()
+            page.goto(self.url)
+            page.locator('a[data-game="story-reader"]').tap()
+            shelf = page.locator("#srList")
+            books = shelf.locator("[data-story]")
+            first = books.first.get_attribute("data-story")
+            second = books.nth(1).get_attribute("data-story")
+            first_book = shelf.locator(f'[data-story="{first}"]')
+            first_book.tap()
+            expect(page.locator("#srProgress")).to_have_text("1 / 5")
+            page.locator("#srNext").tap()
+            expect(page.locator("#srProgress")).to_have_text("2 / 5")
+            self.assertEqual(page.evaluate("history.state.asobiReaderBook"), first)
+            page.reload()
+            expect(page.locator("#srProgress")).to_have_text("2 / 5")
+            page.go_back()
+            expect(first_book).to_be_focused()
+            expect(page.locator("#srBook")).to_be_hidden()
+            page.go_forward()
+            expect(page.locator("#srProgress")).to_have_text("2 / 5")
+            for _ in range(3):
+                page.locator("#srNext").tap()
+            expect(page.locator("#srNextStory")).to_be_hidden()
+            expect(page.locator("#srNext")).to_have_text("つぎの おはなし")
+            expect(page.locator("#srNext")).to_be_focused()
+            page.locator("#srNext").tap()
+            expect(page.locator("#srProgress")).to_have_text("1 / 5")
+            self.assertEqual(page.evaluate("history.state.asobiReaderBook"), second)
+            expect(page.locator("#srNext")).to_have_text("つぎの ページ")
+            optional = page.locator("#srNextStory")
+            expect(optional).to_be_visible()
+            self.assertLess(optional.bounding_box()["y"], page.locator("#srCaption").bounding_box()["y"])
+            optional.tap()
+            current = page.evaluate("history.state.asobiReaderBook")
+            self.assertNotIn(current, (first, second))
+            page.go_back()
+            expect(shelf.locator(f'[data-story="{current}"]')).to_be_focused()
+            page.go_back()
+            expect(page.locator("#gamePicker")).to_be_visible()
+            page.locator('a[data-game="story-reader"]').tap()
+            books.last.tap()
+            expect(page.locator("#srNextStory")).to_be_hidden()
+            for _ in range(4):
+                page.locator("#srNext").tap()
+            expect(page.locator("#srNext")).to_be_disabled()
+            page.locator("#gameHome").tap()
+            expect(shelf).to_be_visible()
+            expect(books.last).to_be_focused()
+            page.locator("#gameHome").tap()
+            expect(page.locator("#gamePicker")).to_be_visible()
+
+    def test_direct_reader_link_back_to_shelf_without_leaving_site(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(self.url + "#story-reader")
+        page.locator("#srList [data-story]").first.click()
+        page.locator("#gameHome").click()
+        expect(page.locator("#srList")).to_be_visible()
+        page.locator("#gameHome").click()
+        expect(page.locator("#gamePicker")).to_be_visible()
 
     def test_phone_reader_flow_in_both_languages(self):
         for width, height in [(320, 480), (390, 844)]:
@@ -160,6 +251,8 @@ class StoryReader(unittest.TestCase):
                     expect(page.locator("#srBookTitle")).to_have_text("ももたろう")
                     expect(page.locator("#srBookTitle")).to_be_focused()
                     expect(page.locator("#srPrevious")).to_be_disabled()
+                    expect(page.locator("#srPrevious")).to_have_accessible_name("まえへ（まえのページ）")
+                    expect(page.locator("#srNext")).to_have_text("つぎの ページ")
                     for i, scene in enumerate(["home", "trip", "friends", "oni", "return"], 1):
                         img = page.locator("#srImage")
                         expect(img).to_have_attribute("src", f"images/story-order/peach-{scene}.webp")
@@ -167,22 +260,25 @@ class StoryReader(unittest.TestCase):
                         expect(page.locator("#srProgress")).to_contain_text(f"{i} / 5")
                         expect(page.locator("#srCaption")).not_to_be_empty()
                         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-                        for id_ in ["srPrevious", "srNext", "srShelf"]:
+                        for id_ in ["srPrevious", "srNext", "gameHome"]:
                             self.assertGreaterEqual(page.locator("#" + id_).bounding_box()["height"], 44)
                         controls = page.locator(".readerControls").bounding_box()
                         self.assertLessEqual(controls["y"] + controls["height"], height)
                         if i < 5:
                             page.locator("#srNext").tap()
-                    expect(page.locator("#srNext")).to_be_disabled()
+                    expect(page.locator("#srNext")).to_have_text("つぎの おはなし")
                     expect(page.locator("#srProgress")).to_contain_text("おしまい")
                     page.locator('#srLanguages [data-language="en"]').tap()
                     expect(page.locator("#srBookTitle")).to_contain_text("Momotaro")
                     expect(page.locator("#srProgress")).to_contain_text("5 / 5")
                     expect(page.locator("#game-story-reader")).to_have_attribute("lang", "en")
                     expect(page.locator("#srCaption")).to_contain_text("treasure")
+                    expect(page.locator("#srPrevious")).to_have_accessible_name("Back to previous page")
+                    expect(page.locator("#srNext")).to_have_text("Next story")
                     page.locator("#srPrevious").tap()
+                    expect(page.locator("#srNext")).to_have_text("Next page")
                     expect(page.locator("#srProgress")).to_contain_text("4 / 5")
-                    page.locator("#srShelf").tap()
+                    page.locator("#gameHome").tap()
                     expect(opener).to_be_focused()
                     page.locator("#gameHome").tap()
                     expect(page.locator("#gamePicker")).to_be_visible()
