@@ -825,6 +825,28 @@ class Games(unittest.TestCase):
         page.locator("#gamePicker").wait_for(state="visible")
         assert_no_extra_scroll()
 
+    def test_picker_fits_after_reload_with_a_mobile_bottom_inset(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 480},
+                                     is_mobile=True, has_touch=True)
+        self.addCleanup(page.close)
+        session = page.context.new_cdp_session(page)
+        session.send("Emulation.setSafeAreaInsetsOverride", {
+            "insets": {"bottom": 24, "bottomMax": 24}
+        })
+        page.goto(self.project_url)
+        page.reload()
+        page.evaluate("document.fonts.ready")
+        self.assertEqual(page.evaluate("getComputedStyle(document.body).paddingBottom"), "24px")
+        self.assertEqual(page.evaluate("""() => {
+            window.scrollTo(0, 1000);
+            return window.scrollY;
+        }"""), 0)
+        last = page.locator(".gameTile").last.bounding_box()
+        self.assertLessEqual(last["y"] + last["height"], 457)
+        self.assertGreaterEqual(last["height"], 44)
+        page.locator(".gameTile").last.tap()
+        page.locator("#game-story-reader").wait_for(state="visible")
+
     def test_picker_still_scrolls_to_last_tile_when_it_does_not_fit(self):
         page = self.browser.new_page(viewport={"width": 390, "height": 360},
                                      is_mobile=True, has_touch=True)
