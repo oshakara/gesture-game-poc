@@ -114,6 +114,32 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 .storyOrderVoid { background: color-mix(in srgb,var(--paper),var(--wash)); border: 1px solid color-mix(in srgb,var(--paper),var(--stroke) 22%); }
 .storyOrderFallback { padding: 1px; font-size: .7rem; line-height: 1.15; }
 #soFeedback { line-height: 1.3; min-height: 30px; font-size: .88rem; color: var(--ink); font-weight: 700; }
+/* The season game uses the same circle / triangle verdicts. Text remains
+   explicit so the result is understandable without color or the symbols. */
+.storyOrderVerdict {
+  display: inline-flex;
+  align-items: center;
+  gap: .24em;
+  color: #37532b;
+  font-size: clamp(1.45rem, 8vw, 2.25rem);
+  line-height: 1.15;
+}
+.storyOrderVerdict::before {
+  content: "";
+  box-sizing: border-box;
+  width: .76em;
+  height: .76em;
+  border: .1em solid currentColor;
+  border-radius: 50%;
+}
+.storyOrderVerdict[data-result="wrong"] { color: #774316; }
+.storyOrderVerdict[data-result="wrong"]::before {
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 94%, 0 94%, 50% 0, 50% 20%, 16% 83%, 84% 83%, 50% 20%);
+}
+.storyOrderResultNote { display: block; }
 /* The same fixed action row serves Play and Answer. The illustrated answer
    can scroll under it, and trailing space keeps the last line above the row. */
 .storyOrderPlay { padding-bottom: calc(var(--storyActionHeight) + 8px); }

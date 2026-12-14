@@ -128,11 +128,17 @@ class StoryOrderTests(unittest.TestCase):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     page.locator("#soCheck").tap()
                     feedback = page.locator("#soFeedback")
-                    self.assertEqual(feedback.inner_text(), "Try again. Tap a picture to undo.")
+                    self.assertEqual(feedback.inner_text(), "Not quite!")
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(scenes))
+                    self.assertTrue(page.locator("#soCheck").is_hidden())
+                    self.assertTrue(page.locator("#soNext").is_visible())
                     box = feedback.bounding_box()
                     footer = page.locator(".storyOrderActions").bounding_box()
                     self.assertLessEqual(box["y"] + box["height"], footer["y"])
-                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    first = page.locator("#soAnswerSteps li").first.bounding_box()
+                    self.assertLessEqual(first["y"] + first["height"], footer["y"])
                     page.locator("#soReset").tap()
                     page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
@@ -399,10 +405,7 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertTrue(page.locator('#soCheck').is_disabled())
                     for scene in reversed(order):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
-                    page.locator('#soCheck').tap()
-                    self.assertIn("もういちど", page.locator('#soFeedback').inner_text())
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
-                    self.assertEqual(page.locator("#soAnswerTitle").text_content(), "")
                     page.locator('#soSlots button').nth(1).tap()
                     self.assertEqual(page.locator("#soSlots > :first-child").get_attribute("data-scene"), order[2])
                     self.assertEqual(page.locator("#soSlots > :nth-child(2)").inner_text(), "2")
@@ -644,21 +647,30 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_keyboard_answer_focus_reads_heading_then_continues_on_primary(self):
-        page, errors = self.open(touch=False)
-        self.expand_settings(page)
-        page.locator("#soStoryPick").select_option("peach")
-        page.locator("#soStart").press("Enter")
-        for scene in STORY_ORDER["peach"]:
-            page.locator(f'#soPool [data-scene="{scene}"]').press("Enter")
-        page.locator("#soCheck").press("Enter")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
-        page.keyboard.press("Tab")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "soNext")
-        page.keyboard.press("Enter")
-        self.assertTrue(page.locator("#soAnswer").is_hidden())
-        self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
-        self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
-        self.assertEqual(errors, [])
+        for correct in (True, False):
+            with self.subTest(correct=correct):
+                page, errors = self.open(touch=False)
+                self.expand_settings(page)
+                page.locator("#soStoryPick").select_option("peach")
+                page.locator("#soStart").press("Enter")
+                for scene in (STORY_ORDER["peach"] if correct else reversed(STORY_ORDER["peach"])):
+                    page.locator(f'#soPool [data-scene="{scene}"]').press("Enter")
+                page.locator("#soCheck").press("Enter")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
+                self.assertEqual(page.locator("#soAnswerTitle").get_attribute("aria-describedby"), "soFeedback")
+                verdict = "せいかい！" if correct else "おしい！"
+                self.assertEqual(page.locator("#soFeedback").inner_text(), verdict)
+                self.assertEqual(page.locator("#soSlots").get_attribute("aria-hidden"), "true")
+                self.assertTrue(page.locator("#soPool").is_hidden())
+                self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                    "rows => rows.map(row => row.dataset.scene)"), list(STORY_ORDER["peach"]))
+                page.keyboard.press("Tab")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soNext")
+                page.keyboard.press("Enter")
+                self.assertTrue(page.locator("#soAnswer").is_hidden())
+                self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
+                self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
+                self.assertEqual(errors, [])
 
     def test_active_settings_escape_protects_a_partly_placed_board(self):
         page, errors = self.open(320, 480)
@@ -1261,20 +1273,20 @@ class StoryOrderTests(unittest.TestCase):
                     )
                     self.assertEqual(placed, pool_boxes)
                     page.locator("#soCheck").tap()
-                    self.assertIn("もういちど", page.locator("#soFeedback").inner_text())
+                    self.assertEqual(page.locator("#soFeedback").inner_text(), "おしい！")
                     feedback = page.locator("#soFeedback").bounding_box()
                     footer = page.locator(".storyOrderActions").bounding_box()
                     self.assertLessEqual(feedback["y"] + feedback["height"], footer["y"])
-                    for selector in ("#soCheck", "#soChoose"):
+                    for selector in ("#soNext", "#soChoose"):
                         action = page.locator(selector).bounding_box()
                         self.assertGreaterEqual(action["height"], 44)
                         self.assertLessEqual(action["y"] + action["height"], height)
                     self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-                    self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
-                    self.assertEqual(page.evaluate("scrollY"), 0)
-                    for scene in expected:
-                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
-                    self.solve(page, expected)
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(expected))
+                    self.assertTrue(page.locator("#soCheck").is_hidden())
+                    self.assertEqual(page.locator("#soSlots img").evaluate_all(
+                        "images => images.map(img => img.getBoundingClientRect().width)"), pool_boxes)
                     self.assertEqual(errors, [])
                     page.close()
     def test_turnip_cuts_preserve_teamwork_and_focus_the_last_card_on_the_result(self):

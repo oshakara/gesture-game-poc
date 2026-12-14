@@ -18,14 +18,13 @@
       world: "せかいの むかしばなし", count: "えの まいすう", cards: n => `${n}まい`,
       parentSettings: "おうちの ひとの せってい", pick: "おはなし", auto: "おまかせ", start: "はじめる", next: "つぎの おはなし",
       restart: "もういちど さいしょから", exhausted: "この しゅるいは おしまい。",
-      correctExhausted: "せいかい！ この しゅるいは おしまい。",
       retry: "やりなおす", check: "こたえあわせ", settings: "せってい",
       another: "べつの おはなし", slots: "ならべた え", pool: "えらぶ え",
       leave: "ならべた えを もどして、せっていに もどる？",
       stay: "つづける", leaveButton: "せっていへ",
-      answer: "おはなしを よもう。", undo: "おいた えは おすと もどるよ。",
+      answer: "ただしい じゅんばんを みてみよう。", undo: "おいた えは おすと もどるよ。",
       instruction: "したの えを おして ならべよう。", correct: "せいかい！",
-      wrong: "もういちど。えを おすと もどせるよ。",
+      wrong: "おしい！",
       place: n => `${n}ばんに ならべたよ。`, undoMove: n => `${n}ばんの えを もどしたよ。`,
       slotCard: (n, description) => `${n}ばん、もどす。 ${description}`,
       poolCard: description => `えらぶ。 ${description}`,
@@ -38,13 +37,12 @@
       count: "How many pictures?", cards: n => `${n} cards`,
       parentSettings: "Grown-up settings", pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
       restart: "Start over", exhausted: "You played every story here.",
-      correctExhausted: "That's right! You played every story here.",
       retry: "Try again", check: "Check order", settings: "Setup", another: "Pick a story",
       slots: "Pictures in order", pool: "Pictures to choose",
       leave: "Clear these pictures and go to setup?", stay: "Keep playing", leaveButton: "Setup",
-      answer: "Let's read the story.", undo: "Tap a placed picture to take it back.",
+      answer: "See the pictures in the right order.", undo: "Tap a placed picture to take it back.",
       instruction: "Tap a picture below to put it in order.", correct: "That's right!",
-      wrong: "Try again. Tap a picture to undo.",
+      wrong: "Not quite!",
       place: n => `Placed in spot ${n}.`, undoMove: n => `Took back the picture in spot ${n}.`,
       slotCard: (n, description) => `Take back picture ${n}. ${description}`,
       poolCard: description => `Choose. ${description}`,
@@ -58,7 +56,7 @@
     const value = copy[locale][key];
     return typeof value === "function" ? value(...args) : value;
   }
-  const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], solved: false };
+  const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], revealed: false };
   const seenKey = "asobi.storyOrder.seen.v1";
   const seen = new Set();
   try {
@@ -131,7 +129,20 @@
     updateAvailability(options);
   }
   function updateFeedbackCopy() {
-    feedback.textContent = resultKey ? text(resultKey) : "";
+    feedback.replaceChildren();
+    if (resultKey) {
+      const verdict = document.createElement("strong");
+      verdict.className = "storyOrderVerdict";
+      verdict.dataset.result = resultKey;
+      verdict.textContent = text(resultKey);
+      feedback.append(verdict);
+      if (!unseenStories().length) {
+        const deckNote = document.createElement("span");
+        deckNote.className = "storyOrderResultNote";
+        deckNote.textContent = ` ${text("exhausted")}`;
+        feedback.append(deckNote);
+      }
+    }
     moveStatus.textContent = lastMove ? text(...lastMove) : "";
   }
   function announceMove(key, position) {
@@ -174,7 +185,7 @@
       img.replaceWith(text);
     }, { once: true });
     button.append(img);
-    button.disabled = state.solved;
+    button.disabled = state.revealed;
     button.addEventListener("click", onClick);
     return button;
   }
@@ -197,22 +208,24 @@
         ? emptyCell("storyOrderVoid")
         : sceneCard(candidate, () => place(candidate)));
     }
-    check.hidden = state.solved;
+    check.hidden = state.revealed;
     check.disabled = state.placed.some(scene => scene === null);
-    next.hidden = !state.solved;
+    next.hidden = !state.revealed;
     updatePlayCopy();
 
-    pool.hidden = state.solved;
+    pool.hidden = state.revealed;
+    // The illustrated answer below is the accessible list of scenes on this screen.
+    slots.setAttribute("aria-hidden", String(state.revealed));
   }
   function updatePlayCopy() {
-    next.textContent = text(state.solved && !unseenStories().length ? "restart" : "next");
-    choose.textContent = text(state.solved ? "another" : "settings");
-    instruction.textContent = text(state.solved ? "answer"
+    next.textContent = text(state.revealed && !unseenStories().length ? "restart" : "next");
+    choose.textContent = text(state.revealed ? "another" : "settings");
+    instruction.textContent = text(state.revealed ? "answer"
       : state.placed.some(Boolean) ? "undo" : "instruction");
   }
   function place(scene) {
     const slot = state.placed.indexOf(null);
-    if (state.solved || slot === -1 || state.placed.includes(scene)) return;
+    if (state.revealed || slot === -1 || state.placed.includes(scene)) return;
     state.placed[slot] = scene;
     draw();
     announceMove("place", slot + 1);
@@ -258,7 +271,7 @@
   }
   function restartBoard() {
     state.placed = Array(state.cut.length).fill(null);
-    state.solved = false;
+    state.revealed = false;
     slots.dataset.count = pool.dataset.count = state.cut.length;
     intro.hidden = true;
     play.hidden = false;
@@ -301,7 +314,7 @@
   });
   start.addEventListener("click", startStory);
   next.addEventListener("click", () => {
-    if (!state.solved || next.hidden) return;
+    if (!state.revealed || next.hidden) return;
     picker.value = "";
     startStory();
   });
@@ -309,7 +322,7 @@
   function showSettings() {
     // Preserve the category and card count, but don't silently start another story.
     state.placed = [];
-    state.solved = false;
+    state.revealed = false;
     play.hidden = true;
     intro.hidden = false;
     picker.value = "";
@@ -324,7 +337,7 @@
     focusControl(settingsToggle);
   }
   choose.addEventListener("click", () => {
-    if (state.solved || state.placed.every(scene => scene === null)) {
+    if (state.revealed || state.placed.every(scene => scene === null)) {
       showSettings();
     } else {
       leave.returnValue = "stay";
@@ -345,17 +358,14 @@
   window.addEventListener("hashchange", dismissLeaveOnNavigation, true);
   window.addEventListener("pagehide", dismissLeave);
   check.addEventListener("click", () => {
-    if (state.solved || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
-    if (!state.placed.every((scene, index) => scene === state.cut[index])) {
-      showResult("wrong");
-      focusControl(slots.querySelector("button"));
-      return;
-    }
-    state.solved = true;
+    if (state.revealed || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
+    const correct = state.placed.every((scene, index) => scene === state.cut[index]);
+    state.revealed = true;
+    state.placed = state.cut.slice();
     draw();
-    showResult(unseenStories().length ? "correct" : "correctExhausted");
+    showResult(correct ? "correct" : "wrong");
     showAnswer();
-    // Preserve the solved board's position unless the fixed actions cover
+    // Preserve the board's position unless the fixed actions cover
     // the first explanation row on a short screen.
     answerTitle.focus({ preventScroll: true });
     const firstStep = answerSteps.firstElementChild;
