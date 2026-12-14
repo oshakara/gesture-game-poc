@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="season.css">
 <link rel="stylesheet" href="presentation.css">
 <link rel="stylesheet" href="story-order.css">
+<link rel="stylesheet" href="story-reader.css">
 </head>
 <body>
   <header class="top">
@@ -74,6 +75,12 @@
             <span class="tileName">おはなしならべ</span>
           </a>
         </li>
+        <li>
+          <a class="gameTile" href="#story-reader" data-game="story-reader">
+            <span class="tileArt" aria-hidden="true"><img src="images/story-order/kaguya-find.webp" alt=""></span>
+            <span class="tileName">おはなしを よむ</span>
+          </a>
+        </li>
       </ul>
     </nav>
 
@@ -119,9 +126,9 @@
       <div class="stage">
         <div class="storyIntro" id="sIntro">
           <span class="introTag">カードの みほん</span>
-          <p>カードを つかって おはなしを つくろう。</p>
+          <p>1ばんから おはなしを つくろう。</p>
         </div>
-        <div class="storyGrid" id="sGrid"></div>
+        <ol class="storyGrid" id="sGrid" role="list" aria-label="おはなしの じゅんばん"></ol>
         <p class="storyImageStatus" id="sImageStatus" role="status"></p>
       </div>
 
@@ -344,9 +351,9 @@
           <div id="soSlots" class="storyOrderRow" role="group" aria-label="ならべた え"></div>
           <div id="soPool" class="storyOrderRow" role="group" aria-label="えらぶ え"></div>
           <p id="soMoveStatus" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></p>
-          <p id="soFeedback" role="status" aria-live="polite"></p>
+          <p id="soFeedback"></p>
           <section id="soAnswer" class="storyOrderAnswer" aria-labelledby="soAnswerTitle" hidden>
-            <h3 id="soAnswerTitle" tabindex="-1"></h3>
+            <h3 id="soAnswerTitle" tabindex="-1" aria-describedby="soFeedback"></h3>
             <p id="soAnswerSource" class="storyOrderSource" hidden></p>
             <ol id="soAnswerSteps"></ol>
           </section>
@@ -366,6 +373,33 @@
         </div>
       </div>
     </section>
+    <section class="game storyReader" id="game-story-reader" tabindex="-1" aria-labelledby="srTitle" lang="ja" hidden>
+      <header class="readerHeader">
+        <h2 id="srTitle">おはなしを よむ</h2>
+        <p id="srGrownup">おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。</p>
+        <div class="readerHeaderActions">
+          <div id="srLanguages" class="storyOrderLanguage" role="group" aria-label="おはなしの ことば">
+            <button type="button" lang="ja" data-language="ja" aria-pressed="true">にほんご</button>
+            <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+          </div>
+          <button type="button" class="btn secondary" id="srShelf" hidden>おはなしの いちらんへ</button>
+        </div>
+      </header>
+      <div id="srList" class="readerLibrary"></div>
+      <article id="srBook" class="readerBook" aria-labelledby="srBookTitle" hidden>
+        <h3 id="srBookTitle" tabindex="-1"></h3>
+        <figure class="readerPage">
+          <div class="readerPageArt"><img id="srImage" width="360" height="360" alt=""></div>
+          <figcaption id="srCaption"></figcaption>
+        </figure>
+        <p id="srProgress" class="readerProgress"></p>
+        <p id="srStatus" class="readerSrOnly" role="status" aria-atomic="true"></p>
+        <div class="readerControls">
+          <button type="button" class="btn secondary" id="srPrevious">まえへ</button>
+          <button type="button" class="btn primary" id="srNext">つぎへ</button>
+        </div>
+      </article>
+    </section>
   </main>
 
 <script src="js/gesture-cards.js"></script>
@@ -382,5 +416,6 @@
 <script src="js/story-order-data.js"></script>
 <script src="js/story-order-en.js"></script>
 <script src="js/story-order-game.js"></script>
+<script src="js/story-reader-game.js"></script>
 </body>
 </html>
