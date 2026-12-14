@@ -12,7 +12,7 @@ from test_games import StaticFiles
 STORY_ORDER = {
     "omusubi": ("roll", "welcome", "gift", "home"),
     "kaguya": ("find", "grow", "moon", "return"),
-    "kintaro": ("sumo", "bank", "bridge", "depart"),
+    "kintaro": ("sumo", "bridge", "invite", "depart"),
     "hanasaka": ("dog", "treasure", "ash", "bloom"),
     "turnip": ("plant", "solo", "team", "out"),
     "kobutori": ("dance", "remove", "double"),
@@ -29,8 +29,8 @@ STORY_ORDER = {
 }
 ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
-    "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "moon", "arrive", "return")},
-    "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
+    "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
+    "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("strength", "sumo", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
@@ -91,7 +91,7 @@ class StoryOrderTests(unittest.TestCase):
             page.locator(f'#soPool [data-scene="{scene}"]').tap()
         page.locator("#soCheck").tap()
 
-    def test_kintaro_english_keeps_log_bridge_and_capital_cues(self):
+    def test_kintaro_english_keeps_bridge_and_samurai_ending(self):
         page, errors = self.open(320, 480)
         page.get_by_role("button", name="English", exact=True).tap()
         page.get_by_role("button", name="Japan", exact=True).tap()
@@ -103,13 +103,11 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "Kintaro")
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertIn("A bear crosses a log", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
-                if "bank" in order:
-                    self.assertIn("There is no bridge.", page.locator('#soPool [data-scene="bank"]').get_attribute("aria-label"))
+                self.assertIn("pushes a tree trunk", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
                 self.solve(page, order)
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
-                self.assertIn("knocked down a big tree", lines[order.index("bridge")])
-                self.assertIn("capital", lines[order.index("depart")])
+                self.assertIn("pushed over a big tree", lines[order.index("bridge")])
+                self.assertIn("became a samurai", lines[order.index("depart")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
         self.assertEqual(errors, [])
@@ -364,8 +362,10 @@ class StoryOrderTests(unittest.TestCase):
                             self.assertIn("wooden house", lines[scenes.index("blow")])
                         if count == 5:
                             self.assertIn("The wolf gave up", lines[scenes.index("safe")])
-                    if title == "kaguya" and count == 5:
-                        self.assertIn("white robe called a hagoromo", lines[scenes.index("arrive")])
+                    if title == "kaguya":
+                        self.assertIn("hagoromo robe", lines[scenes.index("return")])
+                        if count == 5:
+                            self.assertIn("fake", lines[scenes.index("task")])
                     self.assertTrue(all(line.strip() and line.isascii() for line in lines))
                     self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                     page.locator("#soChoose").tap()
@@ -1379,8 +1379,9 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("items=>items.map(x=>x.dataset.scene)"), list(scenes))
                     lines = page.locator("#soAnswerSteps p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in lines))
-                    if "arrive" in scenes:
-                        self.assertIn("はごろもという しろい きもの", lines[scenes.index("arrive")])
+                    self.assertIn("はごろも", lines[scenes.index("return")])
+                    if count == 5:
+                        self.assertIn("にせもの", lines[scenes.index("task")])
                     page.locator("#soChoose").tap()
                 self.assertEqual(errors, [])
 
