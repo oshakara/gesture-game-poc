@@ -713,6 +713,7 @@ const STORY_READING_STORIES = [
     }
   },
   { id:"ofuda", category:"japan", title:"さんまいの おふだ",
+    art: {"escape": "escape-clear", "river": "river-clear", "sand": "sand-clear"},
     cuts:{3:["papers","river","temple"],4:["papers","escape","river","temple"],5:["papers","escape","river","sand","temple"]},
     cutCaptions:{
       3:{river:"こぞうは おふだに へんじを まかせ、やまんばの いえから にげました。つぎの おふだで かわを だし、ゆくてを ふさぎました。",temple:"さいごの おふだで すなの やまを だし、こぞうは おてらに にげこみました。おしょうさんは やまんばを のみに ばけさせ、のみこみました。"},
@@ -726,6 +727,7 @@ const STORY_READING_STORIES = [
       temple:["おてらで おしょうさんが ちいさな のみを みる。こぞうは はしらの かげに いる。","こぞうが おてらに にげこむと、おしょうさんは やまんばを のみに ばけさせました。おしょうさんが のみこみ、こぞうは たすかりました。"],
     }},
   { id:"chikara", category:"japan", title:"ちからたろう",
+    art: {"monster": "monster-clear"},
     cuts:{3:["birth","allies","feast"],4:["birth","allies","monster","feast"],5:["birth","depart","allies","monster","feast"]},
     cutCaptions:{
       3:{allies:"ちからたろうは ひとの ために ちからを つかおうと、たびに でました。みどうっこたろうと いしこたろうが なかまに なりました。",feast:"ちからたろうは ばけものを おいはらい、なかまを たすけました。むらで ごはんを ごちそうになり、じいさまたちと くらしました。"},
@@ -739,6 +741,7 @@ const STORY_READING_STORIES = [
       feast:["ちからたろうたちと じいさま、ばあさまが、おおきな かまの ごはんを かこむ。","むらの ひとたちは、おれいに おおきな かまで ごはんを たきました。ちからたろうは、じいさまたちを よんで くらしました。"],
     }},
   { id: "midas", category: "world", sourceLabel: "オウィディウス", title: "おうさまの みみは ろばの みみ",
+    art: {"ears": "ears-clear", "reeds": "reeds-clear", "reveal": "reveal-clear"},
     cuts: {3: ["ears", "hole", "reveal"], 4: ["contest", "ears", "hole", "reveal"], 5: ["contest", "ears", "hole", "reeds", "reveal"]},
     cutCaptions: {
       3: {ears: "くらべっこで パンの ふえを えらぶと、アポロンは ミダスおうを ろばの みみに しました。かみを きる ひとが みつけました。"},
