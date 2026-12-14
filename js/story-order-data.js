@@ -558,7 +558,7 @@ const STORY_READING_STORIES = [
       ignored: ["おとこのこが しょんぼり すわる。そばに ひつじが いる。むらの ひとは せを むける。", "むらの ひとは また うそだと おもい、たすけに きませんでした。おおかみに おそわれ、たくさんの ひつじが しにました。"],
     }},
   { id:"kachikachi", category:"japan", title:"かちかちやま",
-    art: { "paste": "paste-clear" },
+    art: { "paste": "paste-clear-v2" },
     cuts:{3:["grief","fire","sink"],4:["grief","fire","boats","sink"],5:["grief","fire","paste","boats","sink"]},
     cutCaptions:{
       3:{fire:"うさぎは、たぬきの せおった しばに「かちかち」と ひを つけました。つぎの ひには、くすりだと いって からい みそを ぬりました。",sink:"うさぎは きの ふねで、たぬきは つちの ふねで うみへ でました。つちの ふねは くずれ、たぬきは しずんで しまいました。"},
@@ -657,7 +657,7 @@ const STORY_READING_STORIES = [
   },
   {
     "id": "mitten",
-    art: { "bear": "bear-clear" },
+    art: { "bear": "bear-clear-v2" },
     "category": "world",
     "title": "てぶくろ",
     "cuts": {
@@ -929,7 +929,7 @@ const STORY_READING_STORIES = [
     }
   },
   { id:"tengu", category:"japan", title:"てんぐの かくれみの",
-    art: { "ash": "ash-clear" },
+    art: { "ash": "ash-clear-v2" },
     cuts:{3:["peek","cup","wash"],4:["peek","swap","cup","wash"],5:["peek","swap","cup","ash","wash"]},
     cutCaptions:{
       3:{peek:"おとこは あなの あいた きを のぞいて、とおくが みえる ふりを しました。てんぐは それを ほしがり、かくれみのと かさを くれました。",wash:"おとこが はいを ぬると、めだまだけが うかびました。みんなが みずを かけて はいを ながし、おとこが みえるように なりました。"},

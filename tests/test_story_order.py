@@ -147,6 +147,9 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "mitten-bear-clear.webp": "8e7709f602a5e4099bef7c95de246d78e0fa7f0037c8a2468d8dc2f1641c7f58",
+    "kachikachi-paste-clear.webp": "0e51526349c3c0814f8057f08cc5883cb1674b67657ebb02e1871d9d36a01d63",
+    "tengu-ash-clear.webp": "e592858c5081126028d98192af9191923a749225bf7c31f183739aa0f183a362",
     "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
     "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
     "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",

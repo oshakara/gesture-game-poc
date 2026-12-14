@@ -32,19 +32,19 @@ const replacements = [
   [
     "mitten",
     "bear",
-    "mitten-bear-clear.webp",
+    "mitten-bear-clear-v2.webp",
     "ca62f314be7af170d947d42865ce0c7aa2a2e9c1031f0bd27682815787c32867"
   ],
   [
     "tengu",
     "ash",
-    "tengu-ash-clear.webp",
+    "tengu-ash-clear-v2.webp",
     "767d1847d0b353443d214afbd2da491a58686f1138933d01b9234b4f44954c6d"
   ],
   [
     "kachikachi",
     "paste",
-    "kachikachi-paste-clear.webp",
+    "kachikachi-paste-clear-v2.webp",
     "d65376aa47a63b26c2f4b0d919808ab1141da1cf4a66d2eed09698bda53b9149"
   ]
 ];
