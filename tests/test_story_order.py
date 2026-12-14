@@ -14,7 +14,7 @@ STORY_ORDER = {
     "omusubi": ("roll", "welcome", "gift", "home"),
     "kaguya": ("find", "grow", "moon", "return"),
     "kintaro": ("sumo", "bridge", "invite", "depart"),
-    "hanasaka": ("dog", "treasure", "ash", "bloom"),
+    "hanasaka": ("treasure", "burn", "reward", "fail"),
     "turnip": ("plant", "solo", "team", "out"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
@@ -80,7 +80,7 @@ ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
-    "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
+    "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar-rice", "burn", "reward", "fail")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
@@ -148,6 +148,10 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
     "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
+    "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
+    "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
+    "hanasaka-dog.webp": "7789a0d8d8e6562d5d8feef9b9154690fa16a2e579a94902a96a47490802b591",
+    "hanasaka-mortar.webp": "c744cd19c6f333915c7a48d8dca4e301f3d0bde8706fefb5d9e084deebf0b4b2",
     "kaguya-arrive.webp": "2b187ab23ca125ef9a7f56d1d2f3a18138d8625e4648ea4d9bde0f0c919d12a8",
     "peach-river.webp": "8926cd7efefa8ddc62106f6f160b7c75211d5aa954ff78d7bde64615ed1d849f",
     "red-door.webp": "fc4304cd84d903ea819e1e16cc98eefe0e0fe58929424c917a8694be71cd7597",
@@ -420,7 +424,7 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(seen(), ["peach", "bremen"])
         self.assertEqual(errors, [])
 
-    def test_hanasaka_english_names_the_neighbor_and_matches_the_mochi_art(self):
+    def test_hanasaka_english_names_the_neighbor_and_matches_the_ash_art(self):
         page, errors = self.open(320, 480)
         page.get_by_role("button", name="English", exact=True).tap()
         page.get_by_role("button", name="Japan", exact=True).tap()
@@ -434,17 +438,17 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertLessEqual(box["y"] + box["height"], 480)
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertEqual(page.locator('#soPool [data-scene="ash"]').get_attribute("aria-label"),
-                                 "Choose. An old man scatters ashes on a tree with no leaves.")
+                self.assertEqual(page.locator('#soPool [data-scene="burn"]').get_attribute("aria-label"),
+                                 "Choose. An old man finds a pile of ash by a burnt wooden mortar.")
                 if count == 5:
                     page.screenshot(path="/tmp/asobi-58-hanasaka-en-play-320x480.png")
                 self.solve(page, order)
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Blossom Maker")
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
-                self.assertIn("The neighbor burned", lines[order.index("ash")])
-                if "mortar" in order:
-                    self.assertIn("to make rice cakes.", lines[order.index("mortar")])
-                    self.assertNotIn("gold coins", lines[order.index("mortar")])
+                self.assertIn("burned", lines[order.index("burn")])
+                if "mortar-rice" in order:
+                    self.assertIn("kept multiplying", lines[order.index("mortar-rice")])
+                    self.assertNotIn("gold coins", lines[order.index("mortar-rice")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
         self.assertEqual(errors, [])
@@ -792,6 +796,28 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
                 self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
                 self.assertEqual(errors, [])
+
+    def test_result_setup_button_names_where_it_goes(self):
+        for language in ("ja", "en"):
+            with self.subTest(language=language):
+                page, errors = self.open(320, 480)
+                if language == "en":
+                    page.locator('#soLanguage [data-language="en"]').tap()
+                self.expand_settings(page)
+                page.locator("#soStoryPick").select_option("peach")
+                page.locator("#soStart").tap()
+                choose = page.locator("#soChoose")
+                self.assertEqual(choose.inner_text(), "せってい" if language == "ja" else "Setup")
+                self.solve(page, reversed(STORY_ORDER["peach"]))
+                self.assertEqual(choose.inner_text(), "さいしょの がめんへ" if language == "ja" else "Back to setup")
+                self.assertTrue(page.locator("#soNext").is_visible())
+                self.assertGreaterEqual(choose.bounding_box()["height"], 44)
+                self.assertTrue(choose.evaluate("el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight"))
+                choose.tap()
+                self.assertTrue(page.locator("#soIntro").is_visible())
+                self.assertTrue(page.locator("#soLeave").is_hidden())
+                self.assertEqual(errors, [])
+                page.close()
 
     def test_changed_spots_are_marked_on_the_correct_order_and_readable(self):
         for width, height, language in ((320, 480, "ja"), (390, 844, "en")):
@@ -1532,9 +1558,11 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("items=>items.map(x=>x.dataset.scene)"), list(scenes))
                     lines = page.locator("#soAnswerSteps p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in lines))
-                    self.assertIn("となりの おじいさんが", lines[scenes.index("ash")])
-                    if "mortar" in scenes:
-                        self.assertIn("おもちを つきました", lines[scenes.index("mortar")])
+                    self.assertIn("はいを あつめました", lines[scenes.index("burn")])
+                    if "mortar-rice" in scenes:
+                        mortar_caption = lines[scenes.index("mortar-rice")]
+                        self.assertIn("いぬの かいぬしは おはかの まつで うすを つくり", mortar_caption)
+                        self.assertIn("おこめを つくと どんどん ふえました", mortar_caption)
                     page.locator("#soChoose").tap()
                 self.assertEqual(errors, [])
 

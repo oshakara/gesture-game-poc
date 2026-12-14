@@ -56,7 +56,16 @@ test("reader accepts a longer sequence without changing the quiz cuts", () => {
 test("reading follows published Kaguya and Kintaro, while older tabs retain their art", () => {
   const kaguya = reading.find(story => story.id === "kaguya");
   const kintaro = ordering.find(story => story.id === "kintaro");
-  const legacy = ["peach-river.webp", "kaguya-arrive.webp"];
+  const legacy = [
+    "bremen-meet.webp",
+    "hanasaka-ash.webp",
+    "hanasaka-bloom.webp",
+    "hanasaka-dog.webp",
+    "hanasaka-mortar.webp",
+    "kaguya-arrive.webp",
+    "peach-river.webp",
+    "red-door.webp",
+  ];
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
     assert.ok(reading.every(story => pages(story).every(page => !page.image.endsWith(filename))), filename);

@@ -53,12 +53,18 @@ const STORY_ORDER_EN = {
     5: {hug: "The hunter rescued Little Red and Grandma from the wolf's belly, and they were safe together."},
   }},
   cinderella: {title: "Cinderella", sourceLabel: "Perrault", scenes: {
-    invitation: ["A girl holds a broom. Two dressed-up sisters leave with a letter.", "There was a ball at the palace. The sisters went, but Cinderella stayed home."],
-    carriage: ["A fairy turns a pumpkin into a carriage as a girl watches.", "A fairy turned a pumpkin into a carriage. Cinderella rode it to the palace."],
+    invitation: ["A girl holds a broom. Two dressed-up sisters leave with a letter.", "Cinderella's stepsisters went to the palace ball. They made her stay home and work."],
+    carriage: ["A fairy turns a pumpkin into a carriage as a girl watches.", "A fairy turned a pumpkin into a carriage. Cinderella promised to be home by midnight and set off for the palace."],
     dance: ["A girl in a dress dances with a prince.", "Cinderella danced with the prince at the palace."],
-    stairs: ["A girl runs downstairs, leaving a glass slipper behind.", "The clock struck twelve. Cinderella hurried home and dropped a glass slipper."],
-    fit: ["A girl tries on a glass slipper at home.", "The glass slipper fit Cinderella perfectly."],
-  }, cutCaptions: {3: {stairs: "After Cinderella danced with the prince, the clock struck twelve. She dropped a glass slipper as she hurried home."}}},
+    stairs: ["A girl runs downstairs, leaving a glass slipper behind.", "The clock struck midnight. Cinderella rushed away and dropped a glass slipper. The prince picked it up."],
+    fit: ["A girl tries on a glass slipper at home.", "A messenger brought the slipper. It fit Cinderella perfectly. The prince learned whom he had danced with, and they married."],
+  }, cutCaptions: {
+    3: {
+      carriage: "Cinderella was made to stay home and work. A fairy turned a pumpkin into a carriage. Cinderella promised to be home by midnight and went to the palace.",
+      stairs: "After Cinderella danced with the prince, the clock struck midnight. She dropped a glass slipper as she hurried away. The prince picked it up.",
+    },
+    4: {carriage: "Cinderella was made to stay home and work. A fairy turned a pumpkin into a carriage. Cinderella promised to be home by midnight and went to the palace."},
+  }},
   "snow-white": {title: "Snow White", scenes: {
     cottage: ["A princess carrying a bundle reaches a cottage and is welcomed inside.", "Snow White found a cottage in the woods and lived with seven dwarfs."],
     apple: ["At a cottage window, a princess takes a red apple from an old woman.", "The queen dressed as an old woman and gave Snow White a poisoned apple."],
@@ -71,11 +77,11 @@ const STORY_ORDER_EN = {
   }},
   issun: {title: "The One-Inch Boy", scenes: {
     encounter: ["An oni with a mallet blocks the path of a princess and a tiny boy.", "On their way, an oni with a mallet blocked their path."],
-    bowl: ["A tiny boy paddles a bowl down the river with chopsticks.", "The tiny boy set out for the capital in a bowl for a boat."],
+    bowl: ["A tiny boy paddles a bowl down the river with chopsticks.", "The tiny boy took a needle for a sword and paddled a bowl to the capital."],
     princess: ["A tiny boy bows to a princess.", "In the capital, the boy met a princess and they went out together."],
-    mallet: ["An oni runs away. A mallet lies by the princess and tiny boy.", "The boy protected the princess. The oni ran away and left a magic mallet behind."],
-    grown: ["The princess swings a mallet. The boy beside her has grown taller.", "The princess swung the mallet, and the boy grew much taller."],
-  }, cutCaptions: {3: {mallet: "In the capital, the boy met a princess. He protected her from an oni who ran away and left a magic mallet."}}},
+    mallet: ["An oni runs away. A mallet lies by the princess and tiny boy.", "The oni swallowed him. He poked it with his needle from inside. The oni spat him out and ran off, leaving a magic mallet."],
+    grown: ["The princess swings a mallet. The boy beside her has grown taller.", "The magic mallet made him grow tall. He and the princess married, and he became a samurai."],
+  }, cutCaptions: {3: {mallet: "In the capital the boy met a princess. An oni swallowed him, but he drove it off with his needle from inside and picked up the magic mallet it left behind."}}},
   kobutori: {title: "The Old Man and the Lump", scenes: {
     wood: ["An old man with a lump on his cheek chops wood in the mountains.", "An old man with a lump on his cheek went to chop wood. When it started to rain, he rested under a tree."],
     dance: ["An old man in blue dances in front of an ogre playing a drum.", "That night, the old man heard the ogre's drum and danced for joy."],
@@ -86,14 +92,13 @@ const STORY_ORDER_EN = {
     3: {double: "The neighbor went to the ogre to have his lump taken away too. He couldn't dance, so the ogre gave him a second lump instead."},
   }},
   hanasaka: {title: "The Blossom Maker", cutCaptions: {
-    3: { dog: "The dog showed the old man where to dig. He dug there and found gold coins.", ash: "The neighbor burned the mortar the old man had used to make rice cakes. The old man scattered the ashes on a bare tree." },
-    4: { ash: "The neighbor burned the mortar the old man had used to make rice cakes. The old man scattered the ashes on a bare tree." },
+    3: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes.", reward: "The ash made blossoms bloom, and the lord rewarded the old man. The neighbor tried it too, but nothing bloomed."}, 4: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes."},
   }, scenes: {
-    dog: ["A white dog scratches the ground with its paws. An old man looks over.", "The dog showed the old man where to dig."],
-    treasure: ["Beside an old man, gold coins shine in a hole.", "The old man dug there and found gold coins in the ground."],
-    mortar: ["An old man holds up a mallet beside a big bowl of white rice cakes.", "The old man pounded rice with a wooden mortar and mallet to make rice cakes."],
-    ash: ["An old man scatters ashes on a tree with no leaves.", "The neighbor burned the wooden mortar. The old man scattered the ashes on a bare tree."],
-    bloom: ["An old man smiles beside a tree covered with pink blossoms.", "The dead tree filled with cherry blossoms."],
+    treasure: ["A white dog and an old man look at gold coins in a hole.", "The dog showed the old man where to dig. He found gold coins."],
+    "mortar-rice": ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor killed the dog. The old man made a mortar from the pine he planted at the dog's grave, and the rice he pounded in it kept multiplying."],
+    burn: ["An old man finds a pile of ash by a burnt wooden mortar.", "The neighbor borrowed the mortar, but it did not give him rice. He burned it. The old man gathered the ashes."],
+    reward: ["An old man scatters ash and pink blossoms appear.", "When the old man scattered the ashes, the bare tree burst into cherry blossoms. The lord was delighted and gave him a reward."],
+    fail: ["The tree stays bare. The lord shields his face from flying ash.", "The neighbor copied him, but no flowers grew. The wind blew the ashes into the lord's face, and the neighbor was taken away."],
   }},
   kintaro: {title: "Kintaro", cutCaptions: {
     3: {depart: "A samurai saw how strong Kintaro was and invited him to the capital. There, Kintaro became a samurai."},
