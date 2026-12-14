@@ -314,11 +314,11 @@ const STORY_ORDER_EN = {
     tower: ["Rapunzel's long braid hangs from a high window. An enchantress stands below.", "An enchantress shut Rapunzel in a tower with no door. She climbed up the long hair Rapunzel let down from her window."],
     climb: ["A prince climbs the braid hanging from the tower window.", "A prince heard Rapunzel sing. He climbed her hair, and the two grew close."],
     cut: ["The enchantress cuts Rapunzel's long braid.", "When the enchantress learned of the visits, she cut Rapunzel's hair and sent her far away."],
-    wander: ["The prince walks alone with his eyes closed and a walking stick.", "When the prince came back, he leapt from the tower and lost his sight in the thorns. He wandered in search of Rapunzel."],
-    tears: ["Rapunzel cries beside the prince, with two little children nearby.", "The prince followed Rapunzel's singing and found her with her two children. Her tears fell into his eyes, and he could see again."],
+    wander: ["The prince walks alone with his eyes closed and a walking stick.", "The prince leapt from the tower and lost his sight. He kept looking for Rapunzel."],
+    tears: ["Rapunzel cries beside the prince, with two little children nearby.", "The prince followed Rapunzel's singing and found her with their twins. Her tears fell into his eyes, and he could see again."],
   }, cutCaptions: {
-    3: {cut: "When the enchantress learned that a prince climbed Rapunzel's hair, she cut it and sent her away. The prince lost his sight in the thorns below the tower."},
-    4: {cut: "When the enchantress learned about the prince, she cut Rapunzel's hair and sent her away. The prince lost his sight in the thorns below the tower."},
+    3: {cut: "When the enchantress learned that a prince climbed Rapunzel's hair, she cut it and sent her away. The prince lost his sight after leaping from the tower."},
+    4: {cut: "When the enchantress learned about the prince, she cut Rapunzel's hair and sent her away. The prince lost his sight after leaping from the tower."},
   }},
   "fox-stork": {title: "The Fox and the Stork", sourceLabel: "Aesop", scenes: {
     invite: ["A fox in a green vest greets a stork with a long bill.", "The fox invited the stork to dinner. He planned to play a trick on him."],

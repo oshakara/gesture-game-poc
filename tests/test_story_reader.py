@@ -21,6 +21,29 @@ class StoryReader(unittest.TestCase):
         cls.browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
+    def test_library_groups_and_sorts_titles_in_both_languages(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(page.close)
+        page.goto(self.url + "#story-reader")
+        for language, labels in [
+            ("ja", ["にほんの おはなし", "せかいの おはなし"]),
+            ("en", ["Stories from Japan", "Stories from around the world"]),
+        ]:
+            with self.subTest(language=language):
+                page.locator(f'#srLanguages [data-language="{language}"]').click()
+                groups = page.locator("#srList .readerRegion")
+                expect(groups.locator("h3")).to_have_text(labels)
+                self.assertEqual(groups.evaluate_all(
+                    "groups => groups.map(group => group.dataset.region)"), ["japan", "world"])
+                self.assertEqual([groups.nth(i).locator("li").count() for i in range(2)], [23, 41])
+                self.assertTrue(groups.evaluate_all("""(groups, locale) =>
+                    groups.every(group => {
+                      const names = [...group.querySelectorAll('.readerStoryName')].map(node => node.textContent);
+                      return names.every((name, i) => i === 0 || names[i - 1].localeCompare(name, locale) <= 0);
+                    })""", language))
+                expect(groups.nth(0).locator('[data-story="peach"]')).to_be_visible()
+                expect(groups.nth(1).locator('[data-story="rapunzel"]')).to_be_visible()
+
     def test_every_reader_page_loads_and_renders_its_illustration(self):
         page = self.browser.new_page(viewport={"width": 390, "height": 844})
         self.addCleanup(page.close)

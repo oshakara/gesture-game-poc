@@ -11,14 +11,14 @@
       title: "おはなしを よむ",
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
       language: "おはなしの ことば", previous: "まえへ", next: "つぎへ",
-      shelf: "いちらんへ", progress: (n, total) => `${n} / ${total}`,
+      shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
       end: "おしまい",
     },
     en: {
       title: "Read a Story",
       grownup: "Ask a grown-up to read with you. You can turn the pages!",
       language: "Story language", previous: "Back", next: "Next",
-      shelf: "Story list", progress: (n, total) => `${n} / ${total}`,
+      shelf: "Story list", regions: { japan: "Stories from Japan", world: "Stories from around the world" }, progress: (n, total) => `${n} / ${total}`,
       end: "The end",
     },
   };
@@ -32,41 +32,58 @@
     window.scrollTo(0, 0);
   };
 
-  function paintShelf() {
-    // Preview uses catalog order, not an editorial ranking.
-    const entries = STORY_READING_STORIES.map(item => {
-      const card = document.createElement("li");
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.story = item.id;
-      const cover = document.createElement("img");
-      cover.width = 120;
-      cover.height = 120;
-      cover.loading = "lazy";
-      cover.decoding = "async";
-      cover.alt = "";
-      cover.src = storyReadingPages(item, language)[0].image;
-      const title = document.createElement("span");
-      title.textContent = titleOf(item);
-      title.className = "readerStoryName";
-      if (language === "ja" && title.textContent.split(" ").some(word => word.length >= 8)) {
-        title.classList.add("readerLongWord");
-      }
-      button.append(cover, title);
-      button.addEventListener("click", () => {
-        story = item;
-        index = 0;
-        pages = storyReadingPages(item, language);
-        list.hidden = true;
-        book.hidden = false;
-        shelf.hidden = false;
-        paintPage();
-        focusTop(bookTitle);
-      });
-      card.append(button);
-      return card;
+  function shelfCard(item) {
+    const card = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.story = item.id;
+    const cover = document.createElement("img");
+    cover.width = 120;
+    cover.height = 120;
+    cover.loading = "lazy";
+    cover.decoding = "async";
+    cover.alt = "";
+    cover.src = storyReadingPages(item, language)[0].image;
+    const title = document.createElement("span");
+    title.textContent = titleOf(item);
+    title.className = "readerStoryName";
+    if (language === "ja" && title.textContent.split(" ").some(word => word.length >= 8)) {
+      title.classList.add("readerLongWord");
+    }
+    button.append(cover, title);
+    button.addEventListener("click", () => {
+      story = item;
+      index = 0;
+      pages = storyReadingPages(item, language);
+      list.hidden = true;
+      book.hidden = false;
+      shelf.hidden = false;
+      paintPage();
+      focusTop(bookTitle);
     });
-    list.replaceChildren(...entries);
+    card.append(button);
+    return card;
+  }
+
+  function paintShelf() {
+    const collator = new Intl.Collator(language);
+    const regions = ["japan", "world"].map(region => {
+      const group = document.createElement("section");
+      group.className = "readerRegion";
+      group.dataset.region = region;
+      const heading = document.createElement("h3");
+      heading.id = "srRegion-" + region;
+      heading.textContent = copy[language].regions[region];
+      group.setAttribute("aria-labelledby", heading.id);
+      const shelfGrid = document.createElement("ul");
+      shelfGrid.className = "readerShelf";
+      const stories = STORY_READING_STORIES.filter(item => item.category === region);
+      stories.sort((a, b) => collator.compare(titleOf(a), titleOf(b)));
+      shelfGrid.append(...stories.map(shelfCard));
+      group.append(heading, shelfGrid);
+      return group;
+    });
+    list.replaceChildren(...regions);
   }
 
   function paintPage(announce = false) {

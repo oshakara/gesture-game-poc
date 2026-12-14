@@ -69,3 +69,23 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
   assert.equal(kintaro.cuts[4].join(), "sumo,bridge,invite,depart");
   assert.match(pages(kintaro, "en").at(-1).caption, /became a samurai/);
 });
+
+test("Rapunzel is reading-only; both languages retain blindness, twins and recovery without thorn details", () => {
+  const story = reading.find(candidate => candidate.id === "rapunzel");
+  assert.ok(story);
+  assert.ok(!ordering.includes(story));
+  assert.equal(pages(story).length, 5);
+  const localizedChecks = [
+    ["ja", /めが みえなく/, /ふたご/, /なみだ.*また めが みえる/, /とげ|トゲ/],
+    ["en", /lost his sight/, /twins/, /tears.*could see again/, /thorn/i],
+  ];
+  for (const [lang, lostSight, twins, recovery, thorn] of localizedChecks) {
+    const chapter = pages(story, lang);
+    assert.match(chapter.find(page => page.id === "wander").caption, lostSight);
+    assert.match(chapter.at(-1).caption, twins);
+    assert.match(chapter.at(-1).caption, recovery);
+    assert.doesNotMatch(chapter.map(page => page.alt + page.caption).join(" "), thorn);
+    const localized = lang === "en" ? en.rapunzel : story;
+    for (const count of [3, 4]) assert.doesNotMatch(localized.cutCaptions[count].cut, thorn);
+  }
+});
