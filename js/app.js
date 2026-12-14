@@ -159,13 +159,23 @@ function makeDeck(items) {
     imageStatus.textContent = "";
   }
 
+  function makeStoryTile(index) {
+    const tile = document.createElement("li");
+    const badge = document.createElement("span");
+    badge.className = "storyStep";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = String(index + 1);
+    tile.append(badge);
+    return tile;
+  }
+
   function showBacks() {
     clearHand();
     intro.hidden = false;
     resetButton.hidden = true;
     drawButton.textContent = "はじめる";
     for (let i = 0; i < n; i++) {
-      const el = document.createElement("div");
+      const el = makeStoryTile(i);
       el.className = "card storyCard back";
       const cover = document.createElement("img");
       cover.className = "storyCover";
@@ -186,7 +196,7 @@ function makeDeck(items) {
     for (let i = 0; i < n; i++) {
       const c = deal(hand);
       hand.push(c);
-      const el = document.createElement("div");
+      const el = makeStoryTile(i);
       el.className = "card storyCard pop";
       el.dataset.cat = c.cat;
       el.style.animationDelay = `${i * 0.12}s`;

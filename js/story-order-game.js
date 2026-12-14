@@ -9,6 +9,14 @@
   const picker = get("soStoryPick"), next = get("soNext"), leave = get("soLeave");
   const answer = get("soAnswer"), answerTitle = get("soAnswerTitle"), answerSteps = get("soAnswerSteps");
   const answerSource = get("soAnswerSource"), deckStatus = get("soDeckStatus");
+  const comparison = document.createElement("details");
+  comparison.className = "storyOrderComparison";
+  comparison.hidden = true;
+  const comparisonTitle = document.createElement("summary");
+  const comparisonSteps = document.createElement("ol");
+  comparisonSteps.setAttribute("role", "list");
+  comparison.append(comparisonTitle, comparisonSteps);
+  answerSteps.before(comparison);
   const game = get("game-story-order"), language = get("soLanguage"), pickOrigin = get("soPickOrigin");
   const copy = {
     ja: {
@@ -18,14 +26,16 @@
       world: "せかいの むかしばなし", count: "えの まいすう", cards: n => `${n}まい`,
       parentSettings: "おうちの ひとの せってい", pick: "おはなし", auto: "おまかせ", start: "はじめる", next: "つぎの おはなし",
       restart: "もういちど さいしょから", exhausted: "この しゅるいは おしまい。",
-      correctExhausted: "せいかい！ この しゅるいは おしまい。",
       retry: "やりなおす", check: "こたえあわせ", settings: "せってい",
       another: "べつの おはなし", slots: "ならべた え", pool: "えらぶ え",
       leave: "ならべた えを もどして、せっていに もどる？",
       stay: "つづける", leaveButton: "せっていへ",
-      answer: "おはなしを よもう。", undo: "おいた えは おすと もどるよ。",
+      answer: "ただしい じゅんばんを みてみよう。", undo: "おいた えは おすと もどるよ。",
       instruction: "したの えを おして ならべよう。", correct: "せいかい！",
-      wrong: "もういちど。えを おすと もどせるよ。",
+      wrong: "おしい！",
+      answerWithMarks: "こたえ。！の ところが ちがったよ。",
+      originalOrder: "じぶんの ならべかた",
+      changedSpot: n => `${n}ばんめは ちがっていたよ。`,
       place: n => `${n}ばんに ならべたよ。`, undoMove: n => `${n}ばんの えを もどしたよ。`,
       slotCard: (n, description) => `${n}ばん、もどす。 ${description}`,
       poolCard: description => `えらぶ。 ${description}`,
@@ -38,13 +48,15 @@
       count: "How many pictures?", cards: n => `${n} cards`,
       parentSettings: "Grown-up settings", pick: "Story", auto: "Surprise me", start: "Start", next: "Next story",
       restart: "Start over", exhausted: "You played every story here.",
-      correctExhausted: "That's right! You played every story here.",
       retry: "Try again", check: "Check order", settings: "Setup", another: "Pick a story",
       slots: "Pictures in order", pool: "Pictures to choose",
       leave: "Clear these pictures and go to setup?", stay: "Keep playing", leaveButton: "Setup",
-      answer: "Let's read the story.", undo: "Tap a placed picture to take it back.",
+      answer: "See the pictures in the right order.", undo: "Tap a placed picture to take it back.",
       instruction: "Tap a picture below to put it in order.", correct: "That's right!",
-      wrong: "Try again. Tap a picture to undo.",
+      wrong: "Not quite!",
+      answerWithMarks: "Right order. ! shows what changed.",
+      originalOrder: "Your order",
+      changedSpot: n => `Spot ${n} was different.`,
       place: n => `Placed in spot ${n}.`, undoMove: n => `Took back the picture in spot ${n}.`,
       slotCard: (n, description) => `Take back picture ${n}. ${description}`,
       poolCard: description => `Choose. ${description}`,
@@ -58,7 +70,7 @@
     const value = copy[locale][key];
     return typeof value === "function" ? value(...args) : value;
   }
-  const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], solved: false };
+  const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], submitted: [], changedSpots: [], revealed: false };
   const seenKey = "asobi.storyOrder.seen.v1";
   const seen = new Set();
   try {
@@ -131,7 +143,20 @@
     updateAvailability(options);
   }
   function updateFeedbackCopy() {
-    feedback.textContent = resultKey ? text(resultKey) : "";
+    feedback.replaceChildren();
+    if (resultKey) {
+      const verdict = document.createElement("strong");
+      verdict.className = "storyOrderVerdict";
+      verdict.dataset.result = resultKey;
+      verdict.textContent = text(resultKey);
+      feedback.append(verdict);
+      if (!unseenStories().length) {
+        const deckNote = document.createElement("span");
+        deckNote.className = "storyOrderResultNote";
+        deckNote.textContent = ` ${text("exhausted")}`;
+        feedback.append(deckNote);
+      }
+    }
     moveStatus.textContent = lastMove ? text(...lastMove) : "";
   }
   function announceMove(key, position) {
@@ -174,7 +199,7 @@
       img.replaceWith(text);
     }, { once: true });
     button.append(img);
-    button.disabled = state.solved;
+    button.disabled = state.revealed;
     button.addEventListener("click", onClick);
     return button;
   }
@@ -190,29 +215,33 @@
     pool.replaceChildren();
     for (let i = 0; i < state.cut.length; i++) {
       const placed = state.placed[i], candidate = state.pool[i];
-      slots.append(placed
+      const slot = placed
         ? sceneCard(placed, () => undo(i), i + 1)
-        : emptyCell("storyOrderSlot", String(i + 1)));
+        : emptyCell("storyOrderSlot", String(i + 1));
+      if (state.revealed && state.changedSpots[i]) slot.dataset.changed = "";
+      slots.append(slot);
       pool.append(state.placed.includes(candidate)
         ? emptyCell("storyOrderVoid")
         : sceneCard(candidate, () => place(candidate)));
     }
-    check.hidden = state.solved;
+    check.hidden = state.revealed;
     check.disabled = state.placed.some(scene => scene === null);
-    next.hidden = !state.solved;
+    next.hidden = !state.revealed;
     updatePlayCopy();
 
-    pool.hidden = state.solved;
+    pool.hidden = state.revealed;
+    // The illustrated answer below is the accessible list of scenes on this screen.
+    slots.setAttribute("aria-hidden", String(state.revealed));
   }
   function updatePlayCopy() {
-    next.textContent = text(state.solved && !unseenStories().length ? "restart" : "next");
-    choose.textContent = text(state.solved ? "another" : "settings");
-    instruction.textContent = text(state.solved ? "answer"
+    next.textContent = text(state.revealed && !unseenStories().length ? "restart" : "next");
+    choose.textContent = text(state.revealed ? "another" : "settings");
+    instruction.textContent = text(state.revealed ? (state.changedSpots.some(Boolean) ? "answerWithMarks" : "answer")
       : state.placed.some(Boolean) ? "undo" : "instruction");
   }
   function place(scene) {
     const slot = state.placed.indexOf(null);
-    if (state.solved || slot === -1 || state.placed.includes(scene)) return;
+    if (state.revealed || slot === -1 || state.placed.includes(scene)) return;
     state.placed[slot] = scene;
     draw();
     announceMove("place", slot + 1);
@@ -228,10 +257,29 @@
   }
   function clearAnswer() {
     answer.hidden = true;
+    comparison.hidden = true;
+    comparison.open = false;
+    comparisonSteps.replaceChildren();
     answerTitle.textContent = "";
     answerSource.textContent = "";
     answerSource.hidden = true;
     answerSteps.replaceChildren();
+  }
+  function showComparison() {
+    comparisonTitle.textContent = text("originalOrder");
+    for (const [i, scene] of state.submitted.entries()) {
+      const item = document.createElement("li");
+      item.dataset.scene = scene;
+      const picture = sceneImage(scene);
+      picture.loading = "lazy";
+      picture.alt = sceneText(scene)[0];
+      const number = document.createElement("span");
+      number.textContent = String(i + 1);
+      number.setAttribute("aria-hidden", "true");
+      item.append(picture, number);
+      comparisonSteps.append(item);
+    }
+    comparison.hidden = false;
   }
   function showAnswer() {
     answerTitle.textContent = titleOf(state.story);
@@ -251,14 +299,24 @@
       number.className = "storyOrderAnswerNumber";
       number.textContent = String(i + 1);
       number.setAttribute("aria-hidden", "true");
-      item.append(number, figure, caption);
+      item.append(number, figure);
+      if (state.changedSpots[i]) {
+        const note = document.createElement("span");
+        note.className = "srOnly storyOrderChangedSpot";
+        note.textContent = text("changedSpot", i + 1);
+        item.append(note);
+      }
+      item.append(caption);
       answerSteps.append(item);
     }
+    if (state.changedSpots.some(Boolean)) showComparison();
     answer.hidden = false;
   }
   function restartBoard() {
     state.placed = Array(state.cut.length).fill(null);
-    state.solved = false;
+    state.submitted = [];
+    state.changedSpots = [];
+    state.revealed = false;
     slots.dataset.count = pool.dataset.count = state.cut.length;
     intro.hidden = true;
     play.hidden = false;
@@ -301,7 +359,7 @@
   });
   start.addEventListener("click", startStory);
   next.addEventListener("click", () => {
-    if (!state.solved || next.hidden) return;
+    if (!state.revealed || next.hidden) return;
     picker.value = "";
     startStory();
   });
@@ -309,7 +367,9 @@
   function showSettings() {
     // Preserve the category and card count, but don't silently start another story.
     state.placed = [];
-    state.solved = false;
+    state.submitted = [];
+    state.changedSpots = [];
+    state.revealed = false;
     play.hidden = true;
     intro.hidden = false;
     picker.value = "";
@@ -324,7 +384,7 @@
     focusControl(settingsToggle);
   }
   choose.addEventListener("click", () => {
-    if (state.solved || state.placed.every(scene => scene === null)) {
+    if (state.revealed || state.placed.every(scene => scene === null)) {
       showSettings();
     } else {
       leave.returnValue = "stay";
@@ -345,17 +405,17 @@
   window.addEventListener("hashchange", dismissLeaveOnNavigation, true);
   window.addEventListener("pagehide", dismissLeave);
   check.addEventListener("click", () => {
-    if (state.solved || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
-    if (!state.placed.every((scene, index) => scene === state.cut[index])) {
-      showResult("wrong");
-      focusControl(slots.querySelector("button"));
-      return;
-    }
-    state.solved = true;
+    if (state.revealed || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
+    // Compare the submitted arrangement before it is replaced by the answer.
+    state.submitted = state.placed.slice();
+    state.changedSpots = state.submitted.map((scene, index) => scene !== state.cut[index]);
+    const correct = !state.changedSpots.some(Boolean);
+    state.revealed = true;
+    state.placed = state.cut.slice();
     draw();
-    showResult(unseenStories().length ? "correct" : "correctExhausted");
+    showResult(correct ? "correct" : "wrong");
     showAnswer();
-    // Preserve the solved board's position unless the fixed actions cover
+    // Preserve the board's position unless the fixed actions cover
     // the first explanation row on a short screen.
     answerTitle.focus({ preventScroll: true });
     const firstStep = answerSteps.firstElementChild;
@@ -398,7 +458,13 @@
       answerTitle.textContent = titleOf(state.story);
       answerSource.textContent = sourceOf(state.story);
       answerSource.hidden = !answerSource.textContent;
-      for (const row of answerSteps.children) row.querySelector("p").textContent = captionFor(row.dataset.scene);
+      comparisonTitle.textContent = text("originalOrder");
+      for (const row of comparisonSteps.children) row.querySelector("img").alt = sceneText(row.dataset.scene)[0];
+      [...answerSteps.children].forEach((row, i) => {
+        row.querySelector("p").textContent = captionFor(row.dataset.scene);
+        const note = row.querySelector(".storyOrderChangedSpot");
+        if (note) note.textContent = text("changedSpot", i + 1);
+      });
     }
     updateFeedbackCopy();
   }
