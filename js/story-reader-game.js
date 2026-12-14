@@ -4,21 +4,26 @@
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
   const progress = get("srProgress"), status = get("srStatus"), languages = get("srLanguages");
-  const previous = get("srPrevious"), next = get("srNext"), shelf = get("srShelf");
+  const previous = get("srPrevious"), next = get("srNext");
+
+  const nextStory = get("srNextStory"), home = get("gameHome");
+  const homeLabel = home.querySelector(".homeDefaultLabel");
+  const gameChooserLabel = homeLabel.textContent;
+  let closing = false, shelfOrder = [];
 
   const copy = {
     ja: {
       title: "おはなしを よむ",
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
-      language: "おはなしの ことば", previous: "まえへ", next: "つぎへ",
-      shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
+      language: "おはなしの ことば", previous: "まえへ", previousPage: "まえへ（まえのページ）", next: "つぎの ページ",
+      nextStory: "つぎの おはなし", shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
       end: "おしまい",
     },
     en: {
       title: "Read a Story",
       grownup: "Ask a grown-up to read with you. You can turn the pages!",
-      language: "Story language", previous: "Back", next: "Next",
-      shelf: "Story list", regions: { japan: "Stories from Japan", world: "Stories from around the world" }, progress: (n, total) => `${n} / ${total}`,
+      language: "Story language", previous: "Back", previousPage: "Back to previous page", next: "Next page",
+      nextStory: "Next story", shelf: "Story list", regions: { japan: "Stories from Japan", world: "Stories from around the world" }, progress: (n, total) => `${n} / ${total}`,
       end: "The end",
     },
   };
@@ -51,22 +56,14 @@
       title.classList.add("readerLongWord");
     }
     button.append(cover, title);
-    button.addEventListener("click", () => {
-      story = item;
-      index = 0;
-      pages = storyReadingPages(item, language);
-      list.hidden = true;
-      book.hidden = false;
-      shelf.hidden = false;
-      paintPage();
-      focusTop(bookTitle);
-    });
+    button.addEventListener("click", () => openBook(item));
     card.append(button);
     return card;
   }
 
   function paintShelf() {
     const collator = new Intl.Collator(language);
+    shelfOrder = [];
     const regions = ["japan", "world"].map(region => {
       const group = document.createElement("section");
       group.className = "readerRegion";
@@ -79,11 +76,63 @@
       shelfGrid.className = "readerShelf";
       const stories = STORY_READING_STORIES.filter(item => item.category === region);
       stories.sort((a, b) => collator.compare(titleOf(a), titleOf(b)));
+      shelfOrder.push(...stories);
       shelfGrid.append(...stories.map(shelfCard));
       group.append(heading, shelfGrid);
       return group;
     });
     list.replaceChildren(...regions);
+  }
+
+  const followingStory = () => story && shelfOrder[shelfOrder.indexOf(story) + 1];
+  const inReader = () => location.hash === "#story-reader";
+
+  function readEntry(entry, focus = true) {
+    const item = STORY_READING_STORIES.find(candidate => candidate.id === entry?.asobiReaderBook);
+    if (!inReader() || !item) return false;
+    story = item;
+    pages = storyReadingPages(story, language);
+    const initial = entry.asobiReaderPage;
+    index = Number.isInteger(initial) && initial >= 0 && initial < pages.length ? initial : 0;
+    list.hidden = true;
+    book.hidden = false;
+    nextStory.hidden = false;
+    paintPage();
+    if (focus) focusTop(bookTitle);
+    return true;
+  }
+
+  function openBook(item, replace = false) {
+    if (closing || !inReader()) return;
+    const entry = {
+      ...history.state,
+      asobiReaderBook: item.id,
+      asobiReaderPage: 0,
+    };
+    // The hash still identifies the app's reader. History distinguishes shelf and book.
+    if (replace) history.replaceState(entry, "");
+    else history.pushState(entry, "");
+    readEntry(entry);
+  }
+
+  function closeBook() {
+    if (closing || !story || !inReader()) return;
+    closing = true;
+    history.back();
+  }
+
+  function flipPage(delta) {
+    const destination = index + delta;
+    if (!story || closing || destination < 0 || destination >= pages.length) return;
+    index = destination;
+    history.replaceState({ ...history.state, asobiReaderPage: index }, "");
+    paintPage(true);
+  }
+
+  function updateHomeLabel() {
+    homeLabel.textContent = story ? copy[language].shelf : gameChooserLabel;
+    if (story) homeLabel.lang = language;
+    else homeLabel.removeAttribute("lang");
   }
 
   function paintPage(announce = false) {
@@ -96,25 +145,30 @@
     caption.textContent = page.caption;
     progress.textContent = t.progress(index + 1, pages.length) + (last ? "  " + t.end : "");
     status.textContent = announce ? `${progress.textContent}。 ${page.caption}` : "";
+    const focused = announce ? document.activeElement : null;
     previous.disabled = index === 0;
-    next.disabled = last;
-    if (announce) {
-      const focused = document.activeElement;
-      if (focused === next && last) previous.focus({ preventScroll: true });
-      if (focused === previous && !index) next.focus({ preventScroll: true });
-    }
+    const hasFollowing = Boolean(followingStory());
+    next.dataset.action = last ? "story" : "page";
+    next.textContent = last && hasFollowing ? t.nextStory : t.next;
+    next.disabled = last && !hasFollowing;
+    // Keep the header row's dimensions stable without showing duplicate actions.
+    nextStory.disabled = last || !hasFollowing;
+    nextStory.classList.toggle("readerQuietUnavailable", nextStory.disabled);
+    updateHomeLabel();
+    if (focused === next && next.disabled) previous.focus({ preventScroll: true });
+    if (focused === previous && !index) next.focus({ preventScroll: true });
   }
 
-  function showShelf(restoreFocus = false) {
-    const opened = story?.id;
+  function showShelf(selected = null) {
     story = null;
     pages = [];
     index = 0;
     book.hidden = true;
-    shelf.hidden = true;
+    nextStory.hidden = true;
     list.hidden = false;
     status.textContent = "";
-    if (restoreFocus) list.querySelector(`[data-story="${opened}"]`)?.focus();
+    updateHomeLabel();
+    if (selected) list.querySelector(`[data-story="${selected}"]`)?.focus();
   }
 
   function paintLanguage() {
@@ -127,8 +181,9 @@
       button.setAttribute("aria-pressed", String(button.dataset.language === language));
     });
     previous.textContent = t.previous;
+    previous.setAttribute("aria-label", t.previousPage);
     next.textContent = t.next;
-    shelf.textContent = t.shelf;
+    nextStory.textContent = t.nextStory;
     paintShelf();
     if (story) {
       const scene = pages[index].id;
@@ -144,13 +199,29 @@
     try { localStorage.setItem(preference, language); } catch { /* Storage is optional. */ }
     paintLanguage();
   });
-  previous.addEventListener("click", () => {
-    if (index > 0) { index--; paintPage(true); }
-  });
+  previous.addEventListener("click", () => flipPage(-1));
+  function advanceStory() {
+    const item = followingStory();
+    if (item) openBook(item, true);
+  }
   next.addEventListener("click", () => {
-    if (index + 1 < pages.length) { index++; paintPage(true); }
+    if (index === pages.length - 1) advanceStory();
+    else flipPage(1);
   });
-  shelf.addEventListener("click", () => showShelf(true));
-  root.addEventListener("beforegamehide", () => showShelf());
+  nextStory.addEventListener("click", advanceStory);
+  // Let the existing game chooser handle the same link normally from the shelf.
+  home.addEventListener("click", event => {
+    if (!story || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    closeBook();
+  }, { capture: true });
+  function restoreEntry() {
+    closing = false;
+    if (readEntry(history.state)) return;
+    if (story) showShelf(inReader() ? story.id : null);
+  }
+  window.addEventListener("popstate", restoreEntry);
+  root.addEventListener("beforegamehide", () => { closing = false; showShelf(); });
   paintLanguage();
+  readEntry(history.state, false);
 })();

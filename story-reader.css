@@ -16,6 +16,17 @@
 .readerHeader, .readerBook { text-align: center; }
 .readerHeader h2, .readerBook h3 { margin: 0; }
 .readerHeaderActions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.readerQuietAction {
+  border: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.readerQuietUnavailable { visibility: hidden; }
 .readerHeader p { margin: 6px auto 10px; line-height: 1.55; }
 .readerLibrary {
   display: grid;
@@ -96,7 +107,18 @@
   overflow-wrap: anywhere;
 }
 .readerProgress { margin: 0; font-size: .92rem; white-space: nowrap; }
-.readerControls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.readerControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 280px);
+  gap: 6px;
+}
+.readerControls .btn {
+  padding-inline: 4px;
+  min-width: 0;
+  font-size: clamp(.86rem, 4vw, 1rem);
+  white-space: nowrap;
+}
 .readerControls button:disabled { opacity: .55; }
 .readerSrOnly {
   position: absolute;
