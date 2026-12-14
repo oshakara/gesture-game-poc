@@ -2,12 +2,15 @@
 // with the Japanese stories. Scene pairs are [description, narration].
 const STORY_ORDER_EN = {
   peach: {title: "Momotaro", scenes: {
-    river: ["An old woman sees a big peach in the river.", "An old woman picked up a big peach floating down the river."],
-    home: ["A baby comes out of the peach.", "A baby came out of the peach. The couple named him Momotaro."],
-    trip: ["A boy walks away from home with a bundle.", "The couple waved goodbye as Momotaro set off for Oni Island."],
+    home: ["A baby comes out of the peach.", "A baby was born from the big peach the old woman found in the river. The couple named him Momotaro."],
+    trip: ["A boy walks away from home with a bundle.", "When Momotaro grew up, he set out for Oni Island to stop the oni."],
     friends: ["A boy gives dumplings to a dog, a monkey and a pheasant.", "Momotaro shared his dumplings with a dog, a monkey and a pheasant. They became friends."],
+    oni: ["An ogre kneels before Momotaro, the dog, the monkey and the pheasant.", "Momotaro and his friends fought together on Oni Island. The ogre gave up and handed over the treasure."],
     return: ["A boy shows the old couple a chest of treasure.", "Momotaro came home from Oni Island with treasure."],
-  }, cutCaptions: {5: {return: "Momotaro went to Oni Island with his friends. He came home with treasure."}}},
+  }, cutCaptions: {
+    3: {oni: "Momotaro set out for Oni Island. A dog, a monkey and a pheasant joined him after he shared his dumplings. They fought together, and the ogre gave up."},
+    4: {friends: "On his way to Oni Island, Momotaro shared his dumplings with a dog, a monkey and a pheasant. They joined him."},
+  }},
   bremen: {title: "The Bremen Town Musicians", sourceLabel: "Grimm", scenes: {
     meet: ["A donkey meets a dog on the road.", "On his way to Bremen, a donkey met a dog."],
     walk: ["A donkey, a dog, a cat and a rooster walk toward a house.", "The donkey, dog, cat and rooster walked together and found a house."],
