@@ -441,4 +441,171 @@ const STORY_ORDER_EN = {
       ]
     }
   },
+  ofuda:{title:"The Three Paper Charms",scenes:{
+    papers:["The priest hands the young novice three paper charms.","The priest gave the novice three paper charms before he went into the mountains."],
+    escape:["The novice slips away from a small hut. A paper charm stays on a post.","The novice stopped for the night at a mountain witch's house. He stuck a charm on the outhouse post. It answered the witch for him while he slipped away."],
+    river:["A wide river separates the novice from the witch.","When the witch chased him, the novice threw his next charm. A wide river appeared."],
+    sand:["A mound of sand rises between the novice and the witch.","The witch got past the river, so the novice threw his last charm and raised a mound of sand."],
+    temple:["The priest looks at a tiny flea. The novice hides behind a temple post.","The novice reached the temple. The priest got the witch to turn into a flea and swallowed her. The novice was safe."],
+  },cutCaptions:{
+    3:{river:"The novice stayed at a witch's house. He left a charm in the outhouse to answer for him while he ran away. As the witch chased him, he threw his next charm and a river appeared.",temple:"The last charm raised a mound of sand, and the novice reached the temple. The priest got the witch to turn into a flea and swallowed her."},
+    4:{temple:"The last charm raised a mound of sand, and the novice reached the temple. The priest got the witch to turn into a flea and swallowed her."},
+  }},
+  chikara:{title:"Chikara Taro, the Strong Boy",scenes:{
+    birth:["An old couple offers a bowl of rice to a little doll.","An old couple made a doll from the grime they washed off. The doll came to life and grew as he ate his rice."],
+    depart:["Chikara Taro waves goodbye to the old couple.","Taro grew strong. He set out to see how he could use his strength to help others."],
+    allies:["Two strong men stand beside Taro. One carries a little shrine and one holds a big rock.","Taro tested his strength against Mido-kko Taro and Ishiko Taro. They became his friends."],
+    monster:["A monster with a bent iron bar faces Chikara Taro.","A monster that had frightened the village swallowed Taro's two friends and bent his iron bar. Taro fought on, and the monster spat his friends out and vanished."],
+    feast:["Chikara Taro, his friends, and the old couple gather around a great pot of rice.","The villagers were glad. The three friends asked for a big pot of rice as their reward. Taro brought the old couple to live with him there."],
+  },cutCaptions:{
+    3:{allies:"Taro grew strong and went out to use his strength to help. After testing their strength, Mido-kko Taro and Ishiko Taro became his friends.",feast:"A monster swallowed both friends. Taro fought it, and it spat them out and vanished. The three friends asked for a big pot of rice as their reward. Taro brought the old couple to live with him there."},
+    4:{allies:"Taro grew strong and went out to use his strength to help. After testing their strength, Mido-kko Taro and Ishiko Taro became his friends."},
+  }},
+  midas: {title: "King Midas and the Donkey Ears", sourceLabel: "Ovid", scenes: {
+    contest: ["A king points to a piper. Another musician holds a lyre.", "Pan played his pipes and Apollo played his lyre in a contest. Only King Midas thought Pan played better."],
+    ears: ["A king lifts his cap, showing long donkey ears. A man holds a comb.", "Apollo was angry and gave Midas donkey ears. Midas hid them under his cap, but his barber saw them."],
+    hole: ["A man cups his hands to his mouth by a hole in the ground.", "The barber could not tell anyone, so he whispered the secret into a hole and covered it up."],
+    reeds: ["Tall, narrow reeds grow from a patch of earth.", "In time, reeds grew where the barber had covered the hole."],
+    reveal: ["Reeds bend in the wind. A person stops to listen.", "Reeds grew where the hole had been. Whenever the wind blew, they whispered, 'The king has donkey ears!' The secret spread."],
+  }, cutCaptions: {
+    3: {ears: "King Midas said Pan played better at the music contest. Angry, Apollo gave him donkey ears. The king hid them under his cap, but his barber saw them."},
+    5: {reveal: "Whenever the wind blew, the reeds whispered, 'The king has donkey ears!' The secret spread."},
+  }},
+  "three-wishes": {title: "The Three Wishes", sourceLabel: "Perrault", scenes: {
+    grant: ["A white-bearded man holds out his hand to a woodcutter.", "Jupiter appeared to a woodcutter and promised to grant his first three wishes. He told him to think carefully."],
+    sausage: ["A sausage appears by the fire in front of a woodcutter and his wife.", "At home the woodcutter said without thinking, 'I wish I had a sausage to eat.' His first wish made one appear."],
+    nose: ["A sausage hangs from the tip of the wife's nose.", "His wife scolded him. He got angry and wished the sausage would stick to her nose. His second wish came true, too."],
+    choice: ["The wife looks in a mirror with a sausage still on her nose.", "He thought of using the last wish to become a king. His wife would rather have the sausage off her nose."],
+    free: ["The wife's nose is back to normal. Both people look relieved.", "His wife said she would rather have the sausage off her nose than become royalty. He used the last wish to take it off, and their life went back to normal."],
+  }, cutCaptions: {
+    3: {nose: "The woodcutter wished for a sausage, and one appeared. When his wife scolded him, he got angry and wished it would stick to her nose. The second wish came true, too."},
+    5: {free: "The woodcutter used his last wish to take the sausage off her nose. Their life went back to normal."},
+  }},
+  "puss-in-boots": {title: "Puss in Boots", sourceLabel: "Perrault", scenes: {
+    boots: ["A young man gives a cat tall boots. A sack is beside them.", "A miller's youngest son was left only a cat. The cat asked for a sack and put on a pair of tall boots."],
+    gift: ["A cat in tall boots offers a rabbit to the king.", "The cat caught a rabbit and gave it to the king. He said it came from the Marquis of Carabas, a name he had made up for his master."],
+    river: ["The young man is in the river. The cat calls to the king in a carriage.", "The cat sent his master into the river and called to the king for help. He said the young man's clothes had been stolen, so the king gave him fine clothes."],
+    ogre: ["The cat watches a little mouse. Behind it is the fading shape of an ogre.", "An ogre in a castle could change shape. The cat got him to turn into a mouse and swallowed him."],
+    castle: ["The young man and the princess stand at a castle gate. The cat is beside them.", "The cat welcomed the king to the castle. The young man married the princess, and the cat lived well too."],
+  }, cutCaptions: {
+    3: {
+      boots: "A miller's youngest son was left only a cat. The cat put on tall boots and took the king a rabbit from the Marquis of Carabas, the name he made up for his master.",
+      ogre: "The cat called the king to the river, where the king gave the young man fine clothes. Next the cat tricked an ogre into becoming a mouse and swallowed him.",
+    },
+    4: {boots: "A miller's youngest son was left only a cat. The cat put on tall boots and took the king a rabbit from the Marquis of Carabas, the name he made up for his master."},
+  }},
+  pinocchio: {title: "Pinocchio", sourceLabel: "Collodi", scenes: {
+    carve: ["Geppetto carves a wooden puppet at a worktable.", "Geppetto made a wooden puppet named Pinocchio. The puppet came to life and began to move and talk."],
+    nose: ["Pinocchio has a long wooden nose. The blue-haired Fairy is beside him.", "When Pinocchio lied to the Fairy, his nose grew longer. The Fairy called woodpeckers to make it short again."],
+    sea: ["Pinocchio is swimming. A huge shark opens its mouth in front of him.", "A huge shark swallowed Pinocchio while he was swimming. Inside it, he found Geppetto."],
+    rescue: ["Pinocchio and Geppetto ride on the back of a large tuna.", "Pinocchio carried his father out of the shark's mouth. A tuna helped them reach the shore."],
+    boy: ["Geppetto stands beside Pinocchio, now a boy. The wooden puppet sits in a chair.", "Pinocchio worked to care for his father. He also helped the Fairy when she needed him. One morning he woke up a real boy."],
+  }, cutCaptions: {
+    3: {rescue: "Pinocchio lied to the Fairy and his nose grew. Woodpeckers made it short again. Later, he found Geppetto inside a shark and carried him to safety."},
+    4: {rescue: "A huge shark swallowed Pinocchio. Inside it, he found Geppetto. He carried his father out, and a tuna helped them reach the shore."},
+  }},
+  "aladdin": {title: "Aladdin and the Magic Lamp", sourceLabel: "One Thousand and One Nights",
+    cutCaptions: {"3": {"cave": "A magician tricked Aladdin into fetching a lamp. When he shut Aladdin in the cave, a spirit from a ring helped him escape with it. When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace.", "recover": "The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away. Aladdin found the princess and together they took back the lamp."}, "4": {"trade": "When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace. The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away."}}, scenes: {
+      cave: ["Aladdin reaches for an old lamp in a cave.", "A magician tricked Aladdin into fetching a lamp. When he shut Aladdin in the cave, a spirit from a ring helped him escape with it."],
+      spirit: ["A spirit appears as Aladdin's mother rubs the lamp.", "When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace."],
+      trade: ["The princess's attendant trades the old lamp for a new one.", "The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away."],
+      recover: ["Aladdin takes back the lamp beside the princess.", "Aladdin found the princess and together they took back the lamp."],
+      return: ["The ruler welcomes Aladdin and the princess.", "The lamp spirit brought the princess and the palace home. The ruler welcomed them both."],
+    }},
+  "thumbelina": {title: "Thumbelina", sourceLabel: "Andersen",
+    cutCaptions: {"3": {"nurse": "A toad took her away to marry its son. Fish chewed through the leaf stem, and Thumbelina floated away. When it got cold, a field mouse took her in. She found a weak swallow and nursed it back to health.", "flower": "The field mouse wanted her to marry a mole. Thumbelina did not want to, so she flew away with the swallow. In a warm land, Thumbelina met a prince in a white flower. He asked her to marry him, and she said yes."}, "4": {"nurse": "A toad took her away to marry its son. Fish chewed through the leaf stem, and Thumbelina floated away. When it got cold, a field mouse took her in. She found a weak swallow and nursed it back to health."}}, scenes: {
+      birth: ["A tiny girl sits in a red flower.", "A woman planted a seed. When the flower opened, there was a girl no bigger than a thumb inside."],
+      pad: ["Thumbelina sits on a leaf while fish nibble through the stem.", "A toad took her away to marry its son. Fish chewed through the leaf stem, and Thumbelina floated away."],
+      nurse: ["Thumbelina covers a swallow that is lying down.", "When it got cold, a field mouse took her in. She found a weak swallow and nursed it back to health."],
+      fly: ["Thumbelina flies on the swallow's back.", "The field mouse wanted her to marry a mole. Thumbelina did not want to, so she flew away with the swallow."],
+      flower: ["Thumbelina stands next to a tiny prince in a flower.", "In a warm land, Thumbelina met a prince in a white flower. He asked her to marry him, and she said yes."],
+    }},
+  "little-mermaid": {
+    "title": "The Little Mermaid",
+    "cutCaptions": {
+      "3": {
+        "shore": "The little mermaid longed to live among humans. She traded her voice for a potion that gave her legs. She met the prince again, but he married another princess.",
+        "air": "She could become a mermaid again by hurting the prince, but she would not. She went into the sea. At sunrise, her body melted into foam, and she joined the daughters of the air."
+      },
+      "4": {
+        "shore": "The little mermaid longed to live among humans. She traded her voice for a potion that gave her legs, and she met the prince again."
+      }
+    },
+    "scenes": {
+      "rescue": [
+        "The little mermaid holds up the prince in the waves.",
+        "On her first visit to the surface, the little mermaid rescued a prince who fell from his ship in a storm."
+      ],
+      "bargain": [
+        "A sea witch offers the little mermaid a potion.",
+        "The little mermaid dreamed of the human world and of having a soul. She traded her voice to the sea witch for a potion that would give her legs."
+      ],
+      "shore": [
+        "With human legs, the little mermaid meets the prince on the shore.",
+        "The potion gave her legs, and she met the prince on the shore. He did not know who had rescued him."
+      ],
+      "choice": [
+        "The little mermaid looks out to sea from a ship. The prince and his bride are behind her.",
+        "The prince married another princess. The little mermaid could have become a mermaid again by hurting him, but she would not do it. She went into the sea."
+      ],
+      "air": [
+        "The little mermaid rises above the sea foam to join the daughters of the air.",
+        "At sunrise, her body melted into foam, and she joined the daughters of the air. They told her that, by doing good, she could one day earn a soul."
+      ]
+    }
+  },
+  "snow-queen": {
+    "title": "The Snow Queen",
+    "cutCaptions": {
+      "3": {
+        "sled": "Kay and Gerda were close friends. Shards of a broken magic mirror got into Kay's eye and heart, and his heart froze. The Snow Queen took him far away in her sleigh.",
+        "tears": "Gerda searched for Kay and reached the ice palace. Her warm tears melted the ice in his heart. Then Kay cried, and his tears washed the shard from his eye. He remembered Gerda."
+      },
+      "4": {
+        "tears": "Gerda searched for Kay and reached the ice palace. Her warm tears melted the ice in his heart. Then Kay cried, and his tears washed the shard from his eye. He remembered Gerda."
+      }
+    },
+    "scenes": {
+      "shard": [
+        "A shard from a broken mirror flies toward a boy's eye.",
+        "Kay and Gerda were close friends. One day, pieces of a broken magic mirror got into Kay's eye and heart, and his heart froze."
+      ],
+      "sled": [
+        "The Snow Queen takes Kay away in her sleigh.",
+        "Kay tied his sled to a big sleigh. It belonged to the Snow Queen, who took him far away."
+      ],
+      "search": [
+        "Gerda walks through the snow toward an ice palace.",
+        "Gerda set out to find Kay. After a long journey, she reached the ice palace."
+      ],
+      "tears": [
+        "Gerda holds Kay's hands and cries in the ice palace.",
+        "Gerda's warm tears melted the ice in Kay's heart. Then Kay cried, and his tears washed the shard from his eye. He remembered Gerda."
+      ],
+      "home": [
+        "Kay and Gerda sit together at a window beside blooming roses.",
+        "They went home together. Their roses were in bloom, and the two friends sat side by side at the window."
+      ]
+    }
+  },
+  tengu:{title:"The Tengu's Cloak of Invisibility",scenes:{
+    peek:["A man peers through a hole in a piece of wood. A tengu looks on.","The man pretended he could see far away through a knot-hole in a piece of wood."],
+    swap:["The man offers the wood, and the tengu offers a straw cloak and hat.","The tengu wanted the wood, so he gave the man his straw cloak and hat. They made whoever wore them invisible."],
+    cup:["A cup appears to float at a shop counter. The man cannot be seen.","The man wore the cloak and hat to a sake shop and drank unseen. While he slept, the straw caught fire and burned up."],
+    ash:["The man reaches into the ashes. Part of him fades from sight.","He rubbed the ashes on himself. He vanished again, but his eyes were still visible."],
+    wash:["A splash of water washes over the man. The people around him look surprised.","People saw a pair of eyes floating and got a fright. They splashed water, the ash washed off, and the man came into view."],
+  },cutCaptions:{
+    3:{peek:"A man pretended he could see far away through a knot-hole. The tengu traded his magic straw cloak and hat for the wood.",wash:"Rubbing on the leftover ash hid him again. People saw his floating eyes and splashed him with water. The ash washed off, and he came into view."},
+    4:{wash:"Rubbing on the leftover ash hid him again. People saw his floating eyes and splashed him with water. The ash washed off, and he came into view."},
+  }},
+  kamo:{title:"Gonbe the Duck Catcher",scenes:{
+    bait:["Gonbe holds a cord by a pond and floats a piece of fish on the water.","Gonbe wanted to catch many ducks at once. He tied a piece of fish to a cord and floated it on the pond."],
+    line:["Ducks line up on the pond. Gonbe reaches for the cord.","The ducks swallowed the fish one after another and got linked by the cord. Gonbe grabbed it."],
+    lift:["Gonbe dangles from the cord beneath a flock of flying ducks.","The flock took off all at once. Gonbe held on, and the ducks pulled him up into the sky."],
+    quilt:["Monks look up as they stretch out a big quilt.","Gonbe called for help above Mount Koya. The monks spread out a big quilt to catch him."],
+    land:["Gonbe lands on the quilt. The monks bump heads, and a spark appears.","As Gonbe killed the ducks one by one, he dropped onto the quilt. The monks bumped heads, and a spark flew. In this tall tale, that spark set Mount Koya on fire."],
+  },cutCaptions:{
+    3:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They flew off, lifting Gonbe with them. He called for help above Mount Koya.",land:"The monks spread out a quilt. As Gonbe killed the ducks one by one, he dropped onto it. Their heads bumped and a spark flew. In this tall tale, it set Mount Koya on fire."},
+    4:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They took off all at once, lifting Gonbe into the sky."},
+  }},
 };
