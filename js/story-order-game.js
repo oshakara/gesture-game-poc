@@ -25,6 +25,8 @@
       answer: "ただしい じゅんばんを みてみよう。", undo: "おいた えは おすと もどるよ。",
       instruction: "したの えを おして ならべよう。", correct: "せいかい！",
       wrong: "おしい！",
+      answerWithMarks: "ただしい じゅんばん。！は ちがった ばしょ。",
+      changedSpot: n => `${n}ばんめは ちがっていたよ。`,
       place: n => `${n}ばんに ならべたよ。`, undoMove: n => `${n}ばんの えを もどしたよ。`,
       slotCard: (n, description) => `${n}ばん、もどす。 ${description}`,
       poolCard: description => `えらぶ。 ${description}`,
@@ -43,6 +45,8 @@
       answer: "See the pictures in the right order.", undo: "Tap a placed picture to take it back.",
       instruction: "Tap a picture below to put it in order.", correct: "That's right!",
       wrong: "Not quite!",
+      answerWithMarks: "Right order. ! marks a changed spot.",
+      changedSpot: n => `Spot ${n} was different.`,
       place: n => `Placed in spot ${n}.`, undoMove: n => `Took back the picture in spot ${n}.`,
       slotCard: (n, description) => `Take back picture ${n}. ${description}`,
       poolCard: description => `Choose. ${description}`,
@@ -56,7 +60,7 @@
     const value = copy[locale][key];
     return typeof value === "function" ? value(...args) : value;
   }
-  const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], revealed: false };
+  const state = { category: "all", count: null, story: null, cut: [], pool: [], placed: [], changedSpots: [], revealed: false };
   const seenKey = "asobi.storyOrder.seen.v1";
   const seen = new Set();
   try {
@@ -201,9 +205,11 @@
     pool.replaceChildren();
     for (let i = 0; i < state.cut.length; i++) {
       const placed = state.placed[i], candidate = state.pool[i];
-      slots.append(placed
+      const slot = placed
         ? sceneCard(placed, () => undo(i), i + 1)
-        : emptyCell("storyOrderSlot", String(i + 1)));
+        : emptyCell("storyOrderSlot", String(i + 1));
+      if (state.revealed && state.changedSpots[i]) slot.dataset.changed = "";
+      slots.append(slot);
       pool.append(state.placed.includes(candidate)
         ? emptyCell("storyOrderVoid")
         : sceneCard(candidate, () => place(candidate)));
@@ -220,7 +226,7 @@
   function updatePlayCopy() {
     next.textContent = text(state.revealed && !unseenStories().length ? "restart" : "next");
     choose.textContent = text(state.revealed ? "another" : "settings");
-    instruction.textContent = text(state.revealed ? "answer"
+    instruction.textContent = text(state.revealed ? (state.changedSpots.some(Boolean) ? "answerWithMarks" : "answer")
       : state.placed.some(Boolean) ? "undo" : "instruction");
   }
   function place(scene) {
@@ -264,13 +270,21 @@
       number.className = "storyOrderAnswerNumber";
       number.textContent = String(i + 1);
       number.setAttribute("aria-hidden", "true");
-      item.append(number, figure, caption);
+      item.append(number, figure);
+      if (state.changedSpots[i]) {
+        const note = document.createElement("span");
+        note.className = "srOnly storyOrderChangedSpot";
+        note.textContent = text("changedSpot", i + 1);
+        item.append(note);
+      }
+      item.append(caption);
       answerSteps.append(item);
     }
     answer.hidden = false;
   }
   function restartBoard() {
     state.placed = Array(state.cut.length).fill(null);
+    state.changedSpots = [];
     state.revealed = false;
     slots.dataset.count = pool.dataset.count = state.cut.length;
     intro.hidden = true;
@@ -322,6 +336,7 @@
   function showSettings() {
     // Preserve the category and card count, but don't silently start another story.
     state.placed = [];
+    state.changedSpots = [];
     state.revealed = false;
     play.hidden = true;
     intro.hidden = false;
@@ -359,7 +374,9 @@
   window.addEventListener("pagehide", dismissLeave);
   check.addEventListener("click", () => {
     if (state.revealed || state.placed.length !== state.cut.length || state.placed.includes(null)) return;
-    const correct = state.placed.every((scene, index) => scene === state.cut[index]);
+    // Compare the submitted arrangement before it is replaced by the answer.
+    state.changedSpots = state.placed.map((scene, index) => scene !== state.cut[index]);
+    const correct = !state.changedSpots.some(Boolean);
     state.revealed = true;
     state.placed = state.cut.slice();
     draw();
@@ -408,7 +425,11 @@
       answerTitle.textContent = titleOf(state.story);
       answerSource.textContent = sourceOf(state.story);
       answerSource.hidden = !answerSource.textContent;
-      for (const row of answerSteps.children) row.querySelector("p").textContent = captionFor(row.dataset.scene);
+      [...answerSteps.children].forEach((row, i) => {
+        row.querySelector("p").textContent = captionFor(row.dataset.scene);
+        const note = row.querySelector(".storyOrderChangedSpot");
+        if (note) note.textContent = text("changedSpot", i + 1);
+      });
     }
     updateFeedbackCopy();
   }

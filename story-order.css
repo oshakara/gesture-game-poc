@@ -101,6 +101,22 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
   border: 2px solid var(--stroke);
   padding: clamp(5px, 1.65vw, 8px);
 }
+/* These spots held a different picture in the submitted order. */
+.storyOrderCard[data-changed] { position: relative; }
+.storyOrderCard[data-changed]::after {
+  content: "!";
+  position: absolute;
+  inset: 2px 2px auto auto;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #774316;
+  color: #fff;
+  font: 700 13px/1 var(--font-reading);
+}
 .storyOrderCard > img {
   display: block;
   width: 100%;

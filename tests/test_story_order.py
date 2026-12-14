@@ -661,6 +661,8 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator("#soAnswerTitle").get_attribute("aria-describedby"), "soFeedback")
                 verdict = "せいかい！" if correct else "おしい！"
                 self.assertEqual(page.locator("#soFeedback").inner_text(), verdict)
+                self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0 if correct else 2)
+                self.assertEqual(page.locator("#soAnswerSteps .storyOrderChangedSpot").count(), 0 if correct else 2)
                 self.assertEqual(page.locator("#soSlots").get_attribute("aria-hidden"), "true")
                 self.assertTrue(page.locator("#soPool").is_hidden())
                 self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
@@ -672,6 +674,41 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
                 self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
                 self.assertEqual(errors, [])
+
+    def test_changed_spots_are_marked_on_the_correct_order_and_readable(self):
+        for width, height, language in ((320, 480, "ja"), (390, 844, "en")):
+            with self.subTest(width=width, height=height, language=language):
+                page, errors = self.open(width, height)
+                if language == "en":
+                    page.locator('#soLanguage [data-language="en"]').tap()
+                expected = ADDITIONAL_VARIANTS["kaguya"][5]
+                self.expand_settings(page)
+                page.locator('#soCounts [data-count="5"]').tap()
+                page.locator("#soStoryPick").select_option("kaguya")
+                page.locator("#soStart").tap()
+                order = list(expected)
+                order[1], order[3] = order[3], order[1]
+                self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0)
+                self.solve(page, order)
+                self.assertEqual(page.locator("#soSlots button").evaluate_all(
+                    "cards => cards.map(card => card.dataset.scene)"), list(expected))
+                marked = page.locator("#soSlots button[data-changed]")
+                self.assertEqual(marked.evaluate_all("cards => cards.map(card => card.dataset.scene)"),
+                                 [expected[1], expected[3]])
+                self.assertEqual(marked.first.evaluate("el => getComputedStyle(el, '::after').content"), '"!"')
+                self.assertIn("ちがった ばしょ" if language == "ja" else "changed spot",
+                              page.locator("#soInstruction").inner_text())
+                notes = page.locator("#soAnswerSteps .storyOrderChangedSpot")
+                self.assertEqual(notes.all_text_contents(),
+                                 ["2ばんめは ちがっていたよ。", "4ばんめは ちがっていたよ。"] if language == "ja"
+                                 else ["Spot 2 was different.", "Spot 4 was different."])
+                self.assertTrue(page.locator("#soAnswer").is_visible())
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                page.locator("#soNext").tap()
+                self.assertTrue(page.locator("#soAnswer").is_hidden())
+                self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0)
+                self.assertEqual(errors, [])
+                page.close()
 
     def test_active_settings_escape_protects_a_partly_placed_board(self):
         page, errors = self.open(320, 480)
