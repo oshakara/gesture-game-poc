@@ -14,7 +14,7 @@ STORY_ORDER = {
     "omusubi": ("roll", "welcome", "gift", "home"),
     "kaguya": ("find", "grow", "moon", "return"),
     "kintaro": ("sumo", "bridge", "invite", "depart"),
-    "hanasaka": ("dog", "treasure", "ash", "bloom"),
+    "hanasaka": ("treasure", "burn", "reward", "fail"),
     "turnip": ("solo", "team", "mouse", "out-tumble"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
@@ -22,7 +22,7 @@ STORY_ORDER = {
     "snow-white": ("cottage", "apple", "rest", "wake"),
     "issun": ("bowl", "princess", "mallet", "grown"),
     "peach": ("home", "oni", "return"),
-    "bremen": ("walk", "stack", "meal"),
+    "bremen": ("walk", "flee", "meal"),
     "urashima": ("shore", "ride", "gift", "smoke"),
     "kasa": ("snow", "hats", "sled", "mochi"),
     "tortoise": ("start-racers", "lead", "nap", "finish"),
@@ -80,16 +80,16 @@ ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
-    "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
+    "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar-rice", "burn", "reward", "fail")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("solo", "team", "out-tumble"), 5: ("solo", "team", "pets", "mouse", "out-tumble")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
-    "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
+    "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'snore', 'hug')},
     "tortoise": {3: ('start-racers', 'nap', 'finish'), 5: ('start-racers', 'lead', 'nap', 'near', 'finish')},
     "urashima": {3: ('shore', 'gift', 'smoke'), 5: ('shore', 'ride', 'gift', 'strangers', 'smoke')},
     "kasa": {3: ('hats', 'sled', 'mochi'), 5: ('market', 'snow', 'hats', 'sled', 'mochi')},
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
-    "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("meet", "walk", "stack", "flee", "meal")},
+    "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("walk", "peek", "stack", "flee", "meal")},
     "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "kiss", "wake")},
     "peach": {4: ("home", "friends", "oni", "return"), 5: ("home", "trip", "friends", "oni", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
@@ -146,12 +146,20 @@ READING_ONLY = frozenset('rapunzel ofuda chikara three-wishes pinocchio snow-que
 ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in READING_ONLY}
 
 # Public assets retained for browser tabs with older story data already loaded.
-LEGACY_STORY_ORDER_ART = {"peach-river.webp", "kaguya-arrive.webp", "turnip-plant.webp", "tortoise-start.webp", "turnip-out.webp"}
-
-VERSIONED_LEGACY_ART_SHA256 = {
+LEGACY_STORY_ORDER_ART_SHA256 = {
+    "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
+    "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
+    "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
+    "hanasaka-dog.webp": "7789a0d8d8e6562d5d8feef9b9154690fa16a2e579a94902a96a47490802b591",
+    "hanasaka-mortar.webp": "c744cd19c6f333915c7a48d8dca4e301f3d0bde8706fefb5d9e084deebf0b4b2",
+    "kaguya-arrive.webp": "2b187ab23ca125ef9a7f56d1d2f3a18138d8625e4648ea4d9bde0f0c919d12a8",
+    "peach-river.webp": "8926cd7efefa8ddc62106f6f160b7c75211d5aa954ff78d7bde64615ed1d849f",
+    "red-door.webp": "fc4304cd84d903ea819e1e16cc98eefe0e0fe58929424c917a8694be71cd7597",
     "tortoise-start.webp": "801eeb18ec74bb390a8fec4febd2309309b233ef5b6333511225b2f2c79f6345",
     "turnip-out.webp": "eff7bf6a738886e7844830f721542c2beb9a72b22f7434d6bb2a5160d154cfec",
+    "turnip-plant.webp": "4dafd9ac264d768fb55f358a0446b1dff8776d4fbd728ea7ffd245f6f05dbbcb",
 }
+LEGACY_STORY_ORDER_ART = set(LEGACY_STORY_ORDER_ART_SHA256)
 
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
@@ -419,7 +427,7 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(seen(), ["peach", "bremen"])
         self.assertEqual(errors, [])
 
-    def test_hanasaka_english_names_the_neighbor_and_matches_the_mochi_art(self):
+    def test_hanasaka_english_names_the_neighbor_and_matches_the_ash_art(self):
         page, errors = self.open(320, 480)
         page.get_by_role("button", name="English", exact=True).tap()
         page.get_by_role("button", name="Japan", exact=True).tap()
@@ -433,17 +441,17 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertLessEqual(box["y"] + box["height"], 480)
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertEqual(page.locator('#soPool [data-scene="ash"]').get_attribute("aria-label"),
-                                 "Choose. An old man scatters ashes on a tree with no leaves.")
+                self.assertEqual(page.locator('#soPool [data-scene="burn"]').get_attribute("aria-label"),
+                                 "Choose. An old man finds a pile of ash by a burnt wooden mortar.")
                 if count == 5:
                     page.screenshot(path="/tmp/asobi-58-hanasaka-en-play-320x480.png")
                 self.solve(page, order)
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Blossom Maker")
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
-                self.assertIn("The neighbor burned", lines[order.index("ash")])
-                if "mortar" in order:
-                    self.assertIn("to make rice cakes.", lines[order.index("mortar")])
-                    self.assertNotIn("gold coins", lines[order.index("mortar")])
+                self.assertIn("burned", lines[order.index("burn")])
+                if "mortar-rice" in order:
+                    self.assertIn("kept multiplying", lines[order.index("mortar-rice")])
+                    self.assertNotIn("gold coins", lines[order.index("mortar-rice")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
         self.assertEqual(errors, [])
@@ -490,7 +498,7 @@ class StoryOrderTests(unittest.TestCase):
     def test_choose_story_return_any_card_and_retry_in_place_by_touch(self):
         keys = {
             ("japan", "peach", ""): ["home", "oni", "return"],
-            ("world", "bremen", "グリム"): ["walk", "stack", "meal"],
+            ("world", "bremen", "グリム"): ["walk", "flee", "meal"],
         }
         for width, height in ((320, 568), (390, 844)):
             page, errors = self.open(width, height)
@@ -607,7 +615,7 @@ class StoryOrderTests(unittest.TestCase):
 
     def test_all_nine_pictures_keep_the_same_fit_from_pool_to_feedback(self):
         orders = {("japan", "peach"): ("home", "oni", "return"),
-                  ("world", "bremen"): ("walk", "stack", "meal")}
+                  ("world", "bremen"): ("walk", "flee", "meal")}
         bounds_js = """card => {
           const pic = card.querySelector('img');
           const frame = card.getBoundingClientRect(), image = pic.getBoundingClientRect();
@@ -792,6 +800,28 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
                 self.assertEqual(errors, [])
 
+    def test_result_setup_button_names_where_it_goes(self):
+        for language in ("ja", "en"):
+            with self.subTest(language=language):
+                page, errors = self.open(320, 480)
+                if language == "en":
+                    page.locator('#soLanguage [data-language="en"]').tap()
+                self.expand_settings(page)
+                page.locator("#soStoryPick").select_option("peach")
+                page.locator("#soStart").tap()
+                choose = page.locator("#soChoose")
+                self.assertEqual(choose.inner_text(), "せってい" if language == "ja" else "Setup")
+                self.solve(page, reversed(STORY_ORDER["peach"]))
+                self.assertEqual(choose.inner_text(), "さいしょの がめんへ" if language == "ja" else "Back to setup")
+                self.assertTrue(page.locator("#soNext").is_visible())
+                self.assertGreaterEqual(choose.bounding_box()["height"], 44)
+                self.assertTrue(choose.evaluate("el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight"))
+                choose.tap()
+                self.assertTrue(page.locator("#soIntro").is_visible())
+                self.assertTrue(page.locator("#soLeave").is_hidden())
+                self.assertEqual(errors, [])
+                page.close()
+
     def test_changed_spots_are_marked_on_the_correct_order_and_readable(self):
         for width, height, language in ((320, 480, "ja"), (390, 844, "en")):
             with self.subTest(width=width, height=height, language=language):
@@ -945,10 +975,10 @@ class StoryOrderTests(unittest.TestCase):
     def test_legacy_story_order_images_still_decode(self):
         page, errors = self.open()
         for filename in sorted(LEGACY_STORY_ORDER_ART):
+            retained_path = Path("images/story-order") / filename
+            self.assertEqual(sha256(retained_path.read_bytes()).hexdigest(),
+                             LEGACY_STORY_ORDER_ART_SHA256[filename], filename)
             with self.subTest(filename=filename):
-                if filename in VERSIONED_LEGACY_ART_SHA256:
-                    original = (Path("images/story-order") / filename).read_bytes()
-                    self.assertEqual(sha256(original).hexdigest(), VERSIONED_LEGACY_ART_SHA256[filename])
                 self.assertEqual(page.evaluate("""async filename => {
                     const image = new Image();
                     image.src = "images/story-order/" + filename;
@@ -1330,7 +1360,7 @@ class StoryOrderTests(unittest.TestCase):
             ("peach", "japan", 4, "たからものを もって", "return"),
             ("bremen", "world", 4, "おどろいて", "flee"),
             ("snow-white", "world", 3, "もりの いえ", "apple"),
-            ("red", "world", 3, "たすけて くれて", "hug"),
+            ("red", "world", 3, "いびき", "hug"),
             ("tortoise", "world", 3, "おいぬきました", "nap"),
             ("urashima", "japan", 3, "あけては いけません", "gift"),
             ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats"),
@@ -1398,7 +1428,8 @@ class StoryOrderTests(unittest.TestCase):
                     elif story == "cinderella":
                         self.assertIn("おねえさんたちは", page.locator("#soAnswerSteps li").first.inner_text())
                     elif story == "bremen":
-                        self.assertIn("ねこと にわとりも", page.locator("#soAnswerSteps li").nth(1).inner_text())
+                        self.assertIn("どろぼうたちが ごはんを たべて", page.locator("#soAnswerSteps li").nth(1).inner_text())
+                        self.assertIn("なかよく くらしました", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "snow-white":
                         self.assertIn("おでこに キスを しました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("めを さまし", page.locator("#soAnswerSteps li").last.inner_text())
@@ -1529,9 +1560,11 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("items=>items.map(x=>x.dataset.scene)"), list(scenes))
                     lines = page.locator("#soAnswerSteps p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in lines))
-                    self.assertIn("となりの おじいさんが", lines[scenes.index("ash")])
-                    if "mortar" in scenes:
-                        self.assertIn("おもちを つきました", lines[scenes.index("mortar")])
+                    self.assertIn("はいを あつめました", lines[scenes.index("burn")])
+                    if "mortar-rice" in scenes:
+                        mortar_caption = lines[scenes.index("mortar-rice")]
+                        self.assertIn("いぬの かいぬしは おはかの まつで うすを つくり", mortar_caption)
+                        self.assertIn("おこめを つくと どんどん ふえました", mortar_caption)
                     page.locator("#soChoose").tap()
                 self.assertEqual(errors, [])
 
