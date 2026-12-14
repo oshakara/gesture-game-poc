@@ -65,11 +65,62 @@ class SeasonCards(TestCase):
         self.assertNotIn("rice-planting", expected)
         self.assertNotIn("yellow-lemon", expected)
         self.assertEqual(expected["japanese-pear"], "autumn")
+        self.assertGreaterEqual(sum(card["category"] == "fruit" for card in cards), 24)
+        self.assertNotIn("rainy-frog", expected)
         for card in cards:
             img=page.request.get(urljoin(self.url,"images/"+card["image"]+".png"))
             self.assertTrue(img.ok, card)
             self.assertTrue(img.body().startswith(b"\x89PNG"), card)
             self.assertTrue(card["note"], card)
+
+    def test_popular_additions_touch_play_on_the_smallest_phone(self):
+        expected = {
+            "amanatsu": ("fruit", "spring", 4), "dekopon": ("fruit", "spring", 3),
+            "miyazaki-kumquat": ("fruit", "winter", 2), "japanese-kiwi": ("fruit", "winter", 1),
+            "chiba-blueberry": ("fruit", "summer", 7), "ume-fruit": ("fruit", "summer", 6),
+            "la-france": ("fruit", "autumn", 11), "hatsumode": ("event", "winter", 1),
+            "sakura-mochi": ("event", "spring", 3), "icicle": ("life", "winter", 1),
+        }
+        page = self.page(320, 480)
+
+        # Force only this test's deck to reach each new illustration and answer.
+        # Normal dealer balance and reachability are tested independently.
+        def deal_additions(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text() + f"""
+                makeSeasonDealer = () => ({{
+                    show() {{}},
+                    draw() {{ return {json.dumps(list(expected))}.map(id => SEASON_CARDS.find(c => c.id === id)); }}
+                }});
+            """)
+
+        page.route("**/js/season-dealer.js", deal_additions)
+        page.goto(self.url)
+        page.get_by_role("link", name="きせつカード").tap()
+        page.clock.install()
+        page.clock.pause_at(page.evaluate("Date.now() + 60_000"))
+        deck = {card["id"]: card for card in page.evaluate("SEASON_CARDS")}
+        self.assertEqual((deck["early-plum"]["season"], deck["early-plum"]["month"]), ("winter", 2))
+        en = page.evaluate("SEASON_ENGLISH")
+        page.locator("#season-start").tap()
+        for id, (category, season, month) in expected.items():
+            with self.subTest(id=id):
+                card = deck[id]
+                self.assertEqual((card["category"], card["season"], card["month"]), (category, season, month))
+                self.assertEqual(page.locator("#season-prompt").inner_text(), card["label"])
+                self.assertEqual(page.locator("#season-prompt-en").inner_text(), en[id])
+                art = page.locator("#season-art")
+                self.assertEqual(art.get_attribute("src"), "images/season/" + id + ".png")
+                self.assertEqual(art.evaluate("async el => { await el.decode(); return el.naturalWidth; }"), 328)
+                self.assertTrue(art.evaluate("el => el.classList.contains('season-measured-art')"))
+                self.assertEqual(page.locator("#season-choices button").count(), 4)
+                page.locator(f'#season-choices [data-season="{season}"]').tap()
+                self.assertEqual(page.locator("#season-feedback").inner_text(), "せいかい！")
+                self.assertEqual(page.locator("#season-feedback-en").inner_text(), f"The answer is {season}.")
+                self.assertEqual(page.locator("#season-answer-text").inner_text(), card["note"])
+                self.assert_whole_words(page.locator("#season-answer-text"))
+                page.clock.fast_forward(5050)
+        self.assertIn("10もん ちゅう 10もん", page.locator("#season-result").inner_text())
 
     def test_added_flowers_have_distinct_subjects_and_representative_months(self):
         page = self.page()
@@ -188,7 +239,7 @@ class SeasonCards(TestCase):
         page = self.page()
         page.goto(self.url + "#season")
         cards = {c["id"]: c for c in page.evaluate("SEASON_CARDS")}
-        self.assertEqual(len(cards), 155)
+        self.assertEqual(len(cards), 165)
         for id in ("autumn-field-trip", "spring-frog"):
             self.assertNotIn(id, cards)
             self.assertFalse(page.request.get(self.url + f"images/season/{id}.png").ok)
