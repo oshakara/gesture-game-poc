@@ -1436,5 +1436,43 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertFalse(page.locator("#soPlay").is_visible())
         self.assertEqual(errors, [])
 
+
+    def test_larger_compact_play_cards_keep_clear_feedback_and_tap_targets(self):
+        for language in ("ja", "en"):
+            for width, height, minimum in ((320, 480, 72), (320, 568, 90), (360, 640, 104)):
+                for count in (4, 5):
+                    with self.subTest(language=language, width=width, height=height, count=count):
+                        page, errors = self.open(width, height, configure=False)
+                        page.locator(f'#soLanguage [data-language="{language}"]').tap()
+                        self.expand_settings(page)
+                        page.locator(f'#soCounts [data-count="{count}"]').tap()
+                        page.locator("#soStoryPick").select_option("kaguya")
+                        page.locator("#soStart").tap()
+                        check = page.locator("#soCheck")
+                        first = page.locator("#soPool img").first.bounding_box()
+                        last = page.locator("#soPool button").last.bounding_box()
+                        footer = page.locator(".storyOrderActions").bounding_box()
+                        self.assertGreaterEqual(first["width"], minimum)
+                        self.assertLessEqual(last["y"] + last["height"], footer["y"])
+                        for control in (check, page.locator("#soChoose"), page.locator("#soReset")):
+                            box = control.bounding_box()
+                            self.assertGreaterEqual(box["height"], 44)
+                            self.assertLessEqual(box["y"] + box["height"], height)
+                        scenes = STORY_ORDER["kaguya"] if count == 4 else ADDITIONAL_VARIANTS["kaguya"][5]
+                        for scene in reversed(scenes):
+                            page.locator(f'#soPool [data-scene="{scene}"]').tap()
+                        check.tap()
+                        feedback = page.locator("#soFeedback")
+                        self.assertTrue(feedback.inner_text())
+                        self.assertTrue(page.locator("#soInstruction").is_hidden())
+                        note = feedback.bounding_box()
+                        self.assertGreaterEqual(note["y"], 0)
+                        self.assertLessEqual(note["y"] + note["height"], footer["y"])
+                        self.assertEqual(page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight, scrollY]"), [width, height, 0])
+                        page.locator("#soSlots button").first.tap()
+                        self.assertTrue(page.locator("#soInstruction").is_visible())
+                        self.assertEqual(feedback.inner_text(), "")
+                        self.assertEqual(errors, [])
+
 if __name__ == "__main__":
     unittest.main()
