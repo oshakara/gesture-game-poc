@@ -26,6 +26,18 @@ STORY_ORDER = {
     "kasa": ("snow", "hats", "sled", "mochi"),
     "tortoise": ("start", "lead", "nap", "finish"),
     "red": ("basket", "flowers", "bed", "hug"),
+    "northwind": ('challenge', 'gust', 'warmth', 'off'),
+    "ant-grasshopper": ('summer', 'dry', 'ask', 'decline'),
+    "tsuru": ('rescue', 'loom', 'peek', 'fly'),
+    "suzume": ('paste', 'choice', 'treasure', 'monsters'),
+    "jack-beanstalk": ('trade', 'climb', 'harp', 'cut'),
+    "elves-shoemaker": ('leather', 'watch', 'gifts', 'dance'),
+    "gruff": ('goal', 'small', 'troll', 'pasture'),
+    "seven-kids": ('leave', 'white-paw', 'clock', 'reunion'),
+    "lion-mouse": ('spare', 'net', 'gnaw', 'free'),
+    "gold-silver-axe": ('drop', 'gold', 'silver', 'reward'),
+    "sarukani": ("trade", "toss", "allies", "settle"),
+    "bunbuku": ("buy", "spring", "show", "retire"),
 }
 ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
@@ -44,6 +56,18 @@ ADDITIONAL_VARIANTS = {
     "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "kiss", "wake")},
     "peach": {4: ("river", "home", "trip", "return"), 5: ("river", "home", "trip", "friends", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
+    "northwind": {3: ('challenge', 'gust', 'off'), 5: ('challenge', 'gust', 'warmth', 'off', 'concede')},
+    "ant-grasshopper": {3: ('summer', 'ask', 'decline'), 5: ('summer', 'dry', 'hungry', 'ask', 'decline')},
+    "tsuru": {3: ('rescue', 'peek', 'fly'), 5: ('rescue', 'visit', 'loom', 'peek', 'fly')},
+    "suzume": {3: ('paste', 'treasure', 'monsters'), 5: ('paste', 'meet', 'choice', 'treasure', 'monsters')},
+    "jack-beanstalk": {3: ('trade', 'harp', 'cut'), 5: ('trade', 'climb', 'hen', 'harp', 'cut')},
+    "elves-shoemaker": {3: ('leather', 'watch', 'dance'), 5: ('leather', 'shoes', 'watch', 'gifts', 'dance')},
+    "gruff": {3: ('goal', 'troll', 'pasture'), 5: ('goal', 'small', 'middle', 'troll', 'pasture')},
+    "seven-kids": {3: ('leave', 'white-paw', 'reunion'), 5: ('leave', 'dark-paw', 'white-paw', 'clock', 'reunion')},
+    "lion-mouse": {3: ('spare', 'net', 'free'), 5: ('sleep', 'spare', 'net', 'gnaw', 'free')},
+    "gold-silver-axe": {3: ('drop', 'gold', 'reward'), 5: ('drop', 'gold', 'silver', 'reward', 'lie')},
+    "sarukani": {3: ("trade", "toss", "settle"), 5: ("trade", "grow", "toss", "allies", "settle")},
+    "bunbuku": {3: ("buy", "show", "retire"), 5: ("buy", "spring", "help", "show", "retire")},
 }
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
@@ -244,7 +268,7 @@ class StoryOrderTests(unittest.TestCase):
         group = page.locator("#soLanguage")
         ja = group.locator('[data-language="ja"]')
         en = group.locator('[data-language="en"]')
-        history = ["peach", "bremen", "tortoise", "red", "cinderella"]
+        history = ["peach", "bremen", "tortoise", "red", "cinderella"] + ['northwind', 'ant-grasshopper', 'jack-beanstalk', 'elves-shoemaker', 'gruff', 'seven-kids', 'lion-mouse', 'gold-silver-axe']
         page.evaluate('(history)=>sessionStorage.setItem("asobi.storyOrder.seen.v1", JSON.stringify(history))', history)
         page.reload(wait_until="networkidle")
         page.evaluate("Math.random=()=>0")
@@ -550,7 +574,7 @@ class StoryOrderTests(unittest.TestCase):
         page.locator('#soCounts [data-count="5"]').tap()
         page.locator("#soStoryPick").select_option("bremen")
         page.locator("#soStart").tap()
-        sequence = ("bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip")
+        sequence = ("bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip") + ('northwind', 'ant-grasshopper', 'jack-beanstalk', 'elves-shoemaker', 'gruff', 'seven-kids', 'lion-mouse', 'gold-silver-axe')
         for current, following in zip(sequence, sequence[1:]):
             self.assertTrue(page.locator("#soNext").is_hidden())
             self.assertEqual(page.locator("#soChoose").inner_text(), "せってい")
@@ -736,7 +760,7 @@ class StoryOrderTests(unittest.TestCase):
         stories = page.evaluate("STORY_ORDER_STORIES")
         self.assertEqual(len(stories), len(STORY_ORDER))
         self.assertEqual({story["id"] for story in stories}, set(STORY_ORDER))
-        for category, size in (("japan", 9), ("world", 7)):
+        for category, size in (("japan", 13), ("world", 15)):
             self.assertEqual(sum(story["category"] == category for story in stories), size)
         visible = set()
         for story in stories:
@@ -747,7 +771,7 @@ class StoryOrderTests(unittest.TestCase):
             scenes = {scene for order in cuts.values() for scene in order}
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
             visible.update(f'{story["id"]}-{scene}.webp' for scene in scenes)
-        self.assertEqual(len(visible), 80)
+        self.assertEqual(len(visible), 140)
         self.assertEqual(visible, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible):
             response = page.request.get(f"{self.url}images/story-order/{filename}")
@@ -1083,13 +1107,13 @@ class StoryOrderTests(unittest.TestCase):
         self.assertIn("グリム", page.locator('#soStoryPick option[value="bremen"]').text_content())
         self.assertEqual(page.locator('#soStoryPick option[value="snow-white"]').text_content(), "しらゆきひめ")
         self.assertIn("ペロー", page.locator('#soStoryPick option[value="cinderella"]').text_content())
-        self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"), ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip"])
+        self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"), ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip"] + ['northwind', 'ant-grasshopper', 'jack-beanstalk', 'elves-shoemaker', 'gruff', 'seven-kids', 'lion-mouse', 'gold-silver-axe'])
         self.expand_settings(page)
         page.locator("#soStoryPick").select_option("bremen")
         page.locator('#soCounts [data-count="4"]').tap()
         self.assertEqual(page.locator("#soStoryPick").input_value(), "bremen")
         self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
-                         ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip"])
+                         ["", "bremen", "tortoise", "red", "cinderella", "snow-white", "three-pigs", "turnip"] + ['northwind', 'ant-grasshopper', 'jack-beanstalk', 'elves-shoemaker', 'gruff', 'seven-kids', 'lion-mouse', 'gold-silver-axe'])
         self.expand_settings(page)
         page.locator("#soStoryPick").select_option("red")
         self.assertEqual(page.evaluate("draws"), 0)
@@ -1157,9 +1181,9 @@ class StoryOrderTests(unittest.TestCase):
             self.expand_settings(page)
             page.locator('#soCounts [data-count="5"]').tap()
             self.assertEqual(page.locator("#soStoryPick option").evaluate_all("a=>a.map(x=>x.value)"),
-                             ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori", "hanasaka", "kintaro", "kaguya", "three-pigs", "turnip", "omusubi"])
+                             ["", "peach", "bremen", "urashima", "kasa", "tortoise", "red", "cinderella", "snow-white", "issun", "kobutori", "hanasaka", "kintaro", "kaguya", "three-pigs", "turnip", "omusubi"] + ['northwind', 'ant-grasshopper', 'tsuru', 'suzume', 'jack-beanstalk', 'elves-shoemaker', 'gruff', 'seven-kids', 'lion-mouse', 'gold-silver-axe', 'sarukani', 'bunbuku'])
             self.assertEqual(page.locator("#soStoryPick").input_value(), "")
-            for story in ('peach', 'bremen', 'urashima', 'kasa', 'tortoise', 'red', 'cinderella', 'snow-white', 'issun', 'kobutori', 'hanasaka', 'kintaro', 'kaguya', 'three-pigs', 'turnip', 'omusubi'):
+            for story in ('peach', 'bremen', 'urashima', 'kasa', 'tortoise', 'red', 'cinderella', 'snow-white', 'issun', 'kobutori', 'hanasaka', 'kintaro', 'kaguya', 'three-pigs', 'turnip', 'omusubi') + ('northwind', 'ant-grasshopper', 'tsuru', 'suzume', 'jack-beanstalk', 'elves-shoemaker', 'gruff', 'seven-kids', 'lion-mouse', 'gold-silver-axe', 'sarukani', 'bunbuku'):
                 with self.subTest(width=width, height=height, story=story):
                     page.locator("#soStart").tap()
                     expected = ADDITIONAL_VARIANTS[story][5]
