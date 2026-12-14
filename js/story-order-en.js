@@ -145,7 +145,7 @@ const STORY_ORDER_EN = {
     solo: ["An old man pulls a giant turnip on his own. It is still in the ground.", "Grandpa's turnip grew huge. He pulled and pulled, but he couldn't get it out on his own."],
     team: ["The granddaughter pulls Grandma. Grandma pulls Grandpa, and he pulls the turnip.", "Grandma and their granddaughter joined in. They pulled and pulled, but the turnip still would not come out."],
     mouse: ["A little mouse joins the line behind the dog and cat. The turnip is still in the ground.", "The cat called the mouse. The mouse joined the end of the line."],
-    out: ["The giant turnip is out, with its root showing. There is a hole in the ground.", "They pulled and pulled. At last, out popped the turnip!"],
+    out: ["The giant turnip pops out and the whole team tumbles backward. A hole is left in the ground.", "They pulled and pulled. At last, out popped the turnip!"],
   }, cutCaptions: {3: {out: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. They all pulled. Out popped the turnip!"}, 4: {mouse: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. It joined the end of the line."}}},
   omusubi: {title: "The Rolling Rice Ball", scenes: {
     roll: ["An old man's rice ball rolls downhill toward a hole.", "An old man was about to eat lunch when his rice ball rolled down the hill and fell into a hole. He heard a song: 'Roll, rice ball, roll! Down you go!'"],
