@@ -848,11 +848,24 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
             visible.update(f'{story["id"]}-{scene}.webp' for scene in scenes)
         self.assertEqual(len(visible), 320)
-        self.assertEqual(visible, {p.name for p in Path("images/story-order").glob("*.webp")})
-        for filename in sorted(visible):
+        # Tabs opened before #95 can still request the retired river picture.
+        legacy = {"peach-river.webp"}
+        self.assertTrue(visible.isdisjoint(legacy), "Legacy art must not return to either current game")
+        self.assertEqual(visible | legacy, {p.name for p in Path("images/story-order").glob("*.webp")})
+        for filename in sorted(visible | legacy):
             response = page.request.get(f"{self.url}images/story-order/{filename}")
             self.assertEqual(response.status, 200)
             self.assertEqual(response.headers.get("content-type"), "image/webp")
+        self.assertEqual(errors, [])
+
+    def test_legacy_momotaro_image_still_decodes(self):
+        page, errors = self.open()
+        self.assertEqual(page.evaluate("""async () => {
+            const image = new Image();
+            image.src = "images/story-order/peach-river.webp";
+            await image.decode();
+            return [image.naturalWidth, image.naturalHeight];
+        }"""), [360, 360])
         self.assertEqual(errors, [])
 
     def test_curated_variants_phone_geometry_and_result_captions(self):
