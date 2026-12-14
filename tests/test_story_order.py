@@ -114,6 +114,29 @@ class StoryOrderTests(unittest.TestCase):
                 page.locator("#soChoose").tap()
         self.assertEqual(errors, [])
 
+    def test_english_compact_wrong_feedback_clears_fixed_actions(self):
+        for width, height in ((320, 480), (320, 568), (390, 844)):
+            page, errors = self.open(width, height)
+            page.locator('#soLanguage [data-language="en"]').tap()
+            for count, scenes in ((4, STORY_ORDER["kaguya"]), (5, ADDITIONAL_VARIANTS["kaguya"][5])):
+                with self.subTest(width=width, height=height, count=count):
+                    self.expand_settings(page)
+                    page.locator(f'#soCounts [data-count="{count}"]').tap()
+                    page.locator("#soStoryPick").select_option("kaguya")
+                    page.locator("#soStart").tap()
+                    for scene in reversed(scenes):
+                        page.locator(f'#soPool [data-scene="{scene}"]').tap()
+                    page.locator("#soCheck").tap()
+                    feedback = page.locator("#soFeedback")
+                    self.assertEqual(feedback.inner_text(), "Try again. Tap a picture to undo.")
+                    box = feedback.bounding_box()
+                    footer = page.locator(".storyOrderActions").bounding_box()
+                    self.assertLessEqual(box["y"] + box["height"], footer["y"])
+                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
+                    page.locator("#soReset").tap()
+                    page.locator("#soChoose").tap()
+            self.assertEqual(errors, [])
+
     def test_english_coverage_matches_every_published_story_and_scene(self):
         page, errors = self.open()
         coverage = page.evaluate("""() => ({
