@@ -1333,7 +1333,9 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertTrue(all(line.strip() for line in lines))
                     self.assertIn("はいを あつめました", lines[scenes.index("burn")])
                     if "mortar" in scenes:
-                        self.assertIn("おこめが どんどん ふえました", lines[scenes.index("mortar")])
+                        mortar_caption = lines[scenes.index("mortar")]
+                        self.assertIn("いぬの かいぬしは おはかの まつで うすを つくり", mortar_caption)
+                        self.assertIn("おこめを つくと どんどん ふえました", mortar_caption)
                     page.locator("#soChoose").tap()
                 self.assertEqual(errors, [])
 
