@@ -2,6 +2,19 @@
 // Give the child a person, object or scene to picture first. Ask for one
 // detail at a time instead of abstract reasons or general descriptions.
 const PRESENTATION_CARDS = [
+  { id: "train-ride", category: "memory", art: "train", prompt: "でんしゃに のった とき、なにが みえた？", questions: ["どこに いった？", "だれと のった？"], en: { prompt: "What did you see on a train ride?", questions: ["Where did you go?", "Who went with you?"] } },
+  { id: "rainy-day", category: "memory", art: "umbrella", prompt: "あめの ひに、なにを して あそんだ？", questions: ["どこで あそんだ？", "どんな おとが きこえた？"], en: { prompt: "What did you play on a rainy day?", questions: ["Where did you play?", "What sounds did you hear?"] } },
+  { id: "cooking-together", category: "memory", art: "curry", prompt: "おうちで、なにか いっしょに つくった？", questions: ["なにを いれた？", "どんな あじだった？"], en: { prompt: "What did you help cook at home?", questions: ["What did you put in it?", "How did it taste?"] } },
+  { id: "helping-at-home", category: "memory", art: "broom", prompt: "おうちで、どんな おてつだいを した？", questions: ["まず、なにを した？", "おわった とき、どう おもった？"], en: { prompt: "How did you help at home?", questions: ["What did you do first?", "How did you feel when you finished?"] } },
+  { id: "favorite-toy", category: "favorite", art: "teddy", prompt: "よく あそぶ おもちゃは なに？", questions: ["どんな かたち？", "それで どうやって あそぶ？"], en: { prompt: "Which toy do you play with a lot?", questions: ["What does it look like?", "How do you play with it?"] } },
+  { id: "favorite-song", category: "favorite", art: "piano", prompt: "すきな うたは なに？", questions: ["どこで きいた？", "だれと うたいたい？"], en: { prompt: "What's a song you like?", questions: ["Where did you hear it?", "Who would you sing it with?"] } },
+  { id: "favorite-clothes", category: "favorite", art: "hat", prompt: "すきな ふくや ぼうしは なに？", questions: ["どんな いろ？", "どこに きて いきたい？"], en: { prompt: "What clothes or hat do you like best?", questions: ["What color is it?", "Where would you wear it?"] } },
+  { id: "favorite-vehicle", category: "favorite", art: "firetruck", prompt: "すきな のりものは なに？", questions: ["どこが すき？", "どこで みた ことが ある？"], en: { prompt: "What's your favorite vehicle?", questions: ["What do you like about it?", "Where have you seen it?"] } },
+  { id: "underwater-trip", category: "imagine", art: "submarine", prompt: "うみの なかを みられたら、なにを みたい？", questions: ["どんな いろだと おもう？", "だれと いっしょに みたい？"], en: { prompt: "What would you look for under the sea?", questions: ["What color might it be?", "Who would you go with?"] } },
+  { id: "castle-guest", category: "imagine", art: "castle", prompt: "おしろに よばれたら、なにを したい？", questions: ["さいしょに どこを みる？", "だれに あいたい？"], en: { prompt: "What would you do if you visited a castle?", questions: ["What would you look at first?", "Who would you like to meet?"] } },
+  { id: "letter-to-someone", category: "imagine", art: "letter", prompt: "だれかに てがみを かくなら、だれに おくる？", questions: ["なにを つたえたい？", "どんな えを かく？"], en: { prompt: "If you wrote a letter, who would get it?", questions: ["What would you tell them?", "What picture would you draw?"] } },
+  { id: "treehouse", category: "imagine", art: "tree", prompt: "きの うえに いえを つくったら、なにを する？", questions: ["どうやって のぼる？", "なにを もって いく？"], en: { prompt: "What would you do in a treehouse?", questions: ["How would you climb up?", "What would you take with you?"] } },
+
   { id: "summer", category: "memory", art: "sea", prompt: "なつやすみ、なにを して あそんだ？", questions: ["だれと あそんだ？", "なにが いちばん たのしかった？"], en: { prompt: "What did you do for fun over summer break?", questions: ["Who did you play with?", "What was the most fun?"] } },
   { id: "outing", category: "memory", art: "backpack", prompt: "さいきん おでかけしたのは、どこ？", questions: ["そこで なにを した？", "また いったら、なにを したい？"], en: { prompt: "Where did you go recently?", questions: ["What did you do there?", "What would you do if you went back?"] } },
   { id: "laugh", category: "memory", art: "bubbles", prompt: "さいきん、なにが おもしろくて わらった？", questions: ["だれと いっしょに いた？", "そのあと、どう なった？"], en: { prompt: "What made you laugh recently?", questions: ["Who were you with?", "What happened next?"] } },
@@ -28,6 +41,18 @@ const PRESENTATION_CARDS = [
 // Bounds use visible alpha (at least 112); focal points blend 65% bounds midpoint
 // with 35% alpha-weighted center. Keep the same reference through either UI state.
 const PRESENTATION_ART_FIT = {
+  train: [54, 146, 458, 366, 250, 257],
+  umbrella: [67, 55, 444, 457, 257, 242],
+  curry: [53, 115, 458, 397, 256, 256],
+  broom: [109, 54, 403, 458, 259, 272],
+  teddy: [104, 54, 408, 458, 257, 256],
+  piano: [65, 54, 446, 458, 259, 258],
+  hat: [53, 130, 458, 381, 256, 261],
+  firetruck: [66, 112, 447, 408, 258, 260],
+  submarine: [54, 85, 458, 426, 251, 270],
+  castle: [96, 53, 416, 458, 256, 266],
+  letter: [53, 83, 459, 428, 255, 260],
+  tree: [84, 54, 427, 458, 256, 253],
   boy: [148, 53, 363, 459, 254, 251],
   sea: [53, 176, 458, 336, 254, 256],
   backpack: [55, 58, 457, 453, 254, 258],

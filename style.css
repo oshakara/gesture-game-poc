@@ -107,8 +107,11 @@ ruby rt { font-family: var(--font-reading); font-size: .43em; color: var(--soft)
 
 body:not([data-game]) {
   --paper: #fff6eb;
+  /* Do not leave scrollable whitespace below an otherwise visible menu. */
+  padding-block-end: env(safe-area-inset-bottom, 0px);
 }
 body:not([data-game]) .top { display: none; }
+body:not([data-game]) .gamePicker { padding-block-end: 0; }
 .returnLink {
   justify-self: end;
   display: inline-flex;
@@ -467,6 +470,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 
 /* ---------- Story-making game ---------- */
 .storyGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   --cols: 3;
   --g: clamp(8px, 2vw, 16px);
   width: 100%;
@@ -484,6 +490,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 
 .storyCard {
+  position: relative;
   width: calc((100% - var(--g) * (var(--cols) - 1)) / var(--cols));
   max-width: 190px;
   border-width: 2px;
@@ -502,6 +509,25 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .storyCard.back {
   border-color: var(--stroke);
   background: #fffefa;
+}
+
+.storyStep {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border: 1px solid #c0cde5;
+  border-radius: 50%;
+  background: #f4f7ff;
+  color: #224272;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .storyCard .storyCover {
@@ -861,14 +887,12 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   .bigCard { width: min(100%, 480px); }
 }
 
-/* Seven tiles: keep each illustration recognizable, with the final tile
-   centered instead of stretching it into a different card shape. */
+/* Keep all eight game illustrations at the same size. */
 .gameTiles {
   grid-template-columns: repeat(4,minmax(0,1fr));
   gap: clamp(7px, 2vw, 12px);
 }
 .gameTiles > li { grid-column: span 2; }
-.gameTiles > li:last-child { grid-column: 2 / span 2; }
 .gameTile {
   gap: 5px;
   padding: 5px 4px;
@@ -883,8 +907,6 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 @media (min-width: 650px) {
   .gamePicker { width: min(100%, 760px); }
   .gameTiles { grid-template-columns: repeat(8,minmax(0,1fr)); }
-  .gameTiles > li:nth-child(5) { grid-column: 2 / span 2; }
-  .gameTiles > li:last-child { grid-column: span 2; }
   .tileArt { height: clamp(90px, 13dvh, 126px); }
   .gameTile { padding-block: 8px; }
 }
