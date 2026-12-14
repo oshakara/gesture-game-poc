@@ -800,11 +800,35 @@ class Games(unittest.TestCase):
                 touch.locator("#gameHome").tap()
                 touch.locator("#gamePicker").wait_for(state="visible")
 
+    def test_picker_remains_scroll_free_after_reload_and_return_when_it_fits(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 640},
+                                     is_mobile=True, has_touch=True)
+        self.addCleanup(page.close)
+        page.goto(self.project_url)
+        page.set_viewport_size({"width": 390, "height": 480})
+        page.reload()
+        def assert_no_extra_scroll():
+            self.assertEqual(page.evaluate("""async () => {
+                await document.fonts.ready;
+                await Promise.all([...document.querySelectorAll('.tileArt img')]
+                                  .map(image => image.decode()));
+                window.scrollTo(0, 1000);
+                const doc = document.documentElement;
+                return [doc.scrollWidth, doc.scrollHeight, window.scrollY];
+            }"""), [390, 480, 0])
+        assert_no_extra_scroll()
+        page.locator('.gameTile[href="#mirror"]').tap()
+        page.locator("#game-mirror").wait_for(state="visible")
+        page.locator("#gameHome").tap()
+        page.locator("#gamePicker").wait_for(state="visible")
+        assert_no_extra_scroll()
+
     def test_picker_still_scrolls_to_last_tile_when_it_does_not_fit(self):
         page = self.browser.new_page(viewport={"width": 390, "height": 360},
                                      is_mobile=True, has_touch=True)
         self.addCleanup(page.close)
         page.goto(self.project_url)
+        page.reload()
         page.evaluate("document.fonts.ready")
         last = page.locator(".gameTile").last
         box = last.bounding_box()
