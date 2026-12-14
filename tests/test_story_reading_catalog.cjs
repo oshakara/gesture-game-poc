@@ -52,3 +52,20 @@ test("reader accepts a longer sequence without changing the quiz cuts", () => {
   assert.equal(pages(expanded).at(-1).caption, "おしまい。");
   assert.equal(base.cuts[5].length, 5);
 });
+
+test("reading follows published Kaguya and Kintaro, while older tabs retain their art", () => {
+  const kaguya = reading.find(story => story.id === "kaguya");
+  const kintaro = ordering.find(story => story.id === "kintaro");
+  const legacy = ["peach-river.webp", "kaguya-arrive.webp"];
+  for (const filename of legacy) {
+    assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
+    assert.ok(reading.every(story => pages(story).every(page => !page.image.endsWith(filename))), filename);
+    assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => `${story.id}-${id}.webp` !== filename)), filename);
+  }
+  assert.equal(pages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");
+  assert.match(pages(kaguya)[2].caption, /にせもの/);
+  assert.match(pages(kaguya).at(-1).caption, /はごろも/);
+  assert.match(pages(kaguya, "en").at(-1).caption, /hagoromo robe/);
+  assert.equal(kintaro.cuts[4].join(), "sumo,bridge,invite,depart");
+  assert.match(pages(kintaro, "en").at(-1).caption, /became a samurai/);
+});

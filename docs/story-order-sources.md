@@ -17,6 +17,9 @@ This source catalog covers all 64 stories in the reading game. The ordering game
 
 The review consulted [こぐま会](https://www.kogumakai.co.jp/info/suport_qa/27.html), [ピグマリオン](https://pygmalionhd.co.jp/tools/), and [日本学習図書](https://www.nichigaku.jp/special/yomikikase/) for entrance-exam preparation examples, not to establish comparative frequency. The catalog uses Japanese and world folktale groups; selected Aesop and Grimm stories are part of world folktales rather than separate groups. All illustrations and card text are original to the game.
 
+- Kintaro: see [kintaro-story-order.md](kintaro-story-order.md). The bear, river crossing, and Kintaro becoming a samurai anchor the retelling; the bank scene makes the need for a bridge explicit in the five-card cut.
+- Princess Kaguya: see [kaguya-story-order.md](kaguya-story-order.md). The five-card cut includes the suitors’ request and the false jeweled branch. The robe and return to the moon are retained at every card count.
+
 ## Additional stories
 - The North Wind and the Sun and The Ants and the Grasshopper: [The Æsop for Children, Library of Congress](https://read.gov/aesop/). The North Wind concedes at the end; the ants return to work without sharing, with no invented later fate.
 - Crane and Sparrow: [講談社「つるのおんがえし」](https://www.kodansha.co.jp/book/products/0000138351) and [青空文庫 楠山正雄](https://www.aozora.gr.jp/cards/000329/files/18378_12098.html). Original story characters and consequences are preserved; artwork is new.
