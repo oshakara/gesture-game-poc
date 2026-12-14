@@ -107,8 +107,11 @@ ruby rt { font-family: var(--font-reading); font-size: .43em; color: var(--soft)
 
 body:not([data-game]) {
   --paper: #fff6eb;
+  /* Do not leave scrollable whitespace below an otherwise visible menu. */
+  padding-block-end: env(safe-area-inset-bottom, 0px);
 }
 body:not([data-game]) .top { display: none; }
+body:not([data-game]) .gamePicker { padding-block-end: 0; }
 .returnLink {
   justify-self: end;
   display: inline-flex;
