@@ -228,11 +228,17 @@ class StoryOrderTests(unittest.TestCase):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     page.locator("#soCheck").tap()
                     feedback = page.locator("#soFeedback")
-                    self.assertEqual(feedback.inner_text(), "Try again. Tap a picture to undo.")
+                    self.assertEqual(feedback.inner_text(), "Not quite!")
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(scenes))
+                    self.assertTrue(page.locator("#soCheck").is_hidden())
+                    self.assertTrue(page.locator("#soNext").is_visible())
                     box = feedback.bounding_box()
                     footer = page.locator(".storyOrderActions").bounding_box()
                     self.assertLessEqual(box["y"] + box["height"], footer["y"])
-                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
+                    self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                    first = page.locator("#soAnswerSteps li").first.bounding_box()
+                    self.assertLessEqual(first["y"] + first["height"], footer["y"])
                     page.locator("#soReset").tap()
                     page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
@@ -501,10 +507,7 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertTrue(page.locator('#soCheck').is_disabled())
                     for scene in reversed(order):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
-                    page.locator('#soCheck').tap()
-                    self.assertIn("もういちど", page.locator('#soFeedback').inner_text())
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
-                    self.assertEqual(page.locator("#soAnswerTitle").text_content(), "")
                     page.locator('#soSlots button').nth(1).tap()
                     self.assertEqual(page.locator("#soSlots > :first-child").get_attribute("data-scene"), order[2])
                     self.assertEqual(page.locator("#soSlots > :nth-child(2)").inner_text(), "2")
@@ -583,11 +586,12 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator("#soSlots > :nth-child(2)").get_attribute("data-scene"), "oni")
                 self.assertEqual(result.inner_text(), "")
                 activate(page.locator("#soCheck"))
-                self.assertIn("もういちど", result.inner_text())
+                self.assertEqual(result.inner_text(), "おしい！")
                 self.assertEqual(moves.text_content(), "")
-                for scene in ("return", "oni", "home"):
-                    activate(page.locator(f'#soSlots [data-scene="{scene}"]'))
+                self.assertTrue(page.locator("#soAnswer").is_visible())
+                activate(page.locator("#soReset"))
                 self.assertEqual(result.inner_text(), "")
+                self.assertTrue(page.locator("#soAnswer").is_hidden())
                 for scene in ("home", "oni", "return"):
                     activate(page.locator(f'#soPool [data-scene="{scene}"]'))
                 activate(page.locator("#soCheck"))
@@ -746,21 +750,93 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_keyboard_answer_focus_reads_heading_then_continues_on_primary(self):
-        page, errors = self.open(touch=False)
-        self.expand_settings(page)
-        page.locator("#soStoryPick").select_option("peach")
-        page.locator("#soStart").press("Enter")
-        for scene in STORY_ORDER["peach"]:
-            page.locator(f'#soPool [data-scene="{scene}"]').press("Enter")
-        page.locator("#soCheck").press("Enter")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
-        page.keyboard.press("Tab")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "soNext")
-        page.keyboard.press("Enter")
-        self.assertTrue(page.locator("#soAnswer").is_hidden())
-        self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
-        self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
-        self.assertEqual(errors, [])
+        for correct in (True, False):
+            with self.subTest(correct=correct):
+                page, errors = self.open(touch=False)
+                self.expand_settings(page)
+                page.locator("#soStoryPick").select_option("peach")
+                page.locator("#soStart").press("Enter")
+                for scene in (STORY_ORDER["peach"] if correct else reversed(STORY_ORDER["peach"])):
+                    page.locator(f'#soPool [data-scene="{scene}"]').press("Enter")
+                page.locator("#soCheck").press("Enter")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
+                self.assertEqual(page.locator("#soAnswerTitle").get_attribute("aria-describedby"), "soFeedback")
+                verdict = "せいかい！" if correct else "おしい！"
+                self.assertEqual(page.locator("#soFeedback").inner_text(), verdict)
+                self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0 if correct else 2)
+                self.assertEqual(page.locator("#soAnswerSteps .storyOrderChangedSpot").count(), 0 if correct else 2)
+                self.assertEqual(page.locator("#soSlots").get_attribute("aria-hidden"), "true")
+                self.assertTrue(page.locator("#soPool").is_hidden())
+                self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                    "rows => rows.map(row => row.dataset.scene)"), list(STORY_ORDER["peach"]))
+                comparison = page.locator(".storyOrderComparison")
+                self.assertEqual(comparison.is_visible(), not correct)
+                page.keyboard.press("Tab")
+                if not correct:
+                    self.assertTrue(comparison.locator("summary").evaluate("el => el === document.activeElement"))
+                    page.keyboard.press("Enter")
+                    self.assertTrue(comparison.evaluate("el => el.open"))
+                    self.assertEqual(comparison.locator("li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(reversed(STORY_ORDER["peach"])))
+                    page.keyboard.press("Tab")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "soNext")
+                page.keyboard.press("Enter")
+                self.assertTrue(page.locator("#soAnswer").is_hidden())
+                self.assertTrue(page.evaluate('document.activeElement.matches("#soPool button")'))
+                self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
+                self.assertEqual(errors, [])
+
+    def test_changed_spots_are_marked_on_the_correct_order_and_readable(self):
+        for width, height, language in ((320, 480, "ja"), (390, 844, "en")):
+            with self.subTest(width=width, height=height, language=language):
+                page, errors = self.open(width, height)
+                if language == "en":
+                    page.locator('#soLanguage [data-language="en"]').tap()
+                expected = ADDITIONAL_VARIANTS["kaguya"][5]
+                self.expand_settings(page)
+                page.locator('#soCounts [data-count="5"]').tap()
+                page.locator("#soStoryPick").select_option("kaguya")
+                page.locator("#soStart").tap()
+                order = list(expected)
+                order[1], order[3] = order[3], order[1]
+                self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0)
+                self.solve(page, order)
+                self.assertEqual(page.locator("#soSlots button").evaluate_all(
+                    "cards => cards.map(card => card.dataset.scene)"), list(expected))
+                marked = page.locator("#soSlots button[data-changed]")
+                self.assertEqual(marked.evaluate_all("cards => cards.map(card => card.dataset.scene)"),
+                                 [expected[1], expected[3]])
+                self.assertEqual(marked.first.evaluate("el => getComputedStyle(el, '::after').content"), '"!"')
+                self.assertIn("！の ところが ちがったよ" if language == "ja" else "shows what changed",
+                              page.locator("#soInstruction").inner_text())
+                notes = page.locator("#soAnswerSteps .storyOrderChangedSpot")
+                self.assertEqual(notes.all_text_contents(),
+                                 ["2ばんめは ちがっていたよ。", "4ばんめは ちがっていたよ。"] if language == "ja"
+                                 else ["Spot 2 was different.", "Spot 4 was different."])
+                self.assertTrue(page.locator("#soAnswer").is_visible())
+                self.assertEqual(marked.first.evaluate("el => getComputedStyle(el).outlineStyle"), "dashed")
+                self.assertGreaterEqual(marked.first.evaluate(
+                    "el => parseInt(getComputedStyle(el, '::after').width, 10)"), 24)
+                comparison = page.locator(".storyOrderComparison")
+                summary = comparison.locator("summary")
+                self.assertEqual(summary.inner_text(), "じぶんの ならべかた" if language == "ja" else "Your order")
+                self.assertGreaterEqual(summary.bounding_box()["height"], 44)
+                self.assertTrue(comparison.locator("ol").is_hidden())
+                summary.tap()
+                self.assertTrue(comparison.locator("ol").is_visible())
+                self.assertEqual(comparison.locator("li").evaluate_all(
+                    "rows => rows.map(row => row.dataset.scene)"), order)
+                self.assertTrue(all(comparison.locator("img").evaluate_all("imgs => imgs.map(img => Boolean(img.alt))")))
+                self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                    "rows => rows.map(row => row.dataset.scene)"), list(expected))
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                page.locator("#soNext").tap()
+                self.assertTrue(page.locator("#soAnswer").is_hidden())
+                self.assertEqual(page.locator("#soSlots [data-changed]").count(), 0)
+                self.assertTrue(comparison.is_hidden())
+                self.assertEqual(comparison.locator("li").count(), 0)
+                self.assertEqual(errors, [])
+                page.close()
 
     def test_active_settings_escape_protects_a_partly_placed_board(self):
         page, errors = self.open(320, 480)
@@ -963,16 +1039,12 @@ class StoryOrderTests(unittest.TestCase):
                     for scene in reversed(expected_order):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     check.tap()
-                    self.assertTrue(page.locator("#soAnswer").is_hidden())
-                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
-                    self.assertLessEqual(page.locator("#soFeedback").bounding_box()["y"] + page.locator("#soFeedback").bounding_box()["height"], footer_top)
-                    check_visible(check, check_bbox)
-                    for scene in expected_order:
-                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
-                    for scene in expected_order:
-                        page.locator(f'#soPool [data-scene="{scene}"]').tap()
-                    check.tap()
                     self.assertTrue(page.locator("#soAnswer").is_visible())
+                    self.assertTrue(check.is_hidden())
+                    self.assertEqual(page.locator("#soFeedback .storyOrderVerdict").inner_text(), "おしい！")
+                    self.assertLessEqual(page.locator("#soFeedback").bounding_box()["y"] + page.locator("#soFeedback").bounding_box()["height"], footer_top)
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(expected_order))
                     next_bbox, settings_bbox = next_story.bounding_box(), settings.bounding_box()
                     self.assertGreater(next_bbox["width"], settings_bbox["width"])
                     self.assertGreaterEqual(next_bbox["width"], 106)
@@ -1307,13 +1379,9 @@ class StoryOrderTests(unittest.TestCase):
                     for scene in reversed(expected):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     check.tap()
-                    self.assertTrue(page.locator("#soAnswer").is_hidden())
-                    self.assertEqual(check.bounding_box(), box)
-                    for scene in expected:
-                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
-                    for scene in expected:
-                        page.locator(f'#soPool [data-scene="{scene}"]').tap()
-                    check.tap()
+                    self.assertTrue(page.locator("#soAnswer").is_visible())
+                    self.assertTrue(check.is_hidden())
+                    self.assertEqual(page.locator("#soFeedback .storyOrderVerdict").inner_text(), "おしい！")
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(expected))
                     if story == "peach":
                         self.assertIn("こうさん", page.locator("#soAnswerSteps [data-scene=oni]").inner_text())
@@ -1378,20 +1446,20 @@ class StoryOrderTests(unittest.TestCase):
                     )
                     self.assertEqual(placed, pool_boxes)
                     page.locator("#soCheck").tap()
-                    self.assertIn("もういちど", page.locator("#soFeedback").inner_text())
+                    self.assertEqual(page.locator("#soFeedback").inner_text(), "おしい！")
                     feedback = page.locator("#soFeedback").bounding_box()
                     footer = page.locator(".storyOrderActions").bounding_box()
                     self.assertLessEqual(feedback["y"] + feedback["height"], footer["y"])
-                    for selector in ("#soCheck", "#soChoose"):
+                    for selector in ("#soNext", "#soChoose"):
                         action = page.locator(selector).bounding_box()
                         self.assertGreaterEqual(action["height"], 44)
                         self.assertLessEqual(action["y"] + action["height"], height)
                     self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
-                    self.assertEqual(page.evaluate("document.documentElement.scrollHeight"), height)
-                    self.assertEqual(page.evaluate("scrollY"), 0)
-                    for scene in expected:
-                        page.locator(f'#soSlots [data-scene="{scene}"]').tap()
-                    self.solve(page, expected)
+                    self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all(
+                        "rows => rows.map(row => row.dataset.scene)"), list(expected))
+                    self.assertTrue(page.locator("#soCheck").is_hidden())
+                    self.assertEqual(page.locator("#soSlots img").evaluate_all(
+                        "images => images.map(img => img.getBoundingClientRect().width)"), pool_boxes)
                     self.assertEqual(errors, [])
                     page.close()
     def test_turnip_cuts_preserve_teamwork_and_focus_the_last_card_on_the_result(self):
