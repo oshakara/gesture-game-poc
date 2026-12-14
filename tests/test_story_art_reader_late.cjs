@@ -26,7 +26,7 @@ const replacements = [
   [
     "kamo",
     "quilt",
-    "kamo-quilt-clear.webp",
+    "kamo-quilt-age.webp",
     "f1094e418b1a88cc7069706193e80dd27d544981a7748b4d0b4ceae58585776a"
   ],
   [
@@ -54,4 +54,9 @@ test("reader-late revised illustrations are shared and every replaced image keep
     assert.equal(createHash("sha256").update(bytes).digest("hex"), oldSha);
     assert.equal(readFileSync(resolve(root, path)).subarray(8,12).toString(), "WEBP");
   }
+});
+
+test("the review version of Gonbei's quilt panel remains available unchanged", () => {
+  const bytes = readFileSync(resolve(root, "images/story-order", "kamo-quilt-clear.webp"));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), "dd71d37c45eee642589062640e54e1b3a33426b9acb15f9a5c7c97b889846b15");
 });
