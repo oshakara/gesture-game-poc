@@ -44,12 +44,18 @@ const STORY_ORDER_EN = {
     hug: ["Little Red hugs Grandma. The hunter is beside them.", "The hunter helped, and Little Red and Grandma were safe together."],
   }},
   cinderella: {title: "Cinderella", sourceLabel: "Perrault", scenes: {
-    invitation: ["A girl holds a broom. Two dressed-up sisters leave with a letter.", "There was a ball at the palace. The sisters went, but Cinderella stayed home."],
-    carriage: ["A fairy turns a pumpkin into a carriage as a girl watches.", "A fairy turned a pumpkin into a carriage. Cinderella rode it to the palace."],
+    invitation: ["A girl holds a broom. Two dressed-up sisters leave with a letter.", "Cinderella's stepsisters went to the palace ball. They made her stay home and work."],
+    carriage: ["A fairy turns a pumpkin into a carriage as a girl watches.", "A fairy turned a pumpkin into a carriage. Cinderella promised to be home by midnight and set off for the palace."],
     dance: ["A girl in a dress dances with a prince.", "Cinderella danced with the prince at the palace."],
-    stairs: ["A girl runs downstairs, leaving a glass slipper behind.", "The clock struck twelve. Cinderella hurried home and dropped a glass slipper."],
-    fit: ["A girl tries on a glass slipper at home.", "The glass slipper fit Cinderella perfectly."],
-  }, cutCaptions: {3: {stairs: "After Cinderella danced with the prince, the clock struck twelve. She dropped a glass slipper as she hurried home."}}},
+    stairs: ["A girl runs downstairs, leaving a glass slipper behind.", "The clock struck midnight. Cinderella rushed away and dropped a glass slipper. The prince picked it up."],
+    fit: ["A girl tries on a glass slipper at home.", "A messenger brought the slipper. It fit Cinderella perfectly. The prince learned whom he had danced with, and they married."],
+  }, cutCaptions: {
+    3: {
+      carriage: "Cinderella was made to stay home and work. A fairy turned a pumpkin into a carriage. Cinderella promised to be home by midnight and went to the palace.",
+      stairs: "After Cinderella danced with the prince, the clock struck midnight. She dropped a glass slipper as she hurried away. The prince picked it up.",
+    },
+    4: {carriage: "Cinderella was made to stay home and work. A fairy turned a pumpkin into a carriage. Cinderella promised to be home by midnight and went to the palace."},
+  }},
   "snow-white": {title: "Snow White", scenes: {
     cottage: ["A princess carrying a bundle reaches a cottage and is welcomed inside.", "Snow White found a cottage in the woods and lived with seven dwarfs."],
     apple: ["At a cottage window, a princess takes a red apple from an old woman.", "The queen dressed as an old woman and gave Snow White a poisoned apple."],
