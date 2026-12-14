@@ -1431,7 +1431,9 @@ class StoryOrderTests(unittest.TestCase):
                     captions = result.locator("p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in captions))
                     if title == "three-pigs" and count == 3:
-                        self.assertIn("わらの いえも きの いえも", captions[1])
+                        self.assertIn("わらの いえを ふきとばす", captions[1])
+                        self.assertIn("きの いえへ にげました", captions[1])
+                        self.assertIn("きの いえも ふきとばされ", captions[1])
                         self.assertIn("えんとつ", captions[2])
                         self.assertIn("なべに おち", captions[2])
                     page.locator("#soChoose").click()
