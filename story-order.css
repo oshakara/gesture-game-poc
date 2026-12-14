@@ -291,7 +291,7 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 .storyOrderPlay:has(.storyOrderRow[data-count="4"], .storyOrderRow[data-count="5"]) {
   --storyBoardGap: 4px;
   --storyBoardReserve: 202px;
-  --storyWideCard: min(var(--storyCardCap,126px), calc((100dvh - var(--storyBoardReserve) - var(--storyExtraInset)) / 4));
+  --storyWideCard: min(var(--storyCardCap,126px), calc((100dvh - var(--storyBoardReserve) + var(--storyNoEmptyFeedbackSpace, 0px) - var(--storyExtraInset)) / 4));
   gap: 4px;
 }
 .storyOrderRow:is([data-count="4"], [data-count="5"]) {
@@ -317,6 +317,18 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 @media (min-width: 340px) {
   .storyOrderPlay:has(.storyOrderRow[data-count="4"], .storyOrderRow[data-count="5"]) {
     --storyBoardReserve: 208px;
+  }
+}
+
+/* Results have their own feedback now. On compact portrait phones, spend
+   the otherwise empty feedback row on the art. Use the same card size on
+   the answer board so a picture never shrinks after checking the order. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"], .storyOrderRow[data-count="5"]) {
+    --storyNoEmptyFeedbackSpace: 20px;
+  }
+  .storyOrderPlay:has(.storyOrderRow[data-count="4"], .storyOrderRow[data-count="5"]) #soFeedback:empty {
+    display: none;
   }
 }
 

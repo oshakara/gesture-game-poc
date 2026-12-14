@@ -258,6 +258,9 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                     first = page.locator("#soAnswerSteps li").first.bounding_box()
                     self.assertLessEqual(first["y"] + first["height"], footer["y"])
+                    title = page.locator("#soAnswerTitle")
+                    self.assertEqual(page.evaluate("document.activeElement.id"), "soAnswerTitle")
+                    self.assertGreaterEqual(title.bounding_box()["y"], 8)
                     page.locator("#soReset").tap()
                     page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
@@ -1511,8 +1514,8 @@ class StoryOrderTests(unittest.TestCase):
 
     def test_larger_four_and_five_card_art_reaches_controls_without_scrolling(self):
         for width, height, minimums in (
-            (320, 480, (66, 66)),
-            (320, 568, (85, 85)),
+            (320, 480, (71, 71)),
+            (320, 568, (92, 90)),
             (390, 844, (120, 110)),
             (768, 1024, (129.7, 129.7)),
         ):
@@ -1529,6 +1532,12 @@ class StoryOrderTests(unittest.TestCase):
                     )
                     self.assertEqual(len(pool_boxes), count)
                     self.assertTrue(all(width >= minimum for width in pool_boxes))
+                    footer = page.locator(".storyOrderActions").bounding_box()
+                    self.assertEqual(page.evaluate("[document.documentElement.scrollHeight, scrollY]"), [height, 0])
+                    self.assertTrue(all(box["y"] + box["height"] <= footer["y"]
+                                        for box in (card.bounding_box() for card in page.locator("#soPool button").all())))
+                    self.assertTrue(all(box["height"] >= 44
+                                        for box in (card.bounding_box() for card in page.locator("#soPool button").all())))
                     for scene in reversed(expected):
                         page.locator(f'#soPool [data-scene="{scene}"]').tap()
                     placed = page.locator("#soSlots img").evaluate_all(

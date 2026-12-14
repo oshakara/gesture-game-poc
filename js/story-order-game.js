@@ -415,11 +415,11 @@
     draw();
     showResult(correct ? "correct" : "wrong");
     showAnswer();
-    // Preserve the board's position unless the fixed actions cover
-    // the first explanation row on a short screen.
+    // The first illustrated explanation must clear the fixed controls.
+    // Use the actual overlap: card size and translated text affect where it lands.
     answerTitle.focus({ preventScroll: true });
     const firstStep = answerSteps.firstElementChild;
-    if (firstStep && matchMedia("(max-height: 520px)").matches) {
+    if (firstStep) {
       const footer = game.querySelector(".storyOrderActions").getBoundingClientRect();
       const overlap = firstStep.getBoundingClientRect().bottom - footer.top;
       const titleRoom = Math.floor(answerTitle.getBoundingClientRect().top - 8);
