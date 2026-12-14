@@ -770,7 +770,7 @@ class Games(unittest.TestCase):
         self.page.locator("#game-gesture:focus").wait_for(state="visible")
 
     def test_picker_touch_layout_and_artwork_at_two_phone_sizes(self):
-        for width, height in [(320, 480), (320, 568), (390, 844)]:
+        for width, height in [(320, 480), (320, 568), (360, 480), (390, 480), (390, 844)]:
             with self.subTest(size=(width, height)):
                 touch = self.browser.new_page(viewport={"width": width, "height": height},
                                              is_mobile=True, has_touch=True)
@@ -799,6 +799,22 @@ class Games(unittest.TestCase):
                 self.assertTrue(touch.is_hidden("#mOptions"))
                 touch.locator("#gameHome").tap()
                 touch.locator("#gamePicker").wait_for(state="visible")
+
+    def test_picker_still_scrolls_to_last_tile_when_it_does_not_fit(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 360},
+                                     is_mobile=True, has_touch=True)
+        self.addCleanup(page.close)
+        page.goto(self.project_url)
+        page.evaluate("document.fonts.ready")
+        last = page.locator(".gameTile").last
+        box = last.bounding_box()
+        self.assertGreater(box["y"] + box["height"], 360)
+        last.scroll_into_view_if_needed()
+        self.assertGreater(page.evaluate("window.scrollY"), 0)
+        box = last.bounding_box()
+        self.assertLessEqual(box["y"] + box["height"], 361)
+        last.tap()
+        page.locator("#game-story-order").wait_for(state="visible")
 
     # ---------- Gesture game ----------
 
