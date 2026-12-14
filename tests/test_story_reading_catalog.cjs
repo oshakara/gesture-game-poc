@@ -63,8 +63,13 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
     "hanasaka-dog.webp",
     "hanasaka-mortar.webp",
     "kaguya-arrive.webp",
+    "kasa-hats.webp",
+    "kasa-sled.webp",
     "peach-river.webp",
     "red-door.webp",
+    "snow-white-kiss.webp",
+    "snow-white-rest.webp",
+    "snow-white-wake.webp",
   ];
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
