@@ -83,7 +83,7 @@ const STORY_ORDER_EN = {
     3: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes.", reward: "The ash made blossoms bloom, and the lord rewarded the old man. The neighbor tried it too, but nothing bloomed."}, 4: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes."},
   }, scenes: {
     treasure: ["A white dog and an old man look at gold coins in a hole.", "The dog showed the old man where to dig. He found gold coins."],
-    mortar: ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor killed the dog. The old man made a mortar from the pine he planted at the dog's grave, and the rice he pounded in it kept multiplying."],
+    "mortar-rice": ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor killed the dog. The old man made a mortar from the pine he planted at the dog's grave, and the rice he pounded in it kept multiplying."],
     burn: ["An old man finds a pile of ash by a burnt wooden mortar.", "The neighbor borrowed the mortar, but it did not give him rice. He burned it. The old man gathered the ashes."],
     reward: ["An old man scatters ash and pink blossoms appear.", "When the old man scattered the ashes, the bare tree burst into cherry blossoms. The lord was delighted and gave him a reward."],
     fail: ["The tree stays bare. The lord shields his face from flying ash.", "The neighbor copied him, but no flowers grew. The wind blew the ashes into the lord's face, and the neighbor was taken away."],

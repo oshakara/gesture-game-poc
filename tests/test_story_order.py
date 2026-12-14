@@ -80,7 +80,7 @@ ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
-    "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar", "burn", "reward", "fail")},
+    "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar-rice", "burn", "reward", "fail")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
@@ -147,6 +147,7 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "hanasaka-mortar.webp": "c744cd19c6f333915c7a48d8dca4e301f3d0bde8706fefb5d9e084deebf0b4b2",
     "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
     "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
     "hanasaka-dog.webp": "7789a0d8d8e6562d5d8feef9b9154690fa16a2e579a94902a96a47490802b591",
@@ -443,9 +444,9 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Blossom Maker")
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
                 self.assertIn("burned", lines[order.index("burn")])
-                if "mortar" in order:
-                    self.assertIn("kept multiplying", lines[order.index("mortar")])
-                    self.assertNotIn("gold coins", lines[order.index("mortar")])
+                if "mortar-rice" in order:
+                    self.assertIn("kept multiplying", lines[order.index("mortar-rice")])
+                    self.assertNotIn("gold coins", lines[order.index("mortar-rice")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
         self.assertEqual(errors, [])
@@ -1533,8 +1534,8 @@ class StoryOrderTests(unittest.TestCase):
                     lines = page.locator("#soAnswerSteps p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in lines))
                     self.assertIn("はいを あつめました", lines[scenes.index("burn")])
-                    if "mortar" in scenes:
-                        mortar_caption = lines[scenes.index("mortar")]
+                    if "mortar-rice" in scenes:
+                        mortar_caption = lines[scenes.index("mortar-rice")]
                         self.assertIn("いぬの かいぬしは おはかの まつで うすを つくり", mortar_caption)
                         self.assertIn("おこめを つくと どんどん ふえました", mortar_caption)
                     page.locator("#soChoose").tap()
