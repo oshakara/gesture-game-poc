@@ -451,18 +451,18 @@ const STORY_ORDER_EN = {
     sand:["A mound of sand rises between the novice and the witch.","The witch got past the river, so the novice threw his last charm and raised a mound of sand."],
     temple:["The priest looks at a tiny flea. The novice hides behind a temple post.","The novice reached the temple. The priest got the witch to turn into a flea and swallowed her. The novice was safe."],
   },cutCaptions:{
-    3:{river:"The novice stayed at a witch's house. He left a charm in the outhouse to answer for him while he ran away. As the witch chased him, he threw his next charm and a river appeared.",temple:"The last charm raised a mound of sand, and the novice reached the temple. The priest got the witch to turn into a flea and swallowed her."},
+    3:{river:"The boy left a charm to answer the mountain witch and escaped her house. A second charm made a river to block her way.",temple:"The last charm raised a mound of sand, and the novice reached the temple. The priest got the witch to turn into a flea and swallowed her."},
     4:{temple:"The last charm raised a mound of sand, and the novice reached the temple. The priest got the witch to turn into a flea and swallowed her."},
   }},
   chikara:{title:"Chikara Taro, the Strong Boy",scenes:{
     birth:["An old couple offers a bowl of rice to a little doll.","An old couple made a doll from the grime they washed off. The doll came to life and grew as he ate his rice."],
     depart:["Chikara Taro waves goodbye to the old couple.","Taro grew strong. He set out to see how he could use his strength to help others."],
     allies:["Two strong men stand beside Taro. One carries a little shrine and one holds a big rock.","Taro tested his strength against Mido-kko Taro and Ishiko Taro. They became his friends."],
-    monster:["A monster with a bent iron bar faces Chikara Taro.","A monster that had frightened the village swallowed Taro's two friends and bent his iron bar. Taro fought on, and the monster spat his friends out and vanished."],
-    feast:["Chikara Taro, his friends, and the old couple gather around a great pot of rice.","The villagers were glad. The three friends asked for a big pot of rice as their reward. Taro brought the old couple to live with him there."],
+    monster:["A monster with a bent iron bar faces Chikara Taro.","The monster swallowed his two friends. When Chikara Taro fought back, it spat them out and vanished."],
+    feast:["Chikara Taro, his friends, and the old couple gather around a great pot of rice.","The villagers cooked a great pot of rice in thanks. Chikara Taro invited the old couple to live with him there."],
   },cutCaptions:{
-    3:{allies:"Taro grew strong and went out to use his strength to help. After testing their strength, Mido-kko Taro and Ishiko Taro became his friends.",feast:"A monster swallowed both friends. Taro fought it, and it spat them out and vanished. The three friends asked for a big pot of rice as their reward. Taro brought the old couple to live with him there."},
-    4:{allies:"Taro grew strong and went out to use his strength to help. After testing their strength, Mido-kko Taro and Ishiko Taro became his friends."},
+    3:{allies:"Chikara Taro went on a journey to use his strength to help others. Midokkotaro and Ishikotaro joined him.",feast:"Chikara Taro drove the monster away and saved his friends. The village gave them a feast, and he brought the old couple to live there."},
+    4:{allies:"Chikara Taro went on a journey to use his strength to help others. Midokkotaro and Ishikotaro joined him."},
   }},
   midas: {title: "King Midas and the Donkey Ears", sourceLabel: "Ovid", scenes: {
     contest: ["A king points to a piper. Another musician holds a lyre.", "Pan played his pipes and Apollo played his lyre in a contest. Only King Midas thought Pan played better."],
@@ -471,23 +471,23 @@ const STORY_ORDER_EN = {
     reeds: ["Tall, narrow reeds grow from a patch of earth.", "In time, reeds grew where the barber had covered the hole."],
     reveal: ["Reeds bend in the wind. A person stops to listen.", "Reeds grew where the hole had been. Whenever the wind blew, they whispered, 'The king has donkey ears!' The secret spread."],
   }, cutCaptions: {
-    3: {ears: "King Midas said Pan played better at the music contest. Angry, Apollo gave him donkey ears. The king hid them under his cap, but his barber saw them."},
+    3: {ears: "Midas chose Pan's music, so Apollo gave him donkey ears. His barber discovered the secret."},
     5: {reveal: "Whenever the wind blew, the reeds whispered, 'The king has donkey ears!' The secret spread."},
   }},
   "three-wishes": {title: "The Three Wishes", sourceLabel: "Perrault", scenes: {
     grant: ["A white-bearded man holds out his hand to a woodcutter.", "Jupiter appeared to a woodcutter and promised to grant his first three wishes. He told him to think carefully."],
     sausage: ["A sausage appears by the fire in front of a woodcutter and his wife.", "At home the woodcutter said without thinking, 'I wish I had a sausage to eat.' His first wish made one appear."],
-    nose: ["A sausage hangs from the tip of the wife's nose.", "His wife scolded him. He got angry and wished the sausage would stick to her nose. His second wish came true, too."],
+    nose: ["A sausage hangs from the tip of the wife's nose.", "When his wife scolded him, the woodcutter wished the sausage would stick to her nose. His second wish came true."],
     choice: ["The wife looks in a mirror with a sausage still on her nose.", "He thought of using the last wish to become a king. His wife would rather have the sausage off her nose."],
-    free: ["The wife's nose is back to normal. Both people look relieved.", "His wife said she would rather have the sausage off her nose than become royalty. He used the last wish to take it off, and their life went back to normal."],
+    free: ["The wife's nose is back to normal. Both people look relieved.", "His wife would rather have her nose back than be queen. Their final wish took the sausage off."],
   }, cutCaptions: {
-    3: {nose: "The woodcutter wished for a sausage, and one appeared. When his wife scolded him, he got angry and wished it would stick to her nose. The second wish came true, too."},
+    3: {nose: "The woodcutter wished for a sausage. When his wife scolded him, he used his second wish to stick it to her nose."},
     5: {free: "The woodcutter used his last wish to take the sausage off her nose. Their life went back to normal."},
   }},
   "puss-in-boots": {title: "Puss in Boots", sourceLabel: "Perrault", scenes: {
     boots: ["A young man gives a cat tall boots. A sack is beside them.", "A miller's youngest son was left only a cat. The cat asked for a sack and put on a pair of tall boots."],
     gift: ["A cat in tall boots offers a rabbit to the king.", "The cat caught a rabbit and gave it to the king. He said it came from the Marquis of Carabas, a name he had made up for his master."],
-    river: ["The young man is in the river. The cat calls to the king in a carriage.", "The cat sent his master into the river and called to the king for help. He said the young man's clothes had been stolen, so the king gave him fine clothes."],
+    river: ["The young man is in the river. The cat calls to the king in a carriage.", "The cat sent the young man into the river and called to the king for help. He claimed the young man's clothes were stolen, so the king gave him fine clothes."],
     ogre: ["The cat watches a little mouse. Behind it is the fading shape of an ogre.", "An ogre in a castle could change shape. The cat got him to turn into a mouse and swallowed him."],
     castle: ["The young man and the princess stand at a castle gate. The cat is beside them.", "The cat welcomed the king to the castle. The young man married the princess, and the cat lived well too."],
   }, cutCaptions: {
@@ -504,21 +504,21 @@ const STORY_ORDER_EN = {
     rescue: ["Pinocchio and Geppetto ride on the back of a large tuna.", "Pinocchio carried his father out of the shark's mouth. A tuna helped them reach the shore."],
     boy: ["Geppetto stands beside Pinocchio, now a boy. The wooden puppet sits in a chair.", "Pinocchio worked to care for his father. He also helped the Fairy when she needed him. One morning he woke up a real boy."],
   }, cutCaptions: {
-    3: {rescue: "Pinocchio lied to the Fairy and his nose grew. Woodpeckers made it short again. Later, he found Geppetto inside a shark and carried him to safety."},
+    3: {rescue: "Pinocchio lied, and woodpeckers fixed his nose after it grew. Later he found his father inside a shark and rescued him."},
     4: {rescue: "A huge shark swallowed Pinocchio. Inside it, he found Geppetto. He carried his father out, and a tuna helped them reach the shore."},
   }},
   "aladdin": {title: "Aladdin and the Magic Lamp", sourceLabel: "One Thousand and One Nights",
-    cutCaptions: {"3": {"cave": "A ring spirit helped Aladdin escape the cave with the lamp. With the lamp spirit's help, he married the princess.", "recover": "The magician tricked the princess out of the lamp and sent her and the palace away. The ring spirit took Aladdin to her, and they got the lamp back together."}, "4": {"trade": "With the lamp spirit's help, Aladdin married the princess. The magician tricked her out of the lamp and sent her and the palace far away."}}, scenes: {
-      cave: ["Aladdin reaches for an old lamp in a cave.", "A magician tricked Aladdin into fetching a lamp. When he shut Aladdin in the cave, a spirit from a ring helped him escape with it."],
-      spirit: ["A spirit appears as Aladdin's mother rubs the lamp.", "When his mother polished the lamp, a spirit appeared. With its help Aladdin married the princess and built a palace."],
-      trade: ["The princess's attendant trades the old lamp for a new one.", "The princess did not know the lamp's secret, and had it traded. The trader was the magician. He sent her and the palace far away."],
+    cutCaptions: {"3": {"cave": "The ring spirit helped Aladdin escape the cave. With help from the lamp spirit, Aladdin married the princess.", "recover": "The magician stole the lamp and sent the princess and palace far away. The ring spirit took Aladdin to her, and they got the lamp back."}, "4": {"trade": "Aladdin married the princess. The magician tricked her out of the lamp and sent her and the palace far away."}}, scenes: {
+      cave: ["Aladdin reaches for an old lamp in a cave.", "The magician tricked and trapped Aladdin in a cave. The ring spirit helped him get out with the lamp."],
+      spirit: ["A spirit appears as Aladdin's mother rubs the lamp.", "A spirit appeared when Aladdin's mother rubbed the lamp. It granted Aladdin's wishes."],
+      trade: ["The princess's attendant trades the old lamp for a new one.", "The magician tricked the princess out of the old lamp. He used its spirit to carry her and the palace far away."],
       recover: ["Aladdin takes back the lamp beside the princess.", "Aladdin asked the ring spirit to take him to the princess. Together they got the lamp back."],
-      return: ["The ruler welcomes Aladdin and the princess.", "The lamp spirit brought the princess and the palace home. The ruler welcomed them both."],
+      return: ["The lamp spirit carries the palace home. Aladdin and the princess wave from a window.", "The lamp spirit brought the palace and princess back home. She and Aladdin were overjoyed."],
     }},
   "thumbelina": {title: "Thumbelina", sourceLabel: "Andersen",
-    cutCaptions: {"3": {"nurse": "A toad took her away to marry its son. Fish chewed through the leaf stem, and Thumbelina floated away. When it got cold, a field mouse took her in. She found a weak swallow and nursed it back to health.", "flower": "The field mouse wanted her to marry a mole. Thumbelina did not want to, so she flew away with the swallow. In a warm land, Thumbelina met a prince in a white flower. He asked her to marry him, and she said yes."}, "4": {"nurse": "A toad took her away to marry its son. Fish chewed through the leaf stem, and Thumbelina floated away. When it got cold, a field mouse took her in. She found a weak swallow and nursed it back to health."}}, scenes: {
+    cutCaptions: {"3": {"nurse": "Thumbelina escaped the toad and stayed with a field mouse. There she cared for a weak swallow.", "flower": "Thumbelina did not want to marry the mole and flew away with the swallow. In a warm land she met a prince and chose to marry him."}, "4": {"nurse": "Thumbelina escaped the toad and stayed with a field mouse. There she cared for a weak swallow."}}, scenes: {
       birth: ["A tiny girl sits in a red flower.", "A woman planted a seed. When the flower opened, there was a girl no bigger than a thumb inside."],
-      pad: ["Thumbelina sits on a leaf while fish nibble through the stem.", "A toad took her away to marry its son. Fish chewed through the leaf stem, and Thumbelina floated away."],
+      pad: ["Thumbelina sits on a leaf while fish nibble through the stem.", "A toad took Thumbelina away. Fish nibbled through the leaf stem, and Thumbelina floated free."],
       nurse: ["Thumbelina covers a swallow that is lying down.", "When it got cold, a field mouse took her in. She found a weak swallow and nursed it back to health."],
       fly: ["Thumbelina flies on the swallow's back.", "The field mouse wanted her to marry a mole. Thumbelina did not want to, so she flew away with the swallow."],
       flower: ["Thumbelina stands next to a tiny prince in a flower.", "In a warm land, Thumbelina met a prince in a white flower. He asked her to marry him, and she said yes."],
@@ -527,8 +527,8 @@ const STORY_ORDER_EN = {
     "title": "The Little Mermaid",
     "cutCaptions": {
       "3": {
-        "shore": "The little mermaid longed to live among humans. She traded her voice for a potion that gave her legs. She met the prince again, but he married another princess.",
-        "air": "She could become a mermaid again by hurting the prince, but she would not. She went into the sea. At sunrise, her body melted into foam, and she joined the daughters of the air."
+        "shore": "The mermaid traded her voice for a potion that made her human. She met the prince, but he married another princess.",
+        "air": "The little mermaid spared the prince and went into the sea. At sunrise she dissolved into foam and joined the spirits of the air."
       },
       "4": {
         "shore": "The little mermaid longed to live among humans. She traded her voice for a potion that gave her legs, and she met the prince again."
@@ -553,7 +553,7 @@ const STORY_ORDER_EN = {
       ],
       "air": [
         "The little mermaid rises above the sea foam to join the daughters of the air.",
-        "At sunrise, her body melted into foam, and she joined the daughters of the air. They told her that, by doing good, she could one day earn a soul."
+        "At sunrise the mermaid became foam and joined the spirits of the air. They told her she could earn a soul by doing good."
       ]
     }
   },
@@ -561,11 +561,11 @@ const STORY_ORDER_EN = {
     "title": "The Snow Queen",
     "cutCaptions": {
       "3": {
-        "sled": "Kay and Gerda were close friends. Shards of a broken magic mirror got into Kay's eye and heart, and his heart froze. The Snow Queen took him far away in her sleigh.",
-        "tears": "Gerda searched for Kay and reached the ice palace. Her warm tears melted the ice in his heart. Then Kay cried, and his tears washed the shard from his eye. He remembered Gerda."
+        "sled": "Shards from a magic mirror entered Kai's eye and heart. The Snow Queen took him away on her sleigh.",
+        "tears": "Gerda found Kai in the ice palace. Her tears melted the ice in his heart, and when he cried, the shard washed out of his eye."
       },
       "4": {
-        "tears": "Gerda searched for Kay and reached the ice palace. Her warm tears melted the ice in his heart. Then Kay cried, and his tears washed the shard from his eye. He remembered Gerda."
+        "tears": "Gerda found Kai in the ice palace. Her tears melted the ice in his heart, and when he cried, the shard washed out of his eye."
       }
     },
     "scenes": {
@@ -598,27 +598,27 @@ const STORY_ORDER_EN = {
     ash:["The man reaches into the ashes. Part of him fades from sight.","He rubbed the ashes on himself. He vanished again, but his eyes were still visible."],
     wash:["A splash of water washes over the man. The people around him look surprised.","People saw a pair of eyes floating and got a fright. They splashed water, the ash washed off, and the man came into view."],
   },cutCaptions:{
-    3:{peek:"A man pretended he could see far away through a knot-hole. The tengu traded his magic straw cloak and hat for the wood.",wash:"Rubbing on the leftover ash hid him again. People saw his floating eyes and splashed him with water. The ash washed off, and he came into view."},
-    4:{wash:"Rubbing on the leftover ash hid him again. People saw his floating eyes and splashed him with water. The ash washed off, and he came into view."},
+    3:{peek:"A man pretended he could see far away through a knot-hole. The tengu traded his magic straw cloak and hat for the wood.",wash:"He rubbed on the ashes until only his eyes showed. People splashed him, washing away the ashes and making him visible again."},
+    4:{wash:"He rubbed on the ashes until only his eyes showed. People splashed him, washing away the ashes and making him visible again."},
   }},
   kamo:{title:"Gonbe the Duck Catcher",scenes:{
     bait:["Gonbe holds a cord by a pond and floats a piece of fish on the water.","Gonbe wanted to catch many ducks at once. He tied a piece of fish to a cord and floated it on the pond."],
     line:["Three ducks line up on the pond, connected by a cord. Gonbe holds the end.","The ducks swallowed the fish one after another and got linked by the cord. Gonbe grabbed it."],
     lift:["Gonbe dangles from the cord beneath a flock of flying ducks.","The flock took off all at once. Gonbe held on, and the ducks pulled him up into the sky."],
     quilt:["Monks look up as they stretch out a big quilt.","Gonbe called for help above Mount Koya. The monks spread out a big quilt to catch him."],
-    land:["Gonbe lands on the quilt. The monks bump heads, and a spark appears.","As Gonbe killed the ducks one by one, he dropped onto the quilt. The monks bumped heads, and a spark flew. In this tall tale, that spark set Mount Koya on fire."],
+    land:["Gonbe lands on the quilt. The monks bump heads, and a spark appears.","As Gonbe caught the ducks one by one, he lost his support. He fell onto the quilt below."],
   },cutCaptions:{
-    3:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They flew off, lifting Gonbe with them. He called for help above Mount Koya.",land:"The monks spread out a quilt. As Gonbe killed the ducks one by one, he dropped onto it. Their heads bumped and a spark flew. In this tall tale, it set Mount Koya on fire."},
+    3:{lift:"The ducks swallowed the fish and became linked by the cord. They took flight, lifting Gonbe, who called for help.",land:"The monks spread out a quilt. As Gonbe caught the ducks one by one, the cord slackened and he fell onto the quilt."},
     4:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They took off all at once, lifting Gonbe into the sky."},
   }},
-  "hamelin": {"title": "The Pied Piper of Hamelin", "sourceLabel": "Browning", "scenes": {"rats": ["Rats crowd around the bread. The mayor looks worried.", "Hamelin was overrun with rats, and the people did not know what to do."], "promise": ["The mayor holds out a money bag to the piper.", "The piper said he could get rid of the rats. The mayor promised to pay him."], "river": ["The piper plays by the river. Rats follow him into the water.", "When the piper played his pipe, the rats followed him into the river."], "refuse": ["The mayor pulls the bag back and turns away.", "Once the rats were gone, the mayor would not pay what he had promised."], "hill": ["The children follow the piper toward an opening in the hill.", "The piper played again. The children followed him into the hill, and the opening closed. One child could not keep up and was left behind."]}, "cutCaptions": {"3": {"river": "The piper said he could get rid of the rats. The mayor promised to pay him. When the piper played his pipe, the rats followed him into the river.", "hill": "Once the rats were gone, the mayor would not pay what he had promised. The piper played again. The children followed him into the hill, and the opening closed. One child could not keep up and was left behind."}, "4": {"river": "The piper said he could get rid of the rats. The mayor promised to pay him. When the piper played his pipe, the rats followed him into the river."}}},
-  "swan-lake": {"title": "Swan Lake", "sourceLabel": "1895 Ballet", "scenes": {"swan": ["A prince watches a crowned swan at the lake.", "The prince followed a flock of swans to the lake."], "promise": ["The prince and a princess in white take each other's hands by the lake.", "A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."], "trick": ["The prince takes Odile's hand while a white swan is at the window.", "At the ball, the prince mistook the sorcerer's daughter Odile for Odette. He promised to marry her before realizing the mistake."], "forgive": ["Back at the lake, the prince kneels before Odette.", "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end."], "beyond": ["The prince and Odette stand together among the clouds.", "They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."]}, "cutCaptions": {"3": {"promise": "The prince followed a flock of swans to the lake. A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love.", "beyond": "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end. They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."}, "4": {"promise": "The prince followed a flock of swans to the lake. A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."}}},
-  "pancake": {"title": "The Runaway Pancake", "sourceLabel": "Norwegian folktale", "scenes": {"pan": ["A mother cooks a pancake in a frying pan. Children watch.", "The mother was cooking a pancake for her hungry children."], "escape": ["The pancake rolls out the door.", "The pancake did not want to be eaten. It jumped out of the pan and rolled outside."], "hen": ["The pancake rolls past a hen.", "The pancake met a hen and other birds. They didn't catch it, and it kept rolling."], "brook": ["The pancake stops by a stream. The pig holds out its snout.", "The pancake could not cross the stream. The pig offered to carry it on its snout."], "gulp": ["The pig gulps up the pancake from its snout.", "The pancake climbed onto the pig's snout. The pig swallowed it in one gulp."]}, "cutCaptions": {"3": {"escape": "The mother was cooking a pancake for her hungry children. The pancake did not want to be eaten. It jumped out of the pan and rolled outside.", "brook": "The pancake met a hen and other birds. They didn't catch it, and it kept rolling. The pancake could not cross the stream. The pig offered to carry it on its snout."}, "4": {"escape": "The mother was cooking a pancake for her hungry children. The pancake did not want to be eaten. It jumped out of the pan and rolled outside."}}},
+  "hamelin": {"title": "The Pied Piper of Hamelin", "sourceLabel": "Browning", "scenes": {"rats": ["Rats crowd around the bread. The mayor looks worried.", "Hamelin was overrun with rats, and the people did not know what to do."], "promise": ["The mayor holds out a money bag to the piper.", "The piper said he could get rid of the rats. The mayor promised to pay him."], "river": ["The piper plays by the river. Rats follow him into the water.", "When the piper played his pipe, the rats followed him into the river."], "refuse": ["The mayor pulls the bag back and turns away.", "Once the rats were gone, the mayor would not pay what he had promised."], "hill": ["The children follow the piper toward an opening in the hill.", "When he played again, the children followed him into the mountain. It closed behind them, leaving only one child who could not keep up."]}, "cutCaptions": {"3": {"river": "The mayor promised a reward for getting rid of the rats. When the man played his pipe, the rats followed him into the river.", "hill": "The mayor broke his promise, so the piper played again. The children followed him, and the mountain closed behind them."}, "4": {"river": "The mayor promised a reward for getting rid of the rats. When the man played his pipe, the rats followed him into the river."}}},
+  "swan-lake": {"title": "Swan Lake", "sourceLabel": "1895 Ballet", "scenes": {"swan": ["A prince watches a crowned swan at the lake.", "The prince followed a flock of swans to the lake."], "promise": ["The prince and a princess in white take each other's hands by the lake.", "A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."], "trick": ["The prince takes Odile's hand while a white swan is at the window.", "The prince mistook Odile for Odette. He realized his mistake after promising to marry her."], "forgive": ["Back at the lake, the prince kneels before Odette.", "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end."], "beyond": ["The prince and Odette stand together among the clouds.", "They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."]}, "cutCaptions": {"3": {"promise": "At the lake the prince met Odette, who became a swan by day. He promised to love only her.", "beyond": "The prince apologized, and together they died in the lake. The spell broke, and they were reunited."}, "4": {"promise": "At the lake the prince met Odette, who became a swan by day. He promised to love only her."}}},
+  "pancake": {"title": "The Runaway Pancake", "sourceLabel": "Norwegian folktale", "scenes": {"pan": ["A mother cooks a pancake in a frying pan. Children watch.", "The mother was cooking a pancake for her hungry children."], "escape": ["The pancake rolls out the door.", "The pancake did not want to be eaten. It jumped out of the pan and rolled outside."], "hen": ["The pancake rolls past a hen.", "The pancake met a hen and other birds. They didn't catch it, and it kept rolling."], "brook": ["The pancake stops by a stream. The pig holds out its snout.", "The pancake could not cross the stream. The pig offered to carry it on its snout."], "gulp": ["The pig gulps up the pancake from its snout.", "The pancake climbed onto the pig's snout. The pig swallowed it in one gulp."]}, "cutCaptions": {"3": {"escape": "The mother made a pancake for her children. But the pancake jumped out of the pan and rolled outside.", "brook": "The pancake got away from the animals, but a brook stopped it. A pig offered to carry it across on his snout."}, "4": {"escape": "The mother made a pancake for her children. But the pancake jumped out of the pan and rolled outside."}}},
   "north-wind-cloth": {"title": "The North Wind's Tablecloth", "sourceLabel": "Norwegian folktale", "scenes": {"flour": ["The North Wind blows flour from the boy's scoop.", "The North Wind blew away the flour for the boy's meal. The boy went to ask for it back."], "cloth": ["Bread and fruit appear on a tablecloth.", "The North Wind gave him a tablecloth that could make food instead. At an inn on his way home, he spread it out, and a meal appeared."], "swap": ["While the boy sleeps, the woman who runs the inn swaps his tablecloth.", "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food."], "stick": ["A stick moves by itself, and the innkeeper holds out the missing cloth.", "The innkeeper also took the ram that made coins. When the North Wind's stick came to life, the innkeeper gave both gifts back."], "home": ["The boy brings the tablecloth, the stick and the ram home to his mother.", "The boy brought the cloth and the ram he had got back home to his mother, along with the stick."]}, "cutCaptions": {"3": {"cloth": "The North Wind gave the boy a cloth that made food. The woman at the inn swapped it for an ordinary one while he slept.", "home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}, "4": {"home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}}},
   "yuki-onna": {title:"Yuki-onna, the Snow Woman", cutCaptions:{
     3: {
       secret:"On a stormy night, the Snow Woman told Minokichi never to tell anyone he had seen her.",
-      mist:"Minokichi told his wife he once saw the Snow Woman. 'I was the Snow Woman,' she said. 'Take good care of our children.' She turned into mist and vanished.",
+      mist:"Minokichi told his wife he had seen the Snow Woman. O-Yuki said, That was me. Take care of our children, and turned to mist.",
     },
     4: {secret:"On a stormy night, the Snow Woman told Minokichi never to tell anyone he had seen her."},
   }, scenes:{
@@ -653,29 +653,29 @@ const STORY_ORDER_EN = {
     buy: ["Another person hands the traveler one pear.", "A shop worker bought a pear and gave it to the traveler, who thanked him."],
     plant: ["The traveler pours water onto the ground. A little shoot comes up.", "The traveler ate the pear, planted a seed and poured hot water on it. A shoot came up right away."],
     give: ["The traveler gives away a pear beside a tree full of pears.", "The shoot quickly grew into a tree full of pears. The traveler handed the pears out to the people who had gathered."],
-    empty: ["The seller looks at his empty cart. A wooden shaft lies nearby.", "The traveler cut down the tree and left with it. The seller found his cart empty. The pears had been his all along, and the tree had been made from one of the cart's wooden shafts."],
+    empty: ["The seller looks at his empty cart. A wooden shaft lies nearby.", "The pears were gone and the cart shaft was broken. The seller realized both the pears and the tree had come from his cart."],
   }, cutCaptions: {
-    3: {give: "A shop worker bought a pear for the traveler. He ate it, planted a seed and poured hot water on it. A tree sprang up, and he gave its pears to the crowd."},
+    3: {give: "He poured hot water over the seed of the pear he received, and a tree grew at once. He shared its pears with everyone."},
     4: {plant: "A shop worker bought a pear for the traveler. He ate it, planted a seed and poured hot water on it."},
   }},
   "sun-wukong": {title: "Sun Wukong, the Monkey King", sourceLabel: "Journey to the West", scenes: {
     stone: ["A little monkey peers out between two pieces of stone.", "A monkey was born from a magical stone. He became king of the monkeys. During his training, his teacher named him Sun Wukong."],
     staff: ["A monkey holds a long staff underwater. A dragon king stands nearby.", "In the Dragon King's underwater palace, Wukong found a magic staff that could grow bigger or smaller."],
     heaven: ["A monkey with a staff stands in front of a gate above a cloud.", "Wukong went to Heaven. He was not happy with the duties they gave him, and he caused a great uproar."],
-    mountain: ["The monkey's head peeks out from under a mountain shaped like a hand.", "Wukong caused an uproar in Heaven. The Buddha challenged him to leap out of his palm. He could not, and the hand became a mountain that held him underneath."],
+    mountain: ["The monkey's head peeks out from under a mountain shaped like a hand.", "Wukong could not leap out of the Buddha's palm. The hand turned into a mountain, trapping him beneath it."],
     journey: ["The monkey and a monk in red robes walk side by side.", "Much later, the monk Tripitaka removed a seal from the mountain and freed Wukong. Wukong became his pupil, and they set out to seek sacred writings."],
   }, cutCaptions: {
-    3: {mountain: "Wukong found a magic staff that could grow or shrink. Later he caused an uproar in Heaven. The Buddha turned his hand into a mountain that held Wukong underneath."},
+    3: {mountain: "Wukong got a magic staff and caused trouble in heaven. The Buddha's hand became a mountain and trapped him underneath."},
     5: {mountain: "The Buddha challenged Wukong to leap out of his palm. He could not, and the hand became a mountain that held him underneath."},
   }},
   "blue-bird": {
     "title": "The Blue Bird",
     "cutCaptions": {
       "3": {
-        "home": "Tyltyl and Mytyl searched the Land of Memory and the Palace of Night, but they could not bring back the Blue Bird. When they woke up at home, their own dove looked blue. Tyltyl gave it to the sick girl next door."
+        "home": "They searched but could not bring a blue bird home. Their own dove looked blue, and they gave it to the sick child."
       },
       "4": {
-        "home": "The birds from the Palace of Night could not live in sunlight. When they woke up at home, their own dove looked blue. Tyltyl gave it to the sick girl next door."
+        "home": "The birds of the night palace could not live in daylight. Back home, their dove looked blue, and they gave it to the sick child."
       }
     },
     "scenes": {
@@ -693,7 +693,7 @@ const STORY_ORDER_EN = {
       ],
       "home": [
         "Tyltyl and Mytyl look at their blue dove in its cage at home.",
-        "They looked in other lands without success. When they woke up at home, their own dove looked blue. Tyltyl gave the dove to the sick girl next door."
+        "They could not bring a blue bird home. Their own dove looked blue, so they gave it to the sick child."
       ],
       "flight": [
         "The Blue Bird flies out in front of Tyltyl and the girl.",
@@ -705,16 +705,16 @@ const STORY_ORDER_EN = {
     "title": "The Seven Stars",
     "cutCaptions": {
       "3": {
-        "stars": "The girl brought her mother the water, but her mother offered it back. The silver dipper turned gold. When the girl offered the water to a traveler, fresh water poured out and seven jewels rose into the sky and became seven stars shaped like a dipper."
+        "stars": "Her mother gave her the water, and the ladle turned gold. When she shared with a traveler, seven stars rose into the sky."
       },
       "4": {
-        "stars": "When the girl gave the traveler water, fresh water poured from the dipper. Seven jewels flew into the sky and became seven stars shaped like a dipper."
+        "stars": "When she shared the water with a traveler, seven jewels flew out of the ladle. In the sky they became stars shaped like a ladle."
       }
     },
     "scenes": {
       "water": [
         "A girl finds water in a wooden dipper.",
-        "No rain fell and the land dried up. A girl went looking for water for her sick mother. She grew tired and fell asleep. When she awoke, her wooden dipper was full of water."
+        "A girl went to look for water for her sick mother and fell asleep. When she woke, water filled her wooden ladle."
       ],
       "dog": [
         "A little dog drinks from the girl's palm. A silver dipper is beside them.",
@@ -738,10 +738,10 @@ const STORY_ORDER_EN = {
     leave:["Maya the little honeybee flies from the hive entrance.","On her first day of flying, Maya left the hive to see the world."],
     dragonfly:["Maya flies beside a dragonfly by the water.","Maya met all kinds of insects. By the water she got to know a dragonfly."],
     prison:["Maya is inside a hornets' nest. A large hornet is outside.","The hornets caught Maya. She overheard their plan to attack her hive at dawn."],
-    escape:["Maya flies from the hornets' nest as the guard steps aside.","The hornet guard was looking for the dragonfly. Maya told him where to find her, and he kept his promise to let Maya go."],
-    queen:["Maya talks to the queen bee at the hive.","Maya warned the queen that the hornets were coming. The bees defended their hive and the queen thanked Maya. Maya stayed and helped the queen."],
+    escape:["Maya flies from the hornets' nest as the guard steps aside.","The guard said he wanted to see his old friend, the dragonfly, and meant her no harm. Maya told him where she lived, and he kept his promise to let Maya go."],
+    queen:["Maya talks to the queen bee at the hive.","Maya warned the queen, and the bees defended the hive. The queen thanked Maya and kept her by her side."],
   },cutCaptions:{
-    3:{prison:"Maya met a dragonfly on her journey. Later the hornets caught her, and she overheard their plan to attack her hive.",queen:"The hornet guard let Maya go when she told him where to find the dragonfly. Maya warned the queen. The bees defended their hive, and the queen thanked her. Maya stayed to help the queen."},
-    4:{queen:"The hornet guard let Maya go when she told him where to find the dragonfly. Maya warned the queen. The bees defended their hive, and the queen thanked her. Maya stayed to help the queen."},
+    3:{prison:"Maya met a dragonfly on her journey. Later the hornets caught her, and she overheard their plan to attack her hive.",queen:"Maya got away and warned the queen that the hornets were coming. The bees defended their hive, and the queen thanked her."},
+    4:{queen:"Maya got away and warned the queen that the hornets were coming. The bees defended their hive, and the queen thanked her."},
   }},
 };
