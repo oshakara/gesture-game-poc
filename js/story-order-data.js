@@ -206,6 +206,7 @@ const STORY_READING_STORIES = [
       depart: ["かぶとを かぶった おとこのこが、あおい きものの おとなと ならんで すわる。", "みやこへ いった きんたろうは、おさむらいに なりました。"],
     }},
   { id:"kaguya", category:"japan", title:"かぐやひめ",
+    art: { "moon": "moon-clear", "return": "return-clear" },
     cuts: {
       3: ["find", "grow", "return"],
       4: ["find", "grow", "moon", "return"],
@@ -222,6 +223,7 @@ const STORY_READING_STORIES = [
       return: ["しろい はごろもを きた かぐやひめが、くもの うえの のりものに のって つきへ むかう。", "おむかえが きました。かぐやひめは おわかれを して、はごろもを きて つきへ かえりました。"],
     }},
   { id: "three-pigs", category: "world", title: "さんびきの こぶた",
+    art: { "blow": "blow-clear" },
     cuts: {
       3: ["straw", "blow", "safe-pot"],
       4: ["straw", "wood", "blow", "safe-pot"],
@@ -256,6 +258,7 @@ const STORY_READING_STORIES = [
       "out-tumble": ["かぶが ぬけた はずみで、みんなが うしろに たおれる。つちには あなが のこる。", "うんとこしょ、どっこいしょ。とうとう、かぶが すぽんと ぬけました。"],
     }},
   { id:"omusubi", category:"japan", title:"おむすびころりん",
+    art: { "down": "down-clear" },
     cuts: {
       3: ["roll", "welcome", "home"],
       4: ["roll", "welcome", "gift", "home"],
