@@ -786,6 +786,28 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertTrue(page.locator('#soPool img[src*="bremen-"]').count())
                 self.assertEqual(errors, [])
 
+    def test_result_setup_button_names_where_it_goes(self):
+        for language in ("ja", "en"):
+            with self.subTest(language=language):
+                page, errors = self.open(320, 480)
+                if language == "en":
+                    page.locator('#soLanguage [data-language="en"]').tap()
+                self.expand_settings(page)
+                page.locator("#soStoryPick").select_option("peach")
+                page.locator("#soStart").tap()
+                choose = page.locator("#soChoose")
+                self.assertEqual(choose.inner_text(), "せってい" if language == "ja" else "Setup")
+                self.solve(page, reversed(STORY_ORDER["peach"]))
+                self.assertEqual(choose.inner_text(), "さいしょの がめんへ" if language == "ja" else "Back to setup")
+                self.assertTrue(page.locator("#soNext").is_visible())
+                self.assertGreaterEqual(choose.bounding_box()["height"], 44)
+                self.assertTrue(choose.evaluate("el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight"))
+                choose.tap()
+                self.assertTrue(page.locator("#soIntro").is_visible())
+                self.assertTrue(page.locator("#soLeave").is_hidden())
+                self.assertEqual(errors, [])
+                page.close()
+
     def test_changed_spots_are_marked_on_the_correct_order_and_readable(self):
         for width, height, language in ((320, 480, "ja"), (390, 844, "en")):
             with self.subTest(width=width, height=height, language=language):
