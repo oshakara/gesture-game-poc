@@ -66,7 +66,7 @@ const STORY_ORDER_EN = {
     princess: ["A tiny boy bows to a princess.", "In the capital, the boy met a princess and they went out together."],
     mallet: ["An oni runs away. A mallet lies by the princess and tiny boy.", "The oni swallowed him. He poked it with his needle from inside. The oni spat him out and ran off, leaving a magic mallet."],
     grown: ["The princess swings a mallet. The boy beside her has grown taller.", "The magic mallet made him grow tall. He and the princess married, and he became a samurai."],
-  }, cutCaptions: {3: {mallet: "In the capital, the boy met a princess and stood up to an oni to protect her. The oni swallowed him. He poked it with his needle from inside. The oni spat him out and ran off, leaving a magic mallet."}}},
+  }, cutCaptions: {3: {mallet: "In the capital the boy met a princess. An oni swallowed him, but he drove it off with his needle from inside and picked up the magic mallet it left behind."}}},
   kobutori: {title: "The Old Man and the Lump", scenes: {
     wood: ["An old man with a lump on his cheek chops wood in the mountains.", "An old man with a lump on his cheek went to chop wood. When it started to rain, he rested under a tree."],
     dance: ["An old man in blue dances in front of an ogre playing a drum.", "That night, the old man heard the ogre's drum and danced for joy."],
@@ -80,7 +80,7 @@ const STORY_ORDER_EN = {
     3: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes.", reward: "The ash made blossoms bloom, and the lord rewarded the old man. The neighbor tried it too, but nothing bloomed."}, 4: {burn: "The neighbor burned the mortar made from a tree at the dog's grave. The old man gathered the ashes."},
   }, scenes: {
     treasure: ["A white dog and an old man look at gold coins in a hole.", "The dog showed the old man where to dig. He found gold coins."],
-    mortar: ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor copied him, but found no gold. In his anger, he killed the dog. The old man planted a pine at the dog's grave and made a mortar from its wood. The rice he pounded in it kept multiplying."],
+    mortar: ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor killed the dog. The old man made a mortar from the pine he planted at the dog's grave, and the rice he pounded in it kept multiplying."],
     burn: ["An old man finds a pile of ash by a burnt wooden mortar.", "The neighbor borrowed the mortar, but it did not give him rice. He burned it. The old man gathered the ashes."],
     reward: ["An old man scatters ash and pink blossoms appear.", "When the old man scattered the ashes, the bare tree burst into cherry blossoms. The lord was delighted and gave him a reward."],
     fail: ["The tree stays bare. The lord shields his face from flying ash.", "The neighbor copied him, but no flowers grew. The wind blew the ashes into the lord's face, and the neighbor was taken away."],
