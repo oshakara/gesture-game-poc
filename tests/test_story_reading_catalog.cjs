@@ -70,6 +70,9 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
     "snow-white-kiss.webp",
     "snow-white-rest.webp",
     "snow-white-wake.webp",
+    "tortoise-start.webp",
+    "turnip-out.webp",
+    "turnip-plant.webp",
   ];
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
