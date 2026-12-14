@@ -2,12 +2,15 @@
 // with the Japanese stories. Scene pairs are [description, narration].
 const STORY_ORDER_EN = {
   peach: {title: "Momotaro", scenes: {
-    river: ["An old woman sees a big peach in the river.", "An old woman picked up a big peach floating down the river."],
-    home: ["A baby comes out of the peach.", "A baby came out of the peach. The couple named him Momotaro."],
-    trip: ["A boy walks away from home with a bundle.", "The couple waved goodbye as Momotaro set off for Oni Island."],
+    home: ["A baby comes out of the peach.", "A baby was born from the big peach the old woman found in the river. The couple named him Momotaro."],
+    trip: ["A boy walks away from home with a bundle.", "When Momotaro grew up, he set out for Oni Island to stop the oni."],
     friends: ["A boy gives dumplings to a dog, a monkey and a pheasant.", "Momotaro shared his dumplings with a dog, a monkey and a pheasant. They became friends."],
+    oni: ["An ogre kneels before Momotaro, the dog, the monkey and the pheasant.", "Momotaro and his friends fought together on Oni Island. The ogre gave up and handed over the treasure."],
     return: ["A boy shows the old couple a chest of treasure.", "Momotaro came home from Oni Island with treasure."],
-  }, cutCaptions: {5: {return: "Momotaro went to Oni Island with his friends. He came home with treasure."}}},
+  }, cutCaptions: {
+    3: {oni: "Momotaro set out for Oni Island. A dog, a monkey and a pheasant joined him after he shared his dumplings. They fought together, and the ogre gave up."},
+    4: {friends: "On his way to Oni Island, Momotaro shared his dumplings with a dog, a monkey and a pheasant. They joined him."},
+  }},
   bremen: {title: "The Bremen Town Musicians", sourceLabel: "Grimm", scenes: {
     meet: ["A donkey meets a dog on the road.", "On his way to Bremen, a donkey met a dog."],
     walk: ["A donkey, a dog, a cat and a rooster walk toward a house.", "The donkey, dog, cat and rooster walked together and found a house."],
@@ -164,7 +167,7 @@ const STORY_ORDER_EN = {
     4: {off: "Once he was warm, the traveler took off his cloak himself. The Sun won."},
   }},
   "ant-grasshopper": {title: "The Ants and the Grasshopper", sourceLabel: "Aesop",
-    cutCaptions: {3: {ask: "In late autumn, the ants spread out the grain they had gathered to dry. The grasshopper had not gathered any food. Now he was hungry. The grasshopper asked the ants to share some food." }, 4: {ask: "The grasshopper had not gathered any food. Now he was hungry. The grasshopper asked the ants to share some food." }},
+    cutCaptions: {3: {ask: "The ants spread out their food to dry. The hungry grasshopper asked them to share it." }, 4: {ask: "The grasshopper had gathered no food and was hungry. He asked the ants to share theirs." }},
     scenes: {
       summer: ["Ants carry grain while a grasshopper plays a violin.", "In summer, the ants gathered food. The grasshopper spent the summer playing his violin."],
       dry: ["Ants spread grains out to dry.", "In late autumn, the ants spread out the grain they had gathered to dry."],
@@ -198,7 +201,7 @@ const STORY_ORDER_EN = {
     hen: ["Jack carries a hen. A golden egg is beside her.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
     harp: ["Jack runs with a golden harp while the giant chases him.", "When Jack took the golden harp, it called out. The giant woke up and chased him."],
     cut: ["Jack takes an axe to the beanstalk. His mother is nearby.", "Jack climbed down first and cut the beanstalk. The giant fell and could not follow. Jack and his mother lived in comfort."],
-  }, cutCaptions: {3: {harp: "The beanstalk grew to the sky. Jack climbed it and found a giant's house. When he took a golden harp, it called out and the giant chased him."}}},
+  }, cutCaptions: {3: {harp: "Jack climbed the beanstalk and found a giant's house. He took a golden harp, and the giant chased him."}}},
   "elves-shoemaker": {title: "The Elves and the Shoemaker", sourceLabel: "Grimm", scenes: {
     leather: ["A shoemaker cuts a piece of leather on his worktable.", "A poor shoemaker had just enough leather for one pair. He cut it, left it on his table, and went to bed."],
     shoes: ["A pair of shoes sits on a worktable. A customer offers coins.", "In the morning the shoes were already made. A customer paid well for them, so the shoemaker could buy more leather."],
@@ -208,7 +211,7 @@ const STORY_ORDER_EN = {
   }, cutCaptions: {
     3: {
       watch: "In the morning the shoes were made, and they sold well. One night the couple hid and watched. Two little elves were making the shoes.",
-      dance: "The couple made clothes and shoes to thank the elves. The elves put them on and danced away. The shoemaker and his wife did well from then on.",
+      dance: "The shoemaker and his wife made clothes and shoes to thank the elves. The elves put them on and danced away.",
     },
     4: {watch: "In the morning the shoes were made, and they sold well. One night the couple hid and watched. Two little elves were making the shoes."},
   }},
@@ -219,21 +222,21 @@ const STORY_ORDER_EN = {
     troll: ["A big goat stands on the bridge. The troll falls into the stream.", "The biggest goat came last. When the troll came after him, the goat used his horns to knock the troll into the stream."],
     pasture: ["The little, middle-sized and big goats graze together.", "All three goats crossed safely and ate their fill of grass."],
   }, cutCaptions: {
-    3: {troll: "The two smaller goats got past by telling the troll a bigger goat was coming. The biggest goat knocked the troll into the stream with his horns."},
-    4: {small: "The smallest goat told the troll to wait for the next, bigger goat. The middle goat said the same, and the troll let both of them cross."},
+    3: {troll: "The two smaller goats told the troll to wait for a bigger goat. The biggest goat knocked him into the stream."},
+    4: {small: "The little goat told the troll that a bigger goat was coming. The middle goat said the same, and both got across."},
   }},
   "seven-kids": {title: "The Wolf and the Seven Little Kids", sourceLabel: "Grimm", scenes: {
     leave: ["A mother goat with a basket waves to the little goats.", "The mother goat warned her seven kids to watch out for the wolf while she was away."],
-    "dark-paw": ["A wolf shows a dark paw. The little goats keep the door closed.", "The wolf pretended to be their mother. The kids knew his rough voice. He changed his voice and came back, but then they saw his dark paw and kept the door shut."],
-    "white-paw": ["A wolf shows a white paw. The little goats open the door.", "The wolf made his paw white with flour. The kids opened the door, and he swallowed six of them. The smallest hid."],
+    "dark-paw": ["A wolf shows a dark paw. The little goats keep the door closed.", "The wolf pretended to be their mother. The kids recognized his rough voice and dark paw."],
+    "white-paw": ["A wolf shows a white paw. The little goats open the door.", "The wolf whitened his paw with flour. The kids opened the door, and he swallowed six of them."],
     clock: ["A little goat comes out of a tall clock to meet its mother.", "When Mother Goat came home, the smallest kid climbed out of the clock and told her what had happened."],
-    reunion: ["Mother Goat and her little goats gather happily.", "Mother Goat rescued the six kids from the sleeping wolf's belly and put stones in their place. The wolf fell into the well when he went to drink. All seven kids were safe."],
+    reunion: ["Mother Goat and her little goats gather happily.", "Mother Goat rescued the six kids from the wolf's belly and put stones in their place. The wolf fell into the well."],
   }, cutCaptions: {
     3: {
-      "white-paw": "The kids recognized the wolf by his voice and his dark paw. When he changed his voice and whitened his paw with flour, they let him in. He swallowed six of them. The smallest hid inside the clock.",
-      reunion: "The smallest kid told Mother Goat what had happened. She rescued the six from the sleeping wolf's belly and put stones in their place. The wolf fell into the well. All seven kids were safe.",
+      "white-paw": "The wolf changed his voice and whitened his paw with flour. The kids opened the door, and he swallowed six of them.",
+      reunion: "One little goat hid in the clock and told Mother Goat. She rescued the six kids from the wolf's belly.",
     },
-    4: {"white-paw": "The kids recognized the wolf by his voice and his dark paw. When he changed his voice and whitened his paw with flour, they let him in. He swallowed six of them, but the smallest hid."},
+    4: {"white-paw": "The wolf changed his voice and whitened his paw with flour. The kids opened the door, and he swallowed six of them."},
   }},
   "lion-mouse": {title: "The Lion and the Mouse", sourceLabel: "Aesop", scenes: {
     sleep: ["A lion sleeps with his head on his paws. A mouse runs across his nose.", "A lion was sleeping when a little mouse ran across his nose."],
@@ -264,8 +267,8 @@ const STORY_ORDER_EN = {
     allies:["A chestnut, a bee, a strip of kelp, and a mortar gather around the little crab.","The little crab was upset. A chestnut, a bee, some kelp, and a mortar said they would help."],
     settle:["The monkey sits stunned in front of the little crab and its friends.","Together they defeated the monkey, and the little crab avenged its parent."],
   },cutCaptions:{
-    3:{toss:"The crab grew a persimmon tree from the seed. The monkey kept the sweet fruit and threw a hard persimmon at the crab, who died.",settle:"A chestnut, a bee, some kelp, and a mortar helped the little crab defeat the monkey and avenge its parent."},
-    4:{toss:"The crab grew a persimmon tree from the seed. The monkey kept the sweet fruit and threw a hard persimmon at the crab, who died."},
+    3:{toss:"The crab's tree grew persimmons. The monkey threw a hard one at the crab, and the crab died.",settle:"A chestnut, a bee, some kelp, and a mortar came to help the baby crab. Together they taught the monkey a lesson."},
+    4:{toss:"The crab's tree grew persimmons. The monkey threw a hard one at the crab, and the crab died."},
   }},
   bunbuku:{title:"Bunbuku, the Magic Teakettle",scenes:{
     buy:["A priest buys a dark teakettle from a shop.","A priest bought a teakettle and brought it back to his temple."],
