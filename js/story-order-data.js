@@ -483,7 +483,6 @@ const STORY_READING_STORIES = [
       friends: ["あかい まわしを つけた ねずみが、むかいあって おじぎを する。", "にひきは もらった まわしを つけて、それからも なかよく すもうを とりました。"],
     }},
   { id:"zodiac", category:"japan", title:"じゅうにしの はなし",
-    art: {"leap": "leap-clear"},
     cuts: {
       3: ["invite", "leap", "late"],
       4: ["invite", "lie", "leap", "late"],

@@ -50,12 +50,6 @@ const replacements = [
     "new_file": "images/story-order/sarukani-allies-clear.webp"
   },
   {
-    "story": "zodiac",
-    "scene": "leap",
-    "old_sha256": "8c36d69c61e93539627a9c72d615a307e779d20b53bfa902a3d4aae66b6b9851",
-    "new_file": "images/story-order/zodiac-leap-clear.webp"
-  },
-  {
     "story": "gold-silver-axe",
     "scene": "reward",
     "old_sha256": "931bfe90809771dd43641c7fdd55f0e700fc892096129fec2fe7ec4ebc450702",
