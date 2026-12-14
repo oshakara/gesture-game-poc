@@ -13,7 +13,7 @@ STORY_ORDER = {
     "omusubi": ("roll", "welcome", "gift", "home"),
     "kaguya": ("find", "grow", "moon", "return"),
     "kintaro": ("sumo", "bank", "bridge", "depart"),
-    "hanasaka": ("dog", "treasure", "ash", "bloom"),
+    "hanasaka": ("treasure", "burn", "reward", "fail"),
     "turnip": ("plant", "solo", "team", "out"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
@@ -31,7 +31,7 @@ ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "moon", "arrive", "return")},
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
-    "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
+    "hanasaka": {3: ("treasure", "burn", "reward"), 5: ("treasure", "mortar", "burn", "reward", "fail")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
@@ -307,7 +307,7 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(seen(), ["peach", "bremen"])
         self.assertEqual(errors, [])
 
-    def test_hanasaka_english_names_the_neighbor_and_matches_the_mochi_art(self):
+    def test_hanasaka_english_names_the_neighbor_and_matches_the_ash_art(self):
         page, errors = self.open(320, 480)
         page.get_by_role("button", name="English", exact=True).tap()
         page.get_by_role("button", name="Japan", exact=True).tap()
@@ -321,16 +321,16 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertLessEqual(box["y"] + box["height"], 480)
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertEqual(page.locator('#soPool [data-scene="ash"]').get_attribute("aria-label"),
-                                 "Choose. An old man scatters ashes on a tree with no leaves.")
+                self.assertEqual(page.locator('#soPool [data-scene="burn"]').get_attribute("aria-label"),
+                                 "Choose. An old man finds a pile of ash by a burnt wooden mortar.")
                 if count == 5:
                     page.screenshot(path="/tmp/asobi-58-hanasaka-en-play-320x480.png")
                 self.solve(page, order)
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), "The Blossom Maker")
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
-                self.assertIn("The neighbor burned", lines[order.index("ash")])
+                self.assertIn("burned", lines[order.index("burn")])
                 if "mortar" in order:
-                    self.assertIn("to make rice cakes.", lines[order.index("mortar")])
+                    self.assertIn("kept multiplying", lines[order.index("mortar")])
                     self.assertNotIn("gold coins", lines[order.index("mortar")])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
                 page.locator("#soChoose").tap()
@@ -1331,9 +1331,9 @@ class StoryOrderTests(unittest.TestCase):
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("items=>items.map(x=>x.dataset.scene)"), list(scenes))
                     lines = page.locator("#soAnswerSteps p").all_inner_texts()
                     self.assertTrue(all(line.strip() for line in lines))
-                    self.assertIn("となりの おじいさんが", lines[scenes.index("ash")])
+                    self.assertIn("はいを あつめました", lines[scenes.index("burn")])
                     if "mortar" in scenes:
-                        self.assertIn("おもちを つきました", lines[scenes.index("mortar")])
+                        self.assertIn("おこめが どんどん ふえました", lines[scenes.index("mortar")])
                     page.locator("#soChoose").tap()
                 self.assertEqual(errors, [])
 

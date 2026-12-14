@@ -62,11 +62,11 @@ const STORY_ORDER_EN = {
   }},
   issun: {title: "The One-Inch Boy", scenes: {
     encounter: ["An oni with a mallet blocks the path of a princess and a tiny boy.", "On their way, an oni with a mallet blocked their path."],
-    bowl: ["A tiny boy paddles a bowl down the river with chopsticks.", "The tiny boy set out for the capital in a bowl for a boat."],
+    bowl: ["A tiny boy paddles a bowl down the river with chopsticks.", "The tiny boy took a needle for a sword and paddled a bowl to the capital."],
     princess: ["A tiny boy bows to a princess.", "In the capital, the boy met a princess and they went out together."],
-    mallet: ["An oni runs away. A mallet lies by the princess and tiny boy.", "The boy protected the princess. The oni ran away and left a magic mallet behind."],
-    grown: ["The princess swings a mallet. The boy beside her has grown taller.", "The princess swung the mallet, and the boy grew much taller."],
-  }, cutCaptions: {3: {mallet: "In the capital, the boy met a princess. He protected her from an oni who ran away and left a magic mallet."}}},
+    mallet: ["An oni runs away. A mallet lies by the princess and tiny boy.", "The oni swallowed him. He poked it with his needle from inside. The oni spat him out and ran off, leaving a magic mallet."],
+    grown: ["The princess swings a mallet. The boy beside her has grown taller.", "The magic mallet made him grow tall. He and the princess married, and he became a samurai."],
+  }, cutCaptions: {3: {mallet: "In the capital, the boy met a princess and stood up to an oni to protect her. The oni swallowed him. He poked it with his needle from inside. The oni spat him out and ran off, leaving a magic mallet."}}},
   kobutori: {title: "The Old Man and the Lump", scenes: {
     wood: ["An old man with a lump on his cheek chops wood in the mountains.", "An old man with a lump on his cheek went to chop wood. When it started to rain, he rested under a tree."],
     dance: ["An old man in blue dances in front of an ogre playing a drum.", "That night, the old man heard the ogre's drum and danced for joy."],
@@ -77,14 +77,13 @@ const STORY_ORDER_EN = {
     3: {double: "The neighbor went to the ogre to have his lump taken away too. He couldn't dance, so the ogre gave him a second lump instead."},
   }},
   hanasaka: {title: "The Blossom Maker", cutCaptions: {
-    3: { dog: "The dog showed the old man where to dig. He dug there and found gold coins.", ash: "The neighbor burned the mortar the old man had used to make rice cakes. The old man scattered the ashes on a bare tree." },
-    4: { ash: "The neighbor burned the mortar the old man had used to make rice cakes. The old man scattered the ashes on a bare tree." },
+    3: {burn: "The neighbor found no gold and killed the dog. The old man made a magic mortar from a pine he planted at the dog's grave. It made rice multiply. The neighbor burned it, and the old man gathered the ashes.", reward: "When the old man scattered the ashes, the bare tree burst into cherry blossoms. The lord was delighted and gave him a reward. The neighbor tried it too, but no flowers grew and he was taken away."}, 4: {burn: "The neighbor found no gold and killed the dog. The old man made a magic mortar from a pine he planted at the dog's grave. It made rice multiply. The neighbor burned it, and the old man gathered the ashes."},
   }, scenes: {
-    dog: ["A white dog scratches the ground with its paws. An old man looks over.", "The dog showed the old man where to dig."],
-    treasure: ["Beside an old man, gold coins shine in a hole.", "The old man dug there and found gold coins in the ground."],
-    mortar: ["An old man holds up a mallet beside a big bowl of white rice cakes.", "The old man pounded rice with a wooden mortar and mallet to make rice cakes."],
-    ash: ["An old man scatters ashes on a tree with no leaves.", "The neighbor burned the wooden mortar. The old man scattered the ashes on a bare tree."],
-    bloom: ["An old man smiles beside a tree covered with pink blossoms.", "The dead tree filled with cherry blossoms."],
+    treasure: ["A white dog and an old man look at gold coins in a hole.", "The dog showed the old man where to dig. He found gold coins."],
+    mortar: ["An old man lifts a mallet as rice spills out of a wooden mortar.", "The neighbor copied him, but found no gold. In his anger, he killed the dog. The old man planted a pine at the dog's grave and made a mortar from its wood. The rice he pounded in it kept multiplying."],
+    burn: ["An old man finds a pile of ash by a burnt wooden mortar.", "The neighbor borrowed the mortar, but it did not give him rice. He burned it. The old man gathered the ashes."],
+    reward: ["An old man scatters ash and pink blossoms appear.", "When the old man scattered the ashes, the bare tree burst into cherry blossoms. The lord was delighted and gave him a reward."],
+    fail: ["The tree stays bare. The lord shields his face from flying ash.", "The neighbor copied him, but no flowers grew. The wind blew the ashes into the lord's face, and the neighbor was taken away."],
   }},
   kintaro: {title: "Kintaro", cutCaptions: {
     3: { bridge: "There was no bridge. Kintaro knocked down a big tree so everyone could cross the river." },
