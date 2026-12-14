@@ -1,5 +1,5 @@
 // Original retellings. Each count is edited for the scenes it shows.
-const STORY_ORDER_STORIES = [
+const STORY_READING_STORIES = [
   { id: "peach", category: "japan", title: "ももたろう",
     cuts: {
       3: ["home", "oni", "return"],
@@ -242,7 +242,7 @@ const STORY_ORDER_STORIES = [
       plant: ["おじいさんが じょうろで、かぶの めに みずを やる。", "おじいさんは かぶの たねを まき、みずを やりました。かぶは ぐんぐん おおきく なりました。"],
       solo: ["おじいさん ひとりで おおきな かぶを ひっぱる。かぶは まだ つちの なか。", "おじいさんは ひとりで かぶを ひっぱりましたが、ぬけません。"],
       team: ["まごが おばあさんを、おばあさんが おじいさんを、おじいさんが かぶを ひっぱる。", "おばあさんと まごも つながって、うんとこしょ、どっこいしょ。それでも かぶは ぬけません。"],
-      mouse: ["いぬと ねこの うしろに、ちいさな ねずみも つながる。かぶは まだ つちの なか。", "まごは いぬを よびました。いぬは ねこを、ねこは ねずみを よびました。いちばん うしろに ねずみも つながりました。"],
+      mouse: ["いぬと ねこの うしろに、ちいさな ねずみも つながる。かぶは まだ つちの なか。", "まごが いぬを、いぬが ねこを、ねこが ねずみを よびました。ねずみも いちばん うしろに つながりました。"],
       out: ["おおきな かぶが ぬけて、ねが ぜんぶ みえる。つちには あなが のこる。", "さいごに いぬと ねこと ねずみも つながりました。とうとう、かぶが すぽんと ぬけました。"],
     }},
   { id:"omusubi", category:"japan", title:"おむすびころりん",
@@ -321,7 +321,7 @@ const STORY_ORDER_STORIES = [
       meet: ["おじいさんが、あかい とぐちから でてきた すずめと あう。", "しんぱいした おじいさんは すずめを さがし、やっと あうことが できました。"],
       choice: ["すずめの そばに ふたつの はこが ある。おじいさんが ちいさい ほうに てを のせる。", "すずめは、つづらを ふたつ だしました。おじいさんは かるい ほうを えらびました。"],
       treasure: ["おじいさんと おばあさんが、ちいさい はこの なかの きんかや ほうせきを みる。", "うちで つづらを あけると、なかには たからものが いっぱい ありました。"],
-      monsters: ["おばあさんの おおきい はこから、おばけが でてくる。", "おばあさんは おもい つづらを もらいました。あけて びっくり。おばけが とびだしました。"],
+      monsters: ["おばあさんの おおきい はこから、おばけが でてくる。", "おばあさんは おもい つづらを もらいました。あけると、おばけが とびだしました。"],
     }},
   { id: "jack-beanstalk", category: "world", sourceLabel: "ジェイコブズ", title: "ジャックと まめの き",
     cuts: {
@@ -337,7 +337,7 @@ const STORY_ORDER_STORIES = [
       climb: ["ジャックが くもまで のびた みどりの まめの きを のぼる。", "つぎの あさ、まめの きは そらまで のびて いました。ジャックが のぼると、くもの うえに きょじんの いえが ありました。"],
       hen: ["ジャックが にわとりを だく。そばに きんいろの たまごが ある。", "ジャックは きょじんが ねている あいだに、はじめは きんかを、つぎは きんの たまごを うむ にわとりを もちかえりました。"],
       harp: ["ジャックが きんの たてごとを かかえて はしる。うしろから きょじんが おいかける。", "ジャックが きんの たてごとを もちだすと、たてごとが こえを あげました。めを さました きょじんが おいかけて きました。"],
-      cut: ["ジャックが まめの きの ねもとに おのを ふる。そばに おかあさんが いる。", "ジャックは さきに おりて、まめの きを きりました。きょじんは おち、もう おって こられません。ジャックと おかあさんは ゆたかに くらしました。"],
+      cut: ["ジャックが まめの きの ねもとに おのを ふる。そばに おかあさんが いる。", "ジャックが まめの きを きると、きょじんは おちて もう おえませんでした。ジャックと おかあさんは ゆたかに くらしました。"],
     }},
   { id: "elves-shoemaker", category: "world", sourceLabel: "グリム", title: "こびとの くつや",
     cuts: {
@@ -553,9 +553,9 @@ const STORY_ORDER_STORIES = [
       4:{fire:"うさぎは、たぬきの せおった しばに「かちかち」と ひを つけました。つぎの ひには、くすりだと いって からい みそを ぬりました。"},
     },
     scenes:{
-      grief:["ないている おじいさんの そばで、しろい うさぎが はなしを きく。","たぬきは なわを ほどかせ、おばあさんを ころしました。はなしを きいた うさぎは、かたきを とると いいました。"],
-      fire:["しばを せおった たぬきの うしろに うさぎが いる。しばから ちいさな ひが でる。","うさぎは たぬきに しばを せおわせました。うしろで ひうちいしが「かちかち」と なり、しばに ひが つきました。たぬきは やけどを しました。"],
-      paste:["うさぎが たぬきに うつわを さしだす。そばに とうがらしが ある。","うさぎは くすりだと いって、からい とうがらしみそを たぬきに ぬりました。たぬきの せなかは ますます いたく なりました。"],
+      grief:["ないている おじいさんの そばで、しろい うさぎが はなしを きく。","たぬきが わるさを して、おばあさんは なくなりました。おじいさんの はなしを きいた うさぎは、たぬきを こらしめると いいました。"],
+      fire:["しばを せおった たぬきの うしろに うさぎが いる。しばから ちいさな ひが でる。","たぬきが しばを せおって あるいて いると、「かちかち」と おとが しました。うしろから うさぎが しばに ひを つけました。"],
+      paste:["うさぎが たぬきに うつわを さしだす。そばに とうがらしが ある。","うさぎは くすりの ふりを して、たぬきの せなかに からい みそを ぬりました。"],
       boats:["うさぎが きの ふねに、たぬきが つちの ふねに のっている。","うさぎは さかなを とりに いこうと さそいました。うさぎは きの ふねで、たぬきは つちの ふねで うみへ でました。"],
       sink:["きの ふねは うかんだまま。つちの ふねは こわれて しずむ。","つちの ふねは みずを すって くずれました。たぬきは とうとう しずんで しまいました。"],
     }},
@@ -1149,3 +1149,30 @@ const STORY_ORDER_STORIES = [
       queen:["みつばちの すで、マーヤが じょおうばちに はなす。","マーヤは じょおうに スズメバチが くると しらせ、みつばちは すを まもりました。じょおうは おれいを いい、マーヤを そばに おきました。"],
     }},
 ];
+
+
+// Story ordering shares the corpus but deliberately excludes these reader-only titles.
+// IDs rather than array positions keep the selection stable if the catalogue is reordered.
+const STORY_READER_ONLY_IDS = new Set([
+  "rapunzel",
+  "ofuda", "chikara", "three-wishes", "pinocchio", "snow-queen", "kamo",
+  "hamelin", "swan-lake", "pancake", "north-wind-cloth", "yuki-onna",
+  "tiger-persimmon", "ikkyu-bridge", "pear-immortal", "sun-wukong",
+  "blue-bird", "seven-stars", "maya",
+]);
+const STORY_ORDER_STORIES = STORY_READING_STORIES.filter(story => !STORY_READER_ONLY_IDS.has(story.id));
+
+// An expanded reading sequence can reference extra canonical scenes without changing any quiz cut.
+// Until then, use the same art and narration as the five-card answer (including authored overrides).
+function storyReadingPages(story, language = "ja") {
+  const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
+  return (story.reading ?? story.cuts[5]).map(id => {
+    const [alt, narration] = localized.scenes[id];
+    return {
+      id,
+      image: `images/story-order/${story.id}-${id}.webp`,
+      alt,
+      caption: localized.cutCaptions?.[5]?.[id] ?? narration,
+    };
+  });
+}

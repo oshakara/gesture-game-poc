@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="season.css">
 <link rel="stylesheet" href="presentation.css">
 <link rel="stylesheet" href="story-order.css">
+<link rel="stylesheet" href="story-reader.css">
 </head>
 <body>
   <header class="top">
@@ -72,6 +73,12 @@
           <a class="gameTile" href="#story-order" data-game="story-order">
             <span class="tileArt" aria-hidden="true"><img src="images/story-order/peach-home.webp" alt=""></span>
             <span class="tileName">おはなしならべ</span>
+          </a>
+        </li>
+        <li>
+          <a class="gameTile" href="#story-reader" data-game="story-reader">
+            <span class="tileArt" aria-hidden="true"><img src="images/story-order/kaguya-find.webp" alt=""></span>
+            <span class="tileName">おはなしを よむ</span>
           </a>
         </li>
       </ul>
@@ -366,6 +373,31 @@
         </div>
       </div>
     </section>
+    <section class="game storyReader" id="game-story-reader" tabindex="-1" aria-labelledby="srTitle" lang="ja" hidden>
+      <header class="readerHeader">
+        <h2 id="srTitle">おはなしを よむ</h2>
+        <p id="srGrownup">おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。</p>
+        <div id="srLanguages" class="storyOrderLanguage" role="group" aria-label="おはなしの ことば">
+          <button type="button" lang="ja" data-language="ja" aria-pressed="true">にほんご</button>
+          <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+        </div>
+      </header>
+      <ul id="srList" class="readerShelf"></ul>
+      <article id="srBook" class="readerBook" aria-labelledby="srBookTitle" hidden>
+        <h3 id="srBookTitle" tabindex="-1"></h3>
+        <figure class="readerPage">
+          <img id="srImage" width="360" height="360" alt="">
+          <figcaption id="srCaption"></figcaption>
+        </figure>
+        <p id="srProgress" class="readerProgress"></p>
+        <p id="srStatus" class="readerSrOnly" role="status" aria-atomic="true"></p>
+        <div class="readerControls">
+          <button type="button" class="btn secondary" id="srPrevious">まえへ</button>
+          <button type="button" class="btn primary" id="srNext">つぎへ</button>
+        </div>
+        <button type="button" class="btn secondary" id="srShelf">おはなしの いちらんへ</button>
+      </article>
+    </section>
   </main>
 
 <script src="js/gesture-cards.js"></script>
@@ -382,5 +414,6 @@
 <script src="js/story-order-data.js"></script>
 <script src="js/story-order-en.js"></script>
 <script src="js/story-order-game.js"></script>
+<script src="js/story-reader-game.js"></script>
 </body>
 </html>

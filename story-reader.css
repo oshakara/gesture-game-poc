@@ -1,0 +1,90 @@
+[data-game="story-reader"] {
+  --paper: #f1ecfb;
+  --surface: #fffdfd;
+  --ink: #30273c;
+  --stroke: #795c93;
+  --wash: #e9def4;
+  --action: #533579;
+  --action-active: #3b2458;
+}
+.storyReader {
+  width: min(100%, 850px);
+  margin: 0 auto;
+  padding-block: 4px 24px;
+  color: var(--ink);
+}
+.readerHeader, .readerBook { text-align: center; }
+.readerHeader h2, .readerBook h3 { margin: 0; }
+.readerHeader p { margin: 6px auto 10px; line-height: 1.55; }
+.readerShelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.readerShelf button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border: 2px solid var(--stroke);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.readerShelf button:active { background: var(--wash); }
+.readerShelf img { width: min(100%, 120px); height: auto; }
+.readerBook {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 12px auto 0;
+  width: min(100%, 560px);
+}
+.readerPage {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 9px 12px 12px;
+  border: 2px solid var(--stroke);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.readerPage img {
+  display: block;
+  width: min(100%, 360px, max(144px, 41dvh));
+  height: auto;
+  margin: 0 auto;
+}
+.readerPage figcaption {
+  margin: 6px auto 0;
+  max-width: 42ch;
+  font-size: clamp(1rem, 4.8vw, 1.27rem);
+  line-height: 1.65;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.readerProgress { margin: 0; font-size: .92rem; }
+.readerControls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.readerControls button:disabled { opacity: .55; }
+.readerSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 600px) {
+  .readerShelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

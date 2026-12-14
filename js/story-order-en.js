@@ -146,7 +146,7 @@ const STORY_ORDER_EN = {
     plant: ["An old man waters a turnip seedling with a watering can.", "An old man planted a turnip seed and watered it. The turnip grew bigger and bigger."],
     solo: ["An old man pulls a giant turnip on his own. It is still in the ground.", "The old man pulled the turnip by himself, but it would not come out."],
     team: ["A grandchild pulls the old woman. She pulls the old man, and he pulls the turnip.", "The old woman and their grandchild joined in. They pulled and pulled, but the turnip still would not come out."],
-    mouse: ["A little mouse joins the line behind the dog and cat. The turnip is still in the ground.", "The grandchild called the dog. The dog called the cat, and the cat called the mouse. The mouse joined the end of the line."],
+    mouse: ["A little mouse joins the line behind the dog and cat. The turnip is still in the ground.", "The grandchild called the dog, the dog called the cat, and the cat called the mouse. The mouse joined the end of the line."],
     out: ["The giant turnip is out, with its root showing. There is a hole in the ground.", "At last the dog, cat and mouse joined the line. Out popped the turnip!"],
   }, cutCaptions: {3: {team: "The old man could not pull the turnip out alone. The old woman and their grandchild helped, but it still would not come out."}, 5: {out: "They pulled and pulled. At last, out popped the turnip!"}}},
   omusubi: {title: "The Rolling Rice Ball", scenes: {
@@ -200,7 +200,7 @@ const STORY_ORDER_EN = {
     climb: ["Jack climbs a thick green beanstalk into the clouds.", "By morning the beanstalk reached the sky. Jack climbed it and found a giant's house above the clouds."],
     hen: ["Jack carries a hen. A golden egg is beside her.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
     harp: ["Jack runs with a golden harp while the giant chases him.", "When Jack took the golden harp, it called out. The giant woke up and chased him."],
-    cut: ["Jack takes an axe to the beanstalk. His mother is nearby.", "Jack climbed down first and cut the beanstalk. The giant fell and could not follow. Jack and his mother lived in comfort."],
+    cut: ["Jack takes an axe to the beanstalk. His mother is nearby.", "When Jack cut the beanstalk, the giant fell and could no longer follow him. Jack and his mother lived in comfort."],
   }, cutCaptions: {3: {harp: "Jack climbed the beanstalk and found a giant's house. He took a golden harp, and the giant chased him."}}},
   "elves-shoemaker": {title: "The Elves and the Shoemaker", sourceLabel: "Grimm", scenes: {
     leather: ["A shoemaker cuts a piece of leather on his worktable.", "A poor shoemaker had just enough leather for one pair. He cut it, left it on his table, and went to bed."],
@@ -343,9 +343,9 @@ const STORY_ORDER_EN = {
     4: {trick: "The boy cried wolf, and the villagers rushed to help. A few days later he fooled them again."},
   }},
   kachikachi:{title:"Kachi-Kachi Mountain",scenes:{
-    grief:["A white rabbit listens to a crying old man.","The tanuki tricked the old woman into untying him and killed her. When the rabbit heard what happened, it promised to avenge her."],
-    fire:["A rabbit follows a tanuki carrying a bundle of sticks. A small flame rises from the bundle.","The rabbit had the tanuki carry sticks. A flint clicked behind him, setting the sticks on fire. The tanuki was burned."],
-    paste:["The rabbit offers a little bowl to the tanuki. A chili pepper lies nearby.","The rabbit said it had some medicine, but rubbed hot chili paste on the tanuki instead. His back hurt even more."],
+    grief:["A white rabbit listens to a crying old man.","Because of what the tanuki did, the old woman died. When the rabbit heard the old man's story, it decided to teach the tanuki a lesson."],
+    fire:["A rabbit follows a tanuki carrying a bundle of sticks. A small flame rises from the bundle.","As the tanuki carried the sticks, he heard a click. Behind him, the rabbit had set the sticks on fire."],
+    paste:["The rabbit offers a little bowl to the tanuki. A chili pepper lies nearby.","The rabbit put hot chili paste on the tanuki's back, pretending it was medicine."],
     boats:["The rabbit rides in a wooden boat and the tanuki in a clay boat.","The rabbit invited the tanuki to catch fish. The rabbit went out in a wooden boat and the tanuki in a clay one."],
     sink:["The wooden boat still floats. The clay boat breaks apart and sinks.","The clay boat soaked up water and fell apart. The tanuki sank beneath the waves."],
   },cutCaptions:{
