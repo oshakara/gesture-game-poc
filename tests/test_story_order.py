@@ -30,7 +30,7 @@ STORY_ORDER = {
 ADDITIONAL_VARIANTS = {
     "omusubi": {3: ("roll", "welcome", "home"), 5: ("roll", "down", "welcome", "gift", "home")},
     "kaguya": {3: ("find", "grow", "return"), 5: ("find", "grow", "task", "moon", "return")},
-    "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("strength", "sumo", "bridge", "invite", "depart")},
+    "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
     "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},

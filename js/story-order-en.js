@@ -88,11 +88,10 @@ const STORY_ORDER_EN = {
   }},
   kintaro: {title: "Kintaro", cutCaptions: {
     3: {depart: "A samurai saw how strong Kintaro was and invited him to the capital. There, Kintaro became a samurai."},
-    5: {sumo: "Kintaro and his friend the bear liked to wrestle for fun."},
   }, scenes: {
-    strength: ["A boy in a red bib carries a woodcutter's axe on his shoulder.", "A very strong boy named Kintaro lived on Mount Ashigara."],
+    bank: ["A boy and a bear stop by a river with no bridge.", "Kintaro and the bear reached a river with no bridge."],
     sumo: ["A boy in a red bib and a bear smile as they wrestle.", "Kintaro lived on Mount Ashigara. He was very strong and liked to wrestle with his friend the bear."],
-    bridge: ["The boy in red pushes a tree trunk. The tree reaches the far bank.", "There was no bridge. Kintaro pushed over a big tree to make one."],
+    bridge: ["The boy in red pushes a tree trunk. The tree reaches the far bank, where a samurai watches.", "There was no bridge. Kintaro pushed over a big tree to make one."],
     invite: ["A grown-up in blue holds out a hand to a boy.", "A samurai saw how strong Kintaro was and invited him to the capital."],
     depart: ["A boy in a samurai helmet sits beside a grown-up in blue.", "Kintaro went to the capital and became a samurai."],
   }},
