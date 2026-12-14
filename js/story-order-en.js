@@ -285,7 +285,7 @@ const STORY_ORDER_EN = {
     4: {friends:"Both mice got rice cakes and red sumo belts. From then on, they wrestled as friends."},
   }, scenes:{
     lose:["A big brown mouse pushes a little gray mouse.", "The little mouse wrestled the big mouse, but he always lost."],
-    mochi:["An old man holds a wooden mallet while an old woman handles white rice cakes.", "The old man and woman made rice cakes for their little mouse. He ate them and felt stronger."],
+    mochi:["The mallet rests on the floor. The old woman turns the mochi in the mortar while the old man waits.", "The old man and woman made rice cakes for their little mouse. He ate them and felt stronger."],
     win:["This time, the little mouse pushes, and the big mouse falls back.", "The mice wrestled again. This time the little mouse won."],
     belts:["The old woman holds out red sumo belts to the two mice.", "The big mouse wanted to try the rice cakes too. The old couple gave both mice rice cakes and red sumo belts."],
     friends:["The two mice wear red sumo belts and bow to each other.", "The mice put on their new belts. They kept wrestling as friends."],
@@ -324,12 +324,12 @@ const STORY_ORDER_EN = {
   }},
   "fox-stork": {title: "The Fox and the Stork", sourceLabel: "Aesop", scenes: {
     invite: ["A fox in a green vest greets a stork with a long bill.", "The fox invited the stork to dinner. He planned to play a trick on him."],
-    dish: ["The fox laps up soup from a flat dish. The stork's bill barely touches the soup.", "The fox served soup on a flat dish. He lapped it up, but the stork could not drink it."],
+    dish: ["The fox laps up soup from a flat dish. The stork holds its long bill above the soup and cannot scoop it up.", "The fox served soup on a flat dish. He lapped it up, but the stork could not drink it."],
     return: ["The stork stretches out a wing to welcome the fox.", "Some time later, the stork invited the fox to dinner in return."],
     jar: ["The stork reaches into a tall jar with his long bill. The fox's muzzle will not fit.", "The stork served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."],
     lesson: ["The fox walks away from the tall jar. The stork stays beside it.", "The fox was cross. The stork told him not to play tricks he would not like done to himself."],
   }, cutCaptions: {
-    3: {jar: "The stork invited the fox to dinner and served fish in a narrow jar. This time the fox could not eat. The stork told him not to play tricks he would not like done to himself."},
+    3: {jar: "The stork invited the fox and served fish in a jar too narrow for him. Don't do to others what you don't like done to you, said the stork."},
     4: {jar: "This time the stork invited the fox. He served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."},
   }},
   "shepherd-wolf": {title: "The Shepherd Boy and the Wolf", sourceLabel: "Aesop", scenes: {
@@ -353,14 +353,14 @@ const STORY_ORDER_EN = {
     4:{fire:"The rabbit set the tanuki's bundle of sticks on fire with a click of flint. The next day it put hot chili paste on his back, pretending it was medicine."},
   }},
   warashibe:{title:"The Straw Millionaire",scenes:{
-    straw:["A young man picks up a single straw near a temple. A horsefly hovers nearby.","A young man prayed at a temple. In a dream he was told to keep the first thing he picked up. Outside the temple he found a single straw."],
+    straw:["A young man picks up a single straw near a temple. A horsefly hovers nearby.","After praying, the young man dreamed he should keep the first thing he picked up. Outside the temple he found a single straw."],
     fruit:["The young man offers a straw with a fly tied to it, and a child offers oranges.","The man tied a horsefly to his straw. A child wanted it and gave him three oranges in return."],
     cloth:["The young man offers oranges, and a traveler offers bolts of cloth.","He gave the oranges to a thirsty traveler, who thanked him with bolts of cloth."],
     horse:["The young man puts his hands together as a horse lifts its head. A bolt of cloth is nearby.","He traded a bolt of cloth for a horse that had fallen and died. He prayed to Kannon, and the horse came back to life."],
     fields:["The young man leads a horse to someone with a sack of rice. A rice field lies behind them.","The man traded the horse for a rice field and some rice and lived in comfort. He returned to the temple to give thanks."],
   },cutCaptions:{
     3:{cloth:"A child gave him three oranges for the straw with a horsefly tied to it. Then the man gave the oranges to a thirsty traveler, who thanked him with cloth.",fields:"He traded his cloth for a horse that came back to life after he prayed. He traded the horse for a rice field and rice and lived in comfort."},
-    4:{horse:"A thirsty traveler thanked him for the oranges with some cloth. He traded cloth for a horse that had died, then prayed to Kannon and it came back to life."},
+    4:{horse:"He traded oranges for cloth, then cloth for a horse that had died. He prayed to Kannon, and the horse came back to life."},
   }},
   "country-town-mouse": {title: "The Town Mouse and the Country Mouse", sourceLabel: "Aesop",
     cutCaptions: {"3": {"alarm": "The town mouse invited the country mouse to a feast. When a cat scratched at the door, the two mice hid."}, "4": {"feast": "The town mouse invited the country mouse to come to town. At the big house in town, there was plenty of cheese and pastry left on the table."}}, scenes: {
@@ -418,7 +418,7 @@ const STORY_ORDER_EN = {
         "bear": "A mouse, a frog, a hare, a fox, a wolf, and a wild boar climbed in, in that order. A bear squeezed in last, and the mitten was packed tight."
       },
       "4": {
-        "bear": "After the mouse came a frog, a hare, a fox, a wolf, and a wild boar, one by one. A bear squeezed in last, and the mitten was packed tight."
+        "bear": "A frog, a hare, a fox, a wolf, and a wild boar came in one by one. A bear squeezed in last, and the mitten was packed tight."
       }
     },
     "scenes": {
@@ -603,7 +603,7 @@ const STORY_ORDER_EN = {
   }},
   kamo:{title:"Gonbe the Duck Catcher",scenes:{
     bait:["Gonbe holds a cord by a pond and floats a piece of fish on the water.","Gonbe wanted to catch many ducks at once. He tied a piece of fish to a cord and floated it on the pond."],
-    line:["Ducks line up on the pond. Gonbe reaches for the cord.","The ducks swallowed the fish one after another and got linked by the cord. Gonbe grabbed it."],
+    line:["Three ducks line up on the pond, connected by a cord. Gonbe holds the end.","The ducks swallowed the fish one after another and got linked by the cord. Gonbe grabbed it."],
     lift:["Gonbe dangles from the cord beneath a flock of flying ducks.","The flock took off all at once. Gonbe held on, and the ducks pulled him up into the sky."],
     quilt:["Monks look up as they stretch out a big quilt.","Gonbe called for help above Mount Koya. The monks spread out a big quilt to catch him."],
     land:["Gonbe lands on the quilt. The monks bump heads, and a spark appears.","As Gonbe killed the ducks one by one, he dropped onto the quilt. The monks bumped heads, and a spark flew. In this tall tale, that spark set Mount Koya on fire."],
@@ -626,7 +626,7 @@ const STORY_ORDER_EN = {
     secret:["The Snow Woman, dressed in white, puts a finger to her lips.", "The Snow Woman told Minokichi never to tell anyone he had seen her."],
     family:["Minokichi and O-Yuki sit happily with their children.", "Later, Minokichi met O-Yuki. They got married, had children, and lived together."],
     tell:["By the light of a lamp, Minokichi speaks to O-Yuki as she sews.", "One night, Minokichi told O-Yuki he had seen the Snow Woman."],
-    mist:["O-Yuki fades into white mist.", "'I was the Snow Woman,' said O-Yuki. 'Take good care of our children.' She turned into mist and vanished."],
+    mist:["O-Yuki fades into white mist beside her two sleeping children.", "'I was the Snow Woman,' said O-Yuki. 'Take good care of our children.' She turned into mist and vanished."],
   }},
   "tiger-persimmon": {title:"The Tiger and the Dried Persimmon", cutCaptions:{
     3: {quiet:"The baby kept crying even when Mother said a tiger was coming, but stopped for a dried persimmon. Tiger heard this. It must be scarier than me, he thought.", flee:"A thief mistook Tiger for a cow and jumped on his back. Tiger thought it was the dried persimmon and ran away."},
