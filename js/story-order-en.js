@@ -16,12 +16,12 @@ const STORY_ORDER_EN = {
     meal: ["Four animals eat bread and fruit inside the house.", "The house was empty. The four animals went inside and ate."],
   }, cutCaptions: {5: {walk: "A cat and a rooster joined them. The four friends found a house with a light on."}}},
   urashima: {title: "Urashima Taro", scenes: {
-    strangers: ["Taro holds a box tied with red string and talks to people on the beach.", "Back on the beach, Taro looked around. He didn't know anyone."],
+    strangers: ["Taro holds a box tied with red string and talks to people on the beach.", "Back home, Taro's old house was gone. He didn't know anyone."],
     shore: ["A man in blue reaches toward a small turtle on the beach.", "Urashima Taro helped a turtle get back to the sea."],
-    ride: ["A man rides a large turtle under the sea.", "Taro rode on the turtle's back under the sea."],
-    gift: ["At a gate under the sea, a woman gives a man a box tied with red string.", "At the sea palace, Taro met Princess Otohime. She gave him a box when he left."],
-    smoke: ["White smoke rises from an open box in front of an old man.", "Back on the beach, Taro opened the box. White smoke rose, and Taro became an old man."],
-  }, cutCaptions: {3: {gift: "The turtle carried Taro to the sea palace. Princess Otohime gave him a box when he left."}}},
+    ride: ["A man rides a large turtle under the sea.", "To thank Taro, the turtle carried him to the sea palace."],
+    gift: ["At a gate under the sea, a woman gives a man a box tied with red string.", "When Taro left the sea palace, Princess Otohime gave him a box. ‘Don't open it,’ she said."],
+    smoke: ["White smoke rises from an open box in front of an old man.", "Taro opened the box. White smoke rose, and he became an old man."],
+  }, cutCaptions: {3: {gift: "To thank Taro, the turtle took him to the sea palace. Princess Otohime gave him a box and told him not to open it.", smoke: "Everything back home had changed. Taro opened the box and became an old man."}, 4: {smoke: "Everything back home had changed. Taro opened the box and became an old man."}}},
   kasa: {title: "Hats for the Jizo Statues", scenes: {
     market: ["An old man sets out straw hats in a snowy town.", "An old man went to town to sell straw hats, but he didn't sell any."],
     snow: ["An old man finds statues covered in snow.", "On his way home, the old man found Jizo statues covered in snow."],
@@ -31,11 +31,11 @@ const STORY_ORDER_EN = {
   }, cutCaptions: {3: {hats: "An old man found Jizo statues in the snow. They looked cold, so he gave them his hats."}}},
   tortoise: {title: "The Tortoise and the Hare", sourceLabel: "Aesop", scenes: {
     near: ["The tortoise nears the finish ribbon. The hare is behind.", "The hare woke and ran, but the tortoise was already close to the finish."],
-    start: ["The hare and tortoise line up to race. A fox stands nearby.", "The hare and the tortoise decided to race to see who was faster."],
+    start: ["The hare and tortoise line up to race.", "‘I'm faster than you,’ said the hare. The hare and the tortoise agreed to race."],
     lead: ["The hare runs ahead of the tortoise.", "The race began. The hare quickly ran ahead."],
-    nap: ["The hare sleeps under a tree as the tortoise passes.", "While the hare slept under a tree, the tortoise passed him."],
+    nap: ["The hare sleeps under a tree as the tortoise passes.", "Sure he would win, the hare fell asleep under a tree. The tortoise kept going and passed him."],
     finish: ["The tortoise is past the broken ribbon. The hare is still behind.", "The tortoise finished first. The hare got there later."],
-  }, cutCaptions: {3: {nap: "The hare ran ahead, then slept under a tree. While he slept, the tortoise passed him."}}},
+  }, cutCaptions: {3: {nap: "The hare ran ahead and was sure he would win, so he had a nap. The tortoise kept going and passed him."}}},
   red: {title: "Little Red Riding Hood", sourceLabel: "Grimm", scenes: {
     door: ["Little Red reaches toward a person in a green hat at the door.", "Little Red asked the hunter who came in to help her."],
     basket: ["A mother gives Little Red a basket.", "Little Red's mother gave her a basket to take to Grandma."],
@@ -68,13 +68,14 @@ const STORY_ORDER_EN = {
     grown: ["The princess swings a mallet. The boy beside her has grown taller.", "The princess swung the mallet, and the boy grew much taller."],
   }, cutCaptions: {3: {mallet: "In the capital, the boy met a princess. He protected her from an oni who ran away and left a magic mallet."}}},
   kobutori: {title: "The Old Man and the Lump", scenes: {
-    wood: ["An old man with a lump on his cheek chops wood in the mountains.", "An old man with a lump on his cheek went to chop wood. When it started to rain, he rested under a tree."],
+    wood: ["An old man with a lump on his cheek chops wood in the mountains.", "An old man with a lump on his cheek went to chop wood. It began to rain in the mountains."],
     dance: ["An old man in blue dances in front of an ogre playing a drum.", "That night, the old man heard the ogre's drum and danced for joy."],
-    remove: ["The ogre holds the lump it took. The old man in blue touches his cheek.", "The ogre liked the dance. It took the lump so the old man would come back."],
+    remove: ["The ogre holds the lump it took. The old man in blue touches his cheek.", "The ogre loved the dance. ‘Come back and dance again!’ he said. He kept the lump as a promise."],
     try: ["An old man in purple struggles to dance in front of an ogre.", "The next night, the old man's neighbor came to have his lump taken away too. But he was too scared to dance well."],
     double: ["The old man in purple looks surprised. He has a lump on each cheek.", "The ogre put the first man's lump on the neighbor's cheek. Now he had two lumps."],
   }, cutCaptions: {
-    3: {double: "The neighbor went to the ogre to have his lump taken away too. He couldn't dance, so the ogre gave him a second lump instead."},
+    4: {dance: "An old man with a lump on his cheek heard the ogre’s drum and danced for joy."},
+    3: {dance: "An old man with a lump on his cheek heard the ogre’s drum and danced for joy.", double: "The neighbor went to the ogre to have his lump taken away too. He couldn't dance, so the ogre gave him a second lump instead."},
   }},
   hanasaka: {title: "The Blossom Maker", cutCaptions: {
     3: { dog: "The dog showed the old man where to dig. He dug there and found gold coins.", ash: "The neighbor burned the mortar the old man had used to make rice cakes. The old man scattered the ashes on a bare tree." },
@@ -140,17 +141,17 @@ const STORY_ORDER_EN = {
     }
   },
   turnip: {title: "The Giant Turnip", scenes: {
-    plant: ["An old man waters a turnip seedling with a watering can.", "An old man planted a turnip seed and watered it. The turnip grew bigger and bigger."],
-    solo: ["An old man pulls a giant turnip on his own. It is still in the ground.", "The old man pulled the turnip by himself, but it would not come out."],
-    team: ["A grandchild pulls the old woman. She pulls the old man, and he pulls the turnip.", "The old woman and their grandchild joined in. They pulled and pulled, but the turnip still would not come out."],
-    mouse: ["A little mouse joins the line behind the dog and cat. The turnip is still in the ground.", "The grandchild called the dog. The dog called the cat, and the cat called the mouse. The mouse joined the end of the line."],
-    out: ["The giant turnip is out, with its root showing. There is a hole in the ground.", "At last the dog, cat and mouse joined the line. Out popped the turnip!"],
-  }, cutCaptions: {3: {team: "The old man could not pull the turnip out alone. The old woman and their grandchild helped, but it still would not come out."}, 5: {out: "They pulled and pulled. At last, out popped the turnip!"}}},
+    pets: ["The dog pulls the granddaughter, and the cat pulls the dog. The turnip is still in the ground.", "The granddaughter called the dog, and the dog called the cat. The turnip still would not come out."],
+    solo: ["An old man pulls a giant turnip on his own. It is still in the ground.", "Grandpa’s turnip grew huge. He pulled and pulled, but he couldn’t get it out on his own."],
+    team: ["The granddaughter pulls Grandma. Grandma pulls Grandpa, and he pulls the turnip.", "Grandma and their granddaughter joined in. They pulled and pulled, but the turnip still would not come out."],
+    mouse: ["A little mouse joins the line behind the dog and cat. The turnip is still in the ground.", "The cat called the mouse. The mouse joined the end of the line."],
+    out: ["The giant turnip is out, with its root showing. There is a hole in the ground.", "They pulled and pulled. At last, out popped the turnip!"],
+  }, cutCaptions: {3: {out: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. They all pulled. Out popped the turnip!"}, 4: {mouse: "The granddaughter called the dog, the dog called the cat, and the cat called the mouse. It joined the end of the line."}}},
   omusubi: {title: "The Rolling Rice Ball", scenes: {
-    roll: ["An old man's rice ball rolls downhill toward a hole.", "An old man was about to eat lunch when his rice ball rolled down the hill and fell into a hole."],
-    down: ["An old man slides into a hole. A mouse is below.", "He heard singing from the hole. When he peered in, he tumbled inside too."],
+    roll: ["An old man's rice ball rolls downhill toward a hole.", "An old man was about to eat lunch when his rice ball rolled down the hill and fell into a hole. He heard a song: ‘Roll, rice ball, roll! Down you go!’"],
+    down: ["An old man slides into a hole. A mouse is below.", "When he peered in, he tumbled inside too. ‘Roll, old man, roll! Down you go!’"],
     welcome: ["One mouse holds a rice ball and the others dance. The old man watches nearby.", "Down in the hole, the mice sang and danced to welcome the old man."],
     gift: ["A mouse gives the old man a little mallet with a purple cord.", "The mice gave the old man a magic mallet to thank him for the rice ball."],
     home: ["An old man shakes a mallet. Rice and gold coins come out. An old woman stands beside him.", "At home, he shook the mallet. Rice and gold coins came out. They were both delighted."],
-  }, cutCaptions: {3: {welcome: "The old man went into the hole and found some mice. They gave him a mallet to thank him for the rice ball."}, 4: {welcome: "The old man went into the hole and found some mice. They welcomed him by singing and dancing."}}},
+  }, cutCaptions: {3: {welcome: "The old man heard the song, peered in, and tumbled down. The mice gave him a mallet to thank him for the rice ball."}, 4: {welcome: "The old man heard the song, peered in, and tumbled down. The mice sang and danced to welcome him."}}},
 };

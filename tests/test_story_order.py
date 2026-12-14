@@ -14,7 +14,7 @@ STORY_ORDER = {
     "kaguya": ("find", "grow", "moon", "return"),
     "kintaro": ("sumo", "bank", "bridge", "depart"),
     "hanasaka": ("dog", "treasure", "ash", "bloom"),
-    "turnip": ("plant", "solo", "team", "out"),
+    "turnip": ("solo", "team", "mouse", "out"),
     "kobutori": ("dance", "remove", "double"),
     "cinderella": ("carriage", "dance", "stairs", "fit"),
     "three-pigs": ("straw", "wood", "blow", "safe"),
@@ -33,7 +33,7 @@ ADDITIONAL_VARIANTS = {
     "kintaro": {3: ("sumo", "bridge", "depart"), 5: ("sumo", "bank", "bridge", "invite", "depart")},
     "hanasaka": {3: ("dog", "ash", "bloom"), 5: ("dog", "treasure", "mortar", "ash", "bloom")},
     "three-pigs": {3: ("straw", "blow", "safe"), 5: ("straw", "wood", "blow", "brick", "safe")},
-    "turnip": {3: ("plant", "team", "out"), 5: ("plant", "solo", "team", "mouse", "out")},
+    "turnip": {3: ("solo", "team", "out"), 5: ("solo", "team", "pets", "mouse", "out")},
     "kobutori": {4: ("dance", "remove", "try", "double"), 5: ("wood", "dance", "remove", "try", "double")},
     "red": {3: ('basket', 'bed', 'hug'), 5: ('basket', 'flowers', 'bed', 'door', 'hug')},
     "tortoise": {3: ('start', 'nap', 'finish'), 5: ('start', 'lead', 'nap', 'near', 'finish')},
@@ -1129,8 +1129,8 @@ class StoryOrderTests(unittest.TestCase):
             ("bremen", "world", 4, "おどろいて", "flee"),
             ("snow-white", "world", 3, "もりの いえ", "apple"),
             ("red", "world", 3, "たすけて くれて", "hug"),
-            ("tortoise", "world", 3, "かめが おいぬきました", "nap"),
-            ("urashima", "japan", 3, "かめの せなかに のって", "gift"),
+            ("tortoise", "world", 3, "おいぬきました", "nap"),
+            ("urashima", "japan", 3, "あけては いけません", "gift"),
             ("kasa", "japan", 3, "おじぞうさまを みつけました", "hats"),
             ("issun", "japan", 3, "みやこで おひめさまに であいました", "mallet"),
         ):
@@ -1207,7 +1207,7 @@ class StoryOrderTests(unittest.TestCase):
                         self.assertIn("びくともしません", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("だきあいました", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "turnip":
-                        self.assertIn("ねずみも つながりました", page.locator("#soAnswerSteps li").nth(3).inner_text())
+                        self.assertIn("ねずみも いちばん うしろに つながりました", page.locator("#soAnswerSteps li").nth(3).inner_text())
                         self.assertIn("とうとう、かぶが すぽんと ぬけました", page.locator("#soAnswerSteps li").last.inner_text())
                     page.locator("#soReset").tap()
                     self.assertTrue(page.locator("#soAnswer").is_hidden())
@@ -1299,15 +1299,14 @@ class StoryOrderTests(unittest.TestCase):
                     answer = page.locator("#soAnswerSteps")
                     self.assertEqual(answer.locator("li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(order))
                     end = answer.locator('[data-scene="out"] p').inner_text()
-                    self.assertIn("とうとう、かぶが すぽんと ぬけました", end)
-                    self.assertNotIn("みんなで", end)
-                    self.assertIn("おばあさんと まごも", answer.locator('[data-scene="team"] p').inner_text())
-                    if count == 3:
-                        self.assertIn("ひとりでは", answer.locator('[data-scene="team"] p').inner_text())
-                    if count < 5:
-                        self.assertIn("いぬと ねこと ねずみも", end)
-                    else:
-                        self.assertIn("ねずみも つながりました", answer.locator('[data-scene="mouse"] p').inner_text())
+                    self.assertIn("かぶが すぽんと ぬけました", end)
+                    all_lines = " ".join(answer.locator("li p").all_inner_texts())
+                    self.assertIn("おばあさん", all_lines)
+                    self.assertIn("まご", all_lines)
+                    self.assertIn("ひとりで", all_lines)
+                    self.assertTrue(all_lines.index("いぬ") < all_lines.index("ねこ") < all_lines.index("ねずみ"))
+                    if count == 5:
+                        self.assertIn("ねずみも いちばん うしろに", answer.locator('[data-scene="mouse"] p').inner_text())
                     page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
 
