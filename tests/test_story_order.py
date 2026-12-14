@@ -20,7 +20,7 @@ STORY_ORDER = {
     "three-pigs": ("straw", "wood", "blow", "safe"),
     "snow-white": ("cottage", "apple", "rest", "wake"),
     "issun": ("bowl", "princess", "mallet", "grown"),
-    "peach": ("river", "home", "trip"),
+    "peach": ("home", "oni", "return"),
     "bremen": ("walk", "stack", "meal"),
     "urashima": ("shore", "ride", "gift", "smoke"),
     "kasa": ("snow", "hats", "sled", "mochi"),
@@ -42,7 +42,7 @@ ADDITIONAL_VARIANTS = {
     "issun": {3: ('bowl', 'mallet', 'grown'), 5: ('bowl', 'princess', 'encounter', 'mallet', 'grown')},
     "bremen": {4: ("walk", "stack", "flee", "meal"), 5: ("meet", "walk", "stack", "flee", "meal")},
     "snow-white": {3: ("apple", "rest", "wake"), 5: ("cottage", "apple", "rest", "kiss", "wake")},
-    "peach": {4: ("river", "home", "trip", "return"), 5: ("river", "home", "trip", "friends", "return")},
+    "peach": {4: ("home", "friends", "oni", "return"), 5: ("home", "trip", "friends", "oni", "return")},
     "cinderella": {3: ("carriage", "stairs", "fit"), 5: ("invitation", "carriage", "dance", "stairs", "fit")},
 }
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
@@ -375,7 +375,7 @@ class StoryOrderTests(unittest.TestCase):
 
     def test_choose_story_return_any_card_and_retry_in_place_by_touch(self):
         keys = {
-            ("japan", "peach", ""): ["river", "home", "trip"],
+            ("japan", "peach", ""): ["home", "oni", "return"],
             ("world", "bremen", "グリム"): ["walk", "stack", "meal"],
         }
         for width, height in ((320, 568), (390, 844)):
@@ -461,32 +461,32 @@ class StoryOrderTests(unittest.TestCase):
                     button.tap() if touch else button.press("Enter")
 
                 initial_box = page.locator("#soCheck").bounding_box()
-                activate(page.locator('#soPool [data-scene="trip"]'))
+                activate(page.locator('#soPool [data-scene="return"]'))
                 self.assertEqual(result.inner_text(), "")
                 self.assertIn("1ばんに", moves.text_content())
                 self.assertEqual(page.locator("#soCheck").bounding_box(), initial_box)
-                activate(page.locator('#soSlots [data-scene="trip"]'))
+                activate(page.locator('#soSlots [data-scene="return"]'))
                 self.assertEqual(result.inner_text(), "")
                 self.assertIn("1ばんの えを もどしたよ", moves.text_content())
                 self.assertEqual(page.locator("#soCheck").bounding_box(), initial_box)
 
-                for scene in ("trip", "home", "river"):
+                for scene in ("return", "oni", "home"):
                     activate(page.locator(f'#soPool [data-scene="{scene}"]'))
-                activate(page.locator('#soSlots [data-scene="home"]'))
+                activate(page.locator('#soSlots [data-scene="oni"]'))
                 self.assertIn("2ばんの", moves.text_content())
                 self.assertEqual(page.locator("#soSlots > :nth-child(2)").inner_text(), "2")
                 self.assertTrue(page.locator("#soCheck").is_disabled())
-                activate(page.locator('#soPool [data-scene="home"]'))
+                activate(page.locator('#soPool [data-scene="oni"]'))
                 self.assertIn("2ばんに", moves.text_content())
-                self.assertEqual(page.locator("#soSlots > :nth-child(2)").get_attribute("data-scene"), "home")
+                self.assertEqual(page.locator("#soSlots > :nth-child(2)").get_attribute("data-scene"), "oni")
                 self.assertEqual(result.inner_text(), "")
                 activate(page.locator("#soCheck"))
                 self.assertIn("もういちど", result.inner_text())
                 self.assertEqual(moves.text_content(), "")
-                for scene in ("trip", "home", "river"):
+                for scene in ("return", "oni", "home"):
                     activate(page.locator(f'#soSlots [data-scene="{scene}"]'))
                 self.assertEqual(result.inner_text(), "")
-                for scene in ("river", "home", "trip"):
+                for scene in ("home", "oni", "return"):
                     activate(page.locator(f'#soPool [data-scene="{scene}"]'))
                 activate(page.locator("#soCheck"))
                 self.assertIn("せいかい", result.inner_text())
@@ -494,7 +494,7 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(errors, [])
 
     def test_all_nine_pictures_keep_the_same_fit_from_pool_to_feedback(self):
-        orders = {("japan", "peach"): ("river", "home", "trip"),
+        orders = {("japan", "peach"): ("home", "oni", "return"),
                   ("world", "bremen"): ("walk", "stack", "meal")}
         bounds_js = """card => {
           const pic = card.querySelector('img');
@@ -679,7 +679,7 @@ class StoryOrderTests(unittest.TestCase):
         self.expand_settings(page)
         page.locator("#soStoryPick").select_option("peach")
         page.locator("#soStart").tap()
-        page.locator("#soPool [data-scene=river]").tap()
+        page.locator("#soPool [data-scene=home]").tap()
         initial_pool = page.locator("#soPool button").evaluate_all("e=>e.map(x=>x.dataset.scene)")
         settings.tap()
         dialog = page.locator("#soLeave")
@@ -687,12 +687,12 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.evaluate("document.activeElement.value"), "stay")
         dialog.locator('[value="stay"]').tap()
         self.assertTrue(dialog.is_hidden())
-        self.assertTrue(page.locator("#soSlots [data-scene=river]").is_visible())
+        self.assertTrue(page.locator("#soSlots [data-scene=home]").is_visible())
         self.assertEqual(page.locator("#soPool button").evaluate_all("e=>e.map(x=>x.dataset.scene)"), initial_pool)
         self.assertEqual(page.evaluate("document.activeElement.id"), "soChoose")
         settings.tap()
         page.keyboard.press("Escape")
-        self.assertTrue(page.locator("#soSlots [data-scene=river]").is_visible())
+        self.assertTrue(page.locator("#soSlots [data-scene=home]").is_visible())
         self.assertTrue(dialog.is_hidden())
         settings.tap()
         # Browser Back can change the route even while the modal is open.
@@ -703,7 +703,7 @@ class StoryOrderTests(unittest.TestCase):
         tile = page.locator('.gameTile[data-game="story-order"]')
         self.assertFalse(page.evaluate('Boolean(document.activeElement.closest("#game-story-order"))'))
         tile.tap()
-        self.assertTrue(page.locator("#soSlots [data-scene=river]").is_visible())
+        self.assertTrue(page.locator("#soSlots [data-scene=home]").is_visible())
         settings.tap()
         dialog.locator('[value="leave"]').tap()
         page.locator("#soIntro").wait_for()
@@ -798,7 +798,11 @@ class StoryOrderTests(unittest.TestCase):
                 page.locator("#soCheck").tap()
                 self.assertEqual(page.locator("#soAnswerTitle").inner_text(), story["title"])
                 self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("e=>e.map(x=>x.dataset.scene)"), expected)
-                captions = [story["scenes"][scene][1] for scene in expected]
+                overrides = story.get("cutCaptions", {}).get(str(count), {})
+                captions = [overrides.get(scene, story["scenes"][scene][1]) for scene in expected]
+                if story["id"] == "peach":
+                    self.assertIn("きびだんご", captions[1])
+                    self.assertIn("こうさん", captions[1])
                 self.assertEqual(page.locator("#soAnswerSteps p").all_text_contents(), captions)
                 page.locator("#soChoose").tap()
             self.assertEqual(errors, [])
@@ -1195,7 +1199,8 @@ class StoryOrderTests(unittest.TestCase):
                     check.tap()
                     self.assertEqual(page.locator("#soAnswerSteps li").evaluate_all("a=>a.map(x=>x.dataset.scene)"), list(expected))
                     if story == "peach":
-                        self.assertIn("なかまと おにがしまへ", page.locator("#soAnswerSteps li").last.inner_text())
+                        self.assertIn("こうさん", page.locator("#soAnswerSteps [data-scene=oni]").inner_text())
+                        self.assertIn("たからものを もって", page.locator("#soAnswerSteps li").last.inner_text())
                     elif story == "cinderella":
                         self.assertIn("おねえさんたちは", page.locator("#soAnswerSteps li").first.inner_text())
                     elif story == "bremen":
