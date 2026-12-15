@@ -14,7 +14,7 @@
     "kaguya/task": "images/story-order/kaguya-task-polish-v2.webp",
     "kaguya/return": "images/story-order/kaguya-return-polish-v2.webp",
     "north-wind-cloth/cloth": "images/story-order/north-wind-cloth-cloth-polish-v2.webp",
-    "pancake/escape": "images/story-order/pancake-escape-polish-v2.webp",
+    "pancake/escape": "images/story-order/pancake-escape-expression-v3.webp",
     "ant-grasshopper/ask": "images/story-order/ant-grasshopper-ask-polish-v2.webp",
     "kachikachi/fire": "images/story-order/kachikachi-fire-polish-v2.webp",
     "kachikachi/paste": "images/story-order/kachikachi-paste-polish-v2.webp",
@@ -49,7 +49,14 @@
     "lion-mouse/spare": "images/story-order/lion-mouse-spare-polish-v2.webp",
     "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
     "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
-    "tsuru/peek": "images/story-order/tsuru-peek-polish-v2.webp"
+    "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp",
+    "tsuru/rescue": "images/story-order/tsuru-rescue-eye-v3.webp",
+    "three-pigs/blow": "images/story-order/three-pigs-blow-eye-v3.webp",
+    "suzume/choice": "images/story-order/suzume-choice-eye-v3.webp",
+    "gold-silver-axe/silver": "images/story-order/gold-silver-axe-silver-eye-v3.webp",
+    "three-pigs/safe-pot": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
+    "bunbuku/spring": "images/story-order/bunbuku-spring-expression-v3.webp",
+    "yuki-onna/mist": "images/story-order/yuki-onna-mist-expression-v3.webp"
   },
   "reader": {
     "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
@@ -63,7 +70,8 @@
     "three-pigs/wood": "images/story-reader/three-pigs-wood-polish-v2.webp",
     "three-wishes/choice": "images/story-reader/three-wishes-choice-polish-v2.webp",
     "mouse-sumo/eat": "images/story-reader/mouse-sumo-eat-polish-v2.webp",
-    "aladdin/return": "images/story-reader/aladdin-return-polish-v2.webp"
+    "aladdin/return": "images/story-reader/aladdin-return-polish-v2.webp",
+    "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v3.webp"
   },
   "legacy": {
     "bremen-flee-clear.webp": "56b90c32f6fe05f80a3080143636266d387a79ca47d8377c89a270e2ce6d955f",
@@ -115,6 +123,15 @@
     "lion-mouse-spare.webp": "b5d703874a48e35bcbf21df73d75f16b5f74b845cc45d5375785a19b555da4c2",
     "lion-mouse-net.webp": "7b9ddea405a48e0fcd6801764312986a2f8bebac4c7a39f9232ff26c2abbafc0",
     "lion-mouse-gnaw-clear.webp": "3787d1c3b11a9c5e8fb2145c7047d754d6bf46082afbd116b94a46b3e139d261",
-    "tsuru-peek-clear.webp": "6beb01bbc69988698a84deeb73081a69029f6145d15e2d4dcab8bd49d562aa58"
+    "tsuru-peek-clear.webp": "6beb01bbc69988698a84deeb73081a69029f6145d15e2d4dcab8bd49d562aa58",
+    "tsuru-rescue-clear.webp": "2ca3f7f1cc85300b81a3f64d33a9bec1bb3a51870a253bf27ba667c558b5cfc9",
+    "tsuru-peek-polish-v2.webp": "02c00a1d24d5676e64fe3e5ac36536a68d73debc9fdfd05d89979018e06d9105",
+    "three-pigs-blow-clear.webp": "9069b410271a10ee46f079f437300d36ca9837de4df6cc3c0e5aa932f6287870",
+    "suzume-choice-clear.webp": "9398a2045d208c4f50b7b54c92a1e8a2ad0e3595a4824e1896dba4931054e726",
+    "gold-silver-axe-silver-clear.webp": "e198bc49c5e2025228cbe2c8245947e041519d4bb2da33e12676c4bca69e2f3d",
+    "three-pigs-safe-pot.webp": "adc27c500d4d63e10119aebfcdde5d275985334501c3f829831a691dda0d40ed",
+    "bunbuku-spring.webp": "0b0f934d6c902166619646940b39736be350231ccaa33370ad7c09f306e9546b",
+    "yuki-onna-mist.webp": "4ea5439586c18af736e8f4eb9b734dd5d46ccd829b9c779589aa04e6f0f64a23",
+    "pancake-escape-polish-v2.webp": "56a9fc0830372baaad9cf36a1487d9d0ebc48d24ad47f9ac910ae200c7e56271"
   }
 }

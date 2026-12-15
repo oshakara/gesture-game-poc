@@ -1,0 +1,30 @@
+const checked = require("./story-art-post134-recheck.json");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { resolve } = require("node:path");
+const { createHash } = require("node:crypto");
+const vm = require("node:vm");
+const test = require("node:test");
+const root = resolve(__dirname, "..");
+const content = path => readFileSync(resolve(root, path));
+const data = vm.runInNewContext([
+  content("js/story-order-data.js").toString(), content("js/story-order-en.js").toString(),
+  "({stories:STORY_READING_STORIES,read:storyReadingPages,order:storySceneImagePath})"
+].join("\n"));
+test("rechecked pictures load on separate URLs and preserve both languages and older image files", () => {
+  assert.equal(Object.keys(checked).length, 10);
+  for (const [key, files] of Object.entries(checked)) {
+    const [id, scene] = key.split("/");
+    const story = data.stories.find(s => s.id === id);
+    assert.equal(createHash("sha256").update(content(files.old)).digest("hex"), files.old_sha256);
+    assert.equal(content(files.new).subarray(8, 12).toString(), "WEBP");
+    assert.notDeepEqual(content(files.new), content(files.old));
+    for (const language of ["ja", "en"]) {
+      const page = data.read(story, language).find(s => s.id === scene);
+      assert.equal(page.image, files.new, key);
+      assert.ok(page.caption.length > 0);
+    }
+    if (files.mode === "order") assert.equal(data.order(story, scene), files.new);
+    else assert.notEqual(data.order(story, scene), files.new);
+  }
+});

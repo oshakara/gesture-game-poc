@@ -1,3 +1,4 @@
+const currentPolish = require("./story-art-polish-paths.json");
 const {readFileSync} = require('node:fs');
 const {resolve} = require('node:path');
 const {createHash} = require('node:crypto');
@@ -589,11 +590,14 @@ test('illustration review swaps versioned files without altering published URLs'
     assert.notDeepEqual(old, art, current);
     const story = vm.runInContext(`STORY_READING_STORIES.find(s => s.id === '${id}')`, context);
     const scenePath = vm.runInContext('storySceneImagePath', context)(story, scene);
-    assert.equal(scenePath === current, use === 'order');
+    const key = id + "/" + scene;
+    const activeOrder = currentPolish.order[key] ?? current;
+    const activeReader = currentPolish.reader[key] ?? activeOrder;
+    assert.equal(scenePath === activeOrder, use === 'order');
     const pages = vm.runInContext('storyReadingPages', context);
     for (const [locale, i] of [['ja',0], ['en',1]]) {
       const p = pages(story, locale).find(item => item.id === scene);
-      assert.equal(p.image, current, `${id}/${scene}`);
+      assert.equal(p.image, activeReader, `${id}/${scene}`);
       if (alt) assert.equal(p.alt, alt[i]);
     }
   }

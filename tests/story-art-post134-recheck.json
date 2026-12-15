@@ -1,0 +1,62 @@
+{
+  "tsuru/rescue": {
+    "mode": "order",
+    "old": "images/story-order/tsuru-rescue-clear.webp",
+    "new": "images/story-order/tsuru-rescue-eye-v3.webp",
+    "old_sha256": "2ca3f7f1cc85300b81a3f64d33a9bec1bb3a51870a253bf27ba667c558b5cfc9"
+  },
+  "tsuru/peek": {
+    "mode": "order",
+    "old": "images/story-order/tsuru-peek-polish-v2.webp",
+    "new": "images/story-order/tsuru-peek-expression-v3.webp",
+    "old_sha256": "02c00a1d24d5676e64fe3e5ac36536a68d73debc9fdfd05d89979018e06d9105"
+  },
+  "three-pigs/blow": {
+    "mode": "order",
+    "old": "images/story-order/three-pigs-blow-clear.webp",
+    "new": "images/story-order/three-pigs-blow-eye-v3.webp",
+    "old_sha256": "9069b410271a10ee46f079f437300d36ca9837de4df6cc3c0e5aa932f6287870"
+  },
+  "suzume/choice": {
+    "mode": "order",
+    "old": "images/story-order/suzume-choice-clear.webp",
+    "new": "images/story-order/suzume-choice-eye-v3.webp",
+    "old_sha256": "9398a2045d208c4f50b7b54c92a1e8a2ad0e3595a4824e1896dba4931054e726"
+  },
+  "gold-silver-axe/silver": {
+    "mode": "order",
+    "old": "images/story-order/gold-silver-axe-silver-clear.webp",
+    "new": "images/story-order/gold-silver-axe-silver-eye-v3.webp",
+    "old_sha256": "e198bc49c5e2025228cbe2c8245947e041519d4bb2da33e12676c4bca69e2f3d"
+  },
+  "three-pigs/safe-pot": {
+    "mode": "order",
+    "old": "images/story-order/three-pigs-safe-pot.webp",
+    "new": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
+    "old_sha256": "adc27c500d4d63e10119aebfcdde5d275985334501c3f829831a691dda0d40ed"
+  },
+  "bunbuku/spring": {
+    "mode": "order",
+    "old": "images/story-order/bunbuku-spring.webp",
+    "new": "images/story-order/bunbuku-spring-expression-v3.webp",
+    "old_sha256": "0b0f934d6c902166619646940b39736be350231ccaa33370ad7c09f306e9546b"
+  },
+  "yuki-onna/mist": {
+    "mode": "order",
+    "old": "images/story-order/yuki-onna-mist.webp",
+    "new": "images/story-order/yuki-onna-mist-expression-v3.webp",
+    "old_sha256": "4ea5439586c18af736e8f4eb9b734dd5d46ccd829b9c779589aa04e6f0f64a23"
+  },
+  "pancake/escape": {
+    "mode": "order",
+    "old": "images/story-order/pancake-escape-polish-v2.webp",
+    "new": "images/story-order/pancake-escape-expression-v3.webp",
+    "old_sha256": "56a9fc0830372baaad9cf36a1487d9d0ebc48d24ad47f9ac910ae200c7e56271"
+  },
+  "aladdin/carry-away": {
+    "mode": "reader",
+    "old": "images/story-reader/aladdin-carry-away-v1.webp",
+    "new": "images/story-reader/aladdin-carry-away-expression-v3.webp",
+    "old_sha256": "9e19b89e5c928a410543f7ff2b81483612298f1942175fd5821d32b1eec94737"
+  }
+}

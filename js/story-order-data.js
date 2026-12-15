@@ -1679,6 +1679,13 @@ const STORY_READER_ART = {
 
 // Published image files are immutable; revision URLs are scoped per scene and mode.
 const STORY_POLISHED_SHARED_ART = {
+  "yuki-onna/mist": "images/story-order/yuki-onna-mist-expression-v3.webp",
+  "bunbuku/spring": "images/story-order/bunbuku-spring-expression-v3.webp",
+  "three-pigs/safe-pot": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
+  "gold-silver-axe/silver": "images/story-order/gold-silver-axe-silver-eye-v3.webp",
+  "suzume/choice": "images/story-order/suzume-choice-eye-v3.webp",
+  "three-pigs/blow": "images/story-order/three-pigs-blow-eye-v3.webp",
+  "tsuru/rescue": "images/story-order/tsuru-rescue-eye-v3.webp",
   "bremen/flee": "images/story-order/bremen-flee-polish-v2.webp",
   "kamo/lift": "images/story-order/kamo-lift-polish-v2.webp",
   "sarukani/settle": "images/story-order/sarukani-settle-polish-v2.webp",
@@ -1693,7 +1700,7 @@ const STORY_POLISHED_SHARED_ART = {
   "kaguya/task": "images/story-order/kaguya-task-polish-v2.webp",
   "kaguya/return": "images/story-order/kaguya-return-polish-v2.webp",
   "north-wind-cloth/cloth": "images/story-order/north-wind-cloth-cloth-polish-v2.webp",
-  "pancake/escape": "images/story-order/pancake-escape-polish-v2.webp",
+  "pancake/escape": "images/story-order/pancake-escape-expression-v3.webp",
   "ant-grasshopper/ask": "images/story-order/ant-grasshopper-ask-polish-v2.webp",
   "kachikachi/fire": "images/story-order/kachikachi-fire-polish-v2.webp",
   "kachikachi/paste": "images/story-order/kachikachi-paste-polish-v2.webp",
@@ -1728,9 +1735,10 @@ const STORY_POLISHED_SHARED_ART = {
   "lion-mouse/spare": "images/story-order/lion-mouse-spare-polish-v2.webp",
   "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
   "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
-  "tsuru/peek": "images/story-order/tsuru-peek-polish-v2.webp"
+  "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp"
 };
 const STORY_POLISHED_READER_ART = {
+  "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v3.webp",
   "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
   "aladdin/ring-journey": "images/story-reader/aladdin-ring-journey-polish-v2.webp",
   "warashibe/horse-trade": "images/story-reader/warashibe-horse-trade-polish-v2.webp",
