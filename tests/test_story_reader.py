@@ -44,6 +44,35 @@ class StoryReader(unittest.TestCase):
                 expect(groups.nth(0).locator('[data-story="peach"]')).to_be_visible()
                 expect(groups.nth(1).locator('[data-story="rapunzel"]')).to_be_visible()
 
+    def test_cached_reader_markup_with_new_scripts_still_shows_pictures(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(page.close)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def serve_previous_markup(route):
+            response = route.fetch()
+            markup = response.text()
+            added = '<div id="srArtPlaceholder" hidden></div>'
+            self.assertEqual(markup.count(added), 1)
+            route.fulfill(response=response, body=markup.replace(added, "", 1))
+
+        page.route(self.url, serve_previous_markup)
+        page.goto(self.url + "#story-reader")
+        page.locator('#srList [data-story="mitten"]').click()
+        image = page.locator("#srImage")
+        expect(page.locator("#srArtPlaceholder")).to_be_hidden()
+        expect(image).to_have_attribute("src", "images/story-order/mitten-drop.webp")
+        self.assertEqual(image.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 360)
+        expect(page.locator("#srCaption")).not_to_be_empty()
+        page.locator("#srNext").click()
+        page.locator("#srNext").click()
+        expect(page.locator("#srProgress")).to_have_text("3 / 9")
+        expect(image).to_have_attribute("src", "images/story-reader/mitten-frog-v1.webp")
+        self.assertEqual(image.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 360)
+        expect(page.locator("#srCaption")).to_contain_text("かえる")
+        self.assertEqual(errors, [])
+
     def test_every_reader_page_loads_and_renders_its_illustration(self):
         page = self.browser.new_page(viewport={"width": 390, "height": 844})
         self.addCleanup(page.close)

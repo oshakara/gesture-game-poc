@@ -3,7 +3,14 @@
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
-  const artPlaceholder = get("srArtPlaceholder");
+  let artPlaceholder = get("srArtPlaceholder");
+  if (!artPlaceholder) {
+    // An already-cached HTML shell may predate the reader's placeholder.
+    artPlaceholder = document.createElement("div");
+    artPlaceholder.id = "srArtPlaceholder";
+    artPlaceholder.hidden = true;
+    image.after(artPlaceholder);
+  }
   const progress = get("srProgress"), status = get("srStatus"), languages = get("srLanguages");
   const previous = get("srPrevious"), next = get("srNext");
 
