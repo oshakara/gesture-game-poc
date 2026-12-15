@@ -195,7 +195,7 @@ const STORY_READING_STORIES = [
       fail: ["はなが さかず、かぜで はいが とび、とのさまが かおを おおう。", "となりの おじいさんも まねを しましたが、はなは さきませんでした。かぜで はいが とのさまの かおに かかり、となりの おじいさんは つれて いかれました。"],
     } },
   { id:"kintaro", category:"japan", title:"きんたろう",
-    art: { bank: "bank-cedar", bridge: "bridge-cedar" },
+    art: { bank: "bank-cedar-v2", bridge: "bridge-cedar-v2" },
     cuts: {
       3: ["sumo", "bridge", "depart"],
       4: ["sumo", "bridge", "invite", "depart"],
