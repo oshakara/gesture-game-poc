@@ -49,7 +49,7 @@
     "lion-mouse/spare": "images/story-order/lion-mouse-spare-gaze-v3.webp",
     "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
     "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
-    "tsuru/peek": "images/story-order/tsuru-peek-expression-v4.webp",
+    "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp",
     "tsuru/rescue": "images/story-order/tsuru-rescue-eye-v3.webp",
     "three-pigs/blow": "images/story-order/three-pigs-blow-eye-v3.webp",
     "suzume/choice": "images/story-order/suzume-choice-eye-v3.webp",
@@ -60,7 +60,7 @@
     "tsuru/fly": "images/story-order/tsuru-fly-expression-v3.webp",
     "thumbelina/nurse": "images/story-order/thumbelina-nurse-concern-v3.webp",
     "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
-    "sarukani/allies": "images/story-order/sarukani-allies-support-v4.webp",
+    "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
     "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
     "peach/oni": "images/story-order/peach-oni-surrender-v3.webp"
   },
@@ -77,7 +77,7 @@
     "three-wishes/choice": "images/story-reader/three-wishes-choice-polish-v2.webp",
     "mouse-sumo/eat": "images/story-reader/mouse-sumo-eat-polish-v2.webp",
     "aladdin/return": "images/story-reader/aladdin-return-polish-v2.webp",
-    "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v4.webp"
+    "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v3.webp"
   },
   "legacy": {
     "bremen-flee-clear.webp": "56b90c32f6fe05f80a3080143636266d387a79ca47d8377c89a270e2ce6d955f",
