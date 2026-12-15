@@ -61,23 +61,31 @@ class StoryReader(unittest.TestCase):
           const next = document.querySelector('#srNext');
           const shelf = document.querySelector('#gameHome');
           const list = document.querySelector('#srList');
+          const placeholder = document.querySelector('#srArtPlaceholder');
           for (const button of list.querySelectorAll('[data-story]')) {
             button.click();
-            let displayed = 0;
-            do {
-              displayed++;
+            const story = STORY_READING_STORIES.find(item => item.id === button.dataset.story);
+            const expected = storyReadingPages(story);
+            for (const [index, scene] of expected.entries()) {
               const path = img.getAttribute('src');
-              try {
-                await img.decode();
-                const bounds = img.getBoundingClientRect();
-                if (!img.complete || !img.naturalWidth || !img.naturalHeight ||
-                    bounds.width < 100 || bounds.height < 100 ||
-                    getComputedStyle(img).visibility !== 'visible') fail.push(path);
-              } catch { fail.push(path); }
-              if (next.dataset.action !== "page") break;
-              next.click();
-            } while (displayed < 100);
-            if (displayed !== 5) fail.push(button.dataset.story + ': ' + displayed + ' pages');
+              if (scene.image) {
+                try {
+                  await img.decode();
+                  const bounds = img.getBoundingClientRect();
+                  if (path !== scene.image || img.hidden || !placeholder.hidden || !img.naturalWidth ||
+                      bounds.width < 100 || bounds.height < 100) fail.push(scene.image);
+                } catch { fail.push(scene.image); }
+              } else {
+                const bounds = placeholder.getBoundingClientRect();
+                if (path !== null || !img.hidden || placeholder.hidden || bounds.height < 80 ||
+                    !placeholder.textContent.includes(scene.alt)) fail.push(story.id + '/' + scene.id);
+              }
+              if ((next.dataset.action === "page") !== (index < expected.length - 1)) {
+                fail.push(story.id + ': unexpected page count');
+                break;
+              }
+              if (next.dataset.action === "page") next.click();
+            }
             shelf.click();
           }
           return fail;
@@ -109,6 +117,7 @@ class StoryReader(unittest.TestCase):
                       const caption = document.querySelector('#srCaption');
                       const progress = document.querySelector('#srProgress');
                       const image = document.querySelector('#srImage');
+                      const placeholder = document.querySelector('#srArtPlaceholder');
                       const bounds = el => el.getBoundingClientRect();
                       for (const locale of ['ja', 'en']) {
                         let origin = null;
@@ -130,7 +139,8 @@ class StoryReader(unittest.TestCase):
                         for (const button of list.querySelectorAll('[data-story]')) {
                           button.click();
                           let count = 0;
-                          while (++count <= 5) {
+                          while (++count <= 50) {
+                            const visual = image.hidden ? placeholder : image;
                             const controls = [bounds(prev), bounds(next)];
                             const optional = document.querySelector("#srNextStory");
                             const optionalShown = getComputedStyle(optional).visibility === "visible";
@@ -150,11 +160,11 @@ class StoryReader(unittest.TestCase):
                                 bounds(caption).bottom > bounds(figure).bottom + 1 ||
                                 bounds(progress).bottom > controls[0].top + 1 ||
                                 figure.scrollHeight > figure.clientHeight + 1 ||
-                                Math.min(bounds(image).width, bounds(image).height) < 80) {
+                                Math.min(bounds(visual).width, bounds(visual).height) < 80) {
                               failures.push([locale, button.dataset.story, count, 'page geometry',
                                 ...coordinates, bounds(caption).bottom, bounds(figure).bottom,
                                 figure.scrollHeight, figure.clientHeight,
-                                bounds(image).width, bounds(image).height, bounds(progress).bottom]);
+                                bounds(visual).width, bounds(visual).height, bounds(progress).bottom]);
                             }
                             if (next.dataset.action !== "page") break;
                             next.click();
@@ -176,26 +186,30 @@ class StoryReader(unittest.TestCase):
             books = shelf.locator("[data-story]")
             first = books.first.get_attribute("data-story")
             second = books.nth(1).get_attribute("data-story")
+            page_count = lambda identifier: page.evaluate(
+                "(id) => storyReadingPages(STORY_READING_STORIES.find(s => s.id === id)).length",
+                identifier)
+            first_count, second_count = page_count(first), page_count(second)
             first_book = shelf.locator(f'[data-story="{first}"]')
             first_book.tap()
-            expect(page.locator("#srProgress")).to_have_text("1 / 5")
+            expect(page.locator("#srProgress")).to_have_text(f"1 / {first_count}")
             page.locator("#srNext").tap()
-            expect(page.locator("#srProgress")).to_have_text("2 / 5")
+            expect(page.locator("#srProgress")).to_have_text(f"2 / {first_count}")
             self.assertEqual(page.evaluate("history.state.asobiReaderBook"), first)
             page.reload()
-            expect(page.locator("#srProgress")).to_have_text("2 / 5")
+            expect(page.locator("#srProgress")).to_have_text(f"2 / {first_count}")
             page.go_back()
             expect(first_book).to_be_focused()
             expect(page.locator("#srBook")).to_be_hidden()
             page.go_forward()
-            expect(page.locator("#srProgress")).to_have_text("2 / 5")
-            for _ in range(3):
+            expect(page.locator("#srProgress")).to_have_text(f"2 / {first_count}")
+            for _ in range(first_count - 2):
                 page.locator("#srNext").tap()
             expect(page.locator("#srNextStory")).to_be_hidden()
             expect(page.locator("#srNext")).to_have_text("つぎの おはなし")
             expect(page.locator("#srNext")).to_be_focused()
             page.locator("#srNext").tap()
-            expect(page.locator("#srProgress")).to_have_text("1 / 5")
+            expect(page.locator("#srProgress")).to_have_text(f"1 / {second_count}")
             self.assertEqual(page.evaluate("history.state.asobiReaderBook"), second)
             expect(page.locator("#srNext")).to_have_text("つぎの ページ")
             optional = page.locator("#srNextStory")
@@ -211,7 +225,7 @@ class StoryReader(unittest.TestCase):
             page.locator('a[data-game="story-reader"]').tap()
             books.last.tap()
             expect(page.locator("#srNextStory")).to_be_hidden()
-            for _ in range(4):
+            for _ in range(page_count(books.last.get_attribute("data-story")) - 1):
                 page.locator("#srNext").tap()
             expect(page.locator("#srNext")).to_be_disabled()
             page.locator("#gameHome").tap()
@@ -219,6 +233,45 @@ class StoryReader(unittest.TestCase):
             expect(books.last).to_be_focused()
             page.locator("#gameHome").tap()
             expect(page.locator("#gamePicker")).to_be_visible()
+
+    def test_reader_placeholder_is_bilingual_and_history_tracks_scene(self):
+        page = self.browser.new_page(viewport={"width": 320, "height": 480})
+        self.addCleanup(page.close)
+        page.goto(self.url + "#story-reader")
+        cover = page.locator('#srList [data-story="urashima"] img')
+        expected_cover = page.evaluate("""() => {
+          const story = STORY_READING_STORIES.find(s => s.id === 'urashima');
+          return storySceneImagePath(story, story.cuts[5][0]);
+        }""")
+        expect(cover).to_have_attribute("src", expected_cover)
+        cover.click()
+        page.locator("#srNext").click()
+        page.locator("#srNext").click()
+        expect(page.locator("#srProgress")).to_have_text("3 / 6")
+        expect(page.locator("#srArtPlaceholder")).to_contain_text("えは じゅんびちゅう")
+        expect(page.locator("#srImage")).to_be_hidden()
+        self.assertIsNone(page.locator("#srImage").get_attribute("src"))
+        self.assertEqual(page.evaluate("history.state.asobiReaderScene"), "welcome")
+        page.locator('#srLanguages [data-language="en"]').click()
+        expect(page.locator("#srArtPlaceholder")).to_contain_text("Illustration pending")
+        expect(page.locator("#srCaption")).to_contain_text("Dragon Palace")
+        page.reload()
+        expect(page.locator("#srArtPlaceholder")).to_be_visible()
+        # Numeric-only state from a tab opened before the expansion: index 2
+        # used to point to the gift, not the new welcome.
+        page.evaluate("""() => {
+          const state = { ...history.state, asobiReaderPage: 2 };
+          delete state.asobiReaderScene;
+          history.replaceState(state, "");
+        }""")
+        page.reload()
+        expect(page.locator("#srProgress")).to_have_text("4 / 6")
+        expect(page.locator("#srImage")).to_be_visible()
+        expect(page.locator("#srArtPlaceholder")).to_be_hidden()
+        self.assertGreater(page.locator("#srImage").evaluate(
+            "async el => { await el.decode(); return el.naturalWidth; }"), 0)
+        page.go_back()
+        expect(cover).to_be_visible()
 
     def test_direct_reader_link_back_to_shelf_without_leaving_site(self):
         page = self.browser.new_page()

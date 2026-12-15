@@ -97,6 +97,22 @@
   height: 100%;
   object-fit: contain;
 }
+#srImage[hidden], #srArtPlaceholder[hidden] { display: none; }
+#srArtPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  overflow: auto;
+  border: 1px dashed var(--stroke);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--wash);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
 .readerPage figcaption {
   margin: 6px auto 0;
   max-width: 42ch;
