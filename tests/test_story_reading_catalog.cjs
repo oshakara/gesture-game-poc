@@ -6,9 +6,9 @@ const test = require("node:test");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
-const { reading, ordering, en, pages } = vm.runInNewContext(
+const { reading, ordering, en, pages, imagePath } = vm.runInNewContext(
   [src("story-order-data.js"), src("story-order-en.js"),
-    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages})"].join("\n")
+    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath})"].join("\n")
 );
 
 test("all 64 tales are readable; ordering has precisely the 45 approved tales", () => {
@@ -78,7 +78,7 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
     assert.ok(reading.every(story => pages(story).every(page => !page.image.endsWith(filename))), filename);
-    assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => `${story.id}-${id}.webp` !== filename)), filename);
+    assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => !imagePath(story, id).endsWith(filename))), filename);
   }
   assert.equal(pages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");
   assert.match(pages(kaguya)[2].caption, /にせもの/);

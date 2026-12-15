@@ -147,6 +147,12 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "jack-beanstalk-cut-clear.webp": "40c0c6dfafaeb7f6f40283a811569f85578eae837a87bdf2366477878f9afa97",
+    "jack-beanstalk-hen-clear.webp": "424148daf4b1a7c596f217902ae779c7b3fe47514032a6b1b2d2aad77c37efd8",
+    "kachikachi-paste-clear.webp": "0e51526349c3c0814f8057f08cc5883cb1674b67657ebb02e1871d9d36a01d63",
+    "kamo-quilt-clear.webp": "dd71d37c45eee642589062640e54e1b3a33426b9acb15f9a5c7c97b889846b15",
+    "mitten-bear-clear.webp": "8e7709f602a5e4099bef7c95de246d78e0fa7f0037c8a2468d8dc2f1641c7f58",
+    "tengu-ash-clear.webp": "e592858c5081126028d98192af9191923a749225bf7c31f183739aa0f183a362",
     "bremen-meet.webp": "0896490a17b86054539035f5dc55d294590f505187a9f7c830b2e88ea0aa79af",
     "hanasaka-ash.webp": "6916474f235b8b1d3f6bce85909f91b2d1b686c569da547cf29fbd57bda87fed",
     "hanasaka-bloom.webp": "4117564be3c5dfc768f66de7f3089a1b615b442956c7a6066d132e997d26f725",
@@ -225,7 +231,11 @@ class StoryOrderTests(unittest.TestCase):
                 self.assertEqual(page.locator('#soStoryPick option:checked').inner_text(), "Kintaro")
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
-                self.assertIn("pushes a tree trunk", page.locator('#soPool [data-scene="bridge"]').get_attribute("aria-label"))
+                bridge_card = page.locator('#soPool [data-scene="bridge"]')
+                self.assertIn("pushes a tree trunk", bridge_card.get_attribute("aria-label"))
+                bridge = bridge_card.locator("img")
+                self.assertEqual(bridge.get_attribute("src"), "images/story-order/kintaro-bridge.webp")
+                self.assertEqual(bridge.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 360)
                 self.solve(page, order)
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
                 self.assertIn("pushed over a big tree", lines[order.index("bridge")])
@@ -964,6 +974,7 @@ class StoryOrderTests(unittest.TestCase):
         for category, size in (("japan", 23), ("world", 41)):
             self.assertEqual(sum(story["category"] == category for story in stories), size)
         visible = set()
+        revised_originals = set()
         for story in stories:
             expected = list(STORY_ORDER[story["id"]])
             cuts = {str(len(expected)): expected}
@@ -971,9 +982,15 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(story["cuts"], cuts, story["id"])
             scenes = {scene for order in cuts.values() for scene in order}
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
-            visible.update(f'{story["id"]}-{scene}.webp' for scene in scenes)
+            art = story.get("art", {})
+            self.assertLessEqual(set(art), scenes, story["id"])
+            revised_originals.update(f'{story["id"]}-{scene}.webp' for scene in art)
+            visible.update(page.evaluate(
+                "([story, scenes]) => scenes.map(scene => storySceneImagePath(story, scene).split('/').pop())",
+                [story, sorted(scenes)],
+            ))
         self.assertEqual(len(visible), 320)
-        legacy = LEGACY_STORY_ORDER_ART
+        legacy = LEGACY_STORY_ORDER_ART | revised_originals
         self.assertTrue(visible.isdisjoint(legacy), "Legacy art must not return to either current game")
         self.assertEqual(visible | legacy, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible | legacy):
@@ -1157,7 +1174,10 @@ class StoryOrderTests(unittest.TestCase):
                     card = page.locator(f'#soPool [data-scene="{scene}"]')
                     self.assertTrue(card.is_visible(), scene)
                     image = card.locator("img")
-                    self.assertIn(f"{story}-{scene}.webp", image.get_attribute("src"))
+                    self.assertEqual(image.get_attribute("src"), page.evaluate(
+                        "([id, scene]) => storySceneImagePath(STORY_READING_STORIES.find(story => story.id === id), scene)",
+                        [story, scene],
+                    ))
                     await_load = image.evaluate("async im => {await im.decode();return im.naturalWidth}")
                     self.assertEqual(await_load, 360)
                     card.tap()
