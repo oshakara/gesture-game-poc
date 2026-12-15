@@ -30,7 +30,9 @@ test('Momotaro uses the same costume in both modes and retains older image bytes
     const pages = model.pages(book, locale);
     assert.equal(JSON.stringify(pages.map(page => page.id)), JSON.stringify(cuts[5]));
     for (const page of pages) {
-      const expected = image(page.id === 'home' ? 'home-dark-hair' : page.id + '-jinbaori');
+      const version = page.id === 'home' ? 'home-dark-hair' :
+        page.id === 'oni' ? 'oni-surrender-v3' : page.id + '-jinbaori';
+      const expected = image(version);
       assert.equal(page.image, expected);
       assert.equal(model.path(game, page.id), expected);
       const bytes = read(expected);

@@ -1,3 +1,4 @@
+const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { createHash } = require("node:crypto");
@@ -26,9 +27,10 @@ test("crane rescue and loom, and the goats' clock scene use the repaired image i
     assert.equal(revised.toString("ascii", 8, 12), "WEBP");
     const [sort] = ordering.filter(s => s.id === id);
     const [book] = library.filter(s => s.id === id);
-    assert.equal(art(sort, scene), revisedPath);
+    const active = polish.order[id + "/" + scene] ?? revisedPath;
+    assert.equal(art(sort, scene), active);
     for (const language of ["ja", "en"]) {
-      assert.equal(reader(book, language).find(s => s.id === scene).image, revisedPath);
+      assert.equal(reader(book, language).find(s => s.id === scene).image, active);
     }
   }
 });

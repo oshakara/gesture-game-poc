@@ -1,0 +1,116 @@
+{
+  "tsuru/rescue": {
+    "mode": "order",
+    "old": "images/story-order/tsuru-rescue-clear.webp",
+    "new": "images/story-order/tsuru-rescue-eye-v3.webp",
+    "old_sha256": "2ca3f7f1cc85300b81a3f64d33a9bec1bb3a51870a253bf27ba667c558b5cfc9"
+  },
+  "tsuru/peek": {
+    "mode": "order",
+    "old": "images/story-order/tsuru-peek-polish-v2.webp",
+    "new": "images/story-order/tsuru-peek-expression-v3.webp",
+    "old_sha256": "02c00a1d24d5676e64fe3e5ac36536a68d73debc9fdfd05d89979018e06d9105"
+  },
+  "three-pigs/blow": {
+    "mode": "order",
+    "old": "images/story-order/three-pigs-blow-clear.webp",
+    "new": "images/story-order/three-pigs-blow-eye-v3.webp",
+    "old_sha256": "9069b410271a10ee46f079f437300d36ca9837de4df6cc3c0e5aa932f6287870"
+  },
+  "suzume/choice": {
+    "mode": "order",
+    "old": "images/story-order/suzume-choice-clear.webp",
+    "new": "images/story-order/suzume-choice-eye-v3.webp",
+    "old_sha256": "9398a2045d208c4f50b7b54c92a1e8a2ad0e3595a4824e1896dba4931054e726"
+  },
+  "gold-silver-axe/silver": {
+    "mode": "order",
+    "old": "images/story-order/gold-silver-axe-silver-clear.webp",
+    "new": "images/story-order/gold-silver-axe-silver-eye-v3.webp",
+    "old_sha256": "e198bc49c5e2025228cbe2c8245947e041519d4bb2da33e12676c4bca69e2f3d"
+  },
+  "three-pigs/safe-pot": {
+    "mode": "order",
+    "old": "images/story-order/three-pigs-safe-pot.webp",
+    "new": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
+    "old_sha256": "adc27c500d4d63e10119aebfcdde5d275985334501c3f829831a691dda0d40ed"
+  },
+  "bunbuku/spring": {
+    "mode": "order",
+    "old": "images/story-order/bunbuku-spring.webp",
+    "new": "images/story-order/bunbuku-spring-expression-v3.webp",
+    "old_sha256": "0b0f934d6c902166619646940b39736be350231ccaa33370ad7c09f306e9546b"
+  },
+  "yuki-onna/mist": {
+    "mode": "order",
+    "old": "images/story-order/yuki-onna-mist.webp",
+    "new": "images/story-order/yuki-onna-mist-expression-v3.webp",
+    "old_sha256": "4ea5439586c18af736e8f4eb9b734dd5d46ccd829b9c779589aa04e6f0f64a23"
+  },
+  "pancake/escape": {
+    "mode": "order",
+    "old": "images/story-order/pancake-escape-polish-v2.webp",
+    "new": "images/story-order/pancake-escape-expression-v3.webp",
+    "old_sha256": "56a9fc0830372baaad9cf36a1487d9d0ebc48d24ad47f9ac910ae200c7e56271"
+  },
+  "aladdin/carry-away": {
+    "mode": "reader",
+    "old": "images/story-reader/aladdin-carry-away-v1.webp",
+    "new": "images/story-reader/aladdin-carry-away-expression-v3.webp",
+    "old_sha256": "9e19b89e5c928a410543f7ff2b81483612298f1942175fd5821d32b1eec94737"
+  },
+  "tsuru/fly": {
+    "mode": "order",
+    "old": "images/story-order/tsuru-fly.webp",
+    "new": "images/story-order/tsuru-fly-expression-v3.webp",
+    "old_sha256": "7f549dfa84832c95edd5ef8517501db35be3c6db00fbe54c7e6c6d93c0b19bae"
+  },
+  "gruff/small": {
+    "mode": "order",
+    "old": "images/story-order/gruff-small-polish-v2.webp",
+    "new": "images/story-order/gruff-small-gaze-v3.webp",
+    "old_sha256": "89e97226a24697554b00996d73e6e7782a9cdcd8cabeef45d69cee4ac511e6f4"
+  },
+  "gruff/middle": {
+    "mode": "order",
+    "old": "images/story-order/gruff-middle-polish-v2.webp",
+    "new": "images/story-order/gruff-middle-gaze-v3.webp",
+    "old_sha256": "f9ae1789badd1290ba9ca7d7f67ea053d1d988f1366ec4f1216d42c73de7e384"
+  },
+  "lion-mouse/spare": {
+    "mode": "order",
+    "old": "images/story-order/lion-mouse-spare-polish-v2.webp",
+    "new": "images/story-order/lion-mouse-spare-gaze-v3.webp",
+    "old_sha256": "0b82c47ab0c7a8d31122dcfe9efb5b348e73637cb8487b0a434f0c29b8e4ae14"
+  },
+  "thumbelina/nurse": {
+    "mode": "order",
+    "old": "images/story-order/thumbelina-nurse.webp",
+    "new": "images/story-order/thumbelina-nurse-concern-v3.webp",
+    "old_sha256": "97849d984da0d1ae6ddcc30104bfaf5150d45113455937fc38838edd057c61a5"
+  },
+  "yuki-onna/tell": {
+    "mode": "order",
+    "old": "images/story-order/yuki-onna-tell.webp",
+    "new": "images/story-order/yuki-onna-tell-expression-v3.webp",
+    "old_sha256": "123b49b6ffe8fbfda576de0795acfa9f1583555fe3d0de51b689b723c8b2bfb9"
+  },
+  "sarukani/allies": {
+    "mode": "order",
+    "old": "images/story-order/sarukani-allies-clear.webp",
+    "new": "images/story-order/sarukani-allies-support-v3.webp",
+    "old_sha256": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7"
+  },
+  "zodiac/leap": {
+    "mode": "order",
+    "old": "images/story-order/zodiac-leap.webp",
+    "new": "images/story-order/zodiac-leap-surprise-v3.webp",
+    "old_sha256": "8c36d69c61e93539627a9c72d615a307e779d20b53bfa902a3d4aae66b6b9851"
+  },
+  "peach/oni": {
+    "mode": "order",
+    "old": "images/story-order/peach-oni-jinbaori.webp",
+    "new": "images/story-order/peach-oni-surrender-v3.webp",
+    "old_sha256": "78ed7e6c14f3e7af9d4ae8741519aa55d648edb2d605467487bd62b7d5cc34a8"
+  }
+}
