@@ -1223,7 +1223,7 @@ function storyReadingPages(story, language = "ja") {
     const newScene = draft?.new?.[id]?.[locale];
     if (newScene) {
       const [alt, caption] = newScene;
-      return { id, image: null, alt, caption };
+      return { id, image: STORY_READER_ART[story.id]?.[id] ?? null, alt, caption };
     }
     const [alt, narration] = localized.scenes[id];
     return {
@@ -1546,5 +1546,128 @@ const STORY_READER_STRUCTURE = {
       "palm": [["おしゃかさまが ての ひらを ひらき、ごくうが その うえに いる。","おしゃかさまは、ごくうに ての ひらから とびだせるか ためさせました。"],["Wukong stands on Buddha's open palm.","Buddha challenged Wukong to leap beyond his palm."]],
       "release": [["さんぞうほうしが、やまの おふだを はがす。","ながい あと、さんぞうほうしが やまの おふだを はがし、ごくうを たすけました。"],["The monk Tripitaka takes a paper seal off the mountain.","Much later, the monk Tripitaka took the seal off the mountain and freed Wukong."]]
     }
+  }
+};
+
+// Reader-only illustrations. Existing quiz paths and story scene IDs are stable.
+const STORY_READER_ART = {
+  "urashima": {
+    "welcome": "images/story-reader/urashima-welcome-v1.webp"
+  },
+  "red": {
+    "grandma": "images/story-reader/red-grandma-v1.webp"
+  },
+  "cinderella": {
+    "wedding": "images/story-reader/cinderella-wedding-v1.webp"
+  },
+  "snow-white": {
+    "coffin": "images/story-reader/snow-white-coffin-v1.webp"
+  },
+  "issun": {
+    "needle": "images/story-reader/issun-needle-v1.webp"
+  },
+  "hanasaka": {
+    "burial": "images/story-reader/hanasaka-burial-v1.webp",
+    "lord-gift": "images/story-reader/hanasaka-lord-gift-v1.webp"
+  },
+  "three-pigs": {
+    "straw-falls": "images/story-reader/three-pigs-straw-falls-v1.webp",
+    "safe": "images/story-reader/three-pigs-safe-v1.webp"
+  },
+  "tsuru": {
+    "cloth": "images/story-reader/tsuru-cloth-v1.webp"
+  },
+  "jack-beanstalk": {
+    "gold": "images/story-reader/jack-beanstalk-gold-v1.webp"
+  },
+  "seven-kids": {
+    "rescue": "images/story-reader/seven-kids-rescue-v1.webp",
+    "well": "images/story-reader/seven-kids-well-v1.webp"
+  },
+  "sarukani": {
+    "ambush": "images/story-reader/sarukani-ambush-v1.webp"
+  },
+  "mouse-sumo": {
+    "eat": "images/story-reader/mouse-sumo-eat-v1.webp"
+  },
+  "zodiac": {
+    "zodiac-lineup": "images/story-reader/zodiac-zodiac-lineup-v1.webp"
+  },
+  "hansel-gretel": {
+    "pebbles": "images/story-reader/hansel-gretel-pebbles-v1.webp"
+  },
+  "warashibe": {
+    "horse-trade": "images/story-reader/warashibe-horse-trade-v1.webp"
+  },
+  "ugly-duckling": {
+    "welcome": "images/story-reader/ugly-duckling-welcome-v1.webp"
+  },
+  "three-bears": {
+    "discover": "images/story-reader/three-bears-discover-v1.webp"
+  },
+  "mitten": {
+    "frog": "images/story-reader/mitten-frog-v1.webp",
+    "hare": "images/story-reader/mitten-hare-v1.webp",
+    "wolf": "images/story-reader/mitten-wolf-v1.webp",
+    "boar": "images/story-reader/mitten-boar-v1.webp"
+  },
+  "ofuda": {
+    "discovery": "images/story-reader/ofuda-discovery-v1.webp"
+  },
+  "chikara": {
+    "village": "images/story-reader/chikara-village-v1.webp"
+  },
+  "puss-in-boots": {
+    "fields": "images/story-reader/puss-in-boots-fields-v1.webp"
+  },
+  "pinocchio": {
+    "toys": "images/story-reader/pinocchio-toys-v1.webp",
+    "donkey": "images/story-reader/pinocchio-donkey-v1.webp"
+  },
+  "aladdin": {
+    "escape-ring": "images/story-reader/aladdin-escape-ring-v1.webp",
+    "palace": "images/story-reader/aladdin-palace-v1.webp",
+    "carry-away": "images/story-reader/aladdin-carry-away-v1.webp",
+    "ring-journey": "images/story-reader/aladdin-ring-journey-v1.webp"
+  },
+  "thumbelina": {
+    "shelter": "images/story-reader/thumbelina-shelter-v1.webp",
+    "mole": "images/story-reader/thumbelina-mole-v1.webp"
+  },
+  "little-mermaid": {
+    "spare-prince": "images/story-reader/little-mermaid-spare-prince-v1.webp"
+  },
+  "snow-queen": {
+    "reindeer": "images/story-reader/snow-queen-reindeer-v1.webp"
+  },
+  "tengu": {
+    "burn": "images/story-reader/tengu-burn-v1.webp"
+  },
+  "north-wind-cloth": {
+    "ram": "images/story-reader/north-wind-cloth-ram-v1.webp",
+    "ram-swap": "images/story-reader/north-wind-cloth-ram-swap-v1.webp",
+    "stick-gift": "images/story-reader/north-wind-cloth-stick-gift-v1.webp"
+  },
+  "blue-bird": {
+    "give-bird": "images/story-reader/blue-bird-give-bird-v1.webp"
+  },
+  "seven-stars": {
+    "drought": "images/story-reader/seven-stars-drought-v1.webp"
+  },
+  "maya": {
+    "defend": "images/story-reader/maya-defend-v1.webp",
+    "thanks": "images/story-reader/maya-thanks-v1.webp"
+  },
+  "swan-lake": {
+    "spell": "images/story-reader/swan-lake-spell-v1.webp",
+    "lake": "images/story-reader/swan-lake-lake-v1.webp"
+  },
+  "yuki-onna": {
+    "morning": "images/story-reader/yuki-onna-morning-v1.webp"
+  },
+  "sun-wukong": {
+    "name": "images/story-reader/sun-wukong-name-v1.webp",
+    "palm": "images/story-reader/sun-wukong-palm-v1.webp",
+    "release": "images/story-reader/sun-wukong-release-v1.webp"
   }
 };

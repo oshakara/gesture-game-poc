@@ -3,6 +3,7 @@ const { resolve } = require("node:path");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { createHash } = require("node:crypto");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
@@ -23,10 +24,11 @@ test("all 64 tales are readable; ordering has precisely the 45 approved tales", 
   assert.ok(ordering.every(story => reading.includes(story)));
 });
 
-test("all sixty-four tales are bilingual; images exist or are explicit reader-only placeholders", () => {
+test("all sixty-four tales are bilingual and all 51 new illustrations use distinct reader-only URLs", () => {
   assert.equal(Object.keys(drafts).length, 42);
   for (const id of Object.keys(drafts)) assert.ok(reading.some(story => story.id === id), id);
-  let placeholders = 0;
+  const newImages = new Set();
+  const totals = {ja: 0, en: 0};
   for (const story of reading) {
     assert.ok(story.title && en[story.id]?.title, story.id);
     assert.equal(story.cuts[5].length, 5, story.id);
@@ -47,13 +49,20 @@ test("all sixty-four tales are bilingual; images exist or are explicit reader-on
         assert.ok(page.alt.trim() && page.caption.trim(), story.id);
         if (lang === "ja") assert.doesNotMatch(page.caption + page.alt, /\p{Script=Han}/u, story.id);
         if (proposed) {
-          assert.equal(page.image, null, story.id);
+          assert.equal(page.image, `images/story-reader/${story.id}-${page.id}-v1.webp`, story.id);
+          const data = readFileSync(resolve(root, page.image));
+          assert.equal(data.subarray(0, 4).toString(), "RIFF");
+          assert.equal(data.subarray(8, 12).toString(), "WEBP");
           assert.equal(page.alt, proposed[0], story.id);
-          if (lang === "ja") placeholders++;
+          if (lang === "ja") {
+            assert.ok(!newImages.has(page.image), page.image);
+            newImages.add(page.image);
+          }
         } else {
           assert.equal(page.image, imagePath(story, page.id));
           assert.ok(existsSync(resolve(root, page.image)), page.image);
         }
+        totals[lang]++;
         const override = proposed?.[1] ?? draft?.updates?.[page.id]?.[locale];
         assert.equal(page.caption, override ?? localized.cutCaptions?.[5]?.[page.id] ?? localized.scenes[page.id][1]);
         if (override && lang === "ja") {
@@ -63,7 +72,11 @@ test("all sixty-four tales are bilingual; images exist or are explicit reader-on
       }
     }
   }
-  assert.equal(placeholders, 51);
+  assert.equal(newImages.size, 51);
+  assert.deepEqual(totals, {ja: 371, en: 371});
+  const legacy = readFileSync(resolve(root, "images/story-order/three-pigs-safe.webp"));
+  const legacyBlob = createHash("sha1").update(`blob ${legacy.length}\0`).update(legacy).digest("hex");
+  assert.equal(legacyBlob, "c6273c16a972cda43a94fc46518ffbe3782a9382");
   // The owner stopped the one-off Momotaro expansion. Do not silently reintroduce it.
   assert.equal(drafts.peach, undefined);
 });

@@ -234,7 +234,7 @@ class StoryReader(unittest.TestCase):
             page.locator("#gameHome").tap()
             expect(page.locator("#gamePicker")).to_be_visible()
 
-    def test_reader_placeholder_is_bilingual_and_history_tracks_scene(self):
+    def test_new_reader_image_keeps_scene_and_legacy_history_in_both_languages(self):
         page = self.browser.new_page(viewport={"width": 320, "height": 480})
         self.addCleanup(page.close)
         page.goto(self.url + "#story-reader")
@@ -248,15 +248,19 @@ class StoryReader(unittest.TestCase):
         page.locator("#srNext").click()
         page.locator("#srNext").click()
         expect(page.locator("#srProgress")).to_have_text("3 / 6")
-        expect(page.locator("#srArtPlaceholder")).to_contain_text("えは じゅんびちゅう")
-        expect(page.locator("#srImage")).to_be_hidden()
-        self.assertIsNone(page.locator("#srImage").get_attribute("src"))
+        expect(page.locator("#srArtPlaceholder")).to_be_hidden()
+        expect(page.locator("#srImage")).to_have_attribute(
+            "src", "images/story-reader/urashima-welcome-v1.webp")
+        self.assertEqual(page.locator("#srImage").evaluate(
+            "async image => { await image.decode(); return image.naturalWidth; }"), 360)
         self.assertEqual(page.evaluate("history.state.asobiReaderScene"), "welcome")
         page.locator('#srLanguages [data-language="en"]').click()
-        expect(page.locator("#srArtPlaceholder")).to_contain_text("Illustration pending")
+        expect(page.locator("#srArtPlaceholder")).to_be_hidden()
         expect(page.locator("#srCaption")).to_contain_text("Dragon Palace")
         page.reload()
-        expect(page.locator("#srArtPlaceholder")).to_be_visible()
+        expect(page.locator("#srArtPlaceholder")).to_be_hidden()
+        expect(page.locator("#srImage")).to_have_attribute(
+            "src", "images/story-reader/urashima-welcome-v1.webp")
         # Numeric-only state from a tab opened before the expansion: index 2
         # used to point to the gift, not the new welcome.
         page.evaluate("""() => {
