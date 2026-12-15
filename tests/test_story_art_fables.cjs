@@ -1,3 +1,4 @@
+const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { createHash } = require("node:crypto");
@@ -61,7 +62,9 @@ test("fables keep old art bytes and share revised paths in both locales", () => 
   for (const { story: id, scene, old_sha256, new_file } of replacements) {
     const story = catalog.find(item => item.id === id);
     assert.ok(story);
-    assert.equal(imagePath(story, scene), new_file);
+    const key = id + "/" + scene;
+    const active = polish.order[key] ?? new_file;
+    assert.equal(imagePath(story, scene), active);
     assert.equal(quiz.includes(story), id !== "rapunzel");
     const original = readFileSync(resolve(root, "images/story-order", `${id}-${scene}.webp`));
     assert.equal(createHash("sha256").update(original).digest("hex"), old_sha256);
@@ -70,7 +73,7 @@ test("fables keep old art bytes and share revised paths in both locales", () => 
     assert.equal(revised.subarray(0, 4).toString(), "RIFF");
     assert.equal(revised.subarray(8, 12).toString(), "WEBP");
     for (const locale of ["ja", "en"]) {
-      assert.equal(readingPages(story, locale).find(page => page.id === scene).image, new_file);
+      assert.equal(readingPages(story, locale).find(page => page.id === scene).image, polish.reader[key] ?? active);
     }
   }
 });

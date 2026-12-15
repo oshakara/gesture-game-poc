@@ -82,7 +82,13 @@
   const localized = story => locale === "en" ? STORY_ORDER_EN[story.id] ?? story : story;
   const titleOf = story => localized(story).title;
   const sourceOf = story => localized(story).sourceLabel || "";
-  const sceneText = (scene, story = state.story) => localized(story).scenes[scene];
+  const sceneText = (scene, story = state.story) => {
+    const original = localized(story).scenes[scene];
+    // A tab can still have the older story data cached when this script updates.
+    const overrides = typeof STORY_POLISHED_SHARED_ALT === "undefined" ? undefined : STORY_POLISHED_SHARED_ALT;
+    const alt = overrides?.[story.id + "/" + scene]?.[locale === "en" ? 1 : 0];
+    return alt === undefined ? original : [alt, original[1]];
+  };
   const captionFor = scene => localized(state.story).cutCaptions?.[state.count]?.[scene] ?? sceneText(scene)[1];
 
   function storiesInCategory() {

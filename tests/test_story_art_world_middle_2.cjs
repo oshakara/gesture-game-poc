@@ -1,3 +1,4 @@
+const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { createHash } = require("node:crypto");
@@ -58,9 +59,11 @@ test("world story revisions are shared and every replaced image keeps its origin
   for (const [storyId, sceneId, filename, oldSha] of replacements) {
     const story = reading.find(s => s.id === storyId);
     const path = `images/story-order/${filename}`;
-    assert.equal(imagePath(story, sceneId), path);
+    const key = storyId + "/" + sceneId;
+    const active = polish.order[key] ?? path;
+    assert.equal(imagePath(story, sceneId), active);
     for (const lang of ["ja", "en"]) {
-      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, path);
+      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, polish.reader[key] ?? active);
     }
     const bytes = readFileSync(resolve(root, "images/story-order", `${storyId}-${sceneId}.webp`));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), oldSha);

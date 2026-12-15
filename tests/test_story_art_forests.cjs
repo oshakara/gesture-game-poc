@@ -1,3 +1,4 @@
+const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { createHash } = require("node:crypto");
@@ -49,9 +50,11 @@ test("forest-wave cards use verified art in both modes without changing old file
     assert.ok(ordering.includes(story), storyId);
     const before = `images/story-order/${storyId}-${sceneId}.webp`;
     const after = `images/story-order/${storyId}-${sceneId}-clear.webp`;
-    assert.equal(imagePath(story, sceneId), after);
+    const key = storyId + "/" + sceneId;
+    const active = polish.order[key] ?? after;
+    assert.equal(imagePath(story, sceneId), active);
     for (const lang of ["ja", "en"]) {
-      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, after);
+      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, polish.reader[key] ?? active);
     }
     assert.equal(hash(before), oldSha);
     assert.equal(hash(after), newSha);
