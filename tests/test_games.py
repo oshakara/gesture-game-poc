@@ -864,6 +864,100 @@ class Games(unittest.TestCase):
         last.tap()
         page.locator("#game-story-reader").wait_for(state="visible")
 
+    def open_installed_picker_layout(self, width, height, top, bottom):
+        page = self.browser.new_page(viewport={"width": width, "height": height},
+                                     is_mobile=True, has_touch=True)
+        self.addCleanup(page.close)
+        session = page.context.new_cdp_session(page)
+        session.send("Emulation.setSafeAreaInsetsOverride", {
+            "insets": {"top": top, "topMax": top, "bottom": bottom, "bottomMax": bottom}
+        })
+
+        # Headless Chromium is not an installed Android app. Activate only the
+        # standalone media branch in style.css; leave all other rules and script
+        # behavior intact. This exercises geometry, not a native pull gesture.
+        def installed_media(route):
+            response = route.fetch()
+            stylesheet = response.text()
+            self.assertEqual(stylesheet.count("(display-mode: standalone) and "), 2)
+            route.fulfill(response=response,
+                          body=stylesheet.replace("(display-mode: standalone) and ", ""))
+        page.route(self.project_url + "style.css", installed_media)
+        page.goto(self.project_url)
+        return page
+
+    def test_installed_tall_picker_stays_stable_through_viewport_change_and_reload(self):
+        for width, initial, reduced, top in ((442, 888, 831, 36), (390, 844, 787, 24)):
+            with self.subTest(width=width):
+                bottom = 24
+                page = self.open_installed_picker_layout(width, initial, top, bottom)
+
+                def metrics():
+                    return page.evaluate("""async () => {
+                        await document.fonts.ready;
+                        await Promise.all([...document.querySelectorAll(".tileArt img")]
+                                          .map(image => image.decode()));
+                        window.scrollTo(0, 1000);
+                        const doc = document.scrollingElement;
+                        const bounds = selector => document.querySelector(selector)
+                                                             .getBoundingClientRect();
+                        return {
+                            scroll: window.scrollY,
+                            range: doc.scrollHeight - doc.clientHeight,
+                            titleTop: bounds("#pickerTitle").top,
+                            end: bounds(".gameTiles").bottom,
+                            artHeight: bounds(".tileArt").height,
+                            tiles: document.querySelectorAll(".gameTile").length,
+                        };
+                    }""")
+                before = metrics()
+                page.set_viewport_size({"width": width, "height": reduced})
+                resized = metrics()
+                page.reload()
+                after = metrics()
+                for state, height in ((before, initial), (resized, reduced), (after, reduced)):
+                    self.assertEqual((state["scroll"], state["range"], state["tiles"]), (0, 0, 8))
+                    self.assertLessEqual(state["end"] + bottom, height)
+                    self.assertGreaterEqual(state["titleTop"], top)
+                    self.assertLessEqual(state["titleTop"], top + 55)
+                for key in ("titleTop", "end", "artHeight"):
+                    self.assertAlmostEqual(before[key], resized[key], delta=0.5)
+                    self.assertAlmostEqual(before[key], after[key], delta=0.5)
+                page.locator(".gameTile").last.tap()
+                page.locator("#game-story-reader").wait_for(state="visible")
+
+    def test_browser_picker_keeps_existing_viewport_fit(self):
+        width = 390
+        page = self.browser.new_page(viewport={"width": width, "height": 844},
+                                     is_mobile=True, has_touch=True)
+        self.addCleanup(page.close)
+        page.goto(self.project_url)
+        self.assertFalse(page.evaluate("matchMedia('(display-mode: standalone)').matches"))
+        for height in (844, 787):
+            page.set_viewport_size({"width": width, "height": height})
+            page.reload()
+            page.evaluate("document.fonts.ready")
+            art_height = page.locator(".tileArt").first.bounding_box()["height"]
+            self.assertAlmostEqual(art_height, height * 0.107, delta=0.5)
+            self.assertEqual(page.evaluate("document.scrollingElement.scrollHeight"), height)
+
+    def test_installed_short_picker_still_scrolls_to_the_last_game(self):
+        height = 360
+        page = self.open_installed_picker_layout(360, height, top=24, bottom=24)
+        page.reload()
+        page.evaluate("document.fonts.ready")
+        self.assertGreater(page.evaluate("""() => {
+            const doc = document.scrollingElement;
+            return doc.scrollHeight - doc.clientHeight;
+        }"""), 0)
+        last = page.locator(".gameTile").last
+        self.assertGreater(last.bounding_box()["y"] + last.bounding_box()["height"], height)
+        last.scroll_into_view_if_needed()
+        self.assertGreater(page.evaluate("window.scrollY"), 0)
+        self.assertLessEqual(last.bounding_box()["y"] + last.bounding_box()["height"], height + 1)
+        last.tap()
+        page.locator("#game-story-reader").wait_for(state="visible")
+
     # ---------- Gesture game ----------
 
     def test_gesture_category_round(self):
