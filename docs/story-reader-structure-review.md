@@ -104,7 +104,6 @@
 既存全5枚の画像ファイル、そのURL、クイズ順は不変。ななつの ほしの本棚の表紙は冒頭追加で意図せず変えず、現在の water の絵を維持する。
 参照: [ブラウニング](https://www.gutenberg.org/cache/epub/18343/pg18343-images.html)、[白鳥の湖1895台本](https://petipasociety.com/swan-lake-libretto/)・[上演史](https://petipasociety.com/swan-lake/)、[パンケーキ](https://www.elfinspell.com/FolkloreCollections/TalesFromTheFjeld/Pancake.html)、[北風](https://www.gutenberg.org/cache/epub/8933/pg8933-images.html)、[小泉八雲](https://www.gutenberg.org/cache/epub/1210/pg1210-images.html#YUKI-ONNA)、[韓国国立民俗博物館](https://folkency.nfm.go.kr/en/topic/detail/10341)、[一休の典拠（現行出典）](https://dl.ndl.go.jp/pid/1069783/1/90)、[種梨](https://zh.wikisource.org/wiki/聊齋志異/第01卷#種梨)、[西遊記](https://zh.wikisource.org/wiki/西遊記)（1、3、7、14回）、[青い鳥](https://www.gutenberg.org/files/8606/8606-h/8606-h.htm)、[トルストイ1916年英訳](https://en.wikisource.org/wiki/Page:Leo_Tolstoi_-_Tolstoi_for_the_Young_-_tr._Rochelle_Slavayanskaia_Townsend_(1916).djvu/180)、[マーヤ XIV–XVII](https://www.gutenberg.org/files/22354/22354-h/22354-h.htm)。
 
+## 公開前の画像確認
 
-## 絵のレビューを受けた修正
-
-『てぶくろ』は6ページ目で4匹、7ページ目で5匹、8ページ目で7匹が手袋の中に見えるようにしました。8ページ目の絵は読むモード専用の新URLにし、並べ替えの絵・旧URL・本文とページ順は変更しません。
+「てぶくろ」はオーナーの指示により、6・7ページを最初の絵、8ページをもともとの絵に戻しました。本文やページ順は変えていません。全話の画像確認中につき、公開は保留です。

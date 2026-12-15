@@ -1221,16 +1221,15 @@ function storyReadingPages(story, language = "ja") {
   const locale = language === "en" ? 1 : 0;
   return (draft?.order ?? story.reading ?? story.cuts[5]).map(id => {
     const newScene = draft?.new?.[id]?.[locale];
-    const readerArt = STORY_READER_ART[story.id]?.[id];
     if (newScene) {
       const [alt, caption] = newScene;
-      return { id, image: readerArt ?? null, alt, caption };
+      return { id, image: STORY_READER_ART[story.id]?.[id] ?? null, alt, caption };
     }
     const [alt, narration] = localized.scenes[id];
     return {
       id,
-      image: readerArt ?? storySceneImagePath(story, id),
-      alt: draft?.artAlt?.[id]?.[locale] ?? alt,
+      image: storySceneImagePath(story, id),
+      alt,
       caption: draft?.updates?.[id]?.[locale] ?? localized.cutCaptions?.[5]?.[id] ?? narration,
     };
   });
@@ -1375,7 +1374,6 @@ const STORY_READER_STRUCTURE = {
   },
   "mitten": {
     "order": ["drop","mouse","frog","hare","fox","wolf","boar","bear","return"],
-    "artAlt": {"bear":["あかい てぶくろの なかに、くままで ななひきが ぎゅうぎゅうに はいっている。","All seven animals, including the bear, are squeezed into the red mitten."]},
     "updates": {"fox":["きつねが『いれて』と いいました。なかの どうぶつたちは『どうぞ』と いいました。","The fox asked, 'May I come in?' The animals inside said, 'Come in!'"],"bear":["さいごに くまも はいりました。あかい てぶくろは ななひきで ぎゅうぎゅうです。","The bear came in last. The red mitten was packed with seven animals."],"return":["いぬが ほえると、どうぶつたちは にげました。おじいさんは てぶくろを ひろいました。","When the dog barked, the animals ran away. The old man picked up his mitten."]},
     "new": {
       "frog": [["ゆきの うえの あかい てぶくろに、かえるが やってくる。","かえるが『いれて』と いいました。なかの ねずみは『どうぞ』と いいました。"],["A frog approaches the red mitten in the snow.","The frog asked, 'May I come in?' The mouse said, 'Come in!'"]],
@@ -1611,8 +1609,7 @@ const STORY_READER_ART = {
     "frog": "images/story-reader/mitten-frog-v1.webp",
     "hare": "images/story-reader/mitten-hare-v1.webp",
     "wolf": "images/story-reader/mitten-wolf-v1.webp",
-    "boar": "images/story-reader/mitten-boar-v1.webp",
-    "bear": "images/story-reader/mitten-bear-all-seven-v1.webp"
+    "boar": "images/story-reader/mitten-boar-v1.webp"
   },
   "ofuda": {
     "discovery": "images/story-reader/ofuda-discovery-v1.webp"
