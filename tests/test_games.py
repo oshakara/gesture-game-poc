@@ -402,7 +402,7 @@ class Games(unittest.TestCase):
                   }
                   return results;
                 }""")
-                self.assertEqual(len(checks), 24)
+                self.assertEqual(len(checks), 8 * 4)
                 self.assertLess(max(abs(row["axis"]) for row in checks), 1)
                 self.assertGreaterEqual(min(row["edges"] for row in checks), 14)
                 self.assertLess(max(row["ground"] for row in checks) - min(row["ground"] for row in checks), 1)
@@ -531,6 +531,27 @@ class Games(unittest.TestCase):
         self.assertTrue(all("/full/" in url for url, _ in portraits), portraits)
         self.assertEqual([(url, status) for url, status in images if status >= 400], [])
 
+    def test_new_normal_roster_figures_load_in_both_quizzes(self):
+        self.page.unroute("**/images/**")
+        for figure in ("kid_f_sa", "elder_f_sa"):
+            for game, prefix, selector, expected in (
+                ("leftright", "l", "#lFig img", 1),
+                ("mirror", "m", "#mFig img, #mOptions img", 5),
+            ):
+                with self.subTest(figure=figure, game=game):
+                    self.page.goto(f"{self.url}?figure={figure}&game={game}#{game}")
+                    self.page.evaluate("""id => {
+                        const figure = CHARACTERS.find(ch => ch.id === id);
+                        if (!figure) throw new Error("Missing roster figure: " + id);
+                        CHARACTERS.splice(0, CHARACTERS.length, figure);
+                    }""", figure)
+                    self.page.locator(f"#{prefix}Start").click()
+                    images = self.page.locator(selector)
+                    self.assertEqual(images.count(), expected)
+                    for image in images.all():
+                        self.assertIn("/" + figure + "_", image.get_attribute("src"))
+                        self.assertEqual(image.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 400)
+
     def test_mirror_choices_compare_two_facings_and_two_gestures_with_one_answer(self):
         cases = self.page.evaluate("""CHARACTERS.flatMap(ch => POSES.flatMap(pose => [false,true].map(back => {
             const handSides=pose.symmetric?[false,true]:[false];
@@ -545,7 +566,7 @@ class Games(unittest.TestCase):
                       answerFlip:answer.pose.flip, promptFlip:pose.flip, onRight};
             });
         })))""")
-        self.assertEqual(len(cases), 132)
+        self.assertEqual(len(cases), 8 * 11 * 2)
         for variants in cases:
             for case in variants:
                 self.assertEqual(len(set(case["keys"])), 4, case)
@@ -1639,7 +1660,7 @@ class Games(unittest.TestCase):
                 page.goto(self.url + "#mirror")
                 page.locator("#mStart").tap()
                 results = page.evaluate(measure)
-                self.assertEqual(len(results), 132)
+                self.assertEqual(len(results), 8 * 11 * 2)
                 self.assertEqual(page.evaluate(
                     "[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"),
                     [width, height])
@@ -1809,7 +1830,7 @@ class Games(unittest.TestCase):
         data = self.page.evaluate("""() => CHARACTERS.flatMap(ch =>
             Object.keys(POSE_BASES).flatMap(base => ['', '_back'].map(suffix =>
               FIGURE_ANCHORS[ch.id + '_' + base + suffix])))""")
-        self.assertEqual(len(data), 72)
+        self.assertEqual(len(data), 8 * 6 * 2)
         for x, top, bottom in data:
             self.assertTrue(0 < x < 400 and 0 <= top < bottom <= 520)
 
