@@ -147,6 +147,7 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "peach-home.webp": "d703fdc8308d127744ee1cac1c95f0b35968b4072af07f1b880969bd3ec5700f",
     "peach-trip.webp": "39f36f637d5eb3ac89de389f3a97112628d02e3ae1c6a09184c348fc608d196b",
     "peach-friends.webp": "6668d3efe0abf9b00b6727d611edd763865fc011a70186059020e76101ae083e",
     "peach-friends-clear.webp": "89bf5c6f4ac416f7d1a605e027ed24fe1edb1641d9d5e284e4e206cd33f844cf",
