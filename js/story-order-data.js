@@ -1208,6 +1208,8 @@ const STORY_ORDER_STORIES = STORY_READING_STORIES.filter(story => !STORY_READER_
 
 // Revisions use new filenames while old tabs can still load their original art.
 function storySceneImagePath(story, sceneId) {
+  const polished = STORY_POLISHED_SHARED_ART[story.id + "/" + sceneId];
+  if (polished) return polished;
   const fileId = story.art?.[sceneId] ?? sceneId;
   return `images/story-order/${story.id}-${fileId}.webp`;
 }
@@ -1221,15 +1223,18 @@ function storyReadingPages(story, language = "ja") {
   const locale = language === "en" ? 1 : 0;
   return (draft?.order ?? story.reading ?? story.cuts[5]).map(id => {
     const newScene = draft?.new?.[id]?.[locale];
+    const key = story.id + "/" + id;
+    const image = STORY_POLISHED_READER_ART[key];
+    const imageAlt = STORY_POLISHED_READER_ALT[key]?.[locale] ?? STORY_POLISHED_SHARED_ALT[key]?.[locale];
     if (newScene) {
       const [alt, caption] = newScene;
-      return { id, image: STORY_READER_ART[story.id]?.[id] ?? null, alt, caption };
+      return { id, image: image ?? STORY_READER_ART[story.id]?.[id] ?? null, alt: imageAlt ?? alt, caption };
     }
     const [alt, narration] = localized.scenes[id];
     return {
       id,
-      image: storySceneImagePath(story, id),
-      alt,
+      image: image ?? storySceneImagePath(story, id),
+      alt: imageAlt ?? alt,
       caption: draft?.updates?.[id]?.[locale] ?? localized.cutCaptions?.[5]?.[id] ?? narration,
     };
   });
@@ -1670,4 +1675,92 @@ const STORY_READER_ART = {
     "palm": "images/story-reader/sun-wukong-palm-v1.webp",
     "release": "images/story-reader/sun-wukong-release-v1.webp"
   }
+};
+
+// Published image files are immutable; revision URLs are scoped per scene and mode.
+const STORY_POLISHED_SHARED_ART = {
+  "bremen/flee": "images/story-order/bremen-flee-polish-v2.webp",
+  "kamo/lift": "images/story-order/kamo-lift-polish-v2.webp",
+  "sarukani/settle": "images/story-order/sarukani-settle-polish-v2.webp",
+  "maya/queen": "images/story-order/maya-queen-polish-v2.webp",
+  "kachikachi/grief": "images/story-order/kachikachi-grief-polish-v2.webp",
+  "snow-white/wake-prince": "images/story-order/snow-white-wake-prince-polish-v2.webp",
+  "kamo/quilt": "images/story-order/kamo-quilt-polish-v2.webp",
+  "tengu/wash": "images/story-order/tengu-wash-polish-v2.webp",
+  "issun/encounter": "images/story-order/issun-encounter-polish-v2.webp",
+  "issun/mallet": "images/story-order/issun-mallet-polish-v2.webp",
+  "kaguya/moon": "images/story-order/kaguya-moon-polish-v2.webp",
+  "kaguya/task": "images/story-order/kaguya-task-polish-v2.webp",
+  "kaguya/return": "images/story-order/kaguya-return-polish-v2.webp",
+  "north-wind-cloth/cloth": "images/story-order/north-wind-cloth-cloth-polish-v2.webp",
+  "pancake/escape": "images/story-order/pancake-escape-polish-v2.webp",
+  "ant-grasshopper/ask": "images/story-order/ant-grasshopper-ask-polish-v2.webp",
+  "kachikachi/fire": "images/story-order/kachikachi-fire-polish-v2.webp",
+  "kachikachi/paste": "images/story-order/kachikachi-paste-polish-v2.webp",
+  "kasa/market": "images/story-order/kasa-market-polish-v2.webp",
+  "tortoise/finish": "images/story-order/tortoise-finish-polish-v2.webp",
+  "tortoise/near": "images/story-order/tortoise-near-polish-v2.webp",
+  "kasa/mochi": "images/story-order/kasa-mochi-polish-v2.webp",
+  "hanasaka/fail": "images/story-order/hanasaka-fail-polish-v2.webp",
+  "tiger-persimmon/prowl": "images/story-order/tiger-persimmon-prowl-polish-v2.webp",
+  "tiger-persimmon/rider": "images/story-order/tiger-persimmon-rider-polish-v2.webp",
+  "tiger-persimmon/flee": "images/story-order/tiger-persimmon-flee-polish-v2.webp",
+  "pear-immortal/empty": "images/story-order/pear-immortal-empty-polish-v2.webp",
+  "sun-wukong/heaven": "images/story-order/sun-wukong-heaven-polish-v2.webp",
+  "north-wind-cloth/stick": "images/story-order/north-wind-cloth-stick-polish-v2.webp",
+  "kachikachi/boats": "images/story-order/kachikachi-boats-polish-v2.webp",
+  "fox-stork/lesson": "images/story-order/fox-stork-lesson-polish-v2.webp",
+  "ofuda/river": "images/story-order/ofuda-river-polish-v2.webp",
+  "ofuda/sand": "images/story-order/ofuda-sand-polish-v2.webp",
+  "ofuda/temple": "images/story-order/ofuda-temple-polish-v2.webp",
+  "chikara/monster": "images/story-order/chikara-monster-polish-v2.webp",
+  "rapunzel/tears": "images/story-order/rapunzel-tears-polish-v2.webp",
+  "ugly-duckling/winter": "images/story-order/ugly-duckling-winter-polish-v2.webp",
+  "pinocchio/sea": "images/story-order/pinocchio-sea-polish-v2.webp",
+  "pinocchio/rescue": "images/story-order/pinocchio-rescue-polish-v2.webp",
+  "thumbelina/pad": "images/story-order/thumbelina-pad-polish-v2.webp",
+  "tengu/peek": "images/story-order/tengu-peek-polish-v2.webp",
+  "tengu/swap": "images/story-order/tengu-swap-polish-v2.webp",
+  "gruff/goal": "images/story-order/gruff-goal-polish-v2.webp",
+  "gruff/small": "images/story-order/gruff-small-polish-v2.webp",
+  "gruff/middle": "images/story-order/gruff-middle-polish-v2.webp",
+  "gruff/troll": "images/story-order/gruff-troll-polish-v2.webp",
+  "lion-mouse/spare": "images/story-order/lion-mouse-spare-polish-v2.webp",
+  "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
+  "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
+  "tsuru/peek": "images/story-order/tsuru-peek-polish-v2.webp"
+};
+const STORY_POLISHED_READER_ART = {
+  "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
+  "aladdin/ring-journey": "images/story-reader/aladdin-ring-journey-polish-v2.webp",
+  "warashibe/horse-trade": "images/story-reader/warashibe-horse-trade-polish-v2.webp",
+  "swan-lake/spell": "images/story-reader/swan-lake-spell-polish-v2.webp",
+  "blue-bird/give-bird": "images/story-reader/blue-bird-give-bird-polish-v2.webp",
+  "sun-wukong/release": "images/story-reader/sun-wukong-release-polish-v2.webp",
+  "seven-kids/rescue": "images/story-reader/seven-kids-rescue-polish-v2.webp",
+  "seven-kids/well": "images/story-reader/seven-kids-well-polish-v2.webp",
+  "three-pigs/wood": "images/story-reader/three-pigs-wood-polish-v2.webp",
+  "three-wishes/choice": "images/story-reader/three-wishes-choice-polish-v2.webp",
+  "mouse-sumo/eat": "images/story-reader/mouse-sumo-eat-polish-v2.webp",
+  "aladdin/return": "images/story-reader/aladdin-return-polish-v2.webp"
+};
+const STORY_POLISHED_READER_ALT = {
+  "seven-kids/rescue": [
+    "おおかみは ねむっている。おかあさんやぎは、こやぎたちを むかえる。",
+    "The wolf is asleep while the mother goat reaches out to welcome her kids."
+  ],
+  "three-pigs/wood": [
+    "みどりの ふくの こぶたが、いえに きの いたを はめる。",
+    "The little pig in green fits a wooden plank into the house."
+  ],
+  "aladdin/return": [
+    "もどってきた きゅうでんの かいだんの まえで、アラジンと おひめさまが よろこぶ。そばに ランプの まじんが いる。",
+    "Aladdin and the princess celebrate at the foot of the returned palace steps, with the lamp spirit beside them."
+  ]
+};
+const STORY_POLISHED_SHARED_ALT = {
+  "fox-stork/lesson": [
+    "きつねは ふきげんな かおで うでを くみ、つるは はねを ひろげて はなしを する。",
+    "The fox folds its arms and frowns. The stork spreads one wing as it speaks."
+  ]
 };

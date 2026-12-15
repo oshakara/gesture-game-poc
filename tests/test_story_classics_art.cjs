@@ -29,7 +29,8 @@ test('classics use new art URLs while open tabs retain original bytes', () => {
     const readerPath = vm.runInContext(`storyReadingPages(STORY_READING_STORIES.find(s => s.id === '${id}'))
       .find(s => s.id === '${scene}').image`, context);
     const orderingPath = vm.runInContext(`storySceneImagePath(STORY_ORDER_STORIES.find(s => s.id === '${id}'), '${scene}')`, context);
-    assert.equal(readerPath, asset + '-clear.webp');
+    const expected = {"bremen/flee": "images/story-order/bremen-flee-polish-v2.webp", "snow-white/wake-prince": "images/story-order/snow-white-wake-prince-polish-v2.webp", "tortoise/near": "images/story-order/tortoise-near-polish-v2.webp"};
+    assert.equal(readerPath, expected[id + "/" + scene] ?? asset + "-clear.webp");
     assert.equal(orderingPath, readerPath);
   }
 });

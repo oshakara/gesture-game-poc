@@ -1,4 +1,5 @@
 """Browser and card asset regression tests for story ordering."""
+import json
 import os
 from hashlib import sha256
 from pathlib import Path
@@ -181,6 +182,9 @@ LEGACY_STORY_ORDER_ART_SHA256 = {
     "turnip-out.webp": "eff7bf6a738886e7844830f721542c2beb9a72b22f7434d6bb2a5160d154cfec",
     "turnip-plant.webp": "4dafd9ac264d768fb55f358a0446b1dff8776d4fbd728ea7ffd245f6f05dbbcb",
 }
+LEGACY_STORY_ORDER_ART_SHA256.update(json.loads(
+    Path(__file__).with_name("story-art-polish-paths.json").read_text(encoding="utf-8")
+)["legacy"])
 LEGACY_STORY_ORDER_ART = set(LEGACY_STORY_ORDER_ART_SHA256)
 
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
@@ -974,6 +978,24 @@ class StoryOrderTests(unittest.TestCase):
         self.assertEqual(page.locator('#soPool img[src*="peach-"]').count(), 3)
         self.assertTrue(page.locator("#soAnswer").is_hidden())
         self.assertEqual(errors, [])
+
+    def test_polished_fox_card_is_visible_with_updated_alternative_text(self):
+        for locale, alt in (
+            ("ja", "きつねは ふきげんな かおで うでを くみ"),
+            ("en", "The fox folds its arms and frowns."),
+        ):
+            with self.subTest(locale=locale):
+                page, errors = self.open()
+                page.locator(f'#soLanguage [data-language="{locale}"]').tap()
+                page.locator('#soCounts [data-count="5"]').tap()
+                page.locator("#soStoryPick").select_option("fox-stork")
+                page.locator("#soStart").tap()
+                img = page.locator('#soPool img[src*="fox-stork-lesson-polish-v2.webp"]')
+                self.assertEqual(img.count(), 1)
+                self.assertEqual(img.evaluate(
+                    "async el => { await el.decode(); return el.naturalWidth; }"), 360)
+                self.assertIn(alt, img.locator("..").get_attribute("aria-label"))
+                self.assertEqual(errors, [])
 
     def test_manifest_only_enables_complete_file_backed_cuts(self):
         page, errors = self.open()
