@@ -203,7 +203,7 @@ class StoryOrderTests(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open(self, width=320, height=568, touch=True, configure=True):
+    def open(self, width=320, height=568, touch=True, configure=True, cached_order_data=False):
         page = self.browser.new_page(viewport={"width": width, "height": height},
                                      has_touch=touch, is_mobile=touch,
                                      reduced_motion="reduce")
@@ -211,6 +211,22 @@ class StoryOrderTests(unittest.TestCase):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("response", lambda response: errors.append(response.url) if response.status >= 400 else None)
+        if cached_order_data:
+            def serve_cached_data(route):
+                cached_file = os.getenv("ASOBI_CACHED_ORDER_DATA")
+                if cached_file:
+                    body = Path(cached_file).read_text(encoding="utf-8")
+                else:
+                    # Simulate a cached data script that still serves the original
+                    # fox art and does not expose the new shared alt-text global.
+                    body = Path("js/story-order-data.js").read_text(encoding="utf-8")
+                    body = body.replace("STORY_POLISHED_SHARED_ALT", "STORY_LOCAL_SHARED_ALT")
+                    body = body.replace(
+                        '  "fox-stork/lesson": "images/story-order/fox-stork-lesson-polish-v2.webp",\n', ""
+                    )
+                route.fulfill(content_type="text/javascript", body=body)
+
+            page.route("**/js/story-order-data.js*", serve_cached_data)
         page.goto(self.url, wait_until="networkidle")
         tile = page.locator('.gameTile[data-game="story-order"]')
         self.assertEqual(tile.locator('img').evaluate("img=>img.naturalWidth>0"), True)
@@ -996,6 +1012,23 @@ class StoryOrderTests(unittest.TestCase):
                     "async el => { await el.decode(); return el.naturalWidth; }"), 360)
                 self.assertIn(alt, img.locator("..").get_attribute("aria-label"))
                 self.assertEqual(errors, [])
+
+    def test_new_game_script_works_with_cached_order_data(self):
+        page, errors = self.open(cached_order_data=True)
+        self.assertEqual(page.evaluate("typeof STORY_POLISHED_SHARED_ALT"), "undefined")
+        page.locator('#soCounts [data-count="5"]').tap()
+        page.locator("#soStoryPick").select_option("fox-stork")
+        page.locator("#soStart").tap()
+        img = page.locator('#soPool [data-scene="lesson"] img')
+        self.assertEqual(img.count(), 1, errors)
+        self.assertNotIn("polish-v2", img.get_attribute("src"))
+        self.assertEqual(img.evaluate(
+            "async el => { await el.decode(); return el.naturalWidth; }"), 360)
+        self.assertIn("てを ひろげ", img.locator("..").get_attribute("aria-label"))
+        self.solve(page, ("invite", "dish", "return", "jar", "lesson"))
+        self.assertTrue(page.locator("#soAnswer").is_visible())
+        self.assertIn("きつねは おこりました", page.locator("#soAnswer").inner_text())
+        self.assertEqual(errors, [])
 
     def test_manifest_only_enables_complete_file_backed_cuts(self):
         page, errors = self.open()
