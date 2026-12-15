@@ -48,13 +48,16 @@ const replacements = [
     "d65376aa47a63b26c2f4b0d919808ab1141da1cf4a66d2eed09698bda53b9149"
   ]
 ];
-test("revised illustrations are shared and every replaced image keeps its original bytes", () => {
+test("published replacements keep their quiz paths and the legacy files keep their bytes", () => {
   for (const [storyId, sceneId, filename, oldSha] of replacements) {
     const story = reading.find(s => s.id === storyId);
     const path = `images/story-order/${filename}`;
     assert.equal(imagePath(story, sceneId), path);
+    // The expanded reader needs all seven animals in its final mitten scene.
+    const readerPath = storyId === "mitten" && sceneId === "bear"
+      ? "images/story-reader/mitten-bear-all-seven-v1.webp" : path;
     for (const lang of ["ja", "en"]) {
-      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, path);
+      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, readerPath);
     }
     const bytes = readFileSync(resolve(root, "images/story-order", `${storyId}-${sceneId}.webp`));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), oldSha);

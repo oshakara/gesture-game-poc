@@ -7,9 +7,9 @@ const { createHash } = require("node:crypto");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
-const { reading, ordering, en, pages, imagePath, drafts } = vm.runInNewContext(
+const { reading, ordering, en, pages, imagePath, drafts, readerArt } = vm.runInNewContext(
   [src("story-order-data.js"), src("story-order-en.js"),
-    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE})"].join("\n")
+    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE,readerArt:STORY_READER_ART})"].join("\n")
 );
 
 test("all 64 tales are readable; ordering has precisely the 45 approved tales", () => {
@@ -24,10 +24,11 @@ test("all 64 tales are readable; ordering has precisely the 45 approved tales", 
   assert.ok(ordering.every(story => reading.includes(story)));
 });
 
-test("all sixty-four tales are bilingual and all 51 new illustrations use distinct reader-only URLs", () => {
+test("all sixty-four tales are bilingual and 51 new scenes and the revised mitten ending use distinct reader-only URLs", () => {
   assert.equal(Object.keys(drafts).length, 42);
   for (const id of Object.keys(drafts)) assert.ok(reading.some(story => story.id === id), id);
   const newImages = new Set();
+  let addedPages = 0;
   const totals = {ja: 0, en: 0};
   for (const story of reading) {
     assert.ok(story.title && en[story.id]?.title, story.id);
@@ -39,6 +40,7 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
     assert.equal(order.filter(id => !draft?.new?.[id]).join(), story.cuts[5].join(), story.id);
     assert.ok(Object.keys(draft?.new ?? {}).every(id => order.includes(id) && !story.scenes[id]));
     assert.ok(Object.keys(draft?.updates ?? {}).every(id => order.includes(id) && story.scenes[id]));
+    assert.ok(Object.keys(readerArt[story.id] ?? {}).every(id => order.includes(id) && (draft?.new?.[id] || draft?.artAlt?.[id])));
     for (const lang of ["ja", "en"]) {
       const localized = lang === "ja" ? story : en[story.id];
       const locale = lang === "ja" ? 0 : 1;
@@ -48,15 +50,18 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
         const proposed = draft?.new?.[page.id]?.[locale];
         assert.ok(page.alt.trim() && page.caption.trim(), story.id);
         if (lang === "ja") assert.doesNotMatch(page.caption + page.alt, /\p{Script=Han}/u, story.id);
-        if (proposed) {
-          assert.equal(page.image, `images/story-reader/${story.id}-${page.id}-v1.webp`, story.id);
+        const altOverride = draft?.artAlt?.[page.id]?.[locale];
+        if (proposed || altOverride) {
+          assert.equal(page.image, readerArt[story.id]?.[page.id], story.id);
+          assert.match(page.image, /^images\/story-reader\/[a-z0-9-]+-v1\.webp$/);
           const data = readFileSync(resolve(root, page.image));
           assert.equal(data.subarray(0, 4).toString(), "RIFF");
           assert.equal(data.subarray(8, 12).toString(), "WEBP");
-          assert.equal(page.alt, proposed[0], story.id);
+          assert.equal(page.alt, proposed?.[0] ?? altOverride, story.id);
           if (lang === "ja") {
             assert.ok(!newImages.has(page.image), page.image);
             newImages.add(page.image);
+            if (proposed) addedPages++;
           }
         } else {
           assert.equal(page.image, imagePath(story, page.id));
@@ -72,7 +77,8 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
       }
     }
   }
-  assert.equal(newImages.size, 51);
+  assert.equal(addedPages, 51);
+  assert.equal(newImages.size, 52);
   assert.deepEqual(totals, {ja: 371, en: 371});
   const legacy = readFileSync(resolve(root, "images/story-order/three-pigs-safe.webp"));
   const legacyBlob = createHash("sha1").update(`blob ${legacy.length}\0`).update(legacy).digest("hex");
@@ -159,4 +165,18 @@ test("Rapunzel is reading-only; both languages retain blindness, twins and recov
     const localized = lang === "en" ? en.rapunzel : story;
     for (const count of [3, 4]) assert.doesNotMatch(localized.cutCaptions[count].cut, thorn);
   }
+});
+
+test("the seven animals illustration replaces only the reader's bear page", () => {
+  const story = reading.find(item => item.id === "mitten");
+  assert.equal(pages(story).map(page => page.id).join(), "drop,mouse,frog,hare,fox,wolf,boar,bear,return");
+  for (const lang of ["ja", "en"]) {
+    const {image, alt} = pages(story, lang)[7];
+    assert.equal(image, "images/story-reader/mitten-bear-all-seven-v1.webp");
+    assert.match(alt, lang === "ja" ? /ななひき/ : /All seven/);
+  }
+  const oldImage = imagePath(story, "bear");
+  assert.equal(oldImage, "images/story-order/mitten-bear-clear-v2.webp");
+  const data = readFileSync(resolve(root, oldImage));
+  assert.equal(createHash("sha1").update(`blob ${data.length}\0`).update(data).digest("hex"), "cd9271d943b9182aea24336a212eabf3b0e5e46e");
 });
