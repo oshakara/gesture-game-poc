@@ -149,7 +149,7 @@ const STORY_ORDER_EN = {
   northwind: {title: "The North Wind and the Sun", sourceLabel: "Aesop", scenes: {
     challenge: ["The North Wind and the Sun face each other. A traveler in a cloak walks below.", "The North Wind and the Sun wanted to see who was stronger. Whoever got the traveler to take off his cloak would win."],
     gust: ["The North Wind blows hard. The traveler holds his cloak tight with both hands.", "The harder the North Wind blew, the tighter the traveler held his cloak."],
-    warmth: ["The Sun shines. The traveler loosens the clasp but still wears his cloak.", "Then it was the Sun's turn. As it grew warmer, the traveler opened his cloak."],
+    warmth: ["The Sun shines. The traveler opens the front of the cloak without taking it off.", "Then it was the Sun's turn. As it grew warmer, the traveler opened his cloak."],
     off: ["The traveler has taken off his cloak and holds it in one hand. The Sun shines.", "It grew warmer still, and the traveler took off his cloak himself."],
     concede: ["The North Wind turns toward the Sun. Below them, the traveler walks away carrying his cloak.", "'You win,' said the North Wind. The Sun's warmth had done what the strong wind could not."],
   }, cutCaptions: {
@@ -181,16 +181,16 @@ const STORY_ORDER_EN = {
   }, scenes: {
     paste:["A sparrow licks paste from a dish. The old woman looks angry.", "The sparrow licked some laundry paste. The old woman got angry and cut its tongue, and the sparrow flew away."],
     meet:["The old man meets a sparrow at a red doorway.", "The old man worried about the sparrow. He searched and finally found it."],
-    choice:["Two baskets sit beside the sparrow. The old man rests a hand on the smaller one.", "The sparrow brought out two baskets. The old man chose the lighter one."],
+    choice:["Two woven chests sit by the sparrow. The old man points to the smaller one.", "The sparrow brought out two baskets. The old man chose the lighter one."],
     treasure:["The old couple see coins and jewels inside a small basket.", "They opened the basket at home. It was full of treasure."],
     monsters:["Little monsters pop out of the old woman's big basket.", "The old woman took the heavier basket. When she opened it, monsters jumped out and gave her a fright."],
   }},
   "jack-beanstalk": {title: "Jack and the Beanstalk", sourceLabel: "Jacobs", scenes: {
     trade: ["A man offers Jack beans while Jack holds a cow's lead.", "Jack set out to sell his cow, but he traded it for magic beans. His mother threw the beans out of the window."],
     climb: ["Jack climbs a thick green beanstalk into the clouds.", "By morning the beanstalk reached the sky. Jack climbed it and found a giant's house above the clouds."],
-    hen: ["Jack carries a hen. A golden egg is beside her.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
+    hen: ["Jack walks with a hen in his arms. A golden egg peeks out of the pouch at his waist.", "Jack carried away some gold while the giant slept. When he went back, he brought home a hen that laid golden eggs."],
     harp: ["Jack runs with a golden harp while the giant chases him.", "When Jack took the golden harp, it called out. The giant woke up and chased him."],
-    cut: ["Jack takes an axe to the beanstalk. His mother is nearby.", "When Jack cut the beanstalk, the giant fell and could no longer follow him. Jack and his mother lived in comfort."],
+    cut: ["Jack holds an axe and looks up with his mother. The beanstalk tilts over and the giant falls.", "When Jack cut the beanstalk, the giant fell and could no longer follow him. Jack and his mother lived in comfort."],
   }, cutCaptions: {3: {harp: "Jack climbed the beanstalk and found a giant's house. He took a golden harp, and the giant chased him."}}},
   "elves-shoemaker": {title: "The Elves and the Shoemaker", sourceLabel: "Grimm", scenes: {
     leather: ["A shoemaker cuts a piece of leather on his worktable.", "A poor shoemaker had just enough leather for one pair. He cut it, left it on his table, and went to bed."],
@@ -244,8 +244,8 @@ const STORY_ORDER_EN = {
   "gold-silver-axe": {title: "Mercury and the Woodman", sourceLabel: "Aesop", scenes: {
     drop: ["A woodman in a brown cap reaches for his axe as it falls into a pond.", "A woodman was cutting a tree beside a pond. His axe slipped from his hands and fell into the water."],
     gold: ["Mercury lifts a golden axe from the pond. The woodman waves it away.", "Mercury brought up a golden axe. The woodman said it was not his."],
-    silver: ["Mercury lifts a silver axe. The gold one lies on the bank. The woodman waves it away.", "Next Mercury brought up a silver axe. The woodman said that one was not his either."],
-    reward: ["The happy woodman reaches for three axes: gold, silver, and plain gray.", "When Mercury brought up the old axe, the woodman said it was his. Mercury rewarded his honesty by giving him all three axes."],
+    silver: ["Mercury lifts a silver axe. The gold one lies on the bank. The woodman raises a hand to say no.", "Next Mercury brought up a silver axe. The woodman said that one was not his either."],
+    reward: ["Gold, silver, and plain gray axes lie on the pond bank. The happy woodman reaches toward them.", "When Mercury brought up the old axe, the woodman said it was his. Mercury rewarded his honesty by giving him all three axes."],
     lie: ["A different woodman in a green cap leaves. Mercury is still holding the golden axe.", "Another woodman heard the story and lied that the golden axe was his. Mercury did not give him the axe."],
   }, cutCaptions: {
     3: {gold: "Mercury brought up a golden axe and then a silver one. The woodman told him that neither axe belonged to him."},
@@ -303,7 +303,7 @@ const STORY_ORDER_EN = {
     4: {oven: "The witch locked Hansel up. Gretel got her to look inside the oven, pushed her in, shut the door and freed Hansel."},
   }},
   rapunzel: {title: "Rapunzel", sourceLabel: "Grimm", scenes: {
-    tower: ["Rapunzel's long braid hangs from a high window. An enchantress stands below.", "An enchantress shut Rapunzel in a tower with no door. She climbed up the long hair Rapunzel let down from her window."],
+    tower: ["Rapunzel's long braid hangs from a high window. Below, the enchantress takes hold of it.", "An enchantress shut Rapunzel in a tower with no door. She climbed up the long hair Rapunzel let down from her window."],
     climb: ["A prince climbs the braid hanging from the tower window.", "A prince heard Rapunzel sing. He climbed her hair, and the two grew close."],
     cut: ["The enchantress cuts Rapunzel's long braid.", "When the enchantress learned of the visits, she cut Rapunzel's hair and sent her far away."],
     wander: ["The prince walks alone with his eyes closed and a walking stick.", "The prince leapt from the tower and lost his sight. He kept looking for Rapunzel."],
@@ -317,13 +317,13 @@ const STORY_ORDER_EN = {
     dish: ["The fox laps up soup from a flat dish. The stork holds its long bill above the soup and cannot scoop it up.", "The fox served soup on a flat dish. He lapped it up, but the stork could not drink it."],
     return: ["The stork stretches out a wing to welcome the fox.", "Some time later, the stork invited the fox to dinner in return."],
     jar: ["The stork reaches into a tall jar with his long bill. The fox's muzzle will not fit.", "The stork served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."],
-    lesson: ["The fox walks away from the tall jar. The stork stays beside it.", "The fox was cross. The stork told him not to play tricks he would not like done to himself."],
+    lesson: ["The fox gestures in frustration while the stork speaks beside the jug.", "The fox was cross. The stork told him not to play tricks he would not like done to himself."],
   }, cutCaptions: {
     3: {jar: "The stork invited the fox and served fish in a jar too narrow for him. Don't do to others what you don't like done to you, said the stork."},
     4: {jar: "This time the stork invited the fox. He served fish in a tall jar with a narrow opening. The stork could eat it, but the fox could not."},
   }},
   "shepherd-wolf": {title: "The Shepherd Boy and the Wolf", sourceLabel: "Aesop", scenes: {
-    watch: ["A boy in a yellow hat sits by his sheep.", "A boy watched a flock of sheep near the village. He grew bored with watching them all day."],
+    watch: ["A boy in a yellow hat rests his cheek on his hand beside the sheep.", "A boy watched a flock of sheep near the village. He grew bored with watching them all day."],
     trick: ["Villagers hurry over. The boy laughs, and the sheep are safe.", "The boy called out that a wolf had come, though there was no wolf. The villagers rushed over. The boy laughed at them."],
     again: ["The boy laughs again. The villagers fold their arms and look upset.", "A few days later the boy called for help again. The villagers came, but there was still no wolf."],
     wolf: ["A wolf chases the sheep. The boy waves and cries for help.", "One evening a real wolf came and attacked the sheep. The frightened boy called for help."],
@@ -335,7 +335,7 @@ const STORY_ORDER_EN = {
   kachikachi:{title:"Kachi-Kachi Mountain",scenes:{
     grief:["A white rabbit listens to a crying old man.","Because of what the tanuki did, the old woman died. When the rabbit heard the old man's story, it decided to teach the tanuki a lesson."],
     fire:["A rabbit follows a tanuki carrying a bundle of sticks. A small flame rises from the bundle.","As the tanuki carried the sticks, he heard a click. Behind him, the rabbit had set the sticks on fire."],
-    paste:["The rabbit offers a little bowl to the tanuki. A chili pepper lies nearby.","The rabbit put hot chili paste on the tanuki's back, pretending it was medicine."],
+    paste:["The rabbit spreads red paste on the tanuki's back. A bowl and chili pepper lie nearby.","The rabbit put hot chili paste on the tanuki's back, pretending it was medicine."],
     boats:["The rabbit rides in a wooden boat and the tanuki in a clay boat.","The rabbit invited the tanuki to catch fish. The rabbit went out in a wooden boat and the tanuki in a clay one."],
     sink:["The wooden boat still floats. The clay boat breaks apart and sinks.","The clay boat soaked up water and fell apart. The tanuki sank beneath the waves."],
   },cutCaptions:{
@@ -392,11 +392,11 @@ const STORY_ORDER_EN = {
         "The big chair was too hard, the middle chair too soft, and the little chair just right. Then the little chair broke."
       ],
       "sleep": [
-        "Goldilocks sleeps with her eyes closed in the little bed.",
+        "Three beds of different sizes stand side by side. Goldilocks is asleep in the smallest one.",
         "Upstairs, Goldilocks tried three beds. The little one suited her, and she fell asleep."
       ],
       "escape": [
-        "Goldilocks goes out the open window while the three bears look on.",
+        "Goldilocks looks back while climbing down through the open window. The three bears are inside.",
         "The bears came home and found the porridge and the broken chair. Goldilocks woke up and ran away."
       ]
     }
@@ -425,7 +425,7 @@ const STORY_ORDER_EN = {
         "After the mouse came a frog, then a hare. Next came a fox, and they let the fox in too."
       ],
       "bear": [
-        "A big bear tries to squeeze into the mitten.",
+        "A big bear tries to squeeze into the red mitten. The mouse, frog, and hare crowd together inside the cuff.",
         "After the fox came a wolf, then a wild boar. A bear squeezed in last. The seven animals were packed tight."
       ],
       "return": [
@@ -572,7 +572,7 @@ const STORY_ORDER_EN = {
         "Gerda set out to find Kay. After a long journey, she reached the ice palace."
       ],
       "tears": [
-        "Gerda holds Kay's hands and cries in the ice palace.",
+        "Gerda and Kai hold hands and both shed tears.",
         "Gerda's warm tears melted the ice in Kay's heart. Then Kay cried, and his tears washed the shard from his eye. He remembered Gerda."
       ],
       "home": [
@@ -585,7 +585,7 @@ const STORY_ORDER_EN = {
     peek:["A man peers through a hole in a piece of wood. A tengu looks on.","The man pretended he could see far away through a knot-hole in a piece of wood."],
     swap:["The man offers the wood, and the tengu offers a straw cloak and hat.","The tengu wanted the wood, so he gave the man his straw cloak and hat. They made whoever wore them invisible."],
     cup:["A cup appears to float at a shop counter. The man cannot be seen.","The man wore the cloak and hat to a sake shop and drank unseen. While he slept, the straw caught fire and burned up."],
-    ash:["The man reaches into the ashes. Part of him fades from sight.","He rubbed the ashes on himself. He vanished again, but his eyes were still visible."],
+    ash:["Only two eyes float beside a pile of ash and a burnt hat.","He rubbed the ashes on himself. He vanished again, but his eyes were still visible."],
     wash:["A splash of water washes over the man. The people around him look surprised.","People saw a pair of eyes floating and got a fright. They splashed water, the ash washed off, and the man came into view."],
   },cutCaptions:{
     3:{peek:"A man pretended he could see far away through a knot-hole. The tengu traded his magic straw cloak and hat for the wood.",wash:"He rubbed on the ashes until only his eyes showed. People splashed him, washing away the ashes and making him visible again."},
@@ -601,10 +601,10 @@ const STORY_ORDER_EN = {
     3:{lift:"The ducks swallowed the fish and became linked by the cord. They took flight, lifting Gonbe, who called for help.",land:"The monks spread out a quilt. As Gonbe caught the ducks one by one, the cord slackened and he fell onto the quilt."},
     4:{lift:"The ducks swallowed the fish one after another and got linked by the cord. They took off all at once, lifting Gonbe into the sky."},
   }},
-  "hamelin": {"title": "The Pied Piper of Hamelin", "sourceLabel": "Browning", "scenes": {"rats": ["Rats crowd around the bread. The mayor looks worried.", "Hamelin was overrun with rats, and the people did not know what to do."], "promise": ["The mayor holds out a money bag to the piper.", "The piper said he could get rid of the rats. The mayor promised to pay him."], "river": ["The piper plays by the river. Rats follow him into the water.", "When the piper played his pipe, the rats followed him into the river."], "refuse": ["The mayor pulls the bag back and turns away.", "Once the rats were gone, the mayor would not pay what he had promised."], "hill": ["The children follow the piper toward an opening in the hill.", "When he played again, the children followed him into the mountain. It closed behind them, leaving only one child who could not keep up."]}, "cutCaptions": {"3": {"river": "The mayor promised a reward for getting rid of the rats. When the man played his pipe, the rats followed him into the river.", "hill": "The mayor broke his promise, so the piper played again. The children followed him, and the mountain closed behind them."}, "4": {"river": "The mayor promised a reward for getting rid of the rats. When the man played his pipe, the rats followed him into the river."}}},
+  "hamelin": {"title": "The Pied Piper of Hamelin", "sourceLabel": "Browning", "scenes": {"rats": ["Rats crowd around the bread. The mayor looks worried.", "Hamelin was overrun with rats, and the people did not know what to do."], "promise": ["The mayor holds out a money bag to the piper.", "The piper said he could get rid of the rats. The mayor promised to pay him."], "river": ["The piper plays by the river. Rats follow him into the water.", "When the piper played his pipe, the rats followed him into the river."], "refuse": ["The mayor pulls the bag back and turns away.", "Once the rats were gone, the mayor would not pay what he had promised."], "hill": ["The piper leads children into the hillside. One child is left outside.", "When he played again, the children followed him into the mountain. It closed behind them, leaving only one child who could not keep up."]}, "cutCaptions": {"3": {"river": "The mayor promised a reward for getting rid of the rats. When the man played his pipe, the rats followed him into the river.", "hill": "The mayor broke his promise, so the piper played again. The children followed him, and the mountain closed behind them."}, "4": {"river": "The mayor promised a reward for getting rid of the rats. When the man played his pipe, the rats followed him into the river."}}},
   "swan-lake": {"title": "Swan Lake", "sourceLabel": "1895 Ballet", "scenes": {"swan": ["A prince watches a crowned swan at the lake.", "The prince followed a flock of swans to the lake."], "promise": ["The prince and a princess in white take each other's hands by the lake.", "A spell made Princess Odette a swan by day. The prince promised that she was the only one he would ever love."], "trick": ["The prince takes Odile's hand while a white swan is at the window.", "The prince mistook Odile for Odette. He realized his mistake after promising to marry her."], "forgive": ["Back at the lake, the prince kneels before Odette.", "The prince went back to the lake and begged Odette to forgive him. They decided to stay together to the end."], "beyond": ["The prince and Odette stand together among the clouds.", "They died in the lake, and the spell was broken. In the ballet's final scene, they are together again beyond death."]}, "cutCaptions": {"3": {"promise": "At the lake the prince met Odette, who became a swan by day. He promised to love only her.", "beyond": "The prince apologized, and together they died in the lake. The spell broke, and they were reunited."}, "4": {"promise": "At the lake the prince met Odette, who became a swan by day. He promised to love only her."}}},
   "pancake": {"title": "The Runaway Pancake", "sourceLabel": "Norwegian folktale", "scenes": {"pan": ["A mother cooks a pancake in a frying pan. Children watch.", "The mother was cooking a pancake for her hungry children."], "escape": ["The pancake rolls out the door.", "The pancake did not want to be eaten. It jumped out of the pan and rolled outside."], "hen": ["The pancake rolls past a hen.", "The pancake met a hen and other birds. They didn't catch it, and it kept rolling."], "brook": ["The pancake stops by a stream. The pig holds out its snout.", "The pancake could not cross the stream. The pig offered to carry it on its snout."], "gulp": ["The pig gulps up the pancake from its snout.", "The pancake climbed onto the pig's snout. The pig swallowed it in one gulp."]}, "cutCaptions": {"3": {"escape": "The mother made a pancake for her children. But the pancake jumped out of the pan and rolled outside.", "brook": "The pancake got away from the animals, but a brook stopped it. A pig offered to carry it across on his snout."}, "4": {"escape": "The mother made a pancake for her children. But the pancake jumped out of the pan and rolled outside."}}},
-  "north-wind-cloth": {"title": "The North Wind's Tablecloth", "sourceLabel": "Norwegian folktale", "scenes": {"flour": ["The North Wind blows flour from the boy's scoop.", "The North Wind blew away the flour for the boy's meal. The boy went to ask for it back."], "cloth": ["Bread and fruit appear on a tablecloth.", "The North Wind gave him a tablecloth that could make food instead. At an inn on his way home, he spread it out, and a meal appeared."], "swap": ["While the boy sleeps, the woman who runs the inn swaps his tablecloth.", "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food."], "stick": ["A stick moves by itself, and the innkeeper holds out the missing cloth.", "The innkeeper also took the ram that made coins. When the North Wind's stick came to life, the innkeeper gave both gifts back."], "home": ["The boy brings the tablecloth, the stick and the ram home to his mother.", "The boy brought the cloth and the ram he had got back home to his mother, along with the stick."]}, "cutCaptions": {"3": {"cloth": "The North Wind gave the boy a cloth that made food. The woman at the inn swapped it for an ordinary one while he slept.", "home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}, "4": {"home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}}},
+  "north-wind-cloth": {"title": "The North Wind's Tablecloth", "sourceLabel": "Norwegian folktale", "scenes": {"flour": ["The North Wind blows flour from the boy's scoop.", "The North Wind blew away the flour for the boy's meal. The boy went to ask for it back."], "cloth": ["Bread and fruit appear on a tablecloth.", "The North Wind gave him a tablecloth that could make food instead. At an inn on his way home, he spread it out, and a meal appeared."], "swap": ["While the boy sleeps, the woman who runs the inn swaps his tablecloth.", "While he slept, the woman at the inn swapped the cloth for an ordinary one. At home, it made no food."], "stick": ["The stick moves by itself. The innkeeper has the tablecloth and the sheep beside him.", "The innkeeper also took the ram that made coins. When the North Wind's stick came to life, the innkeeper gave both gifts back."], "home": ["The boy brings the tablecloth, the stick and the ram home to his mother.", "The boy brought the cloth and the ram he had got back home to his mother, along with the stick."]}, "cutCaptions": {"3": {"cloth": "The North Wind gave the boy a cloth that made food. The woman at the inn swapped it for an ordinary one while he slept.", "home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}, "4": {"home": "The innkeeper took the ram that made coins, too. When the North Wind's stick came to life, the innkeeper gave both gifts back, and the boy went home."}}},
   "yuki-onna": {title:"Yuki-onna, the Snow Woman", cutCaptions:{
     3: {
       secret:"On a stormy night, the Snow Woman told Minokichi never to tell anyone he had seen her.",
@@ -651,7 +651,7 @@ const STORY_ORDER_EN = {
   "sun-wukong": {title: "Sun Wukong, the Monkey King", sourceLabel: "Journey to the West", scenes: {
     stone: ["A little monkey peers out between two pieces of stone.", "A monkey was born from a magical stone. He became king of the monkeys. During his training, his teacher named him Sun Wukong."],
     staff: ["A monkey holds a long staff underwater. A dragon king stands nearby.", "In the Dragon King's underwater palace, Wukong found a magic staff that could grow bigger or smaller."],
-    heaven: ["A monkey with a staff stands in front of a gate above a cloud.", "Wukong went to Heaven. He was not happy with the duties they gave him, and he caused a great uproar."],
+    heaven: ["Wukong raises his staff in front of the gate, startling a heavenly official.", "Wukong went to Heaven. He was not happy with the duties they gave him, and he caused a great uproar."],
     mountain: ["The monkey's head peeks out from under a mountain shaped like a hand.", "Wukong could not leap out of the Buddha's palm. The hand turned into a mountain, trapping him beneath it."],
     journey: ["The monkey and a monk in red robes walk side by side.", "Much later, the monk Tripitaka removed a seal from the mountain and freed Wukong. Wukong became his pupil, and they set out to seek sacred writings."],
   }, cutCaptions: {

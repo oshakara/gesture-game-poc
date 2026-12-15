@@ -181,7 +181,7 @@
   function sceneImage(scene) {
     const img = new Image(112, 112);
     img.alt = "";
-    img.src = `images/story-order/${state.story.id}-${scene}.webp`;
+    img.src = storySceneImagePath(state.story, scene);
     return img;
   }
   function sceneCard(scene, onClick, slotNumber) {
