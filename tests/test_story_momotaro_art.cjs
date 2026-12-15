@@ -1,0 +1,37 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {resolve} = require('node:path');
+const {createHash} = require('node:crypto');
+const vm = require('node:vm');
+
+const root = resolve(__dirname, '..');
+const read = file => readFileSync(resolve(root, file));
+const model = vm.runInNewContext([
+  read('js/story-order-data.js'), read('js/story-order-en.js'),
+  '({books: STORY_READING_STORIES, games: STORY_ORDER_STORIES, path: storySceneImagePath, pages: storyReadingPages})',
+].join('\n'));
+const image = name => 'images/story-order/peach-' + name + '.webp';
+
+test('Momotaro uses the same costume in both modes and retains older image bytes', () => {
+  const game = model.games.find(s => s.id === 'peach');
+  const book = model.books.find(s => s.id === 'peach');
+  const cuts = {3: ['home', 'oni', 'return'], 4: ['home', 'friends', 'oni', 'return'],
+    5: ['home', 'trip', 'friends', 'oni', 'return']};
+  assert.equal(JSON.stringify(game.cuts), JSON.stringify(cuts));
+
+  const legacyFriends = read(image('friends-clear'));
+  assert.equal(createHash('sha256').update(legacyFriends).digest('hex'), '89bf5c6f4ac416f7d1a605e027ed24fe1edb1641d9d5e284e4e206cd33f844cf');
+  for (const locale of ['ja', 'en']) {
+    const pages = model.pages(book, locale);
+    assert.equal(JSON.stringify(pages.map(page => page.id)), JSON.stringify(cuts[5]));
+    for (const page of pages) {
+      const expected = image(page.id === 'home' ? 'home' : page.id + '-jinbaori');
+      assert.equal(page.image, expected);
+      assert.equal(model.path(game, page.id), expected);
+      const bytes = read(expected);
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      if (page.id !== 'home') assert.notDeepEqual(bytes, read(image(page.id)));
+    }
+  }
+});
