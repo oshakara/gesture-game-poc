@@ -68,6 +68,22 @@ test("all sixty-four tales are bilingual; images exist or are explicit reader-on
   assert.equal(drafts.peach, undefined);
 });
 
+test("expanded books refer to the same characters consistently in English", () => {
+  const examples = [
+    ["sun-wukong", /Sun Wukong/, /Son Goku|\bGoku\b|\bSanzo\b/],
+    ["kamo", /Gonbe/, /Gonbei/],
+    ["ofuda", /novice/, /young monk/],
+    ["pear-immortal", /traveler/, /sage/],
+    ["aladdin", /ring spirit/, /genie/],
+  ];
+  for (const [id, name, alternate] of examples) {
+    const story = reading.find(item => item.id === id);
+    const english = pages(story, "en").map(page => page.alt + " " + page.caption).join(" ");
+    assert.match(english, name, id);
+    assert.doesNotMatch(english, alternate, id);
+  }
+});
+
 test("reader accepts a longer sequence without changing the quiz cuts", () => {
   const base = reading[0];
   const expanded = { ...base, reading: [...base.cuts[5], "extra"],

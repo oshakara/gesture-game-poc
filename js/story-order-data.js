@@ -1334,7 +1334,7 @@ const STORY_READER_STRUCTURE = {
     "order": ["invite","lie","ride","leap","zodiac-lineup","late"],
     "updates": {"late":["ねこは おくれて つきました。もう じゅうにしの なかまは きまっていました。","The cat arrived too late. The twelve zodiac animals had already been chosen."]},
     "new": {
-      "zodiac-lineup": [["かみさまの まえに、ねずみから いのししまでの じゅうにひきが ついた じゅんに ならぶ。","ねずみ、うし、とら、うさぎ、たつ、へび。うま、ひつじ、さる、とり、いぬ、いのししの じゅんです。"],["The twelve zodiac animals line up in order of arrival, from rat to boar.","First came rat, ox, tiger, rabbit, dragon, and snake. Then came horse, sheep, monkey, rooster, dog, and boar."]]
+      "zodiac-lineup": [["かみさまの まえに、ねずみから いのししまでの じゅうにひきが ついた じゅんに ならぶ。","かみさまは ねずみ、うし、とら、うさぎ、たつ、へびを えらびました。つぎに うま、ひつじ、さる、とり、いぬ、いのししです。"],["The twelve zodiac animals line up in order of arrival, from rat to boar.","The god chose rat, ox, tiger, rabbit, dragon, and snake. Next came horse, sheep, monkey, rooster, dog, and boar."]]
     }
   },
   "hansel-gretel": {
@@ -1384,14 +1384,14 @@ const STORY_READER_STRUCTURE = {
   },
   "ofuda": {
     "order": ["papers","discovery","escape","river","sand","temple"],
-    "updates": {"escape":["こぞうは べんじょに おふだを はりました。おふだに へんじを まかせて にげました。","The young monk stuck a paper charm on the outhouse wall. He fled, leaving the charm to answer for him."],"temple":["おしょうさんは やまんばを のみに ばけさせました。のみを のみこんで、こぞうを たすけました。","The priest tricked the witch into turning into a flea. He swallowed it and saved the young monk."]},
+    "updates": {"escape":["こぞうは べんじょに おふだを はりました。おふだに へんじを まかせて にげました。","The novice stuck a paper charm on the outhouse wall. He fled, leaving the charm to answer for him."],"temple":["おしょうさんは やまんばを のみに ばけさせました。のみを のみこんで、こぞうを たすけました。","The priest tricked the witch into turning into a flea. He swallowed it and saved the novice."]},
     "new": {
-      "discovery": [["やまの いえで、こぞうが やまんばに きづいて おどろく。","こぞうは やまで ひが くれて、いえに とまりました。その いえには やまんばが いました。"],["In a mountain house, the young monk spots a witch and looks startled.","Night fell in the mountains, so the young monk stayed in a house. A mountain witch lived there."]]
+      "discovery": [["やまの いえで、こぞうが やまんばに きづいて おどろく。","こぞうは やまで ひが くれて、いえに とまりました。その いえには やまんばが いました。"],["In a mountain house, the novice spots a witch and looks startled.","Night fell in the mountains, so the novice stayed in a house. A mountain witch lived there."]]
     }
   },
   "chikara": {
     "order": ["birth","depart","allies","village","monster","feast"],
-    "updates": {"birth":["じいさまと ばあさまが、からだの あかで にんぎょうを つくりました。にんぎょうは うごきだし、げんきに そだちました。","An old couple made a doll from the dirt they washed off their skin. The doll came to life and grew."],"feast":["むらの ひとたちは、おれいに ごはんを たきました。ちからたろうは、じいさまと ばあさまを よんで くらしました。","The villagers cooked rice to thank him. Chikara Taro invited the old couple to live with him."]},
+    "updates": {"birth":["じいさまと ばあさまが、からだの あかで にんぎょうを つくりました。ごはんを あげると、げんきに そだちました。","An old couple made a doll from the dirt they washed off their skin. They fed it rice, and it grew strong."],"feast":["むらの ひとたちは、おれいに ごはんを たきました。ちからたろうは、じいさまと ばあさまを よんで くらしました。","The villagers cooked rice to thank him. Chikara Taro invited the old couple to live with him."]},
     "new": {
       "village": [["むらの ひとが ちからたろうと ふたりの なかまに はなす。","むらの ひとたちは ばけものを こわがって いました。ちからたろうたちは、むらを たすけることに しました。"],["Villagers speak to Chikara Taro and his two companions.","The villagers were afraid of a monster. Chikara Taro and his companions decided to help."]]
     }
@@ -1422,17 +1422,17 @@ const STORY_READER_STRUCTURE = {
     "updates": {"carve":["ゼペットさんが きの にんぎょうを つくりました。ピノキオと なづけると、うごいて はなしはじめました。","Geppetto made a wooden puppet. He named him Pinocchio, and the puppet began to move and speak."],"boy":["ピノキオは はたらいて おとうさんの せわを しました。ある あさ、ほんとうの おとこのこに なって いました。","Pinocchio worked and looked after his father. One morning he woke up as a real boy."]},
     "new": {
       "toys": [["ピノキオが ともだちと おもちゃの くにへ むかう。","ピノキオは ともだちに さそわれて、おもちゃの くにへ いきました。そこでは まいにち あそんで くらしました。"],["Pinocchio and a friend head to the Land of Toys.","A friend took Pinocchio to the Land of Toys. There he played all day, every day."]],
-      "donkey": [["みずべに いる ピノキオに、ろばの みみと しっぽが ある。","ピノキオは ろばに なり、うみへ なげこまれました。うみの なかで、きの にんぎょうに もどりました。"],["By the water, Pinocchio has a donkey's ears and tail.","Pinocchio turned into a donkey and was thrown into the sea. In the water, he became a wooden puppet again."]]
+      "donkey": [["みずべに いる ピノキオに、ろばの みみと しっぽが ある。","ろばに なった ピノキオは、かわを とろうと した おとこに うみに なげられました。うみの なかで にんぎょうに もどりました。"],["By the water, Pinocchio has a donkey's ears and tail.","A man threw the donkey into the sea to take its hide. In the water, Pinocchio became a wooden puppet again."]]
     }
   },
   "aladdin": {
     "order": ["cave","escape-ring","spirit","palace","trade","carry-away","ring-journey","recover","return"],
     "updates": {"cave":["まほうつかいは アラジンに、どうくつの ランプを とりに いかせました。アラジンは なかに とじこめられました。","A magician sent Aladdin into a cave to fetch a lamp. Aladdin was trapped inside."],"trade":["まほうつかいは『ふるい ランプを あたらしいのと とりかえます』と いいました。おつきの ひとは ランプを わたしました。","The magician offered to trade new lamps for old ones. An attendant gave him Aladdin's lamp."],"recover":["アラジンと おひめさまは ちからを あわせました。ふたりは まほうつかいから ランプを とりもどしました。","Aladdin and the princess worked together. They took back the lamp from the magician."]},
     "new": {
-      "escape-ring": [["どうくつで、ゆびわから まじんが あらわれる。","アラジンが ゆびわを こすると、まじんが あらわれました。アラジンは ランプを もって そとへ でられました。"],["In the cave, a genie appears from Aladdin's ring.","Aladdin rubbed his ring, and a genie appeared. It helped him get out of the cave with the lamp."]],
-      "palace": [["きゅうでんの まえで、アラジンと おひめさまが ならぶ。","アラジンは おひめさまと けっこんしました。ランプの まじんが、ふたりの きゅうでんを つくりました。"],["Aladdin and the princess stand together in front of a palace.","Aladdin married the princess. The genie of the lamp built a palace for them."]],
-      "carry-away": [["きゅうでんが もちあがり、おひめさまが まどから みる。","まほうつかいは ランプの まじんを よびました。おひめさまごと きゅうでんを とおくへ はこばせました。"],["The palace lifts off the ground as the princess looks out of a window.","The magician called the genie of the lamp. He made it carry the palace and the princess far away."]],
-      "ring-journey": [["ゆびわの まじんが アラジンを とおくの きゅうでんへ つれていく。","アラジンは ゆびわの まじんを よびました。まじんが おひめさまの いる ところへ つれていきました。"],["The genie of the ring brings Aladdin to the faraway palace.","Aladdin called the genie of the ring. It took him to the princess."]]
+      "escape-ring": [["どうくつで、ゆびわから まじんが あらわれる。","アラジンが ゆびわを こすると、まじんが あらわれました。アラジンは ランプを もって そとへ でられました。"],["In the cave, a spirit appears from Aladdin's ring.","Aladdin rubbed his ring, and a spirit appeared. It helped him get out of the cave with the lamp."]],
+      "palace": [["きゅうでんの まえで、アラジンと おひめさまが ならぶ。","アラジンは おひめさまと けっこんしました。ランプの まじんが、ふたりの きゅうでんを つくりました。"],["Aladdin and the princess stand together in front of a palace.","Aladdin married the princess. The lamp spirit built a palace for them."]],
+      "carry-away": [["きゅうでんが もちあがり、おひめさまが まどから みる。","まほうつかいは ランプの まじんを よびました。おひめさまごと きゅうでんを とおくへ はこばせました。"],["The palace lifts off the ground as the princess looks out of a window.","The magician called the lamp spirit. He made it carry the palace and the princess far away."]],
+      "ring-journey": [["ゆびわの まじんが アラジンを とおくの きゅうでんへ つれていく。","アラジンは ゆびわの まじんを よびました。まじんが おひめさまの いる ところへ つれていきました。"],["The ring spirit brings Aladdin to the faraway palace.","Aladdin called the ring spirit. It took him to the princess."]]
     }
   },
   "thumbelina": {
@@ -1445,7 +1445,7 @@ const STORY_READER_STRUCTURE = {
   },
   "little-mermaid": {
     "order": ["rescue","bargain","shore","choice","spare-prince","air"],
-    "updates": {"bargain":["にんぎょひめは こえと ひきかえに、あしが できる くすりを もらいました。おうじが ほかの ひめと けっこんすれば、あわに なります。","The mermaid traded her voice for a drink that would give her legs. If the prince married someone else, she would turn into sea foam."],"choice":["おうじは べつの おひめさまと けっこんしました。にんぎょひめは ふねの うえから うみを みつめました。","The prince married another princess. From the deck of the ship, the mermaid looked out at the sea."],"air":["にんぎょひめは あさひの なかで あわに とけ、かぜの なかまに なりました。よい ことを すれば、たましいを もてると しりました。","In the sunrise, the mermaid dissolved into foam and joined the spirits of the air. She learned she could earn a soul by doing good."]},
+    "updates": {"bargain":["こえと ひきかえに、あしが できる くすりを もらいました。おうじが ほかの ひめと けっこんすれば、にんぎょひめは あわに なります。","The mermaid traded her voice for a drink that would give her legs. If the prince married someone else, she would turn into sea foam."],"choice":["おうじは べつの おひめさまと けっこんしました。にんぎょひめは ふねの うえから うみを みつめました。","The prince married another princess. From the deck of the ship, the mermaid looked out at the sea."],"air":["にんぎょひめは あさひの なかで あわに とけ、かぜの なかまに なりました。よい ことを すれば、たましいを もてると しりました。","In the sunrise, the mermaid dissolved into foam and joined the spirits of the air. She learned she could earn a soul by doing good."]},
     "new": {
       "spare-prince": [["ふねの ふちで、にんぎょひめが うみへ おりようとする。","おうじを きずつければ、にんぎょに もどれます。でも にんぎょひめは おうじを きずつけず、うみに はいりました。"],["At the side of the ship, the mermaid prepares to go into the sea.","She could become a mermaid again by hurting the prince. Instead, she spared him and went into the sea."]]
     }
@@ -1466,23 +1466,23 @@ const STORY_READER_STRUCTURE = {
   },
   "kamo": {
     "order": ["bait","line","lift","quilt","land"],
-    "updates": {"line":["かもたちが おなじ さかなを じゅんに のみこみ、ひもで つながりました。ごんべえは ひもの はしを つかみました。","The ducks swallowed the same fish in turn and ended up linked by the cord. Gonbei grabbed its end."],"land":["ひもが ゆるみ、ごんべえは ふとんに おちました。おぼうさんたちの あたまが ぶつかり、ひばなが でました。","The cord went slack, and Gonbei landed on the quilt. The monks bumped their heads together, and sparks flew."]},
+    "updates": {"line":["かもたちが おなじ さかなを じゅんに のみこみ、ひもで つながりました。ごんべえは ひもの はしを つかみました。","The ducks swallowed the same fish in turn and ended up linked by the cord. Gonbe grabbed its end."],"land":["ひもが ゆるみ、ごんべえは ふとんに おちました。おぼうさんたちの あたまが ぶつかり、ひばなが でました。","The cord went slack, and Gonbe landed on the quilt. The monks bumped their heads together, and sparks flew."]},
     "new": {
 
     }
   },
   "north-wind-cloth": {
     "order": ["flour","cloth","swap","ram","ram-swap","stick-gift","stick","home"],
-    "updates": {"flour":["きたかぜが、おとこのこの こなを ふきとばしました。おとこのこは かえして もらいに いきました。","The North Wind blew away the boy's flour. The boy went to ask for it back."],"cloth":["きたかぜは まほうの テーブルかけを くれました。やどで ひろげると、ごちそうが でました。","The North Wind gave the boy a magic tablecloth. When he spread it at an inn, a feast appeared."],"swap":["ねている あいだに、やどの おかみさんが ぬのを すりかえました。いえでは なにも でませんでした。","While the boy slept, the innkeeper's wife swapped the cloths. The one he took home made no food."],"stick":["やどで まほうの ぼうが ひとりでに うごきました。おどろいた あるじは、ぬのと ひつじを かえしました。","At the inn, the magic stick moved by itself. The startled innkeeper gave back the cloth and the ram."],"home":["おとこのこは、テーブルかけと ひつじを とりもどしました。ぼうも もって いえに かえりました。","The boy had his tablecloth and ram back. He took them and the stick home."]},
+    "updates": {"flour":["きたかぜが、おとこのこの こなを ふきとばしました。おとこのこは かえして もらいに いきました。","The North Wind blew away the boy's flour. The boy went to ask for it back."],"cloth":["きたかぜは まほうの テーブルかけを くれました。やどで ひろげると、ごちそうが でました。","The North Wind gave the boy a magic tablecloth. When he spread it at an inn, a feast appeared."],"swap":["おとこのこが ねている あいだに、おかみさんは テーブルかけを すりかえました。いえでは なにも でませんでした。","While the boy slept, the innkeeper's wife swapped his tablecloth for another. The one he took home made no food."],"stick":["まほうの ぼうが ひとりでに うごきました。おどろいた あるじは、テーブルかけと ひつじを かえしました。","The magic stick moved by itself. The startled innkeeper gave back the tablecloth and the ram."],"home":["おとこのこは、テーブルかけと ひつじを とりもどしました。ぼうも もって いえに かえりました。","The boy had his tablecloth and ram back. He took them and the stick home."]},
     "new": {
       "ram": [["きたかぜが おとこのこに ひつじを わたす。","こんどは、きたかぜが ひつじを くれました。その ひつじは、おかねを だせるのです。"],["The North Wind gives the boy a ram.","This time the North Wind gave the boy a ram. It could make money."]],
-      "ram-swap": [["やどの あるじが、にた ひつじと とりかえる。","やどの あるじは、ひつじまで すりかえました。いえでは、おかねが でませんでした。"],["The innkeeper swaps the ram for a similar one.","The innkeeper swapped the ram, too. The one the boy took home made no money."]],
+      "ram-swap": [["やどの あるじが、にた ひつじと とりかえる。","こんどは やどの あるじが ひつじを すりかえました。いえでは おかねが でませんでした。"],["The innkeeper swaps the ram for a similar one.","This time, the innkeeper swapped the ram. The one the boy took home made no money."]],
       "stick-gift": [["きたかぜが おとこのこに ぼうを わたす。","おとこのこが また もどると、きたかぜは まほうの ぼうを くれました。"],["The North Wind hands the boy a stick.","When the boy came back again, the North Wind gave him a magic stick."]]
     }
   },
   "blue-bird": {
     "order": ["fairy","memory","night","home","give-bird","flight"],
-    "updates": {"fairy":["ようせいは チルチルと ミチルに たのみました。「びょうきの こに、あおい とりを みつけて」","A fairy asked Tyltyl and Mytyl to find a blue bird for a sick girl."],"memory":["おもいでの くにで、おじいさんたちから あおい とりを もらいました。くにを でると、くろくなりました。","In the Land of Memory, their grandparents gave them a blue bird. It turned black when they left."],"night":["よるの おしろにも、あおい とりが いました。でも、ひの ひかりの なかでは いきられませんでした。","There were blue birds in the Palace of Night. But they could not live in sunlight."],"home":["てぶらで いえに かえると、かごの はとが あおく みえました。","They came home empty-handed, then saw that their own dove looked blue."],"flight":["おんなのこが とりを みせて くれました。チルチルが うけとろうと すると、とりは にげて いきました。","The girl showed Tyltyl the bird. When he tried to take it, the bird flew away."]},
+    "updates": {"fairy":["ようせいは チルチルに まほうの ぼうしを わたしました。チルチルと ミチルは、びょうきの こに あおい とりを さがします。","A fairy gave Tyltyl a magic hat. He and Mytyl set out to find a blue bird for a sick girl."],"memory":["おもいでの くにで、おじいさんたちから あおい とりを もらいました。くにを でると、くろくなりました。","In the Land of Memory, their grandparents gave them a blue bird. It turned black when they left."],"night":["よるの おしろにも、あおい とりが いました。でも、ひの ひかりの なかでは いきられませんでした。","There were blue birds in the Palace of Night. But they could not live in sunlight."],"home":["てぶらで いえに かえると、かごの はとが あおく みえました。","They came home empty-handed, then saw that their own dove looked blue."],"flight":["おんなのこが とりを みせて くれました。チルチルが うけとろうと すると、とりは にげて いきました。","The girl showed Tyltyl the bird. When he tried to take it, the bird flew away."]},
     "new": {
       "give-bird": [["チルチルが おんなのこに とりかごを わたす。","チルチルは、びょうきの おんなのこに はとを あげました。おんなのこは げんきに なりました。"],["Tyltyl hands the girl the dove's cage.","Tyltyl gave the dove to the sick girl, and she got better."]]
     }
@@ -1533,18 +1533,18 @@ const STORY_READER_STRUCTURE = {
   },
   "pear-immortal": {
     "order": ["ask","buy","plant","give","empty"],
-    "updates": {"ask":["いちばで、せんにんが なしを ひとつ たのみました。なしうりは わけて くれませんでした。","In the market, a wandering sage asked for one pear. The pear seller would not share."],"buy":["それを みていた みせの ひとが、なしを ひとつ かって せんにんに わたしました。","A nearby shopkeeper saw this and bought the sage a pear."],"give":["めは すぐに きに なり、なしが たくさん なりました。せんにんは なしを みんなに くばりました。","The sprout grew into a tree full of pears. The sage handed them out to the crowd."],"empty":["くるまには、なしも ぼうも ありません。あの きは ぼう、なしは じぶんの なしだったのです。","The pears and one of the cart's wooden shafts were missing. The tree had been the shaft, and the fruit was his own."]},
+    "updates": {"ask":["いちばで、せんにんが なしを ひとつ たのみました。なしうりは わけて くれませんでした。","In the market, a traveler asked for one pear. The pear seller would not share."],"buy":["それを みていた みせの ひとが、なしを ひとつ かって せんにんに わたしました。","A nearby shopkeeper saw this and bought the traveler a pear."],"give":["めは すぐに きに なり、なしが たくさん なりました。せんにんは なしを みんなに くばりました。","The sprout grew into a tree full of pears. The traveler handed them out to the crowd."],"empty":["くるまの なしは なくなり、ぼうは おちて いました。あの きは ぼう、なしは じぶんの なしだったのです。","The pears were gone, and a wooden shaft lay beside the cart. The tree had been the shaft, and the pears had all come from his cart."]},
     "new": {
 
     }
   },
   "sun-wukong": {
     "order": ["stone","name","staff","heaven","palm","mountain","release","journey"],
-    "updates": {"stone":["ふしぎな いしから さるが うまれました。やがて、さるたちの おうに なりました。","A monkey was born from a strange stone. In time he became king of the monkeys."],"mountain":["ごくうは ての ひらから とびだせませんでした。おしゃかさまの てが やまになり、ごくうを とじこめました。","Goku could not leap beyond the palm. Buddha's hand turned into a mountain and trapped him beneath it."],"journey":["ごくうは さんぞうほうしの でしに なりました。ふたりは おきょうを もとめる たびに でました。","Goku became the monk Sanzo's pupil. They set out together to look for sacred writings."]},
+    "updates": {"stone":["ふしぎな いしから さるが うまれました。やがて、さるたちの おうに なりました。","A monkey was born from a strange stone. In time he became king of the monkeys."],"mountain":["ごくうは ての ひらから とびだせませんでした。おしゃかさまの てが やまになり、ごくうを とじこめました。","Wukong could not leap beyond the palm. Buddha's hand turned into a mountain and trapped him beneath it."],"journey":["ごくうは さんぞうほうしの でしに なりました。ふたりは おきょうを もとめる たびに でました。","Wukong became the monk Tripitaka's pupil. They set out together to look for sacred writings."]},
     "new": {
-      "name": [["さるが、しゅぎょうの せんせいの まえで すわる。","さるの おうは、しゅぎょうを はじめました。せんせいに、そんごくうと いう なまえを もらいました。"],["The monkey sits in front of his teacher.","The Monkey King began his training. His teacher gave him the name Son Goku."]],
-      "palm": [["おしゃかさまが ての ひらを ひらき、ごくうが その うえに いる。","おしゃかさまは、ごくうに ての ひらから とびだせるか ためさせました。"],["Goku stands on Buddha's open palm.","Buddha challenged Goku to leap beyond his palm."]],
-      "release": [["さんぞうほうしが、やまの おふだを はがす。","ながい あと、さんぞうほうしが やまの おふだを はがし、ごくうを たすけました。"],["The monk Sanzo takes a paper seal off the mountain.","Much later, the monk Sanzo took the seal off the mountain and freed Goku."]]
+      "name": [["さるが、しゅぎょうの せんせいの まえで すわる。","さるの おうは、しゅぎょうを はじめました。せんせいに、そんごくうと いう なまえを もらいました。"],["The monkey sits in front of his teacher.","The Monkey King began his training. His teacher gave him the name Sun Wukong."]],
+      "palm": [["おしゃかさまが ての ひらを ひらき、ごくうが その うえに いる。","おしゃかさまは、ごくうに ての ひらから とびだせるか ためさせました。"],["Wukong stands on Buddha's open palm.","Buddha challenged Wukong to leap beyond his palm."]],
+      "release": [["さんぞうほうしが、やまの おふだを はがす。","ながい あと、さんぞうほうしが やまの おふだを はがし、ごくうを たすけました。"],["The monk Tripitaka takes a paper seal off the mountain.","Much later, the monk Tripitaka took the seal off the mountain and freed Wukong."]]
     }
   }
 };
