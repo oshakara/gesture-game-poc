@@ -95,7 +95,7 @@ const FIGURE_FRONT_ART_REVISION = Object.freeze({
 
 function figureArtPath(ch, pose, back) {
   const key = figureKey(ch, pose, back);
-  const version = Object.hasOwn(FIGURE_FRONT_ART_REVISION, key)
+  const version = Object.prototype.hasOwnProperty.call(FIGURE_FRONT_ART_REVISION, key)
     ? `-${FIGURE_FRONT_ART_REVISION[key]}` : "";
   return `images/people/full/${key}${version}.png`;
 }
