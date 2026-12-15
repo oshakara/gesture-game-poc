@@ -932,12 +932,16 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 @media (display-mode: standalone) and (max-width: 649px) and (orientation: portrait) {
   body:not([data-game]) { min-height: 0; }
   body:not([data-game]) .gamePicker { align-self: flex-start; }
+  body:not([data-game]) .gamePicker .tileArt {
+    /* Reserve room for the heading, labels, row gaps and system insets before
+       dividing the remaining height between the four rows. Keep a usable
+       illustration on very short screens and allow their content to scroll. */
+    --home-picker-art-space: calc(100dvh - 290px - max(12px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+    height: clamp(46px, calc(var(--home-picker-art-space) / 4), clamp(82px, 22vw, 96px));
+  }
 }
 
-/* Do not let a viewport-height change resize the tall installed menu. Keep the
-   existing height-based fit and safe-area trimming on genuinely short screens. */
-@media (display-mode: standalone) and (min-height: 740px) and (max-width: 649px) and (orientation: portrait) {
+@media (display-mode: standalone) and (min-height: 521px) and (max-width: 649px) and (orientation: portrait) {
   body:not([data-game]) .gamePicker { padding-block-start: 12px; }
-  body:not([data-game]) .gamePicker h1 { margin-block-end: 16px; }
-  body:not([data-game]) .gamePicker .tileArt { height: clamp(82px, 22vw, 96px); }
+  body:not([data-game]) .gamePicker h1 { margin-block-end: min(16px, 2.2dvh); }
 }

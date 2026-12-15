@@ -926,6 +926,42 @@ class Games(unittest.TestCase):
                 page.locator(".gameTile").last.tap()
                 page.locator("#game-story-reader").wait_for(state="visible")
 
+    def test_installed_picker_has_no_layout_jump_at_previous_height_cutoff(self):
+        width = 442
+        for top, bottom in ((0, 0), (36, 24), (56, 40)):
+            with self.subTest(top=top, bottom=bottom):
+                page = self.open_installed_picker_layout(width, 760, top, bottom)
+                measured = {}
+                for height in (760, 740, 739, 720, 760):
+                    page.set_viewport_size({"width": width, "height": height})
+                    for reload in (False, True):
+                        if reload:
+                            page.reload()
+                        state = page.evaluate("""async () => {
+                            await document.fonts.ready;
+                            const bounds = selector => document.querySelector(selector)
+                                                                .getBoundingClientRect();
+                            const doc = document.scrollingElement;
+                            window.scrollTo(0, 1000);
+                            return {
+                                top: bounds("#pickerTitle").top,
+                                end: bounds(".gameTiles").bottom,
+                                art: bounds(".tileArt").height,
+                                scroll: window.scrollY,
+                                range: doc.scrollHeight - doc.clientHeight,
+                            };
+                        }""")
+                        self.assertEqual((state["scroll"], state["range"]), (0, 0))
+                        self.assertLessEqual(state["end"] + bottom, height)
+                        if height in measured:
+                            self.assertEqual(state, measured[height])
+                        measured[height] = state
+                for key, tolerance in (("top", 0.5), ("end", 1.5), ("art", 0.5)):
+                    self.assertAlmostEqual(measured[740][key], measured[739][key],
+                                           delta=tolerance)
+                page.locator(".gameTile").last.tap()
+                page.locator("#game-story-reader").wait_for(state="visible")
+
     def test_browser_picker_keeps_existing_viewport_fit(self):
         width = 390
         page = self.browser.new_page(viewport={"width": width, "height": 844},
