@@ -1,0 +1,27 @@
+{
+  "urashima/gift": {
+    "old": "images/story-order/urashima-gift-clear.webp",
+    "new": "images/story-order/urashima-gift-eye-v4.webp",
+    "old_sha256": "032bbde89db23d492de92292f339d8a0cb1cf14610f24f140d2002c687451d8d"
+  },
+  "shepherd-wolf/watch": {
+    "old": "images/story-order/shepherd-wolf-watch-clear.webp",
+    "new": "images/story-order/shepherd-wolf-watch-eye-v4.webp",
+    "old_sha256": "365ea8db8442ba1449e2c96327d682c2098351686fa7f89076b1faac956dc4fa"
+  },
+  "north-wind-cloth/swap": {
+    "old": "images/story-order/north-wind-cloth-swap.webp",
+    "new": "images/story-order/north-wind-cloth-swap-eye-v4.webp",
+    "old_sha256": "f81534cdcd7f61046554f0662d9ff4ad7757197deed8084c722249dc636a513b"
+  },
+  "ofuda/escape": {
+    "old": "images/story-order/ofuda-escape-clear.webp",
+    "new": "images/story-order/ofuda-escape-eye-polish-v3.webp",
+    "old_sha256": "3e212feb60a845aa86e5dd5128f51dc656736744477f4f25c0497eb4a67d67a0"
+  },
+  "kamo/lift": {
+    "old": "images/story-order/kamo-lift-polish-v2.webp",
+    "new": "images/story-order/kamo-lift-age-v3.webp",
+    "old_sha256": "b787059496f4844221bcb845ef3fb0ee513a272e0a3b825f8d287656312d9473"
+  }
+}

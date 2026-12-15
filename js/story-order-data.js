@@ -1679,6 +1679,10 @@ const STORY_READER_ART = {
 
 // Published image files are immutable; revision URLs are scoped per scene and mode.
 const STORY_POLISHED_SHARED_ART = {
+  "ofuda/escape": "images/story-order/ofuda-escape-eye-polish-v3.webp",
+  "north-wind-cloth/swap": "images/story-order/north-wind-cloth-swap-eye-v4.webp",
+  "shepherd-wolf/watch": "images/story-order/shepherd-wolf-watch-eye-v4.webp",
+  "urashima/gift": "images/story-order/urashima-gift-eye-v4.webp",
   "peach/oni": "images/story-order/peach-oni-surrender-v3.webp",
   "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
   "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
@@ -1693,7 +1697,7 @@ const STORY_POLISHED_SHARED_ART = {
   "three-pigs/blow": "images/story-order/three-pigs-blow-eye-v3.webp",
   "tsuru/rescue": "images/story-order/tsuru-rescue-eye-v3.webp",
   "bremen/flee": "images/story-order/bremen-flee-polish-v2.webp",
-  "kamo/lift": "images/story-order/kamo-lift-polish-v2.webp",
+  "kamo/lift": "images/story-order/kamo-lift-age-v3.webp",
   "sarukani/settle": "images/story-order/sarukani-settle-polish-v2.webp",
   "maya/queen": "images/story-order/maya-queen-polish-v2.webp",
   "kachikachi/grief": "images/story-order/kachikachi-grief-polish-v2.webp",

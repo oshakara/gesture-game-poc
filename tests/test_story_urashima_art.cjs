@@ -1,3 +1,4 @@
+const face = require("./story-art-face-continuity.json");
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,7 +25,7 @@ test('Urashima uses new art URLs while open tabs retain original bytes', () => {
     const readerPath = vm.runInContext(`storyReadingPages(STORY_READING_STORIES.find(s => s.id === '${id}'))
       .find(s => s.id === '${scene}').image`, context);
     const orderingPath = vm.runInContext(`storySceneImagePath(STORY_ORDER_STORIES.find(s => s.id === '${id}'), '${scene}')`, context);
-    assert.equal(readerPath, asset + '-clear.webp');
+    assert.equal(readerPath, face[id + '/' + scene]?.new ?? asset + '-clear.webp');
     assert.equal(orderingPath, readerPath);
   }
 });

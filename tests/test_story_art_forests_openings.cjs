@@ -1,3 +1,4 @@
+const face = require("./story-art-face-continuity.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { createHash } = require("node:crypto");
@@ -31,9 +32,10 @@ test("forest opening cards use verified art in both modes without changing old f
     assert.ok(ordering.includes(story), storyId);
     const before = `images/story-order/${storyId}-${sceneId}.webp`;
     const after = `images/story-order/${storyId}-${sceneId}-clear.webp`;
-    assert.equal(imagePath(story, sceneId), after);
+    const active = face[storyId + "/" + sceneId]?.new ?? after;
+    assert.equal(imagePath(story, sceneId), active);
     for (const lang of ["ja", "en"]) {
-      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, after);
+      assert.equal(pages(story, lang).find(page => page.id === sceneId).image, active);
     }
     assert.equal(hash(before), oldSha);
     assert.equal(hash(after), newSha);
