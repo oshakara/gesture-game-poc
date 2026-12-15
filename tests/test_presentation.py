@@ -34,6 +34,37 @@ class PresentationGame(unittest.TestCase):
         self.page.locator("#prNext").tap()
         expect(prompt).not_to_have_text(previous)
 
+    def test_short_phone_intro_preserves_bilingual_copy_and_keeps_start_in_view(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 420})
+        page.goto(self.project_url + "#presentation")
+        page.evaluate("document.fonts.ready")
+        intro = page.locator("#prIntro")
+        start = page.locator("#prStart")
+        expect(intro.locator("h2")).to_contain_text("はなしてみよう")
+        expect(intro.locator(".presentationIntroNote")).to_contain_text("しつもんも みられるよ。")
+        expect(intro.locator("h2 [lang=en]")).to_have_text("Look at the prompt and tell us about it.")
+        expect(intro.locator(".presentationIntroNote [lang=en]")).to_have_text(
+            "Want to say more? Try the extra questions.")
+        self.assertTrue(page.locator("#prArt").evaluate("async e=>{await e.decode();return e.naturalWidth>0}"))
+        self.assertEqual(page.evaluate("document.scrollingElement.scrollHeight"), 420)
+        bounds = start.bounding_box()
+        self.assertGreaterEqual(bounds["height"], 44)
+        self.assertLessEqual(bounds["y"] + bounds["height"], 420)
+        self.assertEqual(page.locator(".presentationCard").evaluate("e=>getComputedStyle(e).display"), "grid")
+
+        page.set_viewport_size({"width": 320, "height": 320})
+        self.assertGreater(page.evaluate("document.scrollingElement.scrollHeight"), 320)
+        page.evaluate("window.scrollTo(0,document.scrollingElement.scrollHeight)")
+        self.assertGreater(page.evaluate("window.scrollY"), 0)
+
+        page.set_viewport_size({"width": 320, "height": 568})
+        self.assertEqual(page.locator(".presentationCard").evaluate("e=>getComputedStyle(e).display"), "flex")
+        page.set_viewport_size({"width": 320, "height": 420})
+        start.tap()
+        expect(page.locator("#prPrompt")).to_be_visible()
+        self.assertEqual(page.locator(".presentationCard").evaluate("e=>getComputedStyle(e).display"), "flex")
+
     def test_game_picker_abandons_shown_prompt_without_repeating_after_reload(self):
         self.page.goto(self.project_url)
         tile = self.page.get_by_role("link", name="はっぴょうゲーム")
