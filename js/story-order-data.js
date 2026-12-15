@@ -1741,6 +1741,7 @@ const STORY_POLISHED_SHARED_ART = {
   "lion-mouse/spare": "images/story-order/lion-mouse-spare-gaze-v3.webp",
   "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
   "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
+  "tsuru/loom": "images/story-order/tsuru-loom-eye-v4.webp",
   "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp"
 };
 const STORY_POLISHED_READER_ART = {

@@ -62,7 +62,8 @@
     "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
     "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
     "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
-    "peach/oni": "images/story-order/peach-oni-surrender-v3.webp"
+    "peach/oni": "images/story-order/peach-oni-surrender-v3.webp",
+    "tsuru/loom": "images/story-order/tsuru-loom-eye-v4.webp"
   },
   "reader": {
     "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
@@ -147,6 +148,7 @@
     "yuki-onna-tell.webp": "123b49b6ffe8fbfda576de0795acfa9f1583555fe3d0de51b689b723c8b2bfb9",
     "sarukani-allies-clear.webp": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7",
     "zodiac-leap.webp": "8c36d69c61e93539627a9c72d615a307e779d20b53bfa902a3d4aae66b6b9851",
-    "peach-oni-jinbaori.webp": "78ed7e6c14f3e7af9d4ae8741519aa55d648edb2d605467487bd62b7d5cc34a8"
+    "peach-oni-jinbaori.webp": "78ed7e6c14f3e7af9d4ae8741519aa55d648edb2d605467487bd62b7d5cc34a8",
+    "tsuru-loom-clear.webp": "463753851ddcbd37cd6b614402b78b3302bb9ff6b4e6762af878c57b2245b103"
   }
 }
