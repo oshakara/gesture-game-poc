@@ -1679,6 +1679,12 @@ const STORY_READER_ART = {
 
 // Published image files are immutable; revision URLs are scoped per scene and mode.
 const STORY_POLISHED_SHARED_ART = {
+  "peach/oni": "images/story-order/peach-oni-surrender-v3.webp",
+  "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
+  "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
+  "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
+  "thumbelina/nurse": "images/story-order/thumbelina-nurse-concern-v3.webp",
+  "tsuru/fly": "images/story-order/tsuru-fly-expression-v3.webp",
   "yuki-onna/mist": "images/story-order/yuki-onna-mist-expression-v3.webp",
   "bunbuku/spring": "images/story-order/bunbuku-spring-expression-v3.webp",
   "three-pigs/safe-pot": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
@@ -1729,10 +1735,10 @@ const STORY_POLISHED_SHARED_ART = {
   "tengu/peek": "images/story-order/tengu-peek-polish-v2.webp",
   "tengu/swap": "images/story-order/tengu-swap-polish-v2.webp",
   "gruff/goal": "images/story-order/gruff-goal-polish-v2.webp",
-  "gruff/small": "images/story-order/gruff-small-polish-v2.webp",
-  "gruff/middle": "images/story-order/gruff-middle-polish-v2.webp",
+  "gruff/small": "images/story-order/gruff-small-gaze-v3.webp",
+  "gruff/middle": "images/story-order/gruff-middle-gaze-v3.webp",
   "gruff/troll": "images/story-order/gruff-troll-polish-v2.webp",
-  "lion-mouse/spare": "images/story-order/lion-mouse-spare-polish-v2.webp",
+  "lion-mouse/spare": "images/story-order/lion-mouse-spare-gaze-v3.webp",
   "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
   "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
   "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp"

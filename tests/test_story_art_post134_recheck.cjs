@@ -12,7 +12,7 @@ const data = vm.runInNewContext([
   "({stories:STORY_READING_STORIES,read:storyReadingPages,order:storySceneImagePath})"
 ].join("\n"));
 test("rechecked pictures load on separate URLs and preserve both languages and older image files", () => {
-  assert.equal(Object.keys(checked).length, 10);
+  assert.equal(Object.keys(checked).length, 19);
   for (const [key, files] of Object.entries(checked)) {
     const [id, scene] = key.split("/");
     const story = data.stories.find(s => s.id === id);

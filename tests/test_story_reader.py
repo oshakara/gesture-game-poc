@@ -341,7 +341,7 @@ class StoryReader(unittest.TestCase):
                     expect(page.locator("#srNext")).to_have_text("つぎの ページ")
                     for i, scene in enumerate(["home", "trip", "friends", "oni", "return"], 1):
                         img = page.locator("#srImage")
-                        art_scene = "home-dark-hair" if scene == "home" else scene + "-jinbaori"
+                        art_scene = {"home": "home-dark-hair", "oni": "oni-surrender-v3"}.get(scene, scene + "-jinbaori")
                         expect(img).to_have_attribute("src", f"images/story-order/peach-{art_scene}.webp")
                         self.assertGreater(img.evaluate("async el => { await el.decode(); return el.naturalWidth; }"), 0)
                         expect(page.locator("#srProgress")).to_contain_text(f"{i} / 5")

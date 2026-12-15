@@ -43,10 +43,10 @@
     "tengu/peek": "images/story-order/tengu-peek-polish-v2.webp",
     "tengu/swap": "images/story-order/tengu-swap-polish-v2.webp",
     "gruff/goal": "images/story-order/gruff-goal-polish-v2.webp",
-    "gruff/small": "images/story-order/gruff-small-polish-v2.webp",
-    "gruff/middle": "images/story-order/gruff-middle-polish-v2.webp",
+    "gruff/small": "images/story-order/gruff-small-gaze-v3.webp",
+    "gruff/middle": "images/story-order/gruff-middle-gaze-v3.webp",
     "gruff/troll": "images/story-order/gruff-troll-polish-v2.webp",
-    "lion-mouse/spare": "images/story-order/lion-mouse-spare-polish-v2.webp",
+    "lion-mouse/spare": "images/story-order/lion-mouse-spare-gaze-v3.webp",
     "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
     "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
     "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp",
@@ -56,7 +56,13 @@
     "gold-silver-axe/silver": "images/story-order/gold-silver-axe-silver-eye-v3.webp",
     "three-pigs/safe-pot": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
     "bunbuku/spring": "images/story-order/bunbuku-spring-expression-v3.webp",
-    "yuki-onna/mist": "images/story-order/yuki-onna-mist-expression-v3.webp"
+    "yuki-onna/mist": "images/story-order/yuki-onna-mist-expression-v3.webp",
+    "tsuru/fly": "images/story-order/tsuru-fly-expression-v3.webp",
+    "thumbelina/nurse": "images/story-order/thumbelina-nurse-concern-v3.webp",
+    "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
+    "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
+    "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
+    "peach/oni": "images/story-order/peach-oni-surrender-v3.webp"
   },
   "reader": {
     "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
@@ -132,6 +138,15 @@
     "three-pigs-safe-pot.webp": "adc27c500d4d63e10119aebfcdde5d275985334501c3f829831a691dda0d40ed",
     "bunbuku-spring.webp": "0b0f934d6c902166619646940b39736be350231ccaa33370ad7c09f306e9546b",
     "yuki-onna-mist.webp": "4ea5439586c18af736e8f4eb9b734dd5d46ccd829b9c779589aa04e6f0f64a23",
-    "pancake-escape-polish-v2.webp": "56a9fc0830372baaad9cf36a1487d9d0ebc48d24ad47f9ac910ae200c7e56271"
+    "pancake-escape-polish-v2.webp": "56a9fc0830372baaad9cf36a1487d9d0ebc48d24ad47f9ac910ae200c7e56271",
+    "tsuru-fly.webp": "7f549dfa84832c95edd5ef8517501db35be3c6db00fbe54c7e6c6d93c0b19bae",
+    "gruff-small-polish-v2.webp": "89e97226a24697554b00996d73e6e7782a9cdcd8cabeef45d69cee4ac511e6f4",
+    "gruff-middle-polish-v2.webp": "f9ae1789badd1290ba9ca7d7f67ea053d1d988f1366ec4f1216d42c73de7e384",
+    "lion-mouse-spare-polish-v2.webp": "0b82c47ab0c7a8d31122dcfe9efb5b348e73637cb8487b0a434f0c29b8e4ae14",
+    "thumbelina-nurse.webp": "97849d984da0d1ae6ddcc30104bfaf5150d45113455937fc38838edd057c61a5",
+    "yuki-onna-tell.webp": "123b49b6ffe8fbfda576de0795acfa9f1583555fe3d0de51b689b723c8b2bfb9",
+    "sarukani-allies-clear.webp": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7",
+    "zodiac-leap.webp": "8c36d69c61e93539627a9c72d615a307e779d20b53bfa902a3d4aae66b6b9851",
+    "peach-oni-jinbaori.webp": "78ed7e6c14f3e7af9d4ae8741519aa55d648edb2d605467487bd62b7d5cc34a8"
   }
 }
