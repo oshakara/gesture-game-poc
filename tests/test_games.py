@@ -482,19 +482,52 @@ class Games(unittest.TestCase):
     def test_all_roster_poses_decode(self):
         self.page.route("**/images/people/full/**", lambda route: route.continue_())
         decoded = self.page.evaluate("""async () => {
-          const names = CHARACTERS.flatMap(ch => Object.keys(POSE_BASES).flatMap(pose => [
-            ch.id + '_' + pose, ch.id + '_' + pose + '_back',
-          ]));
-          return Promise.all(names.map(async name => {
+          const files = CHARACTERS.flatMap(ch => Object.keys(POSE_BASES).flatMap(base =>
+            [false, true].flatMap(back => {
+              const pose = POSES.find(pose => pose.base === base);
+              const legacy = 'images/people/full/' + figureKey(ch, pose, back) + '.png';
+              return [legacy, figureArtPath(ch, pose, back)];
+            })));
+          return Promise.all([...new Set(files)].map(async path => {
             const img = new Image();
-            img.src = 'images/people/full/' + name + '.png';
+            img.src = path;
             await img.decode();
-            return [name + '.png', img.naturalWidth, img.naturalHeight];
+            return [path.split('/').pop(), img.naturalWidth, img.naturalHeight];
           }));
         }""")
-        self.assertEqual({name for name, _, _ in decoded}, set(os.listdir("images/people/full")))
-        self.assertEqual(len(decoded), len(self.page.evaluate("CHARACTERS")) * 12)
+        extra = {f"adult_f_af_{pose}-eye-v2.png" for pose in
+                 ("cross", "flag", "hand", "hands", "leg", "same")}
+        names = {name for name, _, _ in decoded}
+        self.assertEqual(names, set(os.listdir("images/people/full")))
+        self.assertEqual({name for name in names if "-eye-v2" in name}, extra)
+        self.assertEqual(len(decoded), len(self.page.evaluate("CHARACTERS")) * 12 + len(extra))
         self.assertTrue(all((w, h) == (400, 520) for _, w, h in decoded))
+
+    def test_adult_f_af_uses_versioned_fronts_only_in_both_quizzes(self):
+        self.page.unroute("**/images/**")
+        self.page.goto(self.project_url + "#leftright")
+        self.page.evaluate("""() => {
+          CHARACTERS.splice(0, CHARACTERS.length, CHARACTERS.find(c => c.id === 'adult_f_af'));
+          Math.random = () => .75; // Deterministically present the versioned front in flag.
+        }""")
+        self.page.locator("#lStart").click()
+        flag = self.page.locator("#lFig img")
+        self.assertRegex(flag.get_attribute("src"),
+                         r"adult_f_af_flag-eye-v2\.png$")
+        self.assertTrue(flag.evaluate("async img => { await img.decode(); return img.naturalWidth === 400; }"))
+        self.open_game("mirror")
+        self.page.locator("#mStart").click()
+        portraits = self.page.locator("#mFig img, #mOptions img")
+        self.assertEqual(portraits.count(), 5)
+        names = portraits.evaluate_all("""async imgs => Promise.all(imgs.map(async img => {
+          await img.decode();
+          return [img.getAttribute('src').split('/').pop(), img.naturalWidth];
+        }))""")
+        self.assertTrue(any(name.endswith("-eye-v2.png") for name, _ in names))
+        self.assertTrue(any(name.endswith("_back.png") for name, _ in names))
+        for name, width in names:
+            self.assertRegex(name, r"adult_f_af_(?:cross|flag|hand|hands|leg|same)(?:-eye-v2|_back)\.png$")
+            self.assertEqual(width, 400)
 
     def mirror_label(self):
         facing, clue = self.page.locator("#mFig .fig").get_attribute("aria-label").split("。", 1)

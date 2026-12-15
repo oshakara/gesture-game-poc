@@ -81,6 +81,25 @@ function figureKey(ch, pose, back) {
   return `${ch.id}_${pose.base}${back ? "_back" : ""}`;
 }
 
+// Use separate URLs for reviewed front-art revisions. Keep the original files
+// available to tabs still running a cached copy of this script. Geometry,
+// back views and accessibility continue to use the canonical figure key.
+const FIGURE_FRONT_ART_REVISION = Object.freeze({
+  adult_f_af_cross: "eye-v2",
+  adult_f_af_flag: "eye-v2",
+  adult_f_af_hand: "eye-v2",
+  adult_f_af_hands: "eye-v2",
+  adult_f_af_leg: "eye-v2",
+  adult_f_af_same: "eye-v2",
+});
+
+function figureArtPath(ch, pose, back) {
+  const key = figureKey(ch, pose, back);
+  const version = Object.prototype.hasOwnProperty.call(FIGURE_FRONT_ART_REVISION, key)
+    ? `-${FIGURE_FRONT_ART_REVISION[key]}` : "";
+  return `images/people/full/${key}${version}.png`;
+}
+
 function figureStature(ch) {
   return ch.id.startsWith("kid_") ? .86 : 1;
 }
@@ -104,7 +123,7 @@ function figureEl(ch, pose, back) {
     fallback.textContent = description;
     el.replaceChildren(fallback);
   }, { once: true });
-  image.src = `images/people/full/${figureKey(ch, pose, back)}.png`;
+  image.src = figureArtPath(ch, pose, back);
   el.append(image);
   return el;
 }
