@@ -1,7 +1,7 @@
 // Original retellings. Each count is edited for the scenes it shows.
 const STORY_READING_STORIES = [
   { id: "peach", category: "japan", title: "ももたろう",
-    art: { "friends": "friends-clear" },
+    art: { home: "home-dark-hair", trip: "trip-jinbaori", friends: "friends-jinbaori", oni: "oni-jinbaori", return: "return-jinbaori" },
     cuts: {
       3: ["home", "oni", "return"],
       4: ["home", "friends", "oni", "return"],

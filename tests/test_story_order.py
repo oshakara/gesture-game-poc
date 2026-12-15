@@ -147,6 +147,12 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "peach-home.webp": "d703fdc8308d127744ee1cac1c95f0b35968b4072af07f1b880969bd3ec5700f",
+    "peach-trip.webp": "39f36f637d5eb3ac89de389f3a97112628d02e3ae1c6a09184c348fc608d196b",
+    "peach-friends.webp": "6668d3efe0abf9b00b6727d611edd763865fc011a70186059020e76101ae083e",
+    "peach-friends-clear.webp": "89bf5c6f4ac416f7d1a605e027ed24fe1edb1641d9d5e284e4e206cd33f844cf",
+    "peach-oni.webp": "57c73f0a8ac12ea8bfdee77863aadccdd63b6dc349e922d7901cd600d60809ba",
+    "peach-return.webp": "c44b4f15286cbe1b2a5cf2899b863216c8964ef0d3a8ae6266ba431920f4b827",
     "kintaro-bank-cedar.webp": "b569a0eed089cbe0d761d8ad61ee8f63ef1bcc360cbec3bdb9d3480b10054332",
     "kintaro-bridge-cedar.webp": "b07870af0f3f07eafe4e48f11765465f1bbe4335c2d4049cc49fb8ec0b9f6c05",
     "kintaro-bridge.webp": "ad40128ac04613bb7749ea5e4931fa10f32173ca790ef58759570924e3b5f433",
