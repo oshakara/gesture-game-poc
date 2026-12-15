@@ -8,8 +8,10 @@
   "tsuru/peek": {
     "mode": "order",
     "old": "images/story-order/tsuru-peek-polish-v2.webp",
-    "new": "images/story-order/tsuru-peek-expression-v3.webp",
-    "old_sha256": "02c00a1d24d5676e64fe3e5ac36536a68d73debc9fdfd05d89979018e06d9105"
+    "new": "images/story-order/tsuru-peek-expression-v4.webp",
+    "old_sha256": "02c00a1d24d5676e64fe3e5ac36536a68d73debc9fdfd05d89979018e06d9105",
+    "prior": "images/story-order/tsuru-peek-expression-v3.webp",
+    "prior_sha256": "fd90b168e29e739d14a227f237b58b7c6a1b34f39785c6803cc5c4b09fea33a4"
   },
   "three-pigs/blow": {
     "mode": "order",
@@ -56,8 +58,10 @@
   "aladdin/carry-away": {
     "mode": "reader",
     "old": "images/story-reader/aladdin-carry-away-v1.webp",
-    "new": "images/story-reader/aladdin-carry-away-expression-v3.webp",
-    "old_sha256": "9e19b89e5c928a410543f7ff2b81483612298f1942175fd5821d32b1eec94737"
+    "new": "images/story-reader/aladdin-carry-away-expression-v4.webp",
+    "old_sha256": "9e19b89e5c928a410543f7ff2b81483612298f1942175fd5821d32b1eec94737",
+    "prior": "images/story-reader/aladdin-carry-away-expression-v3.webp",
+    "prior_sha256": "272d288a50feb601c3439d3ff9809811ad3bdd1ff0773c165d50ac0adf919253"
   },
   "tsuru/fly": {
     "mode": "order",
@@ -98,8 +102,10 @@
   "sarukani/allies": {
     "mode": "order",
     "old": "images/story-order/sarukani-allies-clear.webp",
-    "new": "images/story-order/sarukani-allies-support-v3.webp",
-    "old_sha256": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7"
+    "new": "images/story-order/sarukani-allies-support-v4.webp",
+    "old_sha256": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7",
+    "prior": "images/story-order/sarukani-allies-support-v3.webp",
+    "prior_sha256": "db376f536add23d218eea9dba77783e9ed57a3fc0a7a1074b7e89375694cd70e"
   },
   "zodiac/leap": {
     "mode": "order",

@@ -1681,7 +1681,7 @@ const STORY_READER_ART = {
 const STORY_POLISHED_SHARED_ART = {
   "peach/oni": "images/story-order/peach-oni-surrender-v3.webp",
   "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
-  "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
+  "sarukani/allies": "images/story-order/sarukani-allies-support-v4.webp",
   "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
   "thumbelina/nurse": "images/story-order/thumbelina-nurse-concern-v3.webp",
   "tsuru/fly": "images/story-order/tsuru-fly-expression-v3.webp",
@@ -1741,10 +1741,10 @@ const STORY_POLISHED_SHARED_ART = {
   "lion-mouse/spare": "images/story-order/lion-mouse-spare-gaze-v3.webp",
   "lion-mouse/net": "images/story-order/lion-mouse-net-polish-v2.webp",
   "lion-mouse/gnaw": "images/story-order/lion-mouse-gnaw-polish-v2.webp",
-  "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp"
+  "tsuru/peek": "images/story-order/tsuru-peek-expression-v4.webp"
 };
 const STORY_POLISHED_READER_ART = {
-  "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v3.webp",
+  "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v4.webp",
   "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
   "aladdin/ring-journey": "images/story-reader/aladdin-ring-journey-polish-v2.webp",
   "warashibe/horse-trade": "images/story-reader/warashibe-horse-trade-polish-v2.webp",
