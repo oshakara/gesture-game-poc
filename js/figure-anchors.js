@@ -4,6 +4,30 @@
 // can be asymmetrical). Estimates from torso-color scanlines were visually
 // checked on the authored sprites. Vertical bounds use alpha >= 112.
 const FIGURE_ANCHORS = {
+  "adult_m_eu_cross": [200, 61, 472],
+  "adult_m_eu_cross_back": [200, 61, 472],
+  "adult_m_eu_flag": [221, 61, 472],
+  "adult_m_eu_flag_back": [180, 61, 472],
+  "adult_m_eu_hand": [200, 61, 472],
+  "adult_m_eu_hand_back": [200, 61, 472],
+  "adult_m_eu_hands": [200, 61, 472],
+  "adult_m_eu_hands_back": [200, 61, 472],
+  "adult_m_eu_leg": [200, 61, 472],
+  "adult_m_eu_leg_back": [200, 61, 473],
+  "adult_m_eu_same": [200, 61, 472],
+  "adult_m_eu_same_back": [200, 61, 472],
+  "kid_m_af_cross": [200, 68, 467],
+  "kid_m_af_cross_back": [200, 67, 467],
+  "kid_m_af_flag": [233, 68, 467],
+  "kid_m_af_flag_back": [159, 68, 467],
+  "kid_m_af_hand": [200, 68, 467],
+  "kid_m_af_hand_back": [200, 68, 467],
+  "kid_m_af_hands": [200, 67, 467],
+  "kid_m_af_hands_back": [200, 68, 467],
+  "kid_m_af_leg": [200, 68, 467],
+  "kid_m_af_leg_back": [200, 68, 467],
+  "kid_m_af_same": [200, 67, 467],
+  "kid_m_af_same_back": [200, 67, 467],
   "elder_f_sa_cross": [200, 59, 466],
   "elder_f_sa_cross_back": [200, 59, 466],
   "elder_f_sa_flag": [200, 59, 466],
@@ -118,6 +142,30 @@ const MIRROR_OPTION_OPTICAL_SCALE = {
 // Max distance from the torso to painted pixels (alpha >= 32) on either side.
 // A flip only swaps the sides. Measure each authored front and rear view.
 const MIRROR_OPTION_HALF_SPAN = {
+  "adult_m_eu_cross": 144,
+  "adult_m_eu_cross_back": 148,
+  "adult_m_eu_flag": 212,
+  "adult_m_eu_flag_back": 210,
+  "adult_m_eu_hand": 149,
+  "adult_m_eu_hand_back": 140,
+  "adult_m_eu_hands": 163,
+  "adult_m_eu_hands_back": 160,
+  "adult_m_eu_leg": 175,
+  "adult_m_eu_leg_back": 174,
+  "adult_m_eu_same": 141,
+  "adult_m_eu_same_back": 142,
+  "kid_m_af_cross": 145,
+  "kid_m_af_cross_back": 146,
+  "kid_m_af_flag": 229,
+  "kid_m_af_flag_back": 237,
+  "kid_m_af_hand": 133,
+  "kid_m_af_hand_back": 133,
+  "kid_m_af_hands": 152,
+  "kid_m_af_hands_back": 152,
+  "kid_m_af_leg": 94,
+  "kid_m_af_leg_back": 100,
+  "kid_m_af_same": 149,
+  "kid_m_af_same_back": 143,
   "elder_f_sa_cross": 140,
   "elder_f_sa_cross_back": 148,
   "elder_f_sa_flag": 177,
@@ -219,3 +267,4 @@ const MIRROR_OPTION_HALF_SPAN = {
 // Register new figures only once their positioning data is loaded. Tabs that
 // still have the old positioning file continue to use the original roster.
 CHARACTERS.push({ id: "kid_f_sa" }, { id: "elder_f_sa" });
+CHARACTERS.push({ id: "adult_m_eu" }, { id: "kid_m_af" });
