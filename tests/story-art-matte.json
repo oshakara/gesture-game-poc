@@ -1,0 +1,26 @@
+{
+  "snow-queen/tears": {
+    "old": "images/story-order/snow-queen-tears-clear.webp",
+    "new": "images/story-order/snow-queen-tears-matte-v4.webp",
+    "sha": "0eab1775a3810a092b300ee61003fa085692bb2ac785977b1b82207d2a5c0c37",
+    "mode": "order"
+  },
+  "yuki-onna/mist": {
+    "old": "images/story-order/yuki-onna-mist-expression-v3.webp",
+    "new": "images/story-order/yuki-onna-mist-matte-v4.webp",
+    "sha": "6fd903f410670b912619660ac64b2f9985a6a5dc1544e60aec6533c4e4fe5a21",
+    "mode": "order"
+  },
+  "rapunzel/tears": {
+    "old": "images/story-order/rapunzel-tears-polish-v2.webp",
+    "new": "images/story-order/rapunzel-tears-matte-v3.webp",
+    "sha": "30bef14356eee372a97e88880abf986e753da3afb0c5f00579d7f20503ac4e02",
+    "mode": "order"
+  },
+  "kachikachi/grief": {
+    "old": "images/story-order/kachikachi-grief-polish-v2.webp",
+    "new": "images/story-order/kachikachi-grief-matte-v3.webp",
+    "sha": "fa4a57830a37880ae292c92ce6ae97f48055e7debcd45f6706bc470e23f30d8c",
+    "mode": "order"
+  }
+}

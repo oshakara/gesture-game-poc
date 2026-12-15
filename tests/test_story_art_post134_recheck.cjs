@@ -19,6 +19,7 @@ test("rechecked pictures load on separate URLs and preserve both languages and o
     assert.equal(createHash("sha256").update(content(files.old)).digest("hex"), files.old_sha256);
     assert.equal(content(files.new).subarray(8, 12).toString(), "WEBP");
     assert.notDeepEqual(content(files.new), content(files.old));
+    if (files.prior) assert.equal(createHash("sha256").update(content(files.prior)).digest("hex"), files.prior_sha256);
     for (const language of ["ja", "en"]) {
       const page = data.read(story, language).find(s => s.id === scene);
       assert.equal(page.image, files.new, key);

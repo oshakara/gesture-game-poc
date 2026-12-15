@@ -20,8 +20,10 @@
   "suzume/choice": {
     "mode": "order",
     "old": "images/story-order/suzume-choice-clear.webp",
-    "new": "images/story-order/suzume-choice-eye-v3.webp",
-    "old_sha256": "9398a2045d208c4f50b7b54c92a1e8a2ad0e3595a4824e1896dba4931054e726"
+    "new": "images/story-order/suzume-choice-gesture-eyes-v4.webp",
+    "old_sha256": "9398a2045d208c4f50b7b54c92a1e8a2ad0e3595a4824e1896dba4931054e726",
+    "prior": "images/story-order/suzume-choice-eye-v3.webp",
+    "prior_sha256": "6e94da54669a291e55c3e6bf3f748f2afd59762b521f7d6d6b96a074c49d2163"
   },
   "gold-silver-axe/silver": {
     "mode": "order",
@@ -44,7 +46,7 @@
   "yuki-onna/mist": {
     "mode": "order",
     "old": "images/story-order/yuki-onna-mist.webp",
-    "new": "images/story-order/yuki-onna-mist-expression-v3.webp",
+    "new": "images/story-order/yuki-onna-mist-matte-v4.webp",
     "old_sha256": "4ea5439586c18af736e8f4eb9b734dd5d46ccd829b9c779589aa04e6f0f64a23"
   },
   "pancake/escape": {
@@ -98,8 +100,10 @@
   "sarukani/allies": {
     "mode": "order",
     "old": "images/story-order/sarukani-allies-clear.webp",
-    "new": "images/story-order/sarukani-allies-support-v3.webp",
-    "old_sha256": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7"
+    "new": "images/story-order/sarukani-allies-gesture-eyes-v4.webp",
+    "old_sha256": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7",
+    "prior": "images/story-order/sarukani-allies-support-v3.webp",
+    "prior_sha256": "db376f536add23d218eea9dba77783e9ed57a3fc0a7a1074b7e89375694cd70e"
   },
   "zodiac/leap": {
     "mode": "order",

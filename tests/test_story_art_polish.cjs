@@ -449,7 +449,7 @@ const revised = [
     "rapunzel",
     "tears",
     "order",
-    "images/story-order/rapunzel-tears-polish-v2.webp",
+    "images/story-order/rapunzel-tears-matte-v3.webp",
     "images/story-order/rapunzel-tears.webp",
     "e20be5ad0d19dcf22ed0fca85958f5166eb1e38e1583bbf541de672f2e808063",
     null
