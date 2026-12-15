@@ -3,6 +3,14 @@
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
+  let artPlaceholder = get("srArtPlaceholder");
+  if (!artPlaceholder) {
+    // An already-cached HTML shell may predate the reader's placeholder.
+    artPlaceholder = document.createElement("div");
+    artPlaceholder.id = "srArtPlaceholder";
+    artPlaceholder.hidden = true;
+    image.after(artPlaceholder);
+  }
   const progress = get("srProgress"), status = get("srStatus"), languages = get("srLanguages");
   const previous = get("srPrevious"), next = get("srNext");
 
@@ -17,14 +25,14 @@
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
       language: "おはなしの ことば", previous: "まえへ", previousPage: "まえへ（まえのページ）", next: "つぎの ページ",
       nextStory: "つぎの おはなし", shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
-      end: "おしまい",
+      end: "おしまい", artPending: "えは じゅんびちゅう",
     },
     en: {
       title: "Read a Story",
       grownup: "Ask a grown-up to read with you. You can turn the pages!",
       language: "Story language", previous: "Back", previousPage: "Back to previous page", next: "Next page",
       nextStory: "Next story", shelf: "Story list", regions: { japan: "Stories from Japan", world: "Stories from around the world" }, progress: (n, total) => `${n} / ${total}`,
-      end: "The end",
+      end: "The end", artPending: "Illustration pending",
     },
   };
   const preference = "asobi.storyReader.language.v1";
@@ -48,7 +56,7 @@
     cover.loading = "lazy";
     cover.decoding = "async";
     cover.alt = "";
-    cover.src = storyReadingPages(item, language)[0].image;
+    cover.src = storySceneImagePath(item, item.cuts[5][0]);
     const title = document.createElement("span");
     title.textContent = titleOf(item);
     title.className = "readerStoryName";
@@ -92,8 +100,9 @@
     if (!inReader() || !item) return false;
     story = item;
     pages = storyReadingPages(story, language);
-    const initial = entry.asobiReaderPage;
-    index = Number.isInteger(initial) && initial >= 0 && initial < pages.length ? initial : 0;
+    // Previously saved numeric entries were positions in the five-card cut.
+    const initial = entry.asobiReaderScene ?? item.cuts[5][entry.asobiReaderPage];
+    index = Math.max(0, pages.findIndex(page => page.id === initial));
     list.hidden = true;
     book.hidden = false;
     nextStory.hidden = false;
@@ -108,6 +117,7 @@
       ...history.state,
       asobiReaderBook: item.id,
       asobiReaderPage: 0,
+      asobiReaderScene: storyReadingPages(item, language)[0].id,
     };
     // The hash still identifies the app's reader. History distinguishes shelf and book.
     if (replace) history.replaceState(entry, "");
@@ -125,7 +135,7 @@
     const destination = index + delta;
     if (!story || closing || destination < 0 || destination >= pages.length) return;
     index = destination;
-    history.replaceState({ ...history.state, asobiReaderPage: index }, "");
+    history.replaceState({ ...history.state, asobiReaderPage: index, asobiReaderScene: pages[index].id }, "");
     paintPage(true);
   }
 
@@ -140,8 +150,21 @@
     const last = index === pages.length - 1;
     bookTitle.textContent = titleOf(story);
     sheet.scrollTop = 0;
-    image.src = page.image;
-    image.alt = page.alt;
+    image.hidden = !page.image;
+    artPlaceholder.hidden = Boolean(page.image);
+    if (page.image) {
+      image.src = page.image;
+      image.alt = page.alt;
+      artPlaceholder.replaceChildren();
+    } else {
+      image.removeAttribute("src");
+      image.alt = "";
+      const label = document.createElement("strong");
+      const scene = document.createElement("span");
+      label.textContent = t.artPending;
+      scene.textContent = page.alt;
+      artPlaceholder.replaceChildren(label, scene);
+    }
     caption.textContent = page.caption;
     progress.textContent = t.progress(index + 1, pages.length) + (last ? "  " + t.end : "");
     status.textContent = announce ? `${progress.textContent}。 ${page.caption}` : "";

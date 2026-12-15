@@ -1212,17 +1212,462 @@ function storySceneImagePath(story, sceneId) {
   return `images/story-order/${story.id}-${fileId}.webp`;
 }
 
-// An expanded reading sequence can reference extra canonical scenes without changing any quiz cut.
-// Until then, use the same art and narration as the five-card answer (including authored overrides).
+// Reader review drafts are independent of the 3/4/5-card quiz. A new scene
+// has bilingual narration and a prospective picture description, but no URL
+// until the structure has been reviewed and the illustration actually exists.
 function storyReadingPages(story, language = "ja") {
   const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
-  return (story.reading ?? story.cuts[5]).map(id => {
+  const draft = STORY_READER_STRUCTURE[story.id];
+  const locale = language === "en" ? 1 : 0;
+  return (draft?.order ?? story.reading ?? story.cuts[5]).map(id => {
+    const newScene = draft?.new?.[id]?.[locale];
+    if (newScene) {
+      const [alt, caption] = newScene;
+      return { id, image: STORY_READER_ART[story.id]?.[id] ?? null, alt, caption };
+    }
     const [alt, narration] = localized.scenes[id];
     return {
       id,
       image: storySceneImagePath(story, id),
       alt,
-      caption: localized.cutCaptions?.[5]?.[id] ?? narration,
+      caption: draft?.updates?.[id]?.[locale] ?? localized.cutCaptions?.[5]?.[id] ?? narration,
     };
   });
 }
+
+const STORY_READER_STRUCTURE = {
+  "urashima": {
+    "order": ["shore","ride","welcome","gift","strangers","smoke"],
+    "updates": {},
+    "new": {
+      "welcome": [["おとひめが たろうを むかえる。ごちそうの そばで さかなが おどる。","りゅうぐうで、おとひめが たろうを むかえました。たろうは ごちそうを たべ、さかなの おどりを みました。"],["Otohime welcomes Taro. A fish dances beside a tray of food.","At the Dragon Palace, Otohime welcomed Taro. He enjoyed a feast and watched the fish dance."]]
+    }
+  },
+  "red": {
+    "order": ["basket","flowers","grandma","bed","snore","hug"],
+    "updates": {"bed":["おばあさんに ばけた おおかみは、あかずきんも のみこみました。","The wolf pretended to be Grandma and swallowed Little Red Riding Hood, too."]},
+    "new": {
+      "grandma": [["おおかみが おばあさんの いえの とぐちに たつ。","おおかみは さきに いえに つき、おばあさんを のみこみました。"],["The wolf stands in the doorway of Grandma's cottage.","The wolf reached the house first and swallowed Grandma."]]
+    }
+  },
+  "cinderella": {
+    "order": ["invitation","carriage","dance","stairs","fit","wedding"],
+    "updates": {"stairs":["じゅうにじの かねが なりました。あわてて かえった シンデレラは、ガラスの くつを おとしました。","The clock struck twelve. Cinderella hurried away and dropped her glass slipper."],"fit":["おしろの つかいが とどけた くつは、シンデレラに ぴったりでした。おうじは おどった あいてだと わかりました。","The palace messenger brought the slipper. It fit Cinderella, and the prince knew she was his dance partner."]},
+    "new": {
+      "wedding": [["シンデレラと おうじさまが、はなの かざりの まえで ならんでいる。","シンデレラと おうじさまは けっこんしました。"],["Cinderella and the prince stand together in front of flowers.","Cinderella and the prince got married."]]
+    }
+  },
+  "snow-white": {
+    "order": ["mirror","cottage","apple","coffin","wake-prince","wedding"],
+    "updates": {"apple":["おばあさんに ばけた おきさきは、どくの りんごを わたしました。しらゆきひめは ひとくち たべて たおれました。","Disguised as an old woman, the queen gave Snow White a poisoned apple. Snow White took one bite and fell down."]},
+    "new": {
+      "coffin": [["こびとたちが、しらゆきひめの ねている ガラスの はこを かこむ。","こびとたちは、しらゆきひめを ガラスの はこに ねかせました。"],["The dwarfs gather around Snow White in the glass coffin.","The dwarfs laid Snow White in a glass coffin."]]
+    }
+  },
+  "issun": {
+    "order": ["bowl","princess","encounter","needle","mallet","grown"],
+    "updates": {"mallet":["おには いっすんぼうしを はきだしました。うちでの こづちを おいて、にげて いきました。","The ogre spat Issun-boshi out. It dropped its magic mallet and ran away."],"grown":["おひめさまが こづちを ふると、せが ぐんと のびました。ふたりは けっこんし、いっすんぼうしは さむらいに なりました。","The princess swung the mallet, and Issun-boshi grew tall. They married, and Issun-boshi became a samurai."]},
+    "new": {
+      "needle": [["おにが びっくりして おなかを おさえる。","おには いっすんぼうしを のみこみました。いっすんぼうしは、おなかの なかから はりで つつきました。"],["The startled ogre clutches its belly.","The ogre swallowed Issun-boshi. From inside its belly, Issun-boshi poked it with his needle."]]
+    }
+  },
+  "hanasaka": {
+    "order": ["treasure","burial","mortar-rice","burn","reward","lord-gift","fail"],
+    "updates": {"mortar-rice":["おじいさんは、おはかの まつで うすを つくりました。おこめを つくと、どんどん ふえました。","The old man made a mortar from the pine by the grave. As he pounded the rice, more and more rice appeared."],"reward":["おじいさんが はいを まくと、かれきに さくらが さきました。","When the old man scattered the ashes, cherry blossoms opened on the bare tree."]},
+    "new": {
+      "burial": [["おじいさんが、ちいさな まつの なえを いぬの おはかに うえる。","となりの おじいさんは いぬを ころしました。かいぬしは おはかを つくり、まつを うえました。"],["The old man plants a pine sapling by his dog's grave.","The neighbor killed the dog. Its owner buried it and planted a pine tree."]],
+      "lord-gift": [["さくらの したで、とのさまが おじいさんに おれいを わたす。","とのさまは さくらを みて よろこび、おじいさんに ごほうびを くれました。"],["The lord hands the old man a reward under the cherry blossoms.","The lord was delighted to see the blossoms and gave the old man a reward."]]
+    }
+  },
+  "three-pigs": {
+    "order": ["straw","wood","straw-falls","blow","brick","safe-pot","safe"],
+    "updates": {"wood":["にばんめの こぶたは、きの いたで いえを つくりました。","The second little pig built a house of wood."],"blow":["おおかみは きの いえも ふきとばしました。にひきは おとうとの れんがの いえへ にげました。","The wolf blew down the wooden house, too. Both little pigs fled to their younger brother's brick house."],"brick":["おおかみは れんがの いえに いきを ふきました。いえは びくともしません。","The wolf blew at the brick house. It did not budge."],"safe-pot":["おおかみは えんとつから はいろうと しました。したの おゆの なべに おちました。","The wolf tried to get in through the chimney. He fell into the pot of hot water below."]},
+    "new": {
+      "straw-falls": [["わらが とびちり、こぶたが きの いえに むかって はしる。","おおかみが ふくと、わらの いえが とびました。こぶたは きの いえへ にげました。"],["Straw flies as a little pig runs toward the wooden house.","The wolf blew the straw house down. The little pig ran to the wooden house."]],
+      "safe": [["こぶたが さんびき、れんがの いえに いる。おおかみが はなれて いく。","おおかみは にげだしました。さんびきの こぶたは ぶじでした。"],["The three little pigs are safe in the brick house as the wolf runs off.","The wolf ran away. All three little pigs were safe."]]
+    }
+  },
+  "tsuru": {
+    "order": ["rescue","visit","loom","cloth","peek","fly"],
+    "updates": {"peek":["おとこが やくそくを やぶって のぞきました。つるが はねで ぬのを おっていました。","The man broke his promise and looked inside. A crane was weaving with her feathers."]},
+    "new": {
+      "cloth": [["むすめが おとこの まえで ぬのを ひろげる。","むすめは きれいな ぬのを おりました。おとこは、もういちど おってほしいと たのみました。"],["The young woman unfolds the finished cloth in front of the man.","The young woman wove a beautiful cloth. The man asked her to weave another."]]
+    }
+  },
+  "suzume": {
+    "order": ["paste","meet","choice","treasure","monsters"],
+    "updates": {"monsters":["もっと たからが ほしい おばあさんは、おもい つづらを もらいました。あけると、おばけが とびだしました。","Wanting more treasure, the old woman chose the heavy box. When she opened it, monsters jumped out."]},
+    "new": {
+
+    }
+  },
+  "jack-beanstalk": {
+    "order": ["trade","climb","gold","hen","harp","cut"],
+    "updates": {"hen":["ジャックは もういちど まめの きを のぼりました。こんどは きんの たまごを うむ にわとりを もちかえりました。","Jack climbed the beanstalk again. This time he brought home the hen that laid golden eggs."]},
+    "new": {
+      "gold": [["ジャックが ねむっている きょじんの そばを、きんかの ふくろを かかえて とおる。","きょじんが ねむりました。ジャックは きんかの ふくろを もちかえりました。"],["Jack carries a bag of gold past the sleeping giant.","The giant fell asleep. Jack took a bag of gold coins home."]]
+    }
+  },
+  "seven-kids": {
+    "order": ["leave","dark-paw","white-paw","clock","rescue","well","reunion"],
+    "updates": {"white-paw":["おおかみは こえを かえ、こなで あしを しろくしました。ドアが あくと、ろっぴきを のみこみました。","The wolf changed his voice and whitened his paws with flour. When the door opened, he swallowed six kids."],"reunion":["ななひきは おかあさんと いっしょに、ぶじに いえへ かえりました。","All seven kids went home safely with their mother."]},
+    "new": {
+      "rescue": [["ねている おおかみの ちかくで、おかあさんが こやぎたちを だきしめる。そばに いしが ある。","おかあさんは、ねている おおかみの おなかから ろっぴきを たすけました。かわりに いしを いれました。"],["Beside the sleeping wolf, the mother hugs her kids. Stones lie nearby.","The mother rescued the six kids from the sleeping wolf's belly. She put stones in their place."]],
+      "well": [["おおかみが いどに おち、みずが はねる。","おおかみは みずを のもうと いどを のぞきました。いしが おもくて、いどに おちました。"],["Water splashes as the wolf falls into the well.","The wolf leaned over the well to drink. The heavy stones pulled him in."]]
+    }
+  },
+  "sarukani": {
+    "order": ["trade","grow","toss","allies","ambush","settle"],
+    "updates": {},
+    "new": {
+      "ambush": [["さるの いえで、くり、はち、こんぶ、うすが それぞれの ばしょに かくれる。","みんなは さるの いえに さきまわりしました。さるが かえってくるまで、かくれて まちました。"],["A chestnut, a bee, some kelp, and a mortar hide in different places in the monkey's house.","The friends got to the monkey's house first. They hid and waited for him to come home."]]
+    }
+  },
+  "mouse-sumo": {
+    "order": ["lose","mochi","eat","win","belts","friends"],
+    "updates": {"lose":["おじいさんの いえの ちいさな ねずみは、となりの おおきな ねずみに すもうで まけてばかりでした。","The little mouse from the old man's house always lost to the big mouse next door at sumo."],"mochi":["おじいさんと おばあさんは、ちいさな ねずみの ために おもちを つきました。","The old man and the old woman made rice cakes for the little mouse."]},
+    "new": {
+      "eat": [["おじいさんと おばあさんの そばで、ちいさな ねずみが おもちを たべる。","ちいさな ねずみは おもちを たべて、ちからが でました。"],["The little mouse eats a rice cake beside the old couple.","The little mouse ate the rice cakes and grew stronger."]]
+    }
+  },
+  "zodiac": {
+    "order": ["invite","lie","ride","leap","zodiac-lineup","late"],
+    "updates": {"late":["ねこは おくれて つきました。もう じゅうにしの なかまは きまっていました。","The cat arrived too late. The twelve zodiac animals had already been chosen."]},
+    "new": {
+      "zodiac-lineup": [["かみさまの まえに、ねずみから いのししまでの じゅうにひきが ついた じゅんに ならぶ。","かみさまは ねずみ、うし、とら、うさぎ、たつ、へびを えらびました。つぎに うま、ひつじ、さる、とり、いぬ、いのししです。"],["The twelve zodiac animals line up in order of arrival, from rat to boar.","The god chose rat, ox, tiger, rabbit, dragon, and snake. Next came horse, sheep, monkey, rooster, dog, and boar."]]
+    }
+  },
+  "hansel-gretel": {
+    "order": ["pebbles","crumbs","house","cage","oven","home"],
+    "updates": {"crumbs":["しばらくして、ふたりは また もりへ いきました。こんどは みちに おいた パンくずを、とりが たべて しまいました。","Later, the children were taken back into the woods. This time, birds ate the crumbs they left along the way."],"cage":["おかしの いえに すむ まじょは、ヘンゼルを とじこめました。グレーテルは しごとを てつだわされました。","The witch who lived in the candy house locked Hansel up. She made Gretel do chores."],"oven":["グレーテルは かまどを のぞく まじょを おして、とびらを しめました。それから ヘンゼルを たすけました。","Gretel pushed the witch into the oven and shut the door. Then she freed Hansel."]},
+    "new": {
+      "pebbles": [["つきあかりの もりで、ふたりが みちの しろい こいしを たどる。","たべものが たりず、ふたりは もりに おいていかれました。まいた しろい こいしを たどって、いえに かえりました。"],["The children follow a trail of white pebbles through the woods by moonlight.","There was not enough food, so the children were left in the woods. They followed the white pebbles they had dropped and found their way home."]]
+    }
+  },
+  "warashibe": {
+    "order": ["straw","fruit","cloth","horse-trade","horse","fields"],
+    "updates": {"horse":["わかものが かんのんさまに おいのりを すると、うまが いきかえりました。","The young man prayed to Kannon, and the horse came back to life."]},
+    "new": {
+      "horse-trade": [["わかものが ぬのを あいてに わたす。そばに うまが たおれている。","みちに うまが たおれていました。わかものは ぬのと ひきかえに、その うまを ひきとりました。"],["The young man hands over his cloth beside a horse lying on the road.","A horse lay on the road. The young man traded his cloth for it."]]
+    }
+  },
+  "country-town-mouse": {
+    "order": ["country","invite","feast","alarm","leave"],
+    "updates": {"leave":["いなかの ねずみは、ごちそうより あんしんして くらせる ほうが いいと おもい、いなかに かえりました。","The country mouse would rather feel safe than eat fancy food, so it went back home."]},
+    "new": {
+
+    }
+  },
+  "ugly-duckling": {
+    "order": ["hatch","leave","migrate","winter","reflect","welcome"],
+    "updates": {"reflect":["はるに なり、ひなは みずに うつった すがたを みました。じぶんも ハクチョウだと わかりました。","In spring, the young bird saw its reflection in the water. It realized it was a swan, too."]},
+    "new": {
+      "welcome": [["いけで、ほかの ハクチョウたちが あたらしい ハクチョウに よりそう。","ハクチョウたちは、もう ひとりぼっちでは ないよと いうように、そばに よってきました。"],["Other swans gather close to the young swan on the pond.","The other swans swam close to welcome the young swan. It was not alone anymore."]]
+    }
+  },
+  "three-bears": {
+    "order": ["enter","porridge","chair","sleep","discover","escape"],
+    "updates": {"escape":["おんなのこは めを さますと、くまたちに びっくりしました。あわてて まどから にげだしました。","The girl woke up and saw the bears. Startled, she scrambled out of the window."]},
+    "new": {
+      "discover": [["かえってきた さんびきの くまが、からの おわんと こわれた いすを みつける。","さんびきの くまが かえってきました。ちいさな くまは、からの おわんと こわれた いすを みつけました。"],["The three bears return to find an empty bowl and a broken chair.","The three bears came home. The little bear found its empty bowl and broken chair."]]
+    }
+  },
+  "mitten": {
+    "order": ["drop","mouse","frog","hare","fox","wolf","boar","bear","return"],
+    "updates": {"fox":["きつねが『いれて』と いいました。なかの どうぶつたちは『どうぞ』と いいました。","The fox asked, 'May I come in?' The animals inside said, 'Come in!'"],"bear":["さいごに くまも はいりました。あかい てぶくろは ななひきで ぎゅうぎゅうです。","The bear came in last. The red mitten was packed with seven animals."],"return":["いぬが ほえると、どうぶつたちは にげました。おじいさんは てぶくろを ひろいました。","When the dog barked, the animals ran away. The old man picked up his mitten."]},
+    "new": {
+      "frog": [["ゆきの うえの あかい てぶくろに、かえるが やってくる。","かえるが『いれて』と いいました。なかの ねずみは『どうぞ』と いいました。"],["A frog approaches the red mitten in the snow.","The frog asked, 'May I come in?' The mouse said, 'Come in!'"]],
+      "hare": [["ゆきの うえの あかい てぶくろに、うさぎが やってくる。","うさぎが『いれて』と いいました。なかの どうぶつたちは『どうぞ』と いいました。"],["A hare approaches the red mitten in the snow.","The hare asked, 'May I come in?' The animals inside said, 'Come in!'"]],
+      "wolf": [["ゆきの うえの あかい てぶくろに、おおかみが やってくる。","おおかみが『いれて』と いいました。なかの どうぶつたちは『どうぞ』と いいました。"],["A wolf approaches the red mitten in the snow.","The wolf asked, 'May I come in?' The animals inside said, 'Come in!'"]],
+      "boar": [["ゆきの うえの あかい てぶくろに、いのししが やってくる。","いのししが『いれて』と いいました。なかの どうぶつたちは『どうぞ』と いいました。"],["A wild boar approaches the red mitten in the snow.","The wild boar asked, 'May I come in?' The animals inside said, 'Come in!'"]]
+    }
+  },
+  "ofuda": {
+    "order": ["papers","discovery","escape","river","sand","temple"],
+    "updates": {"escape":["こぞうは べんじょに おふだを はりました。おふだに へんじを まかせて にげました。","The novice stuck a paper charm on the outhouse wall. He fled, leaving the charm to answer for him."],"temple":["おしょうさんは やまんばを のみに ばけさせました。のみを のみこんで、こぞうを たすけました。","The priest tricked the witch into turning into a flea. He swallowed it and saved the novice."]},
+    "new": {
+      "discovery": [["やまの いえで、こぞうが やまんばに きづいて おどろく。","こぞうは やまで ひが くれて、いえに とまりました。その いえには やまんばが いました。"],["In a mountain house, the novice spots a witch and looks startled.","Night fell in the mountains, so the novice stayed in a house. A mountain witch lived there."]]
+    }
+  },
+  "chikara": {
+    "order": ["birth","depart","allies","village","monster","feast"],
+    "updates": {"birth":["じいさまと ばあさまが、からだの あかで にんぎょうを つくりました。ごはんを あげると、げんきに そだちました。","An old couple made a doll from the dirt they washed off their skin. They fed it rice, and it grew strong."],"feast":["むらの ひとたちは、おれいに ごはんを たきました。ちからたろうは、じいさまと ばあさまを よんで くらしました。","The villagers cooked rice to thank him. Chikara Taro invited the old couple to live with him."]},
+    "new": {
+      "village": [["むらの ひとが ちからたろうと ふたりの なかまに はなす。","むらの ひとたちは ばけものを こわがって いました。ちからたろうたちは、むらを たすけることに しました。"],["Villagers speak to Chikara Taro and his two companions.","The villagers were afraid of a monster. Chikara Taro and his companions decided to help."]]
+    }
+  },
+  "midas": {
+    "order": ["contest","ears","hole","reeds","reveal"],
+    "updates": {"contest":["パンと アポロンが おんがくくらべを しました。ミダスおうだけが パンの ふえを えらびました。","Pan and Apollo had a music contest. Only King Midas chose Pan's piping."],"ears":["アポロンは おうさまの みみを ろばの みみに かえました。かみを きる ひとにだけ、みみが みえて しまいました。","Apollo gave the king donkey ears. The barber was the only person who saw them."],"hole":["かみを きる ひとは、つちの あなに ひみつを ささやきました。それから あなを うめました。","The barber whispered the secret into a hole in the ground. Then he filled in the hole."],"reveal":["かぜが ふくと、アシが『おうさまの みみは ろばの みみ』と ささやきました。ひみつは ひろまりました。","In the wind, the reeds whispered, 'The king has donkey ears.' The secret spread."]},
+    "new": {
+
+    }
+  },
+  "three-wishes": {
+    "order": ["grant","sausage","nose","choice","free"],
+    "updates": {"grant":["ジュピターという かみさまが きこりの まえに あらわれました。『おねがいを みっつ かなえよう』と いいました。","A god named Jupiter appeared before the woodcutter. 'I will grant you three wishes,' he said."],"choice":["きこりは おうさまに なりたいと おもいました。でも おくさんは『ソーセージを とって』と たのみました。","The woodcutter thought of becoming a king. But his wife asked him to take the sausage off her nose."],"free":["きこりが さいごの おねがいを すると、ソーセージは はなから とれました。ふたりは もとの くらしに もどりました。","With the woodcutter's last wish, the sausage came off her nose. The couple went back to their old life."]},
+    "new": {
+
+    }
+  },
+  "puss-in-boots": {
+    "order": ["boots","gift","river","fields","ogre","castle"],
+    "updates": {"gift":["ねこは むすこを『カラバこうしゃく』と よびました。その なで、おうさまに うさぎを おくりました。","The cat called the young man 'the Marquis of Carabas.' In that name, he sent the king a rabbit."],"river":["ねこは かわで『カラバこうしゃくを たすけて』と さけびました。おうさまは むすこを たすけ、ふくを くれました。","At the river the cat cried, 'Help the Marquis of Carabas!' The king rescued the young man and gave him clothes."],"ogre":["ねこは しろの おにに『ねずみに ばけられますか』と ききました。おにが ねずみに なると、のみこみました。","The cat asked the ogre in the castle, 'Can you turn into a mouse?' When the ogre did, the cat swallowed him."]},
+    "new": {
+      "fields": [["ながぐつを はいた ねこが はたけで はたらく ひとたちに はなす。","ねこは はたけの ひとに『ここは カラバこうしゃくの はたけだと おうさまに いって』と いいました。"],["Puss in boots speaks to people working in a field.","The cat told the workers, 'Tell the king these fields belong to the Marquis of Carabas.'"]]
+    }
+  },
+  "pinocchio": {
+    "order": ["carve","nose","toys","donkey","sea","rescue","boy"],
+    "updates": {"carve":["ゼペットさんが きの にんぎょうを つくりました。ピノキオと なづけると、うごいて はなしはじめました。","Geppetto made a wooden puppet. He named him Pinocchio, and the puppet began to move and speak."],"boy":["ピノキオは はたらいて おとうさんの せわを しました。ある あさ、ほんとうの おとこのこに なって いました。","Pinocchio worked and looked after his father. One morning he woke up as a real boy."]},
+    "new": {
+      "toys": [["ピノキオが ともだちと おもちゃの くにへ むかう。","ピノキオは ともだちに さそわれて、おもちゃの くにへ いきました。そこでは まいにち あそんで くらしました。"],["Pinocchio and a friend head to the Land of Toys.","A friend took Pinocchio to the Land of Toys. There he played all day, every day."]],
+      "donkey": [["みずべに いる ピノキオに、ろばの みみと しっぽが ある。","ろばに なった ピノキオは、かわを とろうと した おとこに うみに なげられました。うみの なかで にんぎょうに もどりました。"],["By the water, Pinocchio has a donkey's ears and tail.","A man threw the donkey into the sea to take its hide. In the water, Pinocchio became a wooden puppet again."]]
+    }
+  },
+  "aladdin": {
+    "order": ["cave","escape-ring","spirit","palace","trade","carry-away","ring-journey","recover","return"],
+    "updates": {"cave":["まほうつかいは アラジンに、どうくつの ランプを とりに いかせました。アラジンは なかに とじこめられました。","A magician sent Aladdin into a cave to fetch a lamp. Aladdin was trapped inside."],"trade":["まほうつかいは『ふるい ランプを あたらしいのと とりかえます』と いいました。おつきの ひとは ランプを わたしました。","The magician offered to trade new lamps for old ones. An attendant gave him Aladdin's lamp."],"recover":["アラジンと おひめさまは ちからを あわせました。ふたりは まほうつかいから ランプを とりもどしました。","Aladdin and the princess worked together. They took back the lamp from the magician."]},
+    "new": {
+      "escape-ring": [["どうくつで、ゆびわから まじんが あらわれる。","アラジンが ゆびわを こすると、まじんが あらわれました。アラジンは ランプを もって そとへ でられました。"],["In the cave, a spirit appears from Aladdin's ring.","Aladdin rubbed his ring, and a spirit appeared. It helped him get out of the cave with the lamp."]],
+      "palace": [["きゅうでんの まえで、アラジンと おひめさまが ならぶ。","アラジンは おひめさまと けっこんしました。ランプの まじんが、ふたりの きゅうでんを つくりました。"],["Aladdin and the princess stand together in front of a palace.","Aladdin married the princess. The lamp spirit built a palace for them."]],
+      "carry-away": [["きゅうでんが もちあがり、おひめさまが まどから みる。","まほうつかいは ランプの まじんを よびました。おひめさまごと きゅうでんを とおくへ はこばせました。"],["The palace lifts off the ground as the princess looks out of a window.","The magician called the lamp spirit. He made it carry the palace and the princess far away."]],
+      "ring-journey": [["ゆびわの まじんが アラジンを とおくの きゅうでんへ つれていく。","アラジンは ゆびわの まじんを よびました。まじんが おひめさまの いる ところへ つれていきました。"],["The ring spirit brings Aladdin to the faraway palace.","Aladdin called the ring spirit. It took him to the princess."]]
+    }
+  },
+  "thumbelina": {
+    "order": ["birth","pad","shelter","nurse","mole","fly","flower"],
+    "updates": {"nurse":["おやゆびひめは、よわった ツバメを みつけました。かけものを かけて、あたたかく しました。","Thumbelina found a weak swallow. She covered the bird with a blanket to warm it."],"fly":["ツバメが おやゆびひめを せなかに のせました。ふたりは あたたかい くにへ とびたちました。","The swallow carried Thumbelina on its back. They flew to a warm country."]},
+    "new": {
+      "shelter": [["さむい ひに、のねずみが おやゆびひめを いえに いれる。","さむく なり、おやゆびひめは こまって いました。のねずみが いえに いれて くれました。"],["On a cold day, a field mouse lets Thumbelina into its home.","When the weather turned cold, Thumbelina needed shelter. A field mouse took her in."]],
+      "mole": [["のねずみが モグラを しょうかいし、おやゆびひめが こまった かおを する。","のねずみは おやゆびひめを モグラと けっこんさせようと しました。おやゆびひめは けっこんしたく ありませんでした。"],["The field mouse introduces the mole, and Thumbelina looks worried.","The field mouse wanted Thumbelina to marry the mole. Thumbelina did not want to marry him."]]
+    }
+  },
+  "little-mermaid": {
+    "order": ["rescue","bargain","shore","choice","spare-prince","air"],
+    "updates": {"bargain":["こえと ひきかえに、あしが できる くすりを もらいました。おうじが ほかの ひめと けっこんすれば、にんぎょひめは あわに なります。","The mermaid traded her voice for a drink that would give her legs. If the prince married someone else, she would turn into sea foam."],"choice":["おうじは べつの おひめさまと けっこんしました。にんぎょひめは ふねの うえから うみを みつめました。","The prince married another princess. From the deck of the ship, the mermaid looked out at the sea."],"air":["にんぎょひめは あさひの なかで あわに とけ、かぜの なかまに なりました。よい ことを すれば、たましいを もてると しりました。","In the sunrise, the mermaid dissolved into foam and joined the spirits of the air. She learned she could earn a soul by doing good."]},
+    "new": {
+      "spare-prince": [["ふねの ふちで、にんぎょひめが うみへ おりようとする。","おうじを きずつければ、にんぎょに もどれます。でも にんぎょひめは おうじを きずつけず、うみに はいりました。"],["At the side of the ship, the mermaid prepares to go into the sea.","She could become a mermaid again by hurting the prince. Instead, she spared him and went into the sea."]]
+    }
+  },
+  "snow-queen": {
+    "order": ["shard","sled","reindeer","search","tears","home"],
+    "updates": {"shard":["まほうの かがみの かけらが、カイの めと こころに はいりました。カイは なかよしの ゲルダに つめたく なりました。","A shard of a magic mirror fell into Kay's eye and heart. He grew cold toward his friend Gerda."],"search":["ゲルダは ながい たびを つづけました。とうとう ゆきの じょおうの おしろに たどりつきました。","Gerda kept going on her long journey. At last she reached the Snow Queen's palace."],"tears":["ゲルダの なみだが カイの こころの こおりを とかしました。カイも なくと、めの かけらが ながれました。","Gerda's tears melted the ice in Kay's heart. When Kay cried too, the shard washed out of his eye."]},
+    "new": {
+      "reindeer": [["おんなのこが、ゲルダを のせた トナカイを みおくる。","カイを さがす ゲルダに、おんなのこが トナカイを かして くれました。トナカイは ゲルダを ゆきぐにへ はこびました。"],["A girl watches Gerda ride away on a reindeer.","A girl helped Gerda look for Kay by lending her a reindeer. The reindeer carried Gerda to the snowy north."]]
+    }
+  },
+  "tengu": {
+    "order": ["peek","swap","cup","burn","ash","wash"],
+    "updates": {"cup":["おとこは みのと かさで すがたを かくしました。さかやに はいり、みえない まま おさけを のみました。","The man used the cloak and hat to make himself invisible. He slipped into a shop and drank sake unseen."]},
+    "new": {
+      "burn": [["ひの そばで、わらの みのと かさが こげて いる。","おとこが ねている あいだに、みのと かさが ひに ふれました。どちらも やけて しまいました。"],["The straw cloak and hat smolder beside a fire.","While the man slept, the cloak and hat caught fire. Both of them burned."]]
+    }
+  },
+  "kamo": {
+    "order": ["bait","line","lift","quilt","land"],
+    "updates": {"line":["かもたちが おなじ さかなを じゅんに のみこみ、ひもで つながりました。ごんべえは ひもの はしを つかみました。","The ducks swallowed the same fish in turn and ended up linked by the cord. Gonbe grabbed its end."],"land":["ひもが ゆるみ、ごんべえは ふとんに おちました。おぼうさんたちの あたまが ぶつかり、ひばなが でました。","The cord went slack, and Gonbe landed on the quilt. The monks bumped their heads together, and sparks flew."]},
+    "new": {
+
+    }
+  },
+  "north-wind-cloth": {
+    "order": ["flour","cloth","swap","ram","ram-swap","stick-gift","stick","home"],
+    "updates": {"flour":["きたかぜが、おとこのこの こなを ふきとばしました。おとこのこは かえして もらいに いきました。","The North Wind blew away the boy's flour. The boy went to ask for it back."],"cloth":["きたかぜは まほうの テーブルかけを くれました。やどで ひろげると、ごちそうが でました。","The North Wind gave the boy a magic tablecloth. When he spread it at an inn, a feast appeared."],"swap":["おとこのこが ねている あいだに、おかみさんは テーブルかけを すりかえました。いえでは なにも でませんでした。","While the boy slept, the innkeeper's wife swapped his tablecloth for another. The one he took home made no food."],"stick":["まほうの ぼうが ひとりでに うごきました。おどろいた あるじは、テーブルかけと ひつじを かえしました。","The magic stick moved by itself. The startled innkeeper gave back the tablecloth and the ram."],"home":["おとこのこは、テーブルかけと ひつじを とりもどしました。ぼうも もって いえに かえりました。","The boy had his tablecloth and ram back. He took them and the stick home."]},
+    "new": {
+      "ram": [["きたかぜが おとこのこに ひつじを わたす。","こんどは、きたかぜが ひつじを くれました。その ひつじは、おかねを だせるのです。"],["The North Wind gives the boy a ram.","This time the North Wind gave the boy a ram. It could make money."]],
+      "ram-swap": [["やどの あるじが、にた ひつじと とりかえる。","こんどは やどの あるじが ひつじを すりかえました。いえでは おかねが でませんでした。"],["The innkeeper swaps the ram for a similar one.","This time, the innkeeper swapped the ram. The one the boy took home made no money."]],
+      "stick-gift": [["きたかぜが おとこのこに ぼうを わたす。","おとこのこが また もどると、きたかぜは まほうの ぼうを くれました。"],["The North Wind hands the boy a stick.","When the boy came back again, the North Wind gave him a magic stick."]]
+    }
+  },
+  "blue-bird": {
+    "order": ["fairy","memory","night","home","give-bird","flight"],
+    "updates": {"fairy":["ようせいは チルチルに まほうの ぼうしを わたしました。チルチルと ミチルは、びょうきの こに あおい とりを さがします。","A fairy gave Tyltyl a magic hat. He and Mytyl set out to find a blue bird for a sick girl."],"memory":["おもいでの くにで、おじいさんたちから あおい とりを もらいました。くにを でると、くろくなりました。","In the Land of Memory, their grandparents gave them a blue bird. It turned black when they left."],"night":["よるの おしろにも、あおい とりが いました。でも、ひの ひかりの なかでは いきられませんでした。","There were blue birds in the Palace of Night. But they could not live in sunlight."],"home":["てぶらで いえに かえると、かごの はとが あおく みえました。","They came home empty-handed, then saw that their own dove looked blue."],"flight":["おんなのこが とりを みせて くれました。チルチルが うけとろうと すると、とりは にげて いきました。","The girl showed Tyltyl the bird. When he tried to take it, the bird flew away."]},
+    "new": {
+      "give-bird": [["チルチルが おんなのこに とりかごを わたす。","チルチルは、びょうきの おんなのこに はとを あげました。おんなのこは げんきに なりました。"],["Tyltyl hands the girl the dove's cage.","Tyltyl gave the dove to the sick girl, and she got better."]]
+    }
+  },
+  "seven-stars": {
+    "order": ["drought","water","dog","mother","traveler","stars"],
+    "updates": {"water":["みずが みつからず、おんなのこは ねむりました。めを さますと、きの ひしゃくに みずが ありました。","The girl found no water and fell asleep. When she woke, her wooden ladle held water."],"dog":["おんなのこは、こいぬに みずを わけました。きの ひしゃくは ぎんいろに なりました。","The girl shared her water with a puppy. The wooden ladle turned silver."],"mother":["おかあさんは「あなたが のんで」と、みずを かえしました。ひしゃくは きんいろに なりました。","Her mother gave back the water and told the girl to drink it. The ladle turned gold."],"stars":["みずが わき、ななつの ほうせきが とびだしました。そらで ひしゃくの かたちの ほしに なりました。","Water sprang up and seven gems flew out. They became stars in the shape of a ladle."]},
+    "new": {
+      "drought": [["からからの じめんで、おんなのこが からの ひしゃくを もつ。","ひでりで、みずが なくなりました。おんなのこは、びょうきの おかあさんの みずを さがしに いきました。"],["A girl holds an empty ladle on dry ground.","A drought dried up the water. A girl went to look for water for her sick mother."]]
+    }
+  },
+  "maya": {
+    "order": ["leave","dragonfly","prison","escape","queen","defend","thanks"],
+    "updates": {"prison":["マーヤは スズメバチに つかまりました。あさに みつばちの すを おそうと ききました。","Hornets captured Maya. She heard that they would attack the bees' hive in the morning."],"escape":["みはりは トンボに あいたがって いました。マーヤが いばしょを おしえると、にがして くれました。","The guard wanted to meet the dragonfly. Maya told him where to find her, and he let Maya go."],"queen":["マーヤは すに もどり、スズメバチが くると じょおうに しらせました。","Maya returned to the hive and warned the queen that the hornets were coming."]},
+    "new": {
+      "defend": [["すの いりぐちに みつばちが ならび、スズメバチが とんでくる。","スズメバチが やって きました。まちかまえていた みつばちは、すを まもりました。"],["Bees line up by their hive as hornets approach.","The hornets came. The bees were ready for them and defended their hive."]],
+      "thanks": [["じょおうばちが マーヤを むかえる。","じょおうは マーヤに おれいを いい、そばに おきました。"],["The queen bee welcomes Maya.","The queen thanked Maya and invited her to stay by her side."]]
+    }
+  },
+  "hamelin": {
+    "order": ["rats","promise","river","refuse","hill"],
+    "updates": {"promise":["ふえふきが「ねずみを おいはらいます」と いいました。ちょうちょうは おれいを やくそくしました。","A piper offered to drive the rats away. The mayor promised to pay him."],"hill":["ふえを きいた こどもたちは、やまの なかへ。いりぐちが とじ、ひとりだけが そとに のこりました。","The children followed the pipe into a mountain. The entrance closed, leaving just one child outside."]},
+    "new": {
+
+    }
+  },
+  "swan-lake": {
+    "order": ["swan","spell","promise","trick","forgive","lake","beyond"],
+    "updates": {"promise":["おうじは オデットひめだけを ずっと あいすると やくそくしました。","The prince promised to love only Princess Odette, forever."],"trick":["おうじは オディールを オデットひめと まちがえ、けっこんを やくそくして しまいました。","The prince mistook Odile for Princess Odette and promised to marry her."],"forgive":["まちがいに きづいた おうじは、みずうみへ もどりました。オデットひめに あやまりました。","When he realized his mistake, the prince returned to the lake. He asked Princess Odette to forgive him."],"beyond":["まほうは とけました。おうじと オデットひめは、そらで また めぐりあいました。","The spell broke. The prince and Princess Odette met again in the sky."]},
+    "new": {
+      "spell": [["つきあかりの みずうみで、オデットひめが おうじに はなす。","ひめは まほうで、ひるは ハクチョウの すがたでした。ずっと あいしてくれる ひとが いれば、とけるのです。"],["Princess Odette speaks to the prince at the moonlit lake.","A spell made Odette a swan by day. Only someone who would love her forever could break it."]],
+      "lake": [["みずうみの ほとりの しずかな よる。みなもに つきが うつる。","ふたりは さいごまで はなれませんでした。そして みずうみで、いのちを おとしました。"],["The moon is reflected in the quiet lake at night.","The two stayed together to the end. Both lost their lives at the lake."]]
+    }
+  },
+  "yuki-onna": {
+    "order": ["shelter","secret","morning","family","tell","mist"],
+    "updates": {"family":["あとに なって、みのきちは おゆきと けっこんしました。ふたりは こどもたちと くらしました。","Later, Minokichi married a woman named O-Yuki. They lived with their children."],"mist":["おゆきは「わたしが ゆきおんなよ。こどもたちを おねがい」と いって、きりになり きえました。","O-Yuki said that she was the Snow Woman and asked him to care for their children. Then she vanished into mist."]},
+    "new": {
+      "morning": [["あさの こやの そとで、みのきちが うつむいて いる。","もさくは、つめたい いきを ふきかけられて なくなりました。みのきちは やくそくを まもりました。"],["Minokichi looks down outside the hut at dawn.","The Snow Woman's icy breath had killed Mosaku. Minokichi kept his promise and told no one."]]
+    }
+  },
+  "ikkyu-bridge": {
+    "order": ["approach","sign","middle","host","answer"],
+    "updates": {"middle":["いっきゅうさんは「まんなかを いきましょう」と いいました。ふたりは はしの まんなかを わたりました。","Ikkyu suggested crossing in the middle. They both walked across the middle of the bridge."],"answer":["「はしは はしっこのこと。ぼくは まんなかを わたりました」と、いっきゅうさんは こたえました。","Ikkyu explained that hashi can also mean 'edge.' He had not crossed an edge; he had walked down the middle."]},
+    "new": {
+
+    }
+  },
+  "pear-immortal": {
+    "order": ["ask","buy","plant","give","empty"],
+    "updates": {"ask":["いちばで、せんにんが なしを ひとつ たのみました。なしうりは わけて くれませんでした。","In the market, a traveler asked for one pear. The pear seller would not share."],"buy":["それを みていた みせの ひとが、なしを ひとつ かって せんにんに わたしました。","A nearby shopkeeper saw this and bought the traveler a pear."],"give":["めは すぐに きに なり、なしが たくさん なりました。せんにんは なしを みんなに くばりました。","The sprout grew into a tree full of pears. The traveler handed them out to the crowd."],"empty":["くるまの なしは なくなり、ぼうは おちて いました。あの きは ぼう、なしは じぶんの なしだったのです。","The pears were gone, and a wooden shaft lay beside the cart. The tree had been the shaft, and the pears had all come from his cart."]},
+    "new": {
+
+    }
+  },
+  "sun-wukong": {
+    "order": ["stone","name","staff","heaven","palm","mountain","release","journey"],
+    "updates": {"stone":["ふしぎな いしから さるが うまれました。やがて、さるたちの おうに なりました。","A monkey was born from a strange stone. In time he became king of the monkeys."],"mountain":["ごくうは ての ひらから とびだせませんでした。おしゃかさまの てが やまになり、ごくうを とじこめました。","Wukong could not leap beyond the palm. Buddha's hand turned into a mountain and trapped him beneath it."],"journey":["ごくうは さんぞうほうしの でしに なりました。ふたりは おきょうを もとめる たびに でました。","Wukong became the monk Tripitaka's pupil. They set out together to look for sacred writings."]},
+    "new": {
+      "name": [["さるが、しゅぎょうの せんせいの まえで すわる。","さるの おうは、しゅぎょうを はじめました。せんせいに、そんごくうと いう なまえを もらいました。"],["The monkey sits in front of his teacher.","The Monkey King began his training. His teacher gave him the name Sun Wukong."]],
+      "palm": [["おしゃかさまが ての ひらを ひらき、ごくうが その うえに いる。","おしゃかさまは、ごくうに ての ひらから とびだせるか ためさせました。"],["Wukong stands on Buddha's open palm.","Buddha challenged Wukong to leap beyond his palm."]],
+      "release": [["さんぞうほうしが、やまの おふだを はがす。","ながい あと、さんぞうほうしが やまの おふだを はがし、ごくうを たすけました。"],["The monk Tripitaka takes a paper seal off the mountain.","Much later, the monk Tripitaka took the seal off the mountain and freed Wukong."]]
+    }
+  }
+};
+
+// Reader-only illustrations. Existing quiz paths and story scene IDs are stable.
+const STORY_READER_ART = {
+  "urashima": {
+    "welcome": "images/story-reader/urashima-welcome-v1.webp"
+  },
+  "red": {
+    "grandma": "images/story-reader/red-grandma-v1.webp"
+  },
+  "cinderella": {
+    "wedding": "images/story-reader/cinderella-wedding-v1.webp"
+  },
+  "snow-white": {
+    "coffin": "images/story-reader/snow-white-coffin-v1.webp"
+  },
+  "issun": {
+    "needle": "images/story-reader/issun-needle-v1.webp"
+  },
+  "hanasaka": {
+    "burial": "images/story-reader/hanasaka-burial-v1.webp",
+    "lord-gift": "images/story-reader/hanasaka-lord-gift-v1.webp"
+  },
+  "three-pigs": {
+    "straw-falls": "images/story-reader/three-pigs-straw-falls-v1.webp",
+    "safe": "images/story-reader/three-pigs-safe-v1.webp"
+  },
+  "tsuru": {
+    "cloth": "images/story-reader/tsuru-cloth-v1.webp"
+  },
+  "jack-beanstalk": {
+    "gold": "images/story-reader/jack-beanstalk-gold-v1.webp"
+  },
+  "seven-kids": {
+    "rescue": "images/story-reader/seven-kids-rescue-v1.webp",
+    "well": "images/story-reader/seven-kids-well-v1.webp"
+  },
+  "sarukani": {
+    "ambush": "images/story-reader/sarukani-ambush-v1.webp"
+  },
+  "mouse-sumo": {
+    "eat": "images/story-reader/mouse-sumo-eat-v1.webp"
+  },
+  "zodiac": {
+    "zodiac-lineup": "images/story-reader/zodiac-zodiac-lineup-v1.webp"
+  },
+  "hansel-gretel": {
+    "pebbles": "images/story-reader/hansel-gretel-pebbles-v1.webp"
+  },
+  "warashibe": {
+    "horse-trade": "images/story-reader/warashibe-horse-trade-v1.webp"
+  },
+  "ugly-duckling": {
+    "welcome": "images/story-reader/ugly-duckling-welcome-v1.webp"
+  },
+  "three-bears": {
+    "discover": "images/story-reader/three-bears-discover-v1.webp"
+  },
+  "mitten": {
+    "frog": "images/story-reader/mitten-frog-v1.webp",
+    "hare": "images/story-reader/mitten-hare-v1.webp",
+    "wolf": "images/story-reader/mitten-wolf-v1.webp",
+    "boar": "images/story-reader/mitten-boar-v1.webp"
+  },
+  "ofuda": {
+    "discovery": "images/story-reader/ofuda-discovery-v1.webp"
+  },
+  "chikara": {
+    "village": "images/story-reader/chikara-village-v1.webp"
+  },
+  "puss-in-boots": {
+    "fields": "images/story-reader/puss-in-boots-fields-v1.webp"
+  },
+  "pinocchio": {
+    "toys": "images/story-reader/pinocchio-toys-v1.webp",
+    "donkey": "images/story-reader/pinocchio-donkey-v1.webp"
+  },
+  "aladdin": {
+    "escape-ring": "images/story-reader/aladdin-escape-ring-v1.webp",
+    "palace": "images/story-reader/aladdin-palace-v1.webp",
+    "carry-away": "images/story-reader/aladdin-carry-away-v1.webp",
+    "ring-journey": "images/story-reader/aladdin-ring-journey-v1.webp"
+  },
+  "thumbelina": {
+    "shelter": "images/story-reader/thumbelina-shelter-v1.webp",
+    "mole": "images/story-reader/thumbelina-mole-v1.webp"
+  },
+  "little-mermaid": {
+    "spare-prince": "images/story-reader/little-mermaid-spare-prince-v1.webp"
+  },
+  "snow-queen": {
+    "reindeer": "images/story-reader/snow-queen-reindeer-v1.webp"
+  },
+  "tengu": {
+    "burn": "images/story-reader/tengu-burn-v1.webp"
+  },
+  "north-wind-cloth": {
+    "ram": "images/story-reader/north-wind-cloth-ram-v1.webp",
+    "ram-swap": "images/story-reader/north-wind-cloth-ram-swap-v1.webp",
+    "stick-gift": "images/story-reader/north-wind-cloth-stick-gift-v1.webp"
+  },
+  "blue-bird": {
+    "give-bird": "images/story-reader/blue-bird-give-bird-v1.webp"
+  },
+  "seven-stars": {
+    "drought": "images/story-reader/seven-stars-drought-v1.webp"
+  },
+  "maya": {
+    "defend": "images/story-reader/maya-defend-v1.webp",
+    "thanks": "images/story-reader/maya-thanks-v1.webp"
+  },
+  "swan-lake": {
+    "spell": "images/story-reader/swan-lake-spell-v1.webp",
+    "lake": "images/story-reader/swan-lake-lake-v1.webp"
+  },
+  "yuki-onna": {
+    "morning": "images/story-reader/yuki-onna-morning-v1.webp"
+  },
+  "sun-wukong": {
+    "name": "images/story-reader/sun-wukong-name-v1.webp",
+    "palm": "images/story-reader/sun-wukong-palm-v1.webp",
+    "release": "images/story-reader/sun-wukong-release-v1.webp"
+  }
+};

@@ -3,12 +3,13 @@ const { resolve } = require("node:path");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { createHash } = require("node:crypto");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
-const { reading, ordering, en, pages, imagePath } = vm.runInNewContext(
+const { reading, ordering, en, pages, imagePath, drafts } = vm.runInNewContext(
   [src("story-order-data.js"), src("story-order-en.js"),
-    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath})"].join("\n")
+    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE})"].join("\n")
 );
 
 test("all 64 tales are readable; ordering has precisely the 45 approved tales", () => {
@@ -23,25 +24,77 @@ test("all 64 tales are readable; ordering has precisely the 45 approved tales", 
   assert.ok(ordering.every(story => reading.includes(story)));
 });
 
-test("both locales read every existing five-card cut in order with shared art and captions", () => {
-  let total = 0;
+test("all sixty-four tales are bilingual and all 51 new illustrations use distinct reader-only URLs", () => {
+  assert.equal(Object.keys(drafts).length, 42);
+  for (const id of Object.keys(drafts)) assert.ok(reading.some(story => story.id === id), id);
+  const newImages = new Set();
+  const totals = {ja: 0, en: 0};
   for (const story of reading) {
     assert.ok(story.title && en[story.id]?.title, story.id);
     assert.equal(story.cuts[5].length, 5, story.id);
     assert.equal(new Set(story.cuts[5]).size, 5, story.id);
+    const draft = drafts[story.id];
+    const order = draft?.order ?? story.cuts[5];
+    assert.equal(new Set(order).size, order.length, story.id);
+    assert.equal(order.filter(id => !draft?.new?.[id]).join(), story.cuts[5].join(), story.id);
+    assert.ok(Object.keys(draft?.new ?? {}).every(id => order.includes(id) && !story.scenes[id]));
+    assert.ok(Object.keys(draft?.updates ?? {}).every(id => order.includes(id) && story.scenes[id]));
     for (const lang of ["ja", "en"]) {
       const localized = lang === "ja" ? story : en[story.id];
-      assert.equal(pages(story, lang).map(page => page.id).join(), story.cuts[5].join(), story.id);
-      for (const page of pages(story, lang)) {
-        assert.ok(existsSync(resolve(root, page.image)), page.image);
+      const locale = lang === "ja" ? 0 : 1;
+      const chapter = pages(story, lang);
+      assert.equal(chapter.map(page => page.id).join(), order.join(), story.id);
+      for (const page of chapter) {
+        const proposed = draft?.new?.[page.id]?.[locale];
         assert.ok(page.alt.trim() && page.caption.trim(), story.id);
-        assert.equal(page.caption, localized.cutCaptions?.[5]?.[page.id] ?? localized.scenes[page.id][1]);
-        if (lang === "ja") assert.doesNotMatch(page.caption, /\p{Script=Han}/u, story.id);
-        total++;
+        if (lang === "ja") assert.doesNotMatch(page.caption + page.alt, /\p{Script=Han}/u, story.id);
+        if (proposed) {
+          assert.equal(page.image, `images/story-reader/${story.id}-${page.id}-v1.webp`, story.id);
+          const data = readFileSync(resolve(root, page.image));
+          assert.equal(data.subarray(0, 4).toString(), "RIFF");
+          assert.equal(data.subarray(8, 12).toString(), "WEBP");
+          assert.equal(page.alt, proposed[0], story.id);
+          if (lang === "ja") {
+            assert.ok(!newImages.has(page.image), page.image);
+            newImages.add(page.image);
+          }
+        } else {
+          assert.equal(page.image, imagePath(story, page.id));
+          assert.ok(existsSync(resolve(root, page.image)), page.image);
+        }
+        totals[lang]++;
+        const override = proposed?.[1] ?? draft?.updates?.[page.id]?.[locale];
+        assert.equal(page.caption, override ?? localized.cutCaptions?.[5]?.[page.id] ?? localized.scenes[page.id][1]);
+        if (override && lang === "ja") {
+          assert.ok([...override.replace(/\s/g, "")].length <= 60, story.id + "/" + page.id);
+          assert.ok((override.match(/。/g) ?? []).length <= 2, story.id + "/" + page.id);
+        }
       }
     }
   }
-  assert.equal(total, 640);
+  assert.equal(newImages.size, 51);
+  assert.deepEqual(totals, {ja: 371, en: 371});
+  const legacy = readFileSync(resolve(root, "images/story-order/three-pigs-safe.webp"));
+  const legacyBlob = createHash("sha1").update(`blob ${legacy.length}\0`).update(legacy).digest("hex");
+  assert.equal(legacyBlob, "c6273c16a972cda43a94fc46518ffbe3782a9382");
+  // The owner stopped the one-off Momotaro expansion. Do not silently reintroduce it.
+  assert.equal(drafts.peach, undefined);
+});
+
+test("expanded books refer to the same characters consistently in English", () => {
+  const examples = [
+    ["sun-wukong", /Sun Wukong/, /Son Goku|\bGoku\b|\bSanzo\b/],
+    ["kamo", /Gonbe/, /Gonbei/],
+    ["ofuda", /novice/, /young monk/],
+    ["pear-immortal", /traveler/, /sage/],
+    ["aladdin", /ring spirit/, /genie/],
+  ];
+  for (const [id, name, alternate] of examples) {
+    const story = reading.find(item => item.id === id);
+    const english = pages(story, "en").map(page => page.alt + " " + page.caption).join(" ");
+    assert.match(english, name, id);
+    assert.doesNotMatch(english, alternate, id);
+  }
 });
 
 test("reader accepts a longer sequence without changing the quiz cuts", () => {
@@ -77,7 +130,7 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
   ];
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
-    assert.ok(reading.every(story => pages(story).every(page => !page.image.endsWith(filename))), filename);
+    assert.ok(reading.every(story => pages(story).every(page => !page.image?.endsWith(filename))), filename);
     assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => !imagePath(story, id).endsWith(filename))), filename);
   }
   assert.equal(pages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");
