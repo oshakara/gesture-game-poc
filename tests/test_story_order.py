@@ -147,6 +147,8 @@ ORDERING = {title: cut for title, cut in STORY_ORDER.items() if title not in REA
 
 # Public assets retained for browser tabs with older story data already loaded.
 LEGACY_STORY_ORDER_ART_SHA256 = {
+    "kintaro-bridge.webp": "ad40128ac04613bb7749ea5e4931fa10f32173ca790ef58759570924e3b5f433",
+    "kintaro-bank.webp": "36daf125a197fa987199cf54cf8d9709838aec943e6b86df63a1439dde156f8b",
     "jack-beanstalk-cut-clear.webp": "40c0c6dfafaeb7f6f40283a811569f85578eae837a87bdf2366477878f9afa97",
     "jack-beanstalk-hen-clear.webp": "424148daf4b1a7c596f217902ae779c7b3fe47514032a6b1b2d2aad77c37efd8",
     "kachikachi-paste-clear.webp": "0e51526349c3c0814f8057f08cc5883cb1674b67657ebb02e1871d9d36a01d63",
@@ -232,9 +234,9 @@ class StoryOrderTests(unittest.TestCase):
                 page.locator("#soStart").tap()
                 self.assertTrue(page.locator("#soLanguage").is_hidden())
                 bridge_card = page.locator('#soPool [data-scene="bridge"]')
-                self.assertIn("pushes a tree trunk", bridge_card.get_attribute("aria-label"))
+                self.assertIn("both ends resting on grass", bridge_card.get_attribute("aria-label"))
                 bridge = bridge_card.locator("img")
-                self.assertEqual(bridge.get_attribute("src"), "images/story-order/kintaro-bridge.webp")
+                self.assertEqual(bridge.get_attribute("src"), "images/story-order/kintaro-bridge-cedar.webp")
                 self.assertEqual(bridge.evaluate("async img => { await img.decode(); return img.naturalWidth; }"), 360)
                 self.solve(page, order)
                 lines = page.locator("#soAnswerSteps p").all_inner_texts()
