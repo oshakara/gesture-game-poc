@@ -1,0 +1,92 @@
+{
+  "tsuru/loom": {
+    "old": "images/story-order/tsuru-loom-clear.webp",
+    "new": "images/story-order/tsuru-loom-gesture-eyes-v5.webp",
+    "sha": "463753851ddcbd37cd6b614402b78b3302bb9ff6b4e6762af878c57b2245b103",
+    "mode": "order"
+  },
+  "urashima/gift": {
+    "old": "images/story-order/urashima-gift-clear.webp",
+    "new": "images/story-order/urashima-gift-gesture-eyes-v6.webp",
+    "sha": "032bbde89db23d492de92292f339d8a0cb1cf14610f24f140d2002c687451d8d",
+    "mode": "order"
+  },
+  "shepherd-wolf/watch": {
+    "old": "images/story-order/shepherd-wolf-watch-clear.webp",
+    "new": "images/story-order/shepherd-wolf-watch-gesture-eyes-v6.webp",
+    "sha": "365ea8db8442ba1449e2c96327d682c2098351686fa7f89076b1faac956dc4fa",
+    "mode": "order"
+  },
+  "north-wind-cloth/swap": {
+    "old": "images/story-order/north-wind-cloth-swap.webp",
+    "new": "images/story-order/north-wind-cloth-swap-gesture-eyes-v6.webp",
+    "sha": "f81534cdcd7f61046554f0662d9ff4ad7757197deed8084c722249dc636a513b",
+    "mode": "order"
+  },
+  "ofuda/escape": {
+    "old": "images/story-order/ofuda-escape-clear.webp",
+    "new": "images/story-order/ofuda-escape-gesture-eyes-v5.webp",
+    "sha": "3e212feb60a845aa86e5dd5128f51dc656736744477f4f25c0497eb4a67d67a0",
+    "mode": "order"
+  },
+  "ofuda/discovery": {
+    "old": "images/story-reader/ofuda-discovery-v1.webp",
+    "new": "images/story-reader/ofuda-discovery-gesture-eyes-v5.webp",
+    "sha": "e80a10f1e22868161d91e7ffd9d1eba76b52804ad730f19f3461af5960efbda1",
+    "mode": "reader"
+  },
+  "pinocchio/nose": {
+    "old": "images/story-order/pinocchio-nose.webp",
+    "new": "images/story-order/pinocchio-nose-eye-v2.webp",
+    "sha": "a5101f0124d59a968ff438568c2bfa95266dceb969e67dd67edcec9afe8b67d6",
+    "mode": "order"
+  },
+  "kamo/lift": {
+    "old": "images/story-order/kamo-lift-polish-v2.webp",
+    "new": "images/story-order/kamo-lift-age-v3.webp",
+    "sha": "b787059496f4844221bcb845ef3fb0ee513a272e0a3b825f8d287656312d9473",
+    "mode": "order"
+  },
+  "suzume/paste": {
+    "old": "images/story-order/suzume-paste.webp",
+    "new": "images/story-order/suzume-paste-gesture-eyes-v6.webp",
+    "sha": "e8a2248f83b3d775fb84e8a11edc50722b5dabe25fb723dd3043289179de6f8a",
+    "mode": "order"
+  },
+  "suzume/choice": {
+    "old": "images/story-order/suzume-choice-eye-v3.webp",
+    "new": "images/story-order/suzume-choice-gesture-eyes-v4.webp",
+    "sha": "6e94da54669a291e55c3e6bf3f748f2afd59762b521f7d6d6b96a074c49d2163",
+    "mode": "order"
+  },
+  "fox-stork/return": {
+    "old": "images/story-order/fox-stork-return.webp",
+    "new": "images/story-order/fox-stork-return-gesture-eyes-v2.webp",
+    "sha": "f259b2b6181f3791acf94ff2896639026c993fb05162a5d3949c73b4301be439",
+    "mode": "order"
+  },
+  "sarukani/allies": {
+    "old": "images/story-order/sarukani-allies-support-v3.webp",
+    "new": "images/story-order/sarukani-allies-gesture-eyes-v4.webp",
+    "sha": "db376f536add23d218eea9dba77783e9ed57a3fc0a7a1074b7e89375694cd70e",
+    "mode": "order"
+  },
+  "sarukani/settle": {
+    "old": "images/story-order/sarukani-settle-polish-v2.webp",
+    "new": "images/story-order/sarukani-settle-gesture-eyes-v3.webp",
+    "sha": "b3ac0bd30dfbd4c44249727f773fe80c155f56ed91491c6455ab8e311aaab79e",
+    "mode": "order"
+  },
+  "lion-mouse/sleep": {
+    "old": "images/story-order/lion-mouse-sleep.webp",
+    "new": "images/story-order/lion-mouse-sleep-gesture-eyes-v2.webp",
+    "sha": "8d6bbe865a2cbbc6cf71fe254fee1275ac282f700ca6430a96d5a09698740652",
+    "mode": "order"
+  },
+  "snow-queen/tears": {
+    "old": "images/story-order/snow-queen-tears-clear.webp",
+    "new": "images/story-order/snow-queen-tears-matte-v4.webp",
+    "sha": "0eab1775a3810a092b300ee61003fa085692bb2ac785977b1b82207d2a5c0c37",
+    "mode": "order"
+  }
+}
