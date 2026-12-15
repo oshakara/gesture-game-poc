@@ -140,7 +140,12 @@ body[data-game="story-reader"]:has(.readerBook:not([hidden])) {
   min-height: 0;
   justify-content: flex-start;
 }
-body[data-game="story-reader"]:has(.readerBook:not([hidden])) main { min-height: 0; }
+body[data-game="story-reader"]:has(.readerBook:not([hidden])) main {
+  /* The shared tablet layout sizes main to its contents. A book's flexible
+     page needs the space left below the toolbar instead, even after resizing. */
+  flex: 1 1 0%;
+  min-height: 0;
+}
 .storyReader:has(.readerBook:not([hidden])) { min-height: 0; padding-block: 0; gap: 4px; }
 .storyReader:has(.readerBook:not([hidden])) .readerHeader :is(h2, p) {
   position: absolute;
