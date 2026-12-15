@@ -15,6 +15,7 @@ const files=[
 const hash=path=>createHash("sha256").update(readFileSync(resolve(root,path))).digest("hex");
 test("Kintaro keeps previous URLs byte-exact while both modes use the review pair",()=>{
  const book=model.reader.find(x=>x.id==="kintaro"), game=model.order.find(x=>x.id==="kintaro");
+ assert.equal(model.pages(book,"en").find(p=>p.id==="bridge").caption,"There was no bridge. Kintaro brought down a large tree to make one.");
  for(const [scene,oldSha,newSha] of files){
   const prefix="images/story-order/kintaro-"+scene;
   assert.equal(hash(prefix+".webp"),oldSha);
