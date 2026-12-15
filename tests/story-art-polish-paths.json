@@ -1,5 +1,9 @@
 {
   "order": {
+    "urashima/gift": "images/story-order/urashima-gift-eye-v4.webp",
+    "shepherd-wolf/watch": "images/story-order/shepherd-wolf-watch-eye-v4.webp",
+    "north-wind-cloth/swap": "images/story-order/north-wind-cloth-swap-eye-v4.webp",
+    "ofuda/escape": "images/story-order/ofuda-escape-eye-polish-v3.webp",
     "bremen/flee": "images/story-order/bremen-flee-polish-v2.webp",
     "kamo/lift": "images/story-order/kamo-lift-age-v3.webp",
     "sarukani/settle": "images/story-order/sarukani-settle-polish-v2.webp",
@@ -62,11 +66,7 @@
     "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
     "sarukani/allies": "images/story-order/sarukani-allies-support-v3.webp",
     "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
-    "peach/oni": "images/story-order/peach-oni-surrender-v3.webp",
-    "urashima/gift": "images/story-order/urashima-gift-eye-v4.webp",
-    "shepherd-wolf/watch": "images/story-order/shepherd-wolf-watch-eye-v4.webp",
-    "north-wind-cloth/swap": "images/story-order/north-wind-cloth-swap-eye-v4.webp",
-    "ofuda/escape": "images/story-order/ofuda-escape-eye-polish-v3.webp"
+    "peach/oni": "images/story-order/peach-oni-surrender-v3.webp"
   },
   "reader": {
     "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
@@ -84,6 +84,11 @@
     "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v3.webp"
   },
   "legacy": {
+    "urashima-gift-clear.webp": "032bbde89db23d492de92292f339d8a0cb1cf14610f24f140d2002c687451d8d",
+    "shepherd-wolf-watch-clear.webp": "365ea8db8442ba1449e2c96327d682c2098351686fa7f89076b1faac956dc4fa",
+    "north-wind-cloth-swap.webp": "f81534cdcd7f61046554f0662d9ff4ad7757197deed8084c722249dc636a513b",
+    "ofuda-escape-clear.webp": "3e212feb60a845aa86e5dd5128f51dc656736744477f4f25c0497eb4a67d67a0",
+    "kamo-lift-polish-v2.webp": "b787059496f4844221bcb845ef3fb0ee513a272e0a3b825f8d287656312d9473",
     "bremen-flee-clear.webp": "56b90c32f6fe05f80a3080143636266d387a79ca47d8377c89a270e2ce6d955f",
     "kamo-lift.webp": "1edf7f6d4043a050f9df6b50f3002e3db57e18eea7e5c97e862c9b5bf299b8e8",
     "sarukani-settle.webp": "a52d17817b810ecc73aa37e2ad28553d0847f3382f9f90dec77db081ed2f52d1",
@@ -151,11 +156,6 @@
     "yuki-onna-tell.webp": "123b49b6ffe8fbfda576de0795acfa9f1583555fe3d0de51b689b723c8b2bfb9",
     "sarukani-allies-clear.webp": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7",
     "zodiac-leap.webp": "8c36d69c61e93539627a9c72d615a307e779d20b53bfa902a3d4aae66b6b9851",
-    "peach-oni-jinbaori.webp": "78ed7e6c14f3e7af9d4ae8741519aa55d648edb2d605467487bd62b7d5cc34a8",
-    "urashima-gift-clear.webp": "032bbde89db23d492de92292f339d8a0cb1cf14610f24f140d2002c687451d8d",
-    "shepherd-wolf-watch-clear.webp": "365ea8db8442ba1449e2c96327d682c2098351686fa7f89076b1faac956dc4fa",
-    "north-wind-cloth-swap.webp": "f81534cdcd7f61046554f0662d9ff4ad7757197deed8084c722249dc636a513b",
-    "ofuda-escape-clear.webp": "3e212feb60a845aa86e5dd5128f51dc656736744477f4f25c0497eb4a67d67a0",
-    "kamo-lift-polish-v2.webp": "b787059496f4844221bcb845ef3fb0ee513a272e0a3b825f8d287656312d9473"
+    "peach-oni-jinbaori.webp": "78ed7e6c14f3e7af9d4ae8741519aa55d648edb2d605467487bd62b7d5cc34a8"
   }
 }
