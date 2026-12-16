@@ -25,6 +25,7 @@ class MirrorProfile(unittest.TestCase):
                                      is_mobile=True, has_touch=True,
                                      reduced_motion="reduce")
         self.addCleanup(page.close)
+        page.clock.install()
         page.goto(self.url)
         page.evaluate("document.fonts.ready")
         expect(page.locator("#mProfileMode")).to_be_visible()
@@ -43,11 +44,29 @@ class MirrorProfile(unittest.TestCase):
 
         swaps = {"A": "B", "B": "A", "C": "D", "D": "C"}
         questions = set()
+        views = {"front": 0, "back": 0, "side": 0}
+        scene = page.locator("#mScene")
+        points = 0
         for i in range(12):
             if i:
                 expect(page.locator("#mScene")).not_to_have_class("mirrorScene isProfile isRevealed")
             expect(next_button).to_be_hidden()
             expect(reflection).to_have_count(0)
+            view = scene.get_attribute("data-question-view")
+            views[view] += 1
+            expect(options).to_have_count(4)
+            if view != "side":
+                expect(scene).not_to_have_class("mirrorScene isProfile")
+                expect(page.locator("#mOptions .mirrorProfileArt")).to_have_count(0)
+                options.first.tap()
+                marked = page.locator("#mOptions button.right")
+                expected_facing = "back:" if view == "front" else "front:"
+                self.assertTrue(marked.get_attribute("data-choice").startswith(expected_facing))
+                expect(page.locator("#mMirror .mirrorArt")).to_be_visible()
+                expect(next_button).to_be_hidden()
+                points += int("right" in options.first.get_attribute("class").split())
+                page.clock.run_for(1100)
+                continue
             shown = variant(fig)
             person = fig.get_attribute("data-profile-set")
             self.assertNotIn((person, shown), questions)
@@ -62,13 +81,9 @@ class MirrorProfile(unittest.TestCase):
                 expect(opt.locator("img")).to_have_attribute("data-profile-set", person)
                 self.assertTrue(opt.locator("img").evaluate("async i=>{await i.decode();return i.naturalWidth===400}"))
             right = page.locator(f'#mOptions button[data-choice="{swaps[shown]}"]')
-            if i == 1:
-                page.locator(f'#mOptions button:not([data-choice="{swaps[shown]}"])').first.tap()
-                expect(right).to_have_class("option right")
-                expect(page.locator("#mOptions button.wrong")).to_have_count(1)
-            else:
-                right.tap()
-                expect(right).to_have_class("option right")
+            right.tap()
+            points += 1
+            expect(right).to_have_class("option right")
             self.assertEqual(variant(reflection), swaps[shown])
             expect(reflection).to_have_attribute("data-profile-set", person)
             a, b = fig.bounding_box(), reflection.bounding_box()
@@ -81,9 +96,9 @@ class MirrorProfile(unittest.TestCase):
             if (width, height) == (320, 480):
                 self.assertLessEqual(bounds["y"] + bounds["height"], height)
             next_button.tap()
-        expect(page.locator("#mResultScore")).to_have_text("12もん ちゅう 11もん せいかい！")
-        self.assertEqual(questions, {(person, v) for person in
-                         ("kid_m_ea-hand", "kid_f_ea-hand", "adult_f_af-hand") for v in "ABCD"})
+        expect(page.locator("#mResultScore")).to_have_text(f"12もん ちゅう {points}もん せいかい！")
+        self.assertEqual(views, {"front": 4, "back": 4, "side": 4})
+        self.assertEqual(len(questions), 4)
 
     def test_phone_and_fold(self):
         for width, height in ((320, 480), (320, 568), (390, 844), (820, 820), (844, 390)):
@@ -94,6 +109,7 @@ class MirrorProfile(unittest.TestCase):
         page = self.browser.new_page(viewport={"width": 320, "height": 480},
                                      reduced_motion="reduce")
         self.addCleanup(page.close)
+        page.clock.install()
         page.goto(self.url)
         page.locator("#mProfileMode input").press("Space")
         expect(page.locator("#mStart")).to_be_enabled()
@@ -104,12 +120,21 @@ class MirrorProfile(unittest.TestCase):
         expect(option).to_be_focused()
         expect(next_button).to_be_hidden()
         expect(reflection).to_have_count(0)
+        def seek_side():
+            for _ in range(9):
+                if page.locator("#mScene").get_attribute("data-question-view") == "side":
+                    return
+                option.press("Enter")
+                page.clock.run_for(1100)
+                expect(option).to_be_focused()
+            self.fail("No side question appeared in the mixed round")
+        seek_side()
         option.press("Enter")
         expect(next_button).to_be_focused()
         expect(reflection).to_be_visible()
         key = page.locator("#mOptions .right").get_attribute("data-choice")
         # Longer than either normal-mode timeout; neither reveal nor score moves.
-        page.wait_for_timeout(1200)
+        page.clock.run_for(1200)
         expect(page.locator("#mOptions .right")).to_have_attribute("data-choice", key)
         expect(reflection).to_be_visible()
         page.evaluate("location.hash = '#season'")
@@ -122,6 +147,7 @@ class MirrorProfile(unittest.TestCase):
         expect(option).to_be_focused()
         expect(next_button).to_be_hidden()
         expect(reflection).to_have_count(0)
+        seek_side()
         option.press("Enter")
         expect(next_button).to_be_visible()
         page.locator("#mReset").press("Enter")
