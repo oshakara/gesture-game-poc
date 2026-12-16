@@ -462,11 +462,40 @@ function focusStillOnAnswer(answered) {
   const profileToggle = profileMode?.querySelector("input");
   const profileVariants = Object.freeze(["A", "B", "C", "D"]);
   const profileReflection = Object.freeze({ A: "B", B: "A", C: "D", D: "C" });
-  const profileAssets = Object.freeze({
-    near: "images/people/hard/mirror-profile-a-near.webp",
-    far: "images/people/hard/mirror-profile-b-far.webp",
-  });
-  let profileReady = false, profileDeck = [], profileAnswer = null;
+  // One complete, verified pair per character and pose. C/D are exact
+  // horizontal flips, not separate assets. Never add incomplete pairs here.
+  const profileCatalog = Object.freeze([
+    {
+      id: "kid_m_ea-hand",
+      near: "images/people/hard/mirror-profile-a-near.webp",
+      far: "images/people/hard/mirror-profile-b-far.webp",
+      nearDescription: "てまえの うでを あげている。",
+      farDescription: "おくの うでを あげている。",
+    },
+    {
+      id: "kid_f_ea-hand",
+      near: "images/people/hard/mirror-profile-girl-a-near.webp",
+      far: "images/people/hard/mirror-profile-girl-b-far.webp",
+      nearDescription: "てまえの うでを あげている。",
+      farDescription: "おくの うでを あげている。",
+    },
+    {
+      id: "adult_f_af-hand",
+      near: "images/people/hard/mirror-profile-adult-a-near.webp",
+      far: "images/people/hard/mirror-profile-adult-b-far.webp",
+      nearDescription: "てまえの うでを あげている。",
+      farDescription: "おくの うでを あげている。",
+    },
+  ]);
+  const profileIntro = $("mProfileIntro"), normalIntro = $("mNormalIntro");
+  let profileReady = false, profileDeck = [], profileAnswer = null, activeProfile = null;
+
+  function syncProfileIntro() {
+    if (!profileIntro || !normalIntro) return;
+    const chosen = profileAvailable && profileToggle.checked;
+    profileIntro.hidden = !chosen;
+    normalIntro.hidden = chosen;
+  }
 
   // Only load profile art after opting in. Keep the normal game available
   // on a slow connection or when a cached deployment is missing an asset.
@@ -482,6 +511,7 @@ function focusStillOnAnswer(answered) {
   if (profileAvailable) {
     profileMode.hidden = false;
     profileToggle.addEventListener("change", () => {
+      syncProfileIntro();
       if (!profileToggle.checked || profileReady) {
         showProfileLoading(false);
         return;
@@ -489,7 +519,8 @@ function focusStillOnAnswer(answered) {
       showProfileLoading(true);
       if (profileLoading) return;
       profileLoading = true;
-      Promise.all(Object.values(profileAssets).map(src => new Promise(resolve => {
+      const assets = new Set(profileCatalog.flatMap(set => [set.near, set.far]));
+      Promise.all([...assets].map(src => new Promise(resolve => {
         const img = new Image();
         img.onload = () => resolve(img.naturalWidth === 400 && img.naturalHeight === 520);
         img.onerror = () => resolve(false);
@@ -503,6 +534,7 @@ function focusStillOnAnswer(answered) {
           profileAvailable = false;
           profileToggle.checked = false;
           profileMode.hidden = true;
+          syncProfileIntro();
           if (moveFocus && !profileStart.hidden) profileStart.focus();
         }
       });
@@ -514,7 +546,8 @@ function focusStillOnAnswer(answered) {
     const near = variant === "A" || variant === "C";
     img.className = "mirrorProfileArt";
     img.classList.toggle("isFlipped", variant === "C" || variant === "D");
-    img.src = profileAssets[near ? "near" : "far"];
+    img.src = activeProfile[near ? "near" : "far"];
+    img.dataset.profileSet = activeProfile.id;
     img.alt = description;
     return img;
   }
@@ -522,15 +555,17 @@ function focusStillOnAnswer(answered) {
   function profileDescription(variant) {
     const left = variant === "C" || variant === "D";
     const near = variant === "A" || variant === "C";
-    return (left ? "ひだりむき。" : "みぎむき。") + (near ? "てまえの うでを あげている。" : "おくの うでを あげている。");
+    return (left ? "ひだりむき。" : "みぎむき。") + (near ? activeProfile.nearDescription : activeProfile.farDescription);
   }
 
   function askProfile(answered) {
-    const variant = profileDeck.pop();
+    const { set, variant } = profileDeck.pop();
+    activeProfile = set;
     profileAnswer = profileReflection[variant];
     answer = null;
-    const choices = shuffled(profileVariants.filter(choice => choice !== profileAnswer));
-    choices.splice(positions.pop(), 0, profileAnswer);
+    // Each question shuffles all slots independently. An already-used slot
+    // tells the player nothing about the last question’s correct position.
+    const choices = shuffled(profileVariants.slice());
     scene.classList.remove("isRevealed");
     scene.classList.add("isProfile");
     figBox.replaceChildren(profileFigure(variant, profileDescription(variant)));
@@ -553,8 +588,8 @@ function focusStillOnAnswer(answered) {
   function prepareRound() {
     if (profileMode) profileMode.hidden = true;
     if (profileReady && profileToggle.checked) {
-      profileDeck = shuffled(profileVariants.slice());
-      positions = shuffled([0, 1, 2, 3]);
+      // A complete catalog round: all set/variant combinations once, in random order.
+      profileDeck = shuffled(profileCatalog.flatMap(set => profileVariants.map(variant => ({ set, variant }))));
       return;
     }
     profileDeck = [];
@@ -565,7 +600,7 @@ function focusStillOnAnswer(answered) {
 
   function ask(answered) {
     if (profileDeck.length) return askProfile(answered);
-    profileAnswer = null;
+    profileAnswer = activeProfile = null;
     scene.classList.remove("isProfile");
     ch = dealChar();
     const pose = dealPose();
@@ -624,9 +659,10 @@ function focusStillOnAnswer(answered) {
     prefix: "m", card, answers: options, ask, prepareRound, next: profileNext,
     questionCount: () => profileDeck.length || QUIZ_LENGTH,
     clearQuestion() {
-      ch = answer = profileAnswer = null;
+      ch = answer = profileAnswer = activeProfile = null;
       profileDeck = [];
       if (profileMode) profileMode.hidden = !profileAvailable;
+      syncProfileIntro();
       scene.classList.remove("isRevealed", "isProfile");
       figBox.replaceChildren();
       mirror.replaceChildren();

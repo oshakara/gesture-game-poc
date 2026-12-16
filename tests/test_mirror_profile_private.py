@@ -43,15 +43,15 @@ class MirrorProfile(unittest.TestCase):
 
         swaps = {"A": "B", "B": "A", "C": "D", "D": "C"}
         questions = set()
-        answer_slots = set()
-        for i in range(4):
+        for i in range(12):
             if i:
                 expect(page.locator("#mScene")).not_to_have_class("mirrorScene isProfile isRevealed")
             expect(next_button).to_be_hidden()
             expect(reflection).to_have_count(0)
             shown = variant(fig)
-            self.assertNotIn(shown, questions)
-            questions.add(shown)
+            person = fig.get_attribute("data-profile-set")
+            self.assertNotIn((person, shown), questions)
+            questions.add((person, shown))
             expect(options).to_have_count(4)
             for opt in options.all():
                 box = opt.bounding_box()
@@ -59,9 +59,9 @@ class MirrorProfile(unittest.TestCase):
                 self.assertGreaterEqual(box["width"], 44)
                 self.assertGreaterEqual(box["x"], 0)
                 self.assertLessEqual(box["x"] + box["width"], width)
+                expect(opt.locator("img")).to_have_attribute("data-profile-set", person)
                 self.assertTrue(opt.locator("img").evaluate("async i=>{await i.decode();return i.naturalWidth===400}"))
             right = page.locator(f'#mOptions button[data-choice="{swaps[shown]}"]')
-            answer_slots.add(right.evaluate("e => [...e.parentElement.children].indexOf(e)"))
             if i == 1:
                 page.locator(f'#mOptions button:not([data-choice="{swaps[shown]}"])').first.tap()
                 expect(right).to_have_class("option right")
@@ -70,6 +70,7 @@ class MirrorProfile(unittest.TestCase):
                 right.tap()
                 expect(right).to_have_class("option right")
             self.assertEqual(variant(reflection), swaps[shown])
+            expect(reflection).to_have_attribute("data-profile-set", person)
             a, b = fig.bounding_box(), reflection.bounding_box()
             self.assertAlmostEqual(a["height"], b["height"], delta=1)
             self.assertAlmostEqual(a["y"] + a["height"], b["y"] + b["height"], delta=1)
@@ -80,9 +81,9 @@ class MirrorProfile(unittest.TestCase):
             if (width, height) == (320, 480):
                 self.assertLessEqual(bounds["y"] + bounds["height"], height)
             next_button.tap()
-        expect(page.locator("#mResultScore")).to_have_text("4もん ちゅう 3もん せいかい！")
-        self.assertEqual(len(questions), 4)
-        self.assertEqual(len(answer_slots), 4)
+        expect(page.locator("#mResultScore")).to_have_text("12もん ちゅう 11もん せいかい！")
+        self.assertEqual(questions, {(person, v) for person in
+                         ("kid_m_ea-hand", "kid_f_ea-hand", "adult_f_af-hand") for v in "ABCD"})
 
     def test_phone_and_fold(self):
         for width, height in ((320, 480), (320, 568), (390, 844), (820, 820), (844, 390)):
@@ -155,6 +156,19 @@ class MirrorProfile(unittest.TestCase):
         page.locator("#mStart").click()
         expect(page.locator("#mOptions button")).to_have_count(4)
         self.assertFalse(any("mirror-profile-" in url for url in requested))
+
+    def test_profile_guide_is_only_shown_when_selected(self):
+        page = self.browser.new_page(viewport={"width": 320, "height": 568})
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        expect(page.locator("#mNormalIntro")).to_be_visible()
+        expect(page.locator("#mProfileIntro")).to_be_hidden()
+        page.locator("#mProfileMode input").check()
+        expect(page.locator("#mProfileIntro")).to_be_visible()
+        expect(page.locator("#mNormalIntro")).to_be_hidden()
+        page.locator("#mProfileMode input").uncheck()
+        expect(page.locator("#mNormalIntro")).to_be_visible()
+        expect(page.locator("#mProfileIntro")).to_be_hidden()
 
     def test_one_asset_missing_keeps_normal_round(self):
         page = self.browser.new_page(viewport={"width": 320, "height": 568})
