@@ -14,6 +14,7 @@
   probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100dvh;visibility:hidden;pointer-events:none";
   let frame = 0;
   let applied = "";
+  const keyboardInput = /^(text|search|email|tel|url|password|number)$/;
 
   function measure() {
     frame = 0;
@@ -23,7 +24,8 @@
         Math.abs(viewport.offsetTop) < 1 && Math.abs(viewport.offsetLeft) < 1 &&
         viewport.width < viewport.height &&
         Math.abs(viewport.width - root.clientWidth) < 2 &&
-        !(active && (active.isContentEditable || active.matches("input,textarea")))) {
+        !(active && (active.isContentEditable || active.matches("textarea") ||
+          (active.matches("input") && keyboardInput.test(active.type))))) {
       if (!probe.isConnected) document.body.appendChild(probe);
       probe.hidden = false;
       const cssHeight = probe.getBoundingClientRect().height;

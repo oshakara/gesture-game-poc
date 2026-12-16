@@ -126,6 +126,16 @@ class AndroidAppHeight(unittest.TestCase):
         }""")
         self.change(page, {"height": 760}, "760px")
 
+    def test_mirror_checkbox_does_not_remove_the_cap(self):
+        page = self.open("#mirror", visible=760)
+        self.change(page, {"height": 760}, "760px")
+        checkbox = page.locator("#mProfileMode input")
+        checkbox.focus()
+        checkbox.press("Space")
+        self.change(page, {"height": 760}, "760px")
+        start = page.locator("#mStart").bounding_box()
+        self.assertLessEqual(start["y"] + start["height"], 760)
+
     def test_browser_and_other_platforms_are_unchanged(self):
         for kwargs in ({"installed": False}, {"agent": "OtherPlatform"}):
             with self.subTest(kwargs=kwargs):
