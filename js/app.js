@@ -463,8 +463,8 @@ function focusStillOnAnswer(answered) {
   const profileVariants = Object.freeze(["A", "B", "C", "D"]);
   const profileReflection = Object.freeze({ A: "B", B: "A", C: "D", D: "C" });
   const profileAssets = Object.freeze({
-    near: "images/people/hard/mirror-profile-a-near.svg",
-    far: "images/people/hard/mirror-profile-b-far.svg",
+    near: "images/people/hard/mirror-profile-a-near.webp",
+    far: "images/people/hard/mirror-profile-b-far.webp",
   });
   let profileReady = false, profileDeck = [], profileAnswer = null;
 
@@ -474,14 +474,19 @@ function focusStillOnAnswer(answered) {
   let profileAvailable = Boolean(profileToggle && profileNext &&
     getComputedStyle(profileMode).getPropertyValue("--mirror-profile-mode").trim() === "1");
   let profileLoading = false;
+  const profileStartLabel = profileStart.textContent;
+  function showProfileLoading(loading) {
+    profileStart.disabled = loading;
+    profileStart.textContent = loading ? "よみこみちゅう" : profileStartLabel;
+  }
   if (profileAvailable) {
     profileMode.hidden = false;
     profileToggle.addEventListener("change", () => {
       if (!profileToggle.checked || profileReady) {
-        profileStart.disabled = false;
+        showProfileLoading(false);
         return;
       }
-      profileStart.disabled = true;
+      showProfileLoading(true);
       if (profileLoading) return;
       profileLoading = true;
       Promise.all(Object.values(profileAssets).map(src => new Promise(resolve => {
@@ -492,7 +497,7 @@ function focusStillOnAnswer(answered) {
       }))).then(results => {
         profileLoading = false;
         profileReady = results.every(Boolean);
-        profileStart.disabled = false;
+        showProfileLoading(false);
         if (!profileReady) {
           const moveFocus = document.activeElement === profileToggle;
           profileAvailable = false;

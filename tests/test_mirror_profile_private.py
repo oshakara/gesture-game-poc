@@ -95,6 +95,7 @@ class MirrorProfile(unittest.TestCase):
         self.addCleanup(page.close)
         page.goto(self.url)
         page.locator("#mProfileMode input").press("Space")
+        expect(page.locator("#mStart")).to_be_enabled()
         page.locator("#mStart").press("Enter")
         option = page.locator("#mOptions button").first
         next_button = page.locator("#mProfileNext")
@@ -158,7 +159,7 @@ class MirrorProfile(unittest.TestCase):
     def test_one_asset_missing_keeps_normal_round(self):
         page = self.browser.new_page(viewport={"width": 320, "height": 568})
         self.addCleanup(page.close)
-        page.route("**/mirror-profile-b-far.svg", lambda r: r.abort())
+        page.route("**/mirror-profile-b-far.webp", lambda r: r.abort())
         page.goto(self.url)
         page.locator("#mProfileMode input").check()
         expect(page.locator("#mProfileMode")).to_be_hidden()
