@@ -268,16 +268,16 @@ function renderScoreStars(row, total, points) {
 }
 
 
-function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound }) {
+function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound, questionCount }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
   const reset = $(prefix + "Reset"), status = $(prefix + "Status");
   const begin = $(prefix + "Start"), intro = $(prefix + "Intro");
   const question = card.querySelectorAll("[data-quiz-question]");
-  let score = 0, total = 0, answered = null;
+  let score = 0, total = 0, answered = null, length = QUIZ_LENGTH;
   const showCount = () => { count.textContent = `${score} / ${total}`; };
   const advance = makeAdvance(() => {
-    if (total < QUIZ_LENGTH) {
+    if (total < length) {
       const previous = answered;
       answered = null;
       return ask(previous);
@@ -286,8 +286,8 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
     card.classList.add("quizFinished");
     answers.hidden = true;
     result.hidden = false;
-    summary.textContent = `${QUIZ_LENGTH}もん ちゅう ${score}もん せいかい！`;
-    renderScoreStars($(prefix + "ResultStars"), QUIZ_LENGTH, score);
+    summary.textContent = `${length}もん ちゅう ${score}もん せいかい！`;
+    renderScoreStars($(prefix + "ResultStars"), length, score);
     reset.textContent = "もういちど";
     if (moveFocus) result.focus();
     else status.textContent = summary.textContent;
@@ -308,6 +308,7 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
     reset.textContent = "リセット";
     answered = null;
     prepareRound?.();
+    length = questionCount ? questionCount() : QUIZ_LENGTH;
     ask(null);
     if (moveFocus) answers.querySelector("button").focus();
   }
@@ -441,14 +442,87 @@ function focusStillOnAnswer(answered) {
   const status = $("mStatus");
   let ch = null, answer = null, facings = [], positions = [];
   let singleHandOnRight = false;
+  const profileMode = $("mProfileMode");
+  const profileToggle = profileMode?.querySelector("input");
+  const profileVariants = Object.freeze(["A", "B", "C", "D"]);
+  const profileReflection = Object.freeze({ A: "B", B: "A", C: "D", D: "C" });
+  const profileAssets = Object.freeze({
+    near: "images/people/hard/mirror-profile-a-near.svg",
+    far: "images/people/hard/mirror-profile-b-far.svg",
+  });
+  let profileReady = false, profileDeck = [], profileAnswer = null;
+
+  // Hide the opt-in if old HTML/CSS or an incomplete image deployment is served.
+  if (profileToggle && getComputedStyle(profileMode).getPropertyValue("--mirror-profile-mode").trim() === "1") {
+    Promise.all(Object.values(profileAssets).map(src => new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth === 400 && img.naturalHeight === 520);
+      img.onerror = () => resolve(false);
+      img.src = src;
+    }))).then(results => {
+      profileReady = results.every(Boolean);
+      if (profileReady && !$("mStart").hidden) profileMode.hidden = false;
+    });
+  }
+
+  function profileFigure(variant, description) {
+    const img = document.createElement("img");
+    const near = variant === "A" || variant === "C";
+    img.className = "mirrorProfileArt";
+    img.classList.toggle("isFlipped", variant === "C" || variant === "D");
+    img.src = profileAssets[near ? "near" : "far"];
+    img.alt = description;
+    return img;
+  }
+
+  function profileDescription(variant) {
+    const left = variant === "C" || variant === "D";
+    const near = variant === "A" || variant === "C";
+    return (left ? "ひだりむき。" : "みぎむき。") + (near ? "てまえの うでを あげている。" : "おくの うでを あげている。");
+  }
+
+  function askProfile(answered) {
+    const variant = profileDeck.pop();
+    profileAnswer = profileReflection[variant];
+    answer = null;
+    const choices = shuffled(profileVariants.filter(choice => choice !== profileAnswer));
+    choices.splice(positions.pop(), 0, profileAnswer);
+    scene.classList.remove("isRevealed");
+    scene.classList.add("isProfile");
+    figBox.replaceChildren(profileFigure(variant, profileDescription(variant)));
+    mirror.replaceChildren();
+    showMark(mark, status, null);
+    const refocus = focusStillOnAnswer(answered);
+    options.replaceChildren(...choices.map((choice, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      btn.dataset.choice = choice;
+      btn.setAttribute("aria-label", `${i + 1}ばん。${profileDescription(choice)}`);
+      btn.append(profileFigure(choice, ""));
+      return btn;
+    }));
+    if (refocus) options.firstElementChild.focus();
+    replay(card, "pop");
+  }
 
   function prepareRound() {
+    if (profileMode) profileMode.hidden = true;
+    if (profileReady && profileToggle.checked) {
+      profileDeck = shuffled(profileVariants.slice());
+      positions = shuffled([0, 1, 2, 3]);
+      return;
+    }
+    profileDeck = [];
     facings = shuffled([true, true, true, true, true, false, false, false, false, false]);
     const bonus = shuffled([0, 1, 2, 3]).slice(0, 2);
     positions = shuffled([0, 1, 2, 3, 0, 1, 2, 3, ...bonus]);
   }
 
   function ask(answered) {
+    if (profileDeck.length) return askProfile(answered);
+    profileAnswer = null;
+    scene.classList.remove("isProfile");
     ch = dealChar();
     const pose = dealPose();
     const back = facings.pop();
@@ -482,8 +556,8 @@ function focusStillOnAnswer(answered) {
 
   options.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
-    if (!answer || !btn || btn.disabled) return;
-    const key = mirrorChoiceKey(answer);
+    if ((!answer && !profileAnswer) || !btn || btn.disabled) return;
+    const key = profileAnswer || mirrorChoiceKey(answer);
     const correct = btn.dataset.choice === key;
     round.answer(btn, correct);
     options.querySelectorAll("button").forEach(b => {
@@ -492,15 +566,24 @@ function focusStillOnAnswer(answered) {
       else if (b === btn) b.classList.add("wrong");
     });
     scene.classList.add("isRevealed");
-    mirror.replaceChildren(anchoredMirrorFigure(ch, answer.pose, answer.back));
-    showMark(mark, status, correct, describeFigure(answer.pose, answer.back));
+    if (profileAnswer) {
+      const detail = profileDescription(profileAnswer);
+      mirror.replaceChildren(profileFigure(profileAnswer, detail));
+      showMark(mark, status, correct, detail);
+    } else {
+      mirror.replaceChildren(anchoredMirrorFigure(ch, answer.pose, answer.back));
+      showMark(mark, status, correct, describeFigure(answer.pose, answer.back));
+    }
   });
 
   const round = makeQuizRound({
     prefix: "m", card, answers: options, ask, prepareRound,
+    questionCount: () => profileDeck.length || QUIZ_LENGTH,
     clearQuestion() {
-      ch = answer = null;
-      scene.classList.remove("isRevealed");
+      ch = answer = profileAnswer = null;
+      profileDeck = [];
+      if (profileMode) profileMode.hidden = !profileReady;
+      scene.classList.remove("isRevealed", "isProfile");
       figBox.replaceChildren();
       mirror.replaceChildren();
       options.replaceChildren();
