@@ -1,0 +1,103 @@
+"""Synthetic visual-viewport mismatch, not a native Android refresh test."""
+import os
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+
+from playwright.sync_api import sync_playwright
+from test_games import StaticFiles
+
+
+class AndroidAppHeight(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), StaticFiles)
+        cls.addClassCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.shutdown)
+        cls.url = f"http://127.0.0.1:{server.server_port}/gesture-game-poc/"
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def open(self, route, *, installed=True, agent="Android", height=800, visible=None):
+        page = self.browser.new_page(viewport={"width": 390, "height": height},
+                                     is_mobile=True, has_touch=True, user_agent=agent)
+        self.addCleanup(page.close)
+        page.add_init_script(f"""(() => {{
+            const synthetic = new EventTarget();
+            Object.assign(synthetic, {{
+                width: 390, height: {visible if visible is not None else height}, scale: 1, offsetTop: 0, offsetLeft: 0
+            }});
+            const matchMedia = window.matchMedia.bind(window);
+            window.matchMedia = query => query === "(display-mode: standalone)"
+                ? {{matches: {str(installed).lower()}}} : matchMedia(query);
+            Object.defineProperty(window, "visualViewport", {{value: synthetic}});
+            window.updateViewport = (values, event) => {{
+                Object.assign(synthetic, values);
+                synthetic.dispatchEvent(new Event(event || "resize"));
+            }};
+        }})();""")
+        page.goto(self.url + route)
+        page.evaluate("document.fonts.ready")
+        return page
+
+    def change(self, page, values, expected, event="resize"):
+        page.evaluate("""([values, event]) => {
+          window.updateViewport(values, event);
+          return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }""", [values, event])
+        self.assertEqual(page.evaluate(
+            "document.documentElement.style.getPropertyValue('--android-app-height')"), expected)
+
+    def test_season_button_fits_mismatch_then_returns(self):
+        page = self.open("#season")
+        start = page.locator("#season-start")
+        original = start.bounding_box()
+        self.assertGreater(original["y"] + original["height"], 760)
+        self.change(page, {"height": 760}, "760px")
+        adjusted = start.bounding_box()
+        self.assertAlmostEqual(adjusted["y"] + adjusted["height"],
+                               original["y"] + original["height"] - 40, delta=1)
+        self.change(page, {"height": 800}, "")
+        self.assertAlmostEqual(start.bounding_box()["y"], original["y"], delta=1)
+
+    def test_mismatch_is_measured_again_after_reload(self):
+        page = self.open("#season", visible=760)
+        page.reload()
+        page.wait_for_function(
+            "document.documentElement.style.getPropertyValue('--android-app-height') === '760px'")
+        start = page.locator("#season-start").bounding_box()
+        self.assertLessEqual(start["y"] + start["height"], 760)
+
+    def test_reader_keeps_controls_visible_and_long_list_scrolls(self):
+        page = self.open("#story-reader")
+        self.change(page, {"height": 760}, "760px")
+        self.assertGreater(page.evaluate("document.scrollingElement.scrollHeight"), 900)
+        page.locator(".readerShelf button").first.click()
+        controls = page.locator(".readerControls").bounding_box()
+        self.assertLessEqual(controls["y"] + controls["height"], 760)
+        self.assertEqual(page.locator(".readerPage").evaluate("e => getComputedStyle(e).overflowY"), "auto")
+
+    def test_browser_and_other_platforms_are_unchanged(self):
+        for kwargs in ({"installed": False}, {"agent": "OtherPlatform"}):
+            with self.subTest(kwargs=kwargs):
+                page = self.open("#season", **kwargs)
+                self.change(page, {"height": 760}, "")
+
+    def test_zoom_focus_pan_and_landscape_are_not_overridden(self):
+        page = self.open("#season")
+        self.change(page, {"height": 760}, "760px")
+        self.change(page, {"scale": 1.2}, "")
+        self.change(page, {"scale": 1, "offsetTop": 12}, "", "scroll")
+        self.change(page, {"offsetTop": 0}, "760px", "scroll")
+        page.evaluate("const input = document.createElement('input'); document.body.append(input); input.focus()")
+        self.change(page, {"height": 470}, "")
+        page.evaluate("document.activeElement.remove()")
+        self.change(page, {"height": 380}, "")
+        self.change(page, {"height": 798}, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

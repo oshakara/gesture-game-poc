@@ -152,7 +152,7 @@
 /* The controls occupy their own bottom row, never a layer over the caption. */
 body[data-game="story-reader"]:has(.readerBook:not([hidden])) {
   height: 100vh;
-  height: 100dvh;
+  height: var(--android-app-height, 100dvh);
   min-height: 0;
   justify-content: flex-start;
 }
