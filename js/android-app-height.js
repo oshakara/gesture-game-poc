@@ -23,7 +23,7 @@
         Math.abs(viewport.offsetTop) < 1 && Math.abs(viewport.offsetLeft) < 1 &&
         viewport.width < viewport.height &&
         Math.abs(viewport.width - root.clientWidth) < 2 &&
-        !(active && (active.isContentEditable || active.matches("input,textarea,select")))) {
+        !(active && (active.isContentEditable || active.matches("input,textarea")))) {
       if (!probe.isConnected) document.body.appendChild(probe);
       probe.hidden = false;
       const cssHeight = probe.getBoundingClientRect().height;

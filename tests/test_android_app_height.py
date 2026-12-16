@@ -21,7 +21,7 @@ class AndroidAppHeight(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None):
+    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None, legacy=False):
         page = self.browser.new_page(viewport={"width": width, "height": height},
                                      is_mobile=True, has_touch=True, user_agent=agent)
         self.addCleanup(page.close)
@@ -39,6 +39,16 @@ class AndroidAppHeight(unittest.TestCase):
                 synthetic.dispatchEvent(new Event(event || "resize"));
             }};
         }})();""")
+        if legacy:
+            # Use an unsupported unit to simulate legacy CSS parsing in Chromium.
+            page.add_init_script("""const supports = CSS.supports.bind(CSS);
+              CSS.supports = (name, value) => value === '100dvh' ? false : supports(name, value);
+            """)
+            def without_dvh(request):
+                response = request.fetch()
+                request.fulfill(response=response, body=response.text().replace("dvh", "zz"))
+            for stylesheet in ("style.css", "story-reader.css"):
+                page.route("**/" + stylesheet, without_dvh)
         page.goto(self.url + route)
         page.evaluate("document.fonts.ready")
         return page
@@ -97,6 +107,24 @@ class AndroidAppHeight(unittest.TestCase):
         controls = page.locator(".readerControls").bounding_box()
         self.assertLessEqual(controls["y"] + controls["height"], 760)
         self.assertEqual(page.locator(".readerPage").evaluate("e => getComputedStyle(e).overflowY"), "auto")
+
+    def test_no_dvh_support_keeps_vh_fallbacks_for_shell_and_book(self):
+        page = self.open("#season", visible=760, legacy=True)
+        self.assertEqual(page.locator("body").evaluate("e => getComputedStyle(e).minHeight"), "800px")
+        self.change(page, {"height": 760}, "")
+        page.goto(self.url + "#story-reader")
+        page.locator(".readerShelf button").first.click()
+        self.assertEqual(page.locator("body").evaluate("e => getComputedStyle(e).height"), "800px")
+
+    def test_select_focus_does_not_remove_the_cap(self):
+        page = self.open("#story-order", visible=760)
+        page.evaluate("""() => {
+            const select = document.createElement("select");
+            select.add(new Option("story", "story"));
+            document.body.append(select);
+            select.focus();
+        }""")
+        self.change(page, {"height": 760}, "760px")
 
     def test_browser_and_other_platforms_are_unchanged(self):
         for kwargs in ({"installed": False}, {"agent": "OtherPlatform"}):
