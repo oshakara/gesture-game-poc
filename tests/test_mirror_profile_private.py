@@ -79,11 +79,22 @@ class MirrorProfile(unittest.TestCase):
             with self.subTest(width=width, height=height):
                 self.run_round(width, height)
 
+    def test_default_round_does_not_request_profile_assets(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        requested = []
+        page.on("request", lambda req: requested.append(req.url))
+        page.goto(self.url)
+        page.locator("#mStart").click()
+        expect(page.locator("#mOptions button")).to_have_count(4)
+        self.assertFalse(any("mirror-profile-" in url for url in requested))
+
     def test_one_asset_missing_keeps_normal_round(self):
         page = self.browser.new_page(viewport={"width": 320, "height": 568})
         self.addCleanup(page.close)
         page.route("**/mirror-profile-b-far.svg", lambda r: r.abort())
         page.goto(self.url)
+        page.locator("#mProfileMode input").check()
         expect(page.locator("#mProfileMode")).to_be_hidden()
         page.locator("#mStart").click()
         expect(page.locator("#mOptions button")).to_have_count(4)

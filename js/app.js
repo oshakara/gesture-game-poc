@@ -452,16 +452,39 @@ function focusStillOnAnswer(answered) {
   });
   let profileReady = false, profileDeck = [], profileAnswer = null;
 
-  // Hide the opt-in if old HTML/CSS or an incomplete image deployment is served.
-  if (profileToggle && getComputedStyle(profileMode).getPropertyValue("--mirror-profile-mode").trim() === "1") {
-    Promise.all(Object.values(profileAssets).map(src => new Promise(resolve => {
-      const img = new Image();
-      img.onload = () => resolve(img.naturalWidth === 400 && img.naturalHeight === 520);
-      img.onerror = () => resolve(false);
-      img.src = src;
-    }))).then(results => {
-      profileReady = results.every(Boolean);
-      if (profileReady && !$("mStart").hidden) profileMode.hidden = false;
+  // Only load profile art after opting in. Keep the normal game available
+  // on a slow connection or when a cached deployment is missing an asset.
+  const profileStart = $("mStart");
+  let profileAvailable = Boolean(profileToggle &&
+    getComputedStyle(profileMode).getPropertyValue("--mirror-profile-mode").trim() === "1");
+  let profileLoading = false;
+  if (profileAvailable) {
+    profileMode.hidden = false;
+    profileToggle.addEventListener("change", () => {
+      if (!profileToggle.checked || profileReady) {
+        profileStart.disabled = false;
+        return;
+      }
+      profileStart.disabled = true;
+      if (profileLoading) return;
+      profileLoading = true;
+      Promise.all(Object.values(profileAssets).map(src => new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth === 400 && img.naturalHeight === 520);
+        img.onerror = () => resolve(false);
+        img.src = src;
+      }))).then(results => {
+        profileLoading = false;
+        profileReady = results.every(Boolean);
+        profileStart.disabled = false;
+        if (!profileReady) {
+          const moveFocus = document.activeElement === profileToggle;
+          profileAvailable = false;
+          profileToggle.checked = false;
+          profileMode.hidden = true;
+          if (moveFocus && !profileStart.hidden) profileStart.focus();
+        }
+      });
     });
   }
 
@@ -582,7 +605,7 @@ function focusStillOnAnswer(answered) {
     clearQuestion() {
       ch = answer = profileAnswer = null;
       profileDeck = [];
-      if (profileMode) profileMode.hidden = !profileReady;
+      if (profileMode) profileMode.hidden = !profileAvailable;
       scene.classList.remove("isRevealed", "isProfile");
       figBox.replaceChildren();
       mirror.replaceChildren();
