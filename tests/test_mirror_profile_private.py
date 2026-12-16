@@ -31,6 +31,7 @@ class MirrorProfile(unittest.TestCase):
         page.locator("#mProfileMode input").check()
         page.locator("#mStart").tap()
         options = page.locator("#mOptions button")
+        next_button = page.locator("#mProfileNext")
         fig = page.locator("#mFig img")
         reflection = page.locator("#mMirror img")
         def variant(locator):
@@ -46,6 +47,8 @@ class MirrorProfile(unittest.TestCase):
         for i in range(4):
             if i:
                 expect(page.locator("#mScene")).not_to_have_class("mirrorScene isProfile isRevealed")
+            expect(next_button).to_be_hidden()
+            expect(reflection).to_have_count(0)
             shown = variant(fig)
             self.assertNotIn(shown, questions)
             questions.add(shown)
@@ -70,6 +73,13 @@ class MirrorProfile(unittest.TestCase):
             a, b = fig.bounding_box(), reflection.bounding_box()
             self.assertAlmostEqual(a["height"], b["height"], delta=1)
             self.assertAlmostEqual(a["y"] + a["height"], b["y"] + b["height"], delta=1)
+            expect(next_button).to_be_visible()
+            bounds = next_button.bounding_box()
+            self.assertGreaterEqual(bounds["height"], 44)
+            self.assertLessEqual(bounds["x"] + bounds["width"], width)
+            if (width, height) == (320, 480):
+                self.assertLessEqual(bounds["y"] + bounds["height"], height)
+            next_button.tap()
         expect(page.locator("#mResultScore")).to_have_text("4もん ちゅう 3もん せいかい！")
         self.assertEqual(len(questions), 4)
         self.assertEqual(len(answer_slots), 4)
@@ -78,6 +88,62 @@ class MirrorProfile(unittest.TestCase):
         for width, height in ((320, 480), (320, 568), (390, 844), (820, 820), (844, 390)):
             with self.subTest(width=width, height=height):
                 self.run_round(width, height)
+
+    def test_manual_reveal_persists_with_keyboard_and_on_return(self):
+        page = self.browser.new_page(viewport={"width": 320, "height": 480},
+                                     reduced_motion="reduce")
+        self.addCleanup(page.close)
+        page.goto(self.url)
+        page.locator("#mProfileMode input").press("Space")
+        page.locator("#mStart").press("Enter")
+        option = page.locator("#mOptions button").first
+        next_button = page.locator("#mProfileNext")
+        reflection = page.locator("#mMirror img")
+        expect(option).to_be_focused()
+        expect(next_button).to_be_hidden()
+        expect(reflection).to_have_count(0)
+        option.press("Enter")
+        expect(next_button).to_be_focused()
+        expect(reflection).to_be_visible()
+        key = page.locator("#mOptions .right").get_attribute("data-choice")
+        # Longer than either normal-mode timeout; neither reveal nor score moves.
+        page.wait_for_timeout(1200)
+        expect(page.locator("#mOptions .right")).to_have_attribute("data-choice", key)
+        expect(reflection).to_be_visible()
+        page.evaluate("location.hash = '#season'")
+        expect(next_button).to_be_hidden()
+        next_button.evaluate("e => e.click()")
+        page.evaluate("location.hash = '#mirror'")
+        expect(next_button).to_be_visible()
+        expect(page.locator("#mOptions .right")).to_have_attribute("data-choice", key)
+        next_button.press("Enter")
+        expect(option).to_be_focused()
+        expect(next_button).to_be_hidden()
+        expect(reflection).to_have_count(0)
+        option.press("Enter")
+        expect(next_button).to_be_visible()
+        page.locator("#mReset").press("Enter")
+        expect(page.locator("#mStart")).to_be_focused()
+        expect(next_button).to_be_hidden()
+        expect(reflection).to_have_count(0)
+        page.locator("#mStart").press("Enter")
+        expect(page.locator("#mCount")).to_have_text("0 / 0")
+        expect(option).to_be_focused()
+
+    def test_normal_mirror_and_left_right_still_advance_automatically(self):
+        page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(page.close)
+        page.clock.install()
+        for route, prefix, options in (("mirror", "m", "#mOptions button"),
+                                        ("leftright", "l", "#lAnswers button")):
+            with self.subTest(route=route):
+                page.goto(self.url.split("#")[0] + "#" + route)
+                page.locator(f"#{prefix}Start").press("Enter")
+                for _ in range(10):
+                    page.locator(options).first.press("Enter")
+                    expect(page.locator("#mProfileNext")).to_be_hidden()
+                    page.clock.run_for(1100)
+                expect(page.locator(f"#{prefix}ResultScore")).to_contain_text("10もん ちゅう ")
 
     def test_default_round_does_not_request_profile_assets(self):
         page = self.browser.new_page()

@@ -268,7 +268,7 @@ function renderScoreStars(row, total, points) {
 }
 
 
-function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound, questionCount }) {
+function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound, questionCount, next = null }) {
   const count = $(prefix + "Count");
   const result = $(prefix + "Result"), summary = $(prefix + "ResultScore");
   const reset = $(prefix + "Reset"), status = $(prefix + "Status");
@@ -276,7 +276,7 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
   const question = card.querySelectorAll("[data-quiz-question]");
   let score = 0, total = 0, answered = null, length = QUIZ_LENGTH;
   const showCount = () => { count.textContent = `${score} / ${total}`; };
-  const advance = makeAdvance(() => {
+  function advanceRound() {
     if (total < length) {
       const previous = answered;
       answered = null;
@@ -291,10 +291,19 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
     reset.textContent = "もういちど";
     if (moveFocus) result.focus();
     else status.textContent = summary.textContent;
+  }
+  const advance = makeAdvance(advanceRound);
+
+  next?.addEventListener("click", () => {
+    if (next.closest("[hidden]")) return;
+    answered = document.activeElement === next ? next : null;
+    next.hidden = true;
+    advanceRound();
   });
 
   function start(moveFocus) {
     advance.cancel();
+    if (next) next.hidden = true;
     begin.hidden = true;
     intro.hidden = true;
     count.hidden = false;
@@ -315,6 +324,7 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
 
   function showIntro(moveFocus) {
     advance.cancel();
+    if (next) next.hidden = true;
     score = total = 0;
     answered = null;
     clearQuestion();
@@ -338,12 +348,17 @@ function makeQuizRound({ prefix, card, answers, ask, clearQuestion, prepareRound
     else start(moveFocus); // The same control reads もういちど on the result screen.
   });
   return {
-    answer(button, correct) {
+    answer(button, correct, manual = false) {
       answered = document.activeElement === button ? button : null;
       total++;
       if (correct) score++;
       showCount();
-      advance.after(correct);
+      if (manual && next) {
+        next.hidden = false;
+        if (answered) next.focus({ preventScroll: true });
+      } else {
+        advance.after(correct);
+      }
     },
   };
 }
@@ -443,6 +458,7 @@ function focusStillOnAnswer(answered) {
   let ch = null, answer = null, facings = [], positions = [];
   let singleHandOnRight = false;
   const profileMode = $("mProfileMode");
+  const profileNext = $("mProfileNext");
   const profileToggle = profileMode?.querySelector("input");
   const profileVariants = Object.freeze(["A", "B", "C", "D"]);
   const profileReflection = Object.freeze({ A: "B", B: "A", C: "D", D: "C" });
@@ -455,7 +471,7 @@ function focusStillOnAnswer(answered) {
   // Only load profile art after opting in. Keep the normal game available
   // on a slow connection or when a cached deployment is missing an asset.
   const profileStart = $("mStart");
-  let profileAvailable = Boolean(profileToggle &&
+  let profileAvailable = Boolean(profileToggle && profileNext &&
     getComputedStyle(profileMode).getPropertyValue("--mirror-profile-mode").trim() === "1");
   let profileLoading = false;
   if (profileAvailable) {
@@ -582,7 +598,7 @@ function focusStillOnAnswer(answered) {
     if ((!answer && !profileAnswer) || !btn || btn.disabled) return;
     const key = profileAnswer || mirrorChoiceKey(answer);
     const correct = btn.dataset.choice === key;
-    round.answer(btn, correct);
+    round.answer(btn, correct, Boolean(profileAnswer));
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
       if (b.dataset.choice === key) b.classList.add("right");
@@ -600,7 +616,7 @@ function focusStillOnAnswer(answered) {
   });
 
   const round = makeQuizRound({
-    prefix: "m", card, answers: options, ask, prepareRound,
+    prefix: "m", card, answers: options, ask, prepareRound, next: profileNext,
     questionCount: () => profileDeck.length || QUIZ_LENGTH,
     clearQuestion() {
       ch = answer = profileAnswer = null;
