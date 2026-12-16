@@ -32,6 +32,7 @@
     }
     if (applied === next) return;
     applied = next;
+    root.toggleAttribute("data-android-short-viewport", Boolean(next) && parseInt(next, 10) <= 520);
     if (next) root.style.setProperty(property, next);
     else root.style.removeProperty(property);
   }

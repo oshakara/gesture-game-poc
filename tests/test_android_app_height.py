@@ -21,14 +21,14 @@ class AndroidAppHeight(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open(self, route, *, installed=True, agent="Android", height=800, visible=None):
-        page = self.browser.new_page(viewport={"width": 390, "height": height},
+    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None):
+        page = self.browser.new_page(viewport={"width": width, "height": height},
                                      is_mobile=True, has_touch=True, user_agent=agent)
         self.addCleanup(page.close)
         page.add_init_script(f"""(() => {{
             const synthetic = new EventTarget();
             Object.assign(synthetic, {{
-                width: 390, height: {visible if visible is not None else height}, scale: 1, offsetTop: 0, offsetLeft: 0
+                width: {width}, height: {visible if visible is not None else height}, scale: 1, offsetTop: 0, offsetLeft: 0
             }});
             const matchMedia = window.matchMedia.bind(window);
             window.matchMedia = query => query === "(display-mode: standalone)"
@@ -70,6 +70,24 @@ class AndroidAppHeight(unittest.TestCase):
             "document.documentElement.style.getPropertyValue('--android-app-height') === '760px'")
         start = page.locator("#season-start").bounding_box()
         self.assertLessEqual(start["y"] + start["height"], 760)
+
+    def test_season_intro_fits_when_only_visible_height_crosses_breakpoint(self):
+        for height in (500, 560):
+            with self.subTest(layout_height=height):
+                page = self.open("#season", width=320, height=height, visible=500)
+                start = page.locator("#season-start")
+                self.change(page, {"height": 500}, "500px" if height > 500 else "")
+                bounds = start.bounding_box()
+                self.assertGreaterEqual(bounds["height"], 44)
+                self.assertLessEqual(bounds["y"] + bounds["height"], 500)
+                start.tap()
+                choices = page.locator("#season-choices button")
+                self.assertEqual(choices.count(), 4)
+                for choice in choices.all():
+                    bounds = choice.bounding_box()
+                    self.assertGreaterEqual(bounds["height"], 44)
+                    self.assertLessEqual(bounds["y"] + bounds["height"], 500)
+                choices.first.tap()
 
     def test_reader_keeps_controls_visible_and_long_list_scrolls(self):
         page = self.open("#story-reader")
