@@ -216,6 +216,16 @@
   #game-season:has(#season-start:not([hidden])) #season-card { gap: 4px; padding-block: 7px; }
   #game-season:has(#season-start:not([hidden])) #season-art-slot { height: clamp(85px, 20dvh, 104px); }
 }
+/* A stale Android layout can stay above the media-query breakpoint even
+   when the visible screen is short. Reuse the compact intro in that case. */
+:root[data-android-short-viewport] #game-season:has(#season-start:not([hidden])) #season-card {
+  min-height: min(194px, calc(var(--android-app-height, 100dvh) * .4));
+  gap: 4px;
+  padding-block: 7px;
+}
+:root[data-android-short-viewport] #game-season:has(#season-start:not([hidden])) #season-art-slot {
+  height: clamp(85px, calc(var(--android-app-height, 100dvh) * .2), 104px);
+}
 @media (max-height: 600px) { body[data-game="season"] { --gap: 4px; } }
 #season-feedback-en { margin-block: -6px 0; }
 /* The result heading is the accessible score; this row is decorative. */

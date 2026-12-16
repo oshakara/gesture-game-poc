@@ -1,0 +1,149 @@
+"""Synthetic visual-viewport mismatch, not a native Android refresh test."""
+import os
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+
+from playwright.sync_api import sync_playwright
+from test_games import StaticFiles
+
+
+class AndroidAppHeight(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), StaticFiles)
+        cls.addClassCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.shutdown)
+        cls.url = f"http://127.0.0.1:{server.server_port}/gesture-game-poc/"
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None, legacy=False):
+        page = self.browser.new_page(viewport={"width": width, "height": height},
+                                     is_mobile=True, has_touch=True, user_agent=agent)
+        self.addCleanup(page.close)
+        page.add_init_script(f"""(() => {{
+            const synthetic = new EventTarget();
+            Object.assign(synthetic, {{
+                width: {width}, height: {visible if visible is not None else height}, scale: 1, offsetTop: 0, offsetLeft: 0
+            }});
+            const matchMedia = window.matchMedia.bind(window);
+            window.matchMedia = query => query === "(display-mode: standalone)"
+                ? {{matches: {str(installed).lower()}}} : matchMedia(query);
+            Object.defineProperty(window, "visualViewport", {{value: synthetic}});
+            window.updateViewport = (values, event) => {{
+                Object.assign(synthetic, values);
+                synthetic.dispatchEvent(new Event(event || "resize"));
+            }};
+        }})();""")
+        if legacy:
+            # Use an unsupported unit to simulate legacy CSS parsing in Chromium.
+            page.add_init_script("""const supports = CSS.supports.bind(CSS);
+              CSS.supports = (name, value) => value === '100dvh' ? false : supports(name, value);
+            """)
+            def without_dvh(request):
+                response = request.fetch()
+                request.fulfill(response=response, body=response.text().replace("dvh", "zz"))
+            for stylesheet in ("style.css", "story-reader.css"):
+                page.route("**/" + stylesheet, without_dvh)
+        page.goto(self.url + route)
+        page.evaluate("document.fonts.ready")
+        return page
+
+    def change(self, page, values, expected, event="resize"):
+        page.evaluate("""([values, event]) => {
+          window.updateViewport(values, event);
+          return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }""", [values, event])
+        self.assertEqual(page.evaluate(
+            "document.documentElement.style.getPropertyValue('--android-app-height')"), expected)
+
+    def test_season_button_fits_mismatch_then_returns(self):
+        page = self.open("#season")
+        start = page.locator("#season-start")
+        original = start.bounding_box()
+        self.assertGreater(original["y"] + original["height"], 760)
+        self.change(page, {"height": 760}, "760px")
+        adjusted = start.bounding_box()
+        self.assertAlmostEqual(adjusted["y"] + adjusted["height"],
+                               original["y"] + original["height"] - 40, delta=1)
+        self.change(page, {"height": 800}, "")
+        self.assertAlmostEqual(start.bounding_box()["y"], original["y"], delta=1)
+
+    def test_mismatch_is_measured_again_after_reload(self):
+        page = self.open("#season", visible=760)
+        page.reload()
+        page.wait_for_function(
+            "document.documentElement.style.getPropertyValue('--android-app-height') === '760px'")
+        start = page.locator("#season-start").bounding_box()
+        self.assertLessEqual(start["y"] + start["height"], 760)
+
+    def test_season_intro_fits_when_only_visible_height_crosses_breakpoint(self):
+        for height in (500, 560):
+            with self.subTest(layout_height=height):
+                page = self.open("#season", width=320, height=height, visible=500)
+                start = page.locator("#season-start")
+                self.change(page, {"height": 500}, "500px" if height > 500 else "")
+                bounds = start.bounding_box()
+                self.assertGreaterEqual(bounds["height"], 44)
+                self.assertLessEqual(bounds["y"] + bounds["height"], 500)
+                start.tap()
+                choices = page.locator("#season-choices button")
+                self.assertEqual(choices.count(), 4)
+                for choice in choices.all():
+                    bounds = choice.bounding_box()
+                    self.assertGreaterEqual(bounds["height"], 44)
+                    self.assertLessEqual(bounds["y"] + bounds["height"], 500)
+                choices.first.tap()
+
+    def test_reader_keeps_controls_visible_and_long_list_scrolls(self):
+        page = self.open("#story-reader")
+        self.change(page, {"height": 760}, "760px")
+        self.assertGreater(page.evaluate("document.scrollingElement.scrollHeight"), 900)
+        page.locator(".readerShelf button").first.click()
+        controls = page.locator(".readerControls").bounding_box()
+        self.assertLessEqual(controls["y"] + controls["height"], 760)
+        self.assertEqual(page.locator(".readerPage").evaluate("e => getComputedStyle(e).overflowY"), "auto")
+
+    def test_no_dvh_support_keeps_vh_fallbacks_for_shell_and_book(self):
+        page = self.open("#season", visible=760, legacy=True)
+        self.assertEqual(page.locator("body").evaluate("e => getComputedStyle(e).minHeight"), "800px")
+        self.change(page, {"height": 760}, "")
+        page.goto(self.url + "#story-reader")
+        page.locator(".readerShelf button").first.click()
+        self.assertEqual(page.locator("body").evaluate("e => getComputedStyle(e).height"), "800px")
+
+    def test_select_focus_does_not_remove_the_cap(self):
+        page = self.open("#story-order", visible=760)
+        page.evaluate("""() => {
+            const select = document.createElement("select");
+            select.add(new Option("story", "story"));
+            document.body.append(select);
+            select.focus();
+        }""")
+        self.change(page, {"height": 760}, "760px")
+
+    def test_browser_and_other_platforms_are_unchanged(self):
+        for kwargs in ({"installed": False}, {"agent": "OtherPlatform"}):
+            with self.subTest(kwargs=kwargs):
+                page = self.open("#season", **kwargs)
+                self.change(page, {"height": 760}, "")
+
+    def test_zoom_focus_pan_and_landscape_are_not_overridden(self):
+        page = self.open("#season")
+        self.change(page, {"height": 760}, "760px")
+        self.change(page, {"scale": 1.2}, "")
+        self.change(page, {"scale": 1, "offsetTop": 12}, "", "scroll")
+        self.change(page, {"offsetTop": 0}, "760px", "scroll")
+        page.evaluate("const input = document.createElement('input'); document.body.append(input); input.focus()")
+        self.change(page, {"height": 470}, "")
+        page.evaluate("document.activeElement.remove()")
+        self.change(page, {"height": 380}, "")
+        self.change(page, {"height": 798}, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -156,6 +156,11 @@ body[data-game="story-reader"]:has(.readerBook:not([hidden])) {
   min-height: 0;
   justify-content: flex-start;
 }
+@supports (height: 100dvh) {
+  body[data-game="story-reader"]:has(.readerBook:not([hidden])) {
+    height: var(--android-app-height, 100dvh);
+  }
+}
 body[data-game="story-reader"]:has(.readerBook:not([hidden])) main {
   /* The shared tablet layout sizes main to its contents. A book's flexible
      page needs the space left below the toolbar instead, even after resizing. */

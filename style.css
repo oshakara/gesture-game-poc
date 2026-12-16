@@ -76,6 +76,11 @@ body {
   overflow-x: hidden;
 }
 
+/* Keep the plain vh fallback on browsers that cannot compute dvh. */
+@supports (height: 100dvh) {
+  body { min-height: var(--android-app-height, 100dvh); }
+}
+
 button, .gameTile, .returnLink { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 
