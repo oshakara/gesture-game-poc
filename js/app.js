@@ -658,7 +658,7 @@ function focusStillOnAnswer(answered) {
     if ((!answer && !profileAnswer) || !btn || btn.disabled) return;
     const key = profileAnswer || mirrorChoiceKey(answer);
     const correct = btn.dataset.choice === key;
-    round.answer(btn, correct, Boolean(profileAnswer));
+    round.answer(btn, correct, mixedViews !== null);
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
       if (b.dataset.choice === key) b.classList.add("right");

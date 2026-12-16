@@ -63,9 +63,21 @@ class MirrorProfile(unittest.TestCase):
                 expected_facing = "back:" if view == "front" else "front:"
                 self.assertTrue(marked.get_attribute("data-choice").startswith(expected_facing))
                 expect(page.locator("#mMirror .mirrorArt")).to_be_visible()
-                expect(next_button).to_be_hidden()
                 points += int("right" in options.first.get_attribute("class").split())
-                page.clock.run_for(1100)
+                expect(next_button).to_be_visible()
+                count = page.locator("#mCount").inner_text()
+                right_key = marked.get_attribute("data-choice")
+                page.clock.run_for(1500)
+                expect(scene).to_have_attribute("data-question-view", view)
+                expect(marked).to_have_attribute("data-choice", right_key)
+                expect(page.locator("#mCount")).to_have_text(count)
+                expect(page.locator("#mMirror .mirrorArt")).to_be_visible()
+                bounds = next_button.bounding_box()
+                self.assertGreaterEqual(bounds["height"], 44)
+                self.assertLessEqual(bounds["x"] + bounds["width"], width)
+                if height >= 480:
+                    self.assertLessEqual(bounds["y"] + bounds["height"], height)
+                next_button.tap()
                 continue
             shown = variant(fig)
             person = fig.get_attribute("data-profile-set")
@@ -95,6 +107,9 @@ class MirrorProfile(unittest.TestCase):
             self.assertLessEqual(bounds["x"] + bounds["width"], width)
             if (width, height) == (320, 480):
                 self.assertLessEqual(bounds["y"] + bounds["height"], height)
+            page.clock.run_for(1500)
+            self.assertEqual(variant(reflection), swaps[shown])
+            expect(next_button).to_be_visible()
             next_button.tap()
         expect(page.locator("#mResultScore")).to_have_text(f"12もん ちゅう {points}もん せいかい！")
         self.assertEqual(views, {"front": 4, "back": 4, "side": 4})
@@ -125,7 +140,8 @@ class MirrorProfile(unittest.TestCase):
                 if page.locator("#mScene").get_attribute("data-question-view") == "side":
                     return
                 option.press("Enter")
-                page.clock.run_for(1100)
+                expect(next_button).to_be_focused()
+                next_button.press("Enter")
                 expect(option).to_be_focused()
             self.fail("No side question appeared in the mixed round")
         seek_side()
