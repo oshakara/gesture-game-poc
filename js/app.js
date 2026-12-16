@@ -456,7 +456,7 @@ function focusStillOnAnswer(answered) {
   const dealPose = makeDeck(POSES);
   const status = $("mStatus");
   let ch = null, answer = null, facings = [], positions = [];
-  let singleHandOnRight = false;
+  let singleHandOnRight = false, mixedSingleHandOnRight = false;
   const profileMode = $("mProfileMode");
   const profileNext = $("mProfileNext");
   const profileToggle = profileMode?.querySelector("input");
@@ -488,7 +488,7 @@ function focusStillOnAnswer(answered) {
     },
   ]);
   const profileIntro = $("mProfileIntro"), normalIntro = $("mNormalIntro");
-  let profileReady = false, profileDeck = [], profileAnswer = null, activeProfile = null;
+  let profileReady = false, profileDeck = [], mixedViews = null, profileAnswer = null, activeProfile = null;
 
   function syncProfileIntro() {
     if (!profileIntro || !normalIntro) return;
@@ -568,6 +568,8 @@ function focusStillOnAnswer(answered) {
     const choices = shuffled(profileVariants.slice());
     scene.classList.remove("isRevealed");
     scene.classList.add("isProfile");
+    scene.dataset.questionView = "side";
+    options.style.removeProperty("--option-fit-width");
     figBox.replaceChildren(profileFigure(variant, profileDescription(variant)));
     mirror.replaceChildren();
     showMark(mark, status, null);
@@ -588,10 +590,22 @@ function focusStillOnAnswer(answered) {
   function prepareRound() {
     if (profileMode) profileMode.hidden = true;
     if (profileReady && profileToggle.checked) {
-      // A complete catalog round: all set/variant combinations once, in random order.
-      profileDeck = shuffled(profileCatalog.flatMap(set => profileVariants.map(variant => ({ set, variant }))));
+      // Make every existing ordinary pose/person and every side question
+      // eligible without consuming the default round's separate dealers.
+      const ordinary = CHARACTERS.flatMap(person => POSES.map(pose => ({ person, pose })));
+      const sampleFacing = view => shuffled(ordinary.slice()).slice(0, 4)
+        .map(item => ({ ...item, view }));
+      const sidePool = profileCatalog.flatMap(set => profileVariants.map(variant => ({ set, variant })));
+      profileDeck = shuffled(sidePool).slice(0, 4);
+      mixedSingleHandOnRight = false;
+      mixedViews = shuffled([
+        ...sampleFacing("front"),
+        ...sampleFacing("back"),
+        ...profileDeck.map(() => ({ view: "side" })),
+      ]);
       return;
     }
+    mixedViews = null;
     profileDeck = [];
     facings = shuffled([true, true, true, true, true, false, false, false, false, false]);
     const bonus = shuffled([0, 1, 2, 3]).slice(0, 2);
@@ -599,18 +613,24 @@ function focusStillOnAnswer(answered) {
   }
 
   function ask(answered) {
-    if (profileDeck.length) return askProfile(answered);
+    const mixedQuestion = mixedViews ? mixedViews.pop() : null;
+    if (mixedQuestion?.view === "side") return askProfile(answered);
     profileAnswer = activeProfile = null;
     scene.classList.remove("isProfile");
-    ch = dealChar();
-    const pose = dealPose();
-    const back = facings.pop();
-    const question = mirrorChoices(pose, back, singleHandOnRight);
-    if (pose.symmetric) singleHandOnRight = !singleHandOnRight;
+    ch = mixedQuestion ? mixedQuestion.person : dealChar();
+    const pose = mixedQuestion ? mixedQuestion.pose : dealPose();
+    const back = mixedQuestion ? mixedQuestion.view === "back" : facings.pop();
+    scene.dataset.questionView = back ? "back" : "front";
+    const question = mirrorChoices(pose, back, mixedQuestion ? mixedSingleHandOnRight : singleHandOnRight);
+    if (pose.symmetric) {
+      if (mixedQuestion) mixedSingleHandOnRight = !mixedSingleHandOnRight;
+      else singleHandOnRight = !singleHandOnRight;
+    }
     answer = question.answer;
     const key = mirrorChoiceKey(answer);
     const picks = shuffled(question.choices.filter(choice => mirrorChoiceKey(choice) !== key));
-    picks.splice(positions.pop(), 0, answer);
+    const slot = mixedViews ? Math.floor(Math.random() * 4) : positions.pop();
+    picks.splice(slot, 0, answer);
     options.style.setProperty("--option-fit-width", mirrorOptionFitWidth(ch, picks));
 
     scene.classList.remove("isRevealed");
@@ -638,7 +658,7 @@ function focusStillOnAnswer(answered) {
     if ((!answer && !profileAnswer) || !btn || btn.disabled) return;
     const key = profileAnswer || mirrorChoiceKey(answer);
     const correct = btn.dataset.choice === key;
-    round.answer(btn, correct, Boolean(profileAnswer));
+    round.answer(btn, correct, mixedViews !== null);
     options.querySelectorAll("button").forEach(b => {
       b.disabled = true;
       if (b.dataset.choice === key) b.classList.add("right");
@@ -657,10 +677,13 @@ function focusStillOnAnswer(answered) {
 
   const round = makeQuizRound({
     prefix: "m", card, answers: options, ask, prepareRound, next: profileNext,
-    questionCount: () => profileDeck.length || QUIZ_LENGTH,
+    questionCount: () => mixedViews ? mixedViews.length : QUIZ_LENGTH,
     clearQuestion() {
       ch = answer = profileAnswer = activeProfile = null;
       profileDeck = [];
+      mixedViews = null;
+      delete scene.dataset.questionView;
+      options.style.removeProperty("--option-fit-width");
       if (profileMode) profileMode.hidden = !profileAvailable;
       syncProfileIntro();
       scene.classList.remove("isRevealed", "isProfile");
