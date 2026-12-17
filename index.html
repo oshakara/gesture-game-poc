@@ -25,7 +25,8 @@
   </header>
 
   <main>
-    <nav class="gamePicker" id="gamePicker" aria-labelledby="pickerTitle">
+    <div class="gamePicker" id="gamePicker">
+      <nav aria-labelledby="pickerTitle">
       <span class="appName">あそびカード</span>
       <h1 id="pickerTitle">ゲームをえらぶ</h1>
       <ul class="gameTiles">
@@ -82,7 +83,18 @@
           </a>
         </li>
       </ul>
-    </nav>
+      </nav>
+      <details class="parentGuide" id="parentGuide" data-support-url="">
+        <summary>保護者の方へ</summary>
+        <div class="parentGuideBody">
+          <p>ゲームはすべて無料で遊べます。親子でお楽しみください。</p>
+          <div class="parentSupport" hidden>
+            <p>あそびカードの制作を、任意で1回だけ応援できます。毎月の支払いはなく、応援の有無で遊べる内容は変わりません。</p>
+            <a target="_blank" rel="noopener noreferrer">制作を応援する（外部サイト）</a>
+          </div>
+        </div>
+      </details>
+    </div>
 
     <!-- ============ Gesture game ============ -->
     <section class="game" id="game-gesture" tabindex="-1" aria-label="ジェスチャー" hidden>
@@ -423,5 +435,6 @@
 <script src="js/story-order-game.js"></script>
 <script src="js/story-reader-game.js"></script>
 <script src="js/android-app-height.js"></script>
+<script src="js/parent-guide.js" defer></script>
 </body>
 </html>
