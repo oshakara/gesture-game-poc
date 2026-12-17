@@ -394,10 +394,17 @@ function focusStillOnAnswer(answered) {
 }
 
 // ==================== Left or right game ====================
-// The character is seen from the front or from behind, flag in one hand.
+// The normal flag game stays the default. Hard mode uses wristband poses.
 (function leftRightGame() {
   const card = $("lCard"), figBox = $("lFig"), mark = $("lMark");
   const jpEl = $("lJp"), enEl = $("lEn"), answers = $("lAnswers");
+  const levels = $("lLevels");
+  const cue = $("lHardQuestion");
+  const cover = $("lIntro").querySelector("img"), title = $("lIntro").querySelector("h2");
+  const canHard = Boolean(levels && cue && cover && title &&
+    typeof leftRightHardRound === "function" && typeof hardWristFigure === "function" &&
+    typeof hardWristImage === "function" && typeof LEFT_RIGHT_HANDSTANDS !== "undefined");
+  const normalCover = cover?.getAttribute("src");
   const buttons = [...answers.querySelectorAll("button")];
   const dealChar = makeDeck(CHARACTERS);
   const flagPoses = POSES.filter(p => p.base === "flag");
@@ -406,11 +413,29 @@ function focusStillOnAnswer(answered) {
     right: { jp: [["右手","みぎて"]],   en: "Right hand" },
   };
   const status = $("lStatus");
-  let pose = null;
+  let pose = null, level = "normal", hardDeck = [];
+
+  if (canHard) levels.hidden = false;
+  if (canHard) levels.addEventListener("click", event => {
+    const choice = event.target.closest("button[data-level]");
+    if (levels.hidden || !choice) return;
+    level = choice.dataset.level;
+    levels.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", button === choice));
+    const hard = level === "hard";
+    cover.src = hard ? hardWristImage(LEFT_RIGHT_HANDSTANDS[0]) : normalCover;
+    title.replaceChildren(hard ? "みどりの わを つけた ては" : "はたを もつ ては",
+                          document.createElement("br"), "みぎ？ ひだり？");
+  });
 
   function ask(answered) {
-    pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
-    figBox.replaceChildren(flagFigureEl(dealChar(), pose, Math.random() < 0.5));
+    if (level === "hard") {
+      pose = hardDeck.pop();
+      figBox.replaceChildren(hardWristFigure(pose));
+    } else {
+      pose = flagPoses[Math.floor(Math.random() * flagPoses.length)];
+      figBox.replaceChildren(flagFigureEl(dealChar(), pose, Math.random() < 0.5));
+    }
+    if (cue) cue.hidden = level !== "hard";
     showMark(mark, status, null);
     jpEl.innerHTML = "";
     enEl.textContent = "";
@@ -424,6 +449,7 @@ function focusStillOnAnswer(answered) {
     if (!pose || !btn || btn.disabled) return;
     const correct = btn.dataset.side === pose.side;
     round.answer(btn, correct);
+    if (cue) cue.hidden = true;
     buttons.forEach(b => {
       b.disabled = true;
       if (b.dataset.side === pose.side) b.classList.add("right");
@@ -436,8 +462,15 @@ function focusStillOnAnswer(answered) {
 
   const round = makeQuizRound({
     prefix: "l", card, answers, ask,
+    prepareRound() {
+      if (levels) levels.hidden = true;
+      hardDeck = level === "hard" ? leftRightHardRound() : [];
+    },
     clearQuestion() {
       pose = null;
+      hardDeck = [];
+      if (levels) levels.hidden = !canHard;
+      if (cue) cue.hidden = true;
       figBox.replaceChildren();
       showMark(mark, status, null);
       jpEl.textContent = enEl.textContent = "";

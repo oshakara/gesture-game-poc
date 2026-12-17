@@ -678,6 +678,32 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   --sprite-unit: calc(100cqh / 520);
   --sprite-lift: 10cqh;
 }
+/* The opt-in cue and answer share the existing bottom gutter. */
+#lHardQuestion {
+  grid-area: figure;
+  align-self: end;
+  padding: 0 6px clamp(8px, 1.7dvh, 14px);
+  color: var(--ink);
+  font-size: clamp(.84rem, 4.2vw, 1.12rem);
+  font-weight: 700;
+  word-break: keep-all;
+}
+#lFig .hardWristArt > img { transform: translateY(-5%); }
+#lLevels button { min-height: 44px; }
+@media (max-height: 520px) {
+  /* At 320×480 the hard board keeps its art size by replacing the tall
+     normal-mode gutters with one compact, stable cue/feedback row. */
+  #lCard:not(.quizFinished):has(#lIntro[hidden]):has(.hardWristArt) {
+    grid-template: "figure" auto "hard-cue" 54px / minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 5px 3px;
+  }
+  #lFig .hardWristArt > img { transform: translateY(-5%) scale(1.09); }
+  #lCard:has(.hardWristArt) :is(#lHardQuestion, #lFeedback) {
+    grid-area: hard-cue;
+    align-self: center;
+  }
+}
 #lFeedback { align-self: end; padding-bottom: clamp(4px, .8dvh, 8px); }
 #lFeedback .jp { font-family: var(--font-reading); font-weight: 700; font-size: clamp(1.1rem, 4.4dvh, 1.55rem); line-height: 1.15; }
 #lFeedback .en { font-size: clamp(.8rem, 2.8dvh, 1.1rem); }

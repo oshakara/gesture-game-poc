@@ -151,6 +151,7 @@
           <span class="mark" id="lMark" aria-hidden="true"></span>
           <p class="srOnly" id="lStatus" role="status"></p>
           <div class="figBox" id="lFig" data-quiz-question hidden></div>
+          <p id="lHardQuestion" hidden>みどりの わを つけた ては？</p>
           <div id="lFeedback" data-quiz-question hidden>
             <div class="jp" id="lJp"></div>
             <div class="en" id="lEn"></div>
@@ -161,6 +162,11 @@
             <div id="lResultStars" class="scoreStars" aria-hidden="true"></div>
           </div>
         </div>
+      </div>
+
+      <div class="chips" id="lLevels" role="group" hidden aria-label="むずかしさ">
+        <button type="button" data-level="normal" aria-pressed="true">ふつう</button>
+        <button type="button" data-level="hard" aria-pressed="false">むずかしい</button>
       </div>
 
       <div class="actions" id="lAnswers" hidden>
@@ -411,6 +417,7 @@
 <script src="js/story-cards.js"></script>
 <script src="js/people.js"></script>
 <script src="js/figure-anchors.js"></script>
+<script src="js/leftright-hard.js"></script>
 <script src="js/app.js"></script>
 <script src="js/season-cards.js"></script>
 <script src="js/season-english.js"></script>
