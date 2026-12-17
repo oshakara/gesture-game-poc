@@ -192,6 +192,54 @@ class LeftRightHard(unittest.TestCase):
                 self.assertTrue(page.locator("#lHardQuestion").is_hidden())
                 self.assertEqual(errors, [])
 
+    def test_art_pairs_hold_the_same_silhouette_and_hands_support_handstand(self):
+        page, errors = self.open()
+        stats = page.evaluate("""async () => {
+          const W=400,H=520;
+          async function body(id) {
+            const img=new Image();
+            img.src=hardWristImage({id}); await img.decode();
+            const canvas=document.createElement('canvas');
+            canvas.width=W; canvas.height=H;
+            const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+            return ctx.getImageData(0,0,W,H).data;
+          }
+          const pairs=[
+            ['lateral-0-0-right','lateral-0-1-right'],
+            ['lateral-1-0-right','lateral-1-1-right'],
+            ['handstand-front-a','handstand-front-b'],
+            ['handstand-rear-a','handstand-rear-b'],
+          ];
+          return Promise.all(pairs.map(async ([a,b])=>{
+            const [first,second]=await Promise.all([body(a),body(b)]);
+            let both=0,either=0;
+            for(let idx=3;idx<first.length;idx+=4) {
+              const f=first[idx]>=112,s=second[idx]>=112;
+              both+=f&&s;either+=f||s;
+            }
+            function headClearance(data) {
+              let left=-1,right=-1,center=-1;
+              for(let y=330;y<H;y++)for(let x=0;x<W;x++) {
+                if(data[(y*W+x)*4+3]<112)continue;
+                if(x<160)left=y;
+                else if(x>240)right=y;
+                else center=y;
+              }
+              return {clearance:Math.min(left,right)-center, level:Math.abs(left-right)};
+            }
+            return {a, overlap:both/either,clearances:a.startsWith('handstand')
+                ? [headClearance(first),headClearance(second)] : []};
+          }));
+        }""")
+        for item in stats:
+            # Paired images only meaningfully differ by the wristband; don't let
+            # outline placement provide a proxy for the answer.
+            self.assertGreaterEqual(item["overlap"], .97, item)
+            for handstand in item["clearances"]:
+                self.assertGreaterEqual(handstand["clearance"], 15, item)
+                self.assertLessEqual(handstand["level"], 6, item)
+        self.assertEqual(errors, [])
+
     def test_keyboard_and_asset_decodes(self):
         page, errors = self.open()
         result = page.evaluate("""async ids => {
