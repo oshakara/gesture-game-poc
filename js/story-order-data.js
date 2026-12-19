@@ -1218,7 +1218,68 @@ function storySceneImagePath(story, sceneId) {
 // Reader review drafts are independent of the 3/4/5-card quiz. A new scene
 // has bilingual narration and a prospective picture description, but no URL
 // until the structure has been reviewed and the illustration actually exists.
+// Structure review, wave 3. The last field reuses the published scene art.
+// The other slots explicitly keep image:null pending structure review.
+const STORY_READER_WAVE3_DRAFTS = {
+  "cinderella": [
+    ["housework","シンデレラが だいどころの ゆかを はきます。","Cinderella sweeps the kitchen floor.","シンデレラは、ままははと ふたりの おねえさんと くらしていました。いえの しごとは、いつも ひとりで させられました。","Cinderella lived with her stepmother and two stepsisters. They made her do all the housework by herself."],
+    ["invitation","ふだんの ふくの おんなのこが ほうきを もち、きれいな ふくの ふたりが てがみを もって でかける。","A girl holds a broom. Two dressed-up sisters leave with a letter.","あるひ、おしろで ダンスの かいが ありました。おねえさんたちは でかけ、シンデレラは いえに のこされました。","One day there was a dance at the palace. Her stepsisters went, but Cinderella was left at home.",true],
+    ["fairy","ないている シンデレラの そばに、はねの ある ようせいが あらわれます。","A fairy with wings appears beside Cinderella as she cries.","「わたしも いきたかったな」シンデレラが ないていると、まほうを つかう ようせいが あらわれました。","'I wish I could go,' Cinderella said. As she cried, a fairy appeared."],
+    ["carriage","ようせいが つえを ふると、かぼちゃが ばしゃに かわって いく。おんなのこが そばで みている。","A fairy turns a pumpkin into a carriage as a girl watches.","ようせいが つえを ふると、かぼちゃが ばしゃに かわりました。ふるい ふくも、きれいな ドレスに なりました。","The fairy waved her wand. The pumpkin turned into a carriage, and Cinderella's old clothes became a beautiful dress.",true],
+    ["deadline","ガラスの くつを はいた シンデレラが、ばしゃに のります。","Cinderella steps into the carriage in her glass slippers.","「よるの じゅうにじに なると、まほうは とけますよ」シンデレラは ガラスの くつを はいて、ばしゃに のりました。","'The magic will end at midnight,' said the fairy. Cinderella put on her glass slippers and climbed into the carriage."],
+    ["dance","ひろまの なかで、ドレスの おんなのこと おうじが おどる。","A girl in a dress dances with a prince.","おしろで、おうじさまが シンデレラに てを さしだしました。ふたりは おんがくに あわせて おどりました。","At the palace, the prince held out his hand to Cinderella. They danced to the music.",true],
+    ["stairs","おんなのこが かいだんを かけおりる。うしろに とうめいな くつが ひとつ のこる。","A girl runs downstairs, leaving a glass slipper behind.","ゴーン。じゅうにじの かねが なり、シンデレラは かけだして、ガラスの くつを ひとつ おとしました。","Bong! The clock struck twelve, and Cinderella ran away, losing one of her glass slippers.",true],
+    ["search","おうじさまが おしろの つかいに ガラスの くつを わたします。","The prince hands a glass slipper to the palace messenger.","おうじさまは もういちど あいたくて、おしろの つかいに、くつの あう ひとを さがすよう たのみました。","The prince wanted to see her again. He sent a palace messenger to find the person who fit the slipper."],
+    ["fit","ふだんの ふくの おんなのこが、いえで ガラスの くつを はく。","A girl tries on a glass slipper at home.","おねえさんたちには きつい くつが、シンデレラには ぴったり。つかいは、さがしていた ひとだと わかりました。","The slipper was too tight for her stepsisters, but it fit Cinderella perfectly. The messenger knew she was the person he had been sent to find.",true],
+    ["wedding","シンデレラと おうじさまが、はなの かざりの まえで ならんでいる。","Cinderella and the prince stand together in front of flowers.","おうじさまと シンデレラは また あえました。ふたりは けっこんして、しあわせに くらしました。","Cinderella and the prince saw each other again. They got married and lived happily together.",true],
+  ],
+  "bremen": [
+    ["donkey","としを とった ろばが、にもつを おろして みちへ でます。","The old donkey leaves his load and sets out on the road.","としを とって、にもつを はこべなくなった ろばが いました。「ブレーメンで、おんがくたいに はいろう」","There was an old donkey who could no longer carry heavy loads. 'I'll go to Bremen and join a band,' he said."],
+    ["dog","ろばが、みちで みみの たれた いぬに はなしかけます。","The donkey speaks to a floppy-eared dog by the road.","みちで、もう はやく はしれない いぬに あいました。「きみの こえも きかせてよ」と、ろばは さそいました。","On the road he met a dog who could no longer run fast. 'Let's hear your voice too,' said the donkey, inviting him along."],
+    ["cat","ねこが、ろばと いぬの はなしを ききます。","A cat listens to the donkey and the dog.","ねずみを とれなくなった ねこも いました。ろばと いぬは「いっしょに おんがくを やろう」と さそいました。","They met a cat who could no longer catch mice. 'Come make music with us,' said the donkey and the dog."],
+    ["rooster","しろい にわとりが、ろばと いぬと ねこの そばに きます。","A white rooster joins the donkey, dog and cat.","いえに いられなくなった にわとりも、なかまに なりました。これで、なかまは よんひきです。","A rooster who could no longer stay at home joined them. Now there were four friends."],
+    ["walk","ろば、いぬ、ねこ、にわとりが いえに むかって あるく。","A donkey, a dog, a cat and a rooster walk toward a house.","よんひきは、ブレーメンを めざして あるきました。よるに なると、あかりの ついた いえが みえました。","The four animals walked towards Bremen. When night fell, they saw a house with a light on.",true],
+    ["peek","まどの そとに ろばが いる。いえの なかでは ふたりが テーブルに すわっている。","A donkey looks through a window. Inside, two people sit at a table.","ろばが まどを のぞきました。なかでは、どろぼうたちが ごちそうを たべていました。","The donkey looked through the window. Inside, some robbers were having a feast.",true],
+    ["stack","まどの そとで、ろば、いぬ、ねこ、にわとりが かさなる。","Four animals climb on top of one another outside the window.","ろばに いぬ、いぬに ねこ、てっぺんに にわとり。みんなで いっせいに、おおきな こえを だしました。","The dog stood on the donkey, the cat on the dog, and the rooster on top. All at once, they made a tremendous noise.",true],
+    ["flee","まどの そとに どうぶつたちが かさなっている。ふたりは べつの ドアから にげる。","Four animals are stacked outside the window. Two people run out through a separate door.","「ばけものだ！」どろぼうたちは ドアから にげだしました。よんひきは、まどの そとに いた ままです。","'A monster!' cried the robbers, and they ran out through the door. The four animals stayed outside the window.",true],
+    ["meal","よんひきが テーブルを かこみ、なかよく パンを たべる。","The four animals share bread around the table.","よんひきは いえに はいりました。おなかが ぺこぺこで、みんなで ごちそうを たべました。","The animals went inside. They were very hungry, so they shared the feast.",true],
+    ["stay","あさ、よんひきは もりの いえの まえで やすんでいます。","In the morning, the four animals rest in front of the house in the woods.","よんひきは ブレーメンには つきませんでした。でも、すっかり きにいった その いえで、なかよく くらしました。","They never reached Bremen. They loved the house in the woods and lived there happily together."],
+  ],
+  "hansel-gretel": [
+    ["abandon-plan","しょくたくで おとなが はなします。ヘンゼルは とぐちに います。","The adults talk at the table while Hansel listens from the doorway.","たべものが たりなくなりました。ままははは、ふたりを もりに おいてこようと、おとうさんに いいました。","There was not enough food. Their stepmother told their father to leave the children in the woods."],
+    ["stones","よる、ヘンゼルが しろい こいしを ひろいます。","At night, Hansel picks up white pebbles.","ヘンゼルは その はなしを ききました。そとに でて、しろい こいしを こっそり ひろいました。","Hansel overheard the plan. He went outside and secretly picked up some white pebbles."],
+    ["pebbles","つきあかりの もりで、ふたりが みちの しろい こいしを たどる。","The children follow a trail of white pebbles through the woods by moonlight.","もりに おいていかれた ふたりは、ヘンゼルが おとした こいしを たどりました。つきあかりで、いえに かえれました。","The children were left in the woods, but they followed the pebbles Hansel had dropped. In the moonlight they found their way home.",true],
+    ["trail","ヘンゼルの てから、みちに パンくずが おちます。","Breadcrumbs fall from Hansel's hand onto the path.","とに かぎが かかっていて、こんどは こいしを ひろえませんでした。ヘンゼルは かわりに、みちに パンくずを おとしました。","This time the door was locked, so Hansel could not gather any pebbles. On the way into the woods, he dropped breadcrumbs instead."],
+    ["crumbs","おとこのこと おんなのこが みちを ふりかえる。とりが パンくずを ついばむ。","A boy and girl look back at a bird pecking bread crumbs.","ところが、パンくずは とりが たべてしまいました。ふたりは かえる みちが わかりません。","But a bird ate the breadcrumbs. Hansel and Gretel no longer knew the way home.",true],
+    ["house","ふたりが おかしで できた いえを みあげる。","The children look up at a house made of sweets.","ふたりは おなかを すかせて、もりを あるきました。すると、おかしで できた いえが ありました。","Hungry, the children walked through the woods. Then they came upon a house made of sweets.",true],
+    ["taste","ふたりが、おかしの いえの やねから おかしを ひとかけ とります。","The children take a small piece from the roof of the house of sweets.","ふたりは、おかしの いえの やねを すこし おりました。ひとくち たべると、おかしの あじが しました。","They broke off a little piece of the roof. One bite told them it really was made of sweets."],
+    ["cage","ヘンゼルが きの さくの なかに いる。そとに グレーテルと まじょが いる。","Hansel is behind wooden bars. Gretel and the witch are outside.","いえの おばあさんは、ほんとうは まじょでした。まじょは ヘンゼルを おりに とじこめました。","The old woman in the house was really a witch. She locked Hansel in a cage.",true],
+    ["bone","ヘンゼルは おりから ほねを だします。まじょが そとに います。","Hansel holds a small bone out through the cage. The witch stands outside.","まじょは ヘンゼルを ふとらせて たべる つもりでした。ゆびを だせと いわれると、ヘンゼルは ほねを だしました。","The witch planned to fatten Hansel up and eat him. When she asked to feel his finger, he held out a small bone instead."],
+    ["oven-trick","まじょが かまどを ゆびさし、グレーテルが ききかえします。","The witch points at the oven, and Gretel asks her a question.","「かまどの なかを みておいで」と、まじょが いいました。グレーテルは「どうやるの？」と ききました。","'Look inside the oven,' the witch said. 'How do I do that?' asked Gretel."],
+    ["oven","グレーテルが かまどの とびらを しめる。","Gretel closes the oven door.","まじょが かまどを のぞくと、グレーテルは まじょを おしました。そして、かまどの とびらを しめました。","When the witch peered inside, Gretel pushed her and shut the oven door.",true],
+    ["rescue","グレーテルが おりの とびらを あけ、ヘンゼルが そとに でます。","Gretel opens the cage door, and Hansel steps out.","グレーテルは ヘンゼルの ところへ はしりました。おりを あけて、ヘンゼルを たすけました。","Gretel ran to Hansel, opened the cage, and let him out."],
+    ["treasure","ふたりが たからものを もって、おかしの いえから でます。","The children leave the house of sweets carrying some treasure.","いえには、たからものが ありました。ふたりは たからものを もって、おかしの いえを でました。","There was treasure in the house. The children took some with them and left the house of sweets."],
+    ["home","ふたりが おとうさんと だきあう。そばに たからものが ある。","The children hug their father. Treasure is beside them.","おとうさんは、かえってきた ふたりを だきしめました。もう、たべものに こまることは ありませんでした。","Their father hugged them when they came home. They never ran short of food again.",true],
+  ],
+};
+
 function storyReadingPages(story, language = "ja") {
+  const draft = STORY_READER_WAVE3_DRAFTS[story.id];
+  const legacy = legacyStoryReadingPages(story, language);
+  if (!draft) return legacy;
+  const previous = new Map(legacy.map(page => [page.id, page]));
+  return draft.map(([id, jaAlt, enAlt, jaCaption, enCaption, reuse]) => {
+    const approved = reuse ? previous.get(id) : null;
+    return {
+      id,
+      image: approved?.image ?? null,
+      alt: approved?.alt ?? (language === "en" ? enAlt : jaAlt),
+      caption: language === "en" ? enCaption : jaCaption,
+    };
+  });
+}
+
+function legacyStoryReadingPages(story, language = "ja") {
   const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
   const draft = STORY_READER_STRUCTURE[story.id];
   const locale = language === "en" ? 1 : 0;
