@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="presentation.css">
 <link rel="stylesheet" href="story-order.css">
 <link rel="stylesheet" href="story-reader.css">
+<link rel="stylesheet" href="opposites.css">
 </head>
 <body>
   <header class="top">
@@ -83,6 +84,12 @@
           <a class="gameTile" href="#story-reader" data-game="story-reader">
             <span class="tileArt readSpriteArt" aria-hidden="true"><img class="bookOnly" src="images/story/book.png" alt=""></span>
             <span class="tileName">おはなしを よむ</span>
+          </a>
+        </li>
+        <li class="oppositeTileRow">
+          <a class="gameTile oppositeTile" href="#opposites" data-game="opposites">
+            <svg viewBox="0 0 88 44" width="70" height="36" focusable="false" aria-hidden="true"><path d="M38 16h28m-5-5 5 5-5 5M56 28H33m5-5-5 5 5 5" fill="none" stroke="#704c7a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="22" r="14.5" fill="#f4c0ce" stroke="#704c7a" stroke-width="2.8"/><circle cx="77" cy="22" r="7.5" fill="#e1cbf0" stroke="#704c7a" stroke-width="2.8"/></svg>
+            <span class="tileName">はんたいことば</span>
           </a>
         </li>
       </ul>
@@ -415,6 +422,50 @@
         </div>
       </article>
     </section>
+
+    <!-- ============ Opposite words ============ -->
+    <section class="game opposites" id="game-opposites" tabindex="-1" aria-labelledby="opTitle" lang="ja" hidden>
+      <h2 class="srOnly" id="opTitle">はんたいことば</h2>
+      <div class="opIntro card" id="opIntro">
+        <p class="opIntroTitle" id="opIntroTitle">はんたいことば</p>
+        <div class="chips opLanguages" id="opLanguages" role="group" aria-label="ことば / Language">
+          <button type="button" data-op-language="ja" lang="ja" aria-pressed="true">にほんご</button>
+          <button type="button" data-op-language="en" lang="en" aria-pressed="false">English</button>
+        </div>
+        <div class="opExampleArt" aria-hidden="true"><span class="opArt" id="opExampleBig"></span><span class="opArt" id="opExampleSmall"></span></div>
+        <p class="opExample" id="opExample"><span>「おおきい」の はんたいは</span> <span>「ちいさい」。</span></p>
+        <p class="opCount" id="opScope">12くみから 10もん</p>
+        <p class="opHelper" id="opHelper">まだ もじが よめないときは、おうちの ひとと いっしょに よもう。</p>
+        <button type="button" class="btn primary" id="opStart">はじめる</button>
+      </div>
+      <div id="opQuiz" hidden>
+        <div class="card opPromptCard">
+          <p class="opCount" id="opCount"></p>
+          <h2 id="opQuestion" tabindex="-1" aria-describedby="opCount opContext opPrompt">はんたいの ことばは？</h2>
+          <div class="opPromptFace">
+            <div class="opPromptWords">
+              <p class="opContext" id="opContext" hidden></p>
+              <p class="opPrompt" id="opPrompt"></p>
+            </div>
+            <span class="opArt opPromptArt" id="opPromptArt" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="opChoices" id="opChoices" role="group" aria-labelledby="opQuestion">
+          <button type="button" class="btn secondary"><span class="opArt" aria-hidden="true"></span><span class="opChoiceWord"></span></button>
+          <button type="button" class="btn secondary"><span class="opArt" aria-hidden="true"></span><span class="opChoiceWord"></span></button>
+          <button type="button" class="btn secondary"><span class="opArt" aria-hidden="true"></span><span class="opChoiceWord"></span></button>
+        </div>
+        <div class="opFeedback" id="opFeedback" role="status" aria-atomic="true">
+          <p id="opResultLabel"></p><p id="opAnswer"></p>
+        </div>
+        <button type="button" class="btn primary" id="opAdvance" hidden>つぎへ</button>
+      </div>
+      <div class="card opResults" id="opResults" hidden>
+        <h2 id="opFinish" tabindex="-1" aria-describedby="opScore">おしまい！</h2>
+        <p id="opScore"></p>
+        <button type="button" class="btn primary" id="opReplay">もういちど</button>
+      </div>
+    </section>
   </main>
 
 <script src="js/gesture-cards.js"></script>
@@ -433,6 +484,7 @@
 <script src="js/story-order-en.js"></script>
 <script src="js/story-order-game.js"></script>
 <script src="js/story-reader-game.js"></script>
+<script src="js/opposites-game.js"></script>
 <script src="js/android-app-height.js"></script>
 </body>
 </html>
