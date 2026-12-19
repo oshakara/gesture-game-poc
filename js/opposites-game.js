@@ -363,6 +363,8 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   function start() {
     // Draft evaluation in the actual game UI; default behavior remains unchanged.
     const pilot = new URLSearchParams(window.location.search).get("opposites-pilot");
+    if (pilot === "3") section.dataset.opPilot = "3";
+    else delete section.dataset.opPilot;
     questions = ["1","2","3"].includes(pilot) ? dealPilot(language, Math.random, Number(pilot)) : deal(language);
     index = 0;
     score = 0;
