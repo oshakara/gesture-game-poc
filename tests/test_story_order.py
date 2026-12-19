@@ -185,6 +185,69 @@ LEGACY_STORY_ORDER_ART_SHA256.update(json.loads(
 )["legacy"])
 LEGACY_STORY_ORDER_ART = set(LEGACY_STORY_ORDER_ART_SHA256)
 
+# Original stable filenames kept while the published catalog uses older aliases.
+# This is a file-compatibility inventory, not another runtime art map.
+RETAINED_STORY_ORDER_ORIGINALS = {
+    "aladdin-cave.webp",
+    "bremen-flee.webp",
+    "bremen-stack.webp",
+    "bunbuku-retire.webp",
+    "cinderella-fit.webp",
+    "cinderella-stairs.webp",
+    "fox-stork-lesson.webp",
+    "gold-silver-axe-reward.webp",
+    "gold-silver-axe-silver.webp",
+    "gruff-troll.webp",
+    "hamelin-hill.webp",
+    "hanasaka-burn.webp",
+    "hansel-gretel-oven.webp",
+    "jack-beanstalk-cut.webp",
+    "jack-beanstalk-hen.webp",
+    "kachikachi-paste.webp",
+    "kachikachi-sink.webp",
+    "kaguya-moon.webp",
+    "kaguya-return.webp",
+    "kintaro-bank.webp",
+    "kintaro-bridge.webp",
+    "midas-ears.webp",
+    "midas-reeds.webp",
+    "midas-reveal.webp",
+    "mitten-bear.webp",
+    "north-wind-cloth-stick.webp",
+    "northwind-warmth.webp",
+    "ofuda-escape.webp",
+    "ofuda-river.webp",
+    "ofuda-sand.webp",
+    "omusubi-down.webp",
+    "peach-friends.webp",
+    "peach-home.webp",
+    "peach-oni.webp",
+    "peach-return.webp",
+    "peach-trip.webp",
+    "puss-in-boots-river.webp",
+    "rapunzel-tower.webp",
+    "sarukani-allies.webp",
+    "sarukani-toss.webp",
+    "seven-kids-clock.webp",
+    "shepherd-wolf-watch.webp",
+    "snow-queen-tears.webp",
+    "snow-white-wake-prince.webp",
+    "suzume-choice.webp",
+    "suzume-monsters.webp",
+    "suzume-treasure.webp",
+    "tengu-ash.webp",
+    "three-bears-escape.webp",
+    "three-bears-sleep.webp",
+    "three-pigs-blow.webp",
+    "tortoise-near.webp",
+    "tsuru-loom.webp",
+    "tsuru-peek.webp",
+    "tsuru-rescue.webp",
+    "ugly-duckling-winter.webp",
+    "urashima-gift.webp",
+    "warashibe-straw.webp",
+}
+
 PHONE_SIZES = [(320, 480), (320, 568), (360, 560), (360, 640), (375, 667), (390, 664), (390, 844)]
 
 class StoryOrderTests(unittest.TestCase):
@@ -219,9 +282,12 @@ class StoryOrderTests(unittest.TestCase):
                     # fox art and does not expose the new shared alt-text global.
                     body = Path("js/story-order-data.js").read_text(encoding="utf-8")
                     body = body.replace("STORY_POLISHED_SHARED_ALT", "STORY_LOCAL_SHARED_ALT")
-                    body = body.replace(
-                        '  "fox-stork/lesson": "images/story-order/fox-stork-lesson-polish-v2.webp",\n', ""
-                    )
+                    body += """
+if (!Object.hasOwn(STORY_SCENE_ART, "fox-stork/lesson")) {
+  throw new Error("Cached-order fixture could not remove the shared art override");
+}
+delete STORY_SCENE_ART["fox-stork/lesson"];
+"""
                 route.fulfill(content_type="text/javascript", body=body)
 
             page.route("**/js/story-order-data.js*", serve_cached_data)
@@ -1025,7 +1091,17 @@ class StoryOrderTests(unittest.TestCase):
         page.locator("#soStart").tap()
         img = page.locator('#soPool [data-scene="lesson"] img')
         self.assertEqual(img.count(), 1, errors)
-        self.assertNotIn("polish-v2", img.get_attribute("src"))
+        if os.getenv("ASOBI_CACHED_ORDER_DATA"):
+            # A real historical script may select its then-current stable alias.
+            self.assertIn(img.get_attribute("src"), {
+                "images/story-order/fox-stork-lesson.webp",
+                "images/story-order/fox-stork-lesson-clear.webp",
+            })
+        else:
+            self.assertEqual(
+                page.evaluate('Object.hasOwn(STORY_SCENE_ART, "fox-stork/lesson")'), False
+            )
+            self.assertEqual(img.get_attribute("src"), "images/story-order/fox-stork-lesson.webp")
         self.assertEqual(img.evaluate(
             "async el => { await el.decode(); return el.naturalWidth; }"), 360)
         self.assertIn("てを ひろげ", img.locator("..").get_attribute("aria-label"))
@@ -1043,7 +1119,6 @@ class StoryOrderTests(unittest.TestCase):
         for category, size in (("japan", 23), ("world", 41)):
             self.assertEqual(sum(story["category"] == category for story in stories), size)
         visible = set()
-        revised_originals = set()
         for story in stories:
             expected = list(STORY_ORDER[story["id"]])
             cuts = {str(len(expected)): expected}
@@ -1051,15 +1126,12 @@ class StoryOrderTests(unittest.TestCase):
             self.assertEqual(story["cuts"], cuts, story["id"])
             scenes = {scene for order in cuts.values() for scene in order}
             self.assertEqual(set(story["scenes"]), scenes, story["id"])
-            art = story.get("art", {})
-            self.assertLessEqual(set(art), scenes, story["id"])
-            revised_originals.update(f'{story["id"]}-{scene}.webp' for scene in art)
             visible.update(page.evaluate(
                 "([story, scenes]) => scenes.map(scene => storySceneImagePath(story, scene).split('/').pop())",
                 [story, sorted(scenes)],
             ))
         self.assertEqual(len(visible), 320)
-        legacy = LEGACY_STORY_ORDER_ART | revised_originals
+        legacy = LEGACY_STORY_ORDER_ART | RETAINED_STORY_ORDER_ORIGINALS
         self.assertTrue(visible.isdisjoint(legacy), "Legacy art must not return to either current game")
         self.assertEqual(visible | legacy, {p.name for p in Path("images/story-order").glob("*.webp")})
         for filename in sorted(visible | legacy):

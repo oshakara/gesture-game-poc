@@ -372,7 +372,7 @@ test('pancake escape uses its stable scene path with byte-identical adopted art'
       ja: storyReadingPages(story, 'ja').find(p => p.id === 'escape').image,
       en: storyReadingPages(story, 'en').find(p => p.id === 'escape').image,
       orderPlayable: STORY_ORDER_STORIES.some(s => s.id === story.id),
-      hasOverride: Object.hasOwn(STORY_POLISHED_SHARED_ART, 'pancake/escape'),
+      hasOverride: Object.hasOwn(STORY_SCENE_ART, 'pancake/escape'),
     };
   })()`, context);
   assert.deepEqual({...resolved}, {
@@ -391,14 +391,13 @@ test('migrated folktale scenes resolve one canonical image in both modes', () =>
       return [
         storySceneImagePath(story, scene),
         ...["ja", "en"].map(locale => storyReadingPages(story, locale).find(p => p.id === scene).image),
-        Object.hasOwn(STORY_POLISHED_SHARED_ART, key),
-        Boolean(story.art?.[scene] || STORY_POLISHED_READER_ART[key]),
+        Object.hasOwn(STORY_SCENE_ART, key),
       ];
     });
   })()`, context);
   for (const [i, key] of scenes.entries()) {
     const stable = "images/story-order/" + key.replace("/", "-") + ".webp";
-    assert.deepEqual(Array.from(resolved[i]), [stable, stable, stable, false, false], key);
+    assert.deepEqual(Array.from(resolved[i]), [stable, stable, stable, false], key);
     const bytes = readFileSync(resolve(root, stable));
     assert.equal(bytes.subarray(8, 12).toString(), "WEBP", key);
   }
