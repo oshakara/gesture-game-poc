@@ -56,15 +56,6 @@ const revised = [
     null
   ],
   [
-    "kachikachi",
-    "grief",
-    "order",
-    "images/story-order/kachikachi-grief-polish-v2.webp",
-    "images/story-order/kachikachi-grief.webp",
-    "e027c64063424dab36ffa58b73b35dd7959b8837d250355a24d01ea9e4e4a9d7",
-    null
-  ],
-  [
     "snow-white",
     "wake-prince",
     "order",
@@ -243,15 +234,6 @@ const revised = [
   ],
   [
     "kachikachi",
-    "fire",
-    "order",
-    "images/story-order/kachikachi-fire-polish-v2.webp",
-    "images/story-order/kachikachi-fire.webp",
-    "b91cd9803af1c933f63f5d9e3c00ce9055661e99bd6abb7bbcf0b68fc50e06ef",
-    null
-  ],
-  [
-    "kachikachi",
     "paste",
     "order",
     "images/story-order/kachikachi-paste-polish-v2.webp",
@@ -266,15 +248,6 @@ const revised = [
     "images/story-reader/three-wishes-choice-polish-v2.webp",
     "images/story-order/three-wishes-choice.webp",
     "9b5891482cbba6b7554c08bfd307c8b5c356fec795a00f2c91af5d91b8d8b9ea",
-    null
-  ],
-  [
-    "kasa",
-    "market",
-    "order",
-    "images/story-order/kasa-market-polish-v2.webp",
-    "images/story-order/kasa-market.webp",
-    "528847327a7244e6e6c599ad622f004908d2fbce66d5b9eb5bdd982508e7702c",
     null
   ],
   [
@@ -293,15 +266,6 @@ const revised = [
     "images/story-order/tortoise-near-polish-v2.webp",
     "images/story-order/tortoise-near-clear.webp",
     "fc15ebe731ecee15b1d0a11697cb3719e86449825b7fedad2a72c1476b43d8fe",
-    null
-  ],
-  [
-    "kasa",
-    "mochi",
-    "order",
-    "images/story-order/kasa-mochi-polish-v2.webp",
-    "images/story-order/kasa-mochi.webp",
-    "218d288217507e312683072953bda7b3c94781dc00151670b979d5fcd92529a3",
     null
   ],
   [
@@ -386,15 +350,6 @@ const revised = [
     "images/story-order/north-wind-cloth-stick-polish-v2.webp",
     "images/story-order/north-wind-cloth-stick-clear.webp",
     "b4b9ce885661f3b8209559f48acc994ec63a40fc68c8995d8edd7670a378a087",
-    null
-  ],
-  [
-    "kachikachi",
-    "boats",
-    "order",
-    "images/story-order/kachikachi-boats-polish-v2.webp",
-    "images/story-order/kachikachi-boats.webp",
-    "61042aa7ac8cbfc0bcebb242a980b9bd959eb493f46e7082a755cdc6d326b0dc",
     null
   ],
   [
@@ -621,4 +576,26 @@ test('pancake escape uses its stable scene path with byte-identical adopted art'
   assert.deepEqual({...resolved}, {
     shared: stable, ja: stable, en: stable, orderPlayable: false, hasOverride: false
   });
+});
+
+test('migrated Japanese scenes resolve one canonical image in both modes', () => {
+  const scenes = ["kachikachi/grief", "kachikachi/fire", "kachikachi/boats", "kasa/market", "kasa/mochi"];
+  const resolved = vm.runInContext(`(() => {
+    return ${JSON.stringify(scenes)}.map(key => {
+      const [id, scene] = key.split('/');
+      const story = STORY_ORDER_STORIES.find(s => s.id === id);
+      return [
+        storySceneImagePath(story, scene),
+        ...["ja", "en"].map(locale => storyReadingPages(story, locale).find(p => p.id === scene).image),
+        Object.hasOwn(STORY_POLISHED_SHARED_ART, key),
+        Boolean(story.art?.[scene] || STORY_POLISHED_READER_ART[key]),
+      ];
+    });
+  })()`, context);
+  for (const [i, key] of scenes.entries()) {
+    const stable = "images/story-order/" + key.replace("/", "-") + ".webp";
+    assert.deepEqual(Array.from(resolved[i]), [stable, stable, stable, false, false], key);
+    const bytes = readFileSync(resolve(root, stable));
+    assert.equal(bytes.subarray(8, 12).toString(), "WEBP", key);
+  }
 });
