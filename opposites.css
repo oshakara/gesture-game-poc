@@ -114,3 +114,6 @@
   .opChoices .opArt { width: min(100%, 105px); }
   .opFeedback[data-correct] { padding-block: 10px; }
 }
+
+/* Keep a kana word intact; the new prototype's labels already have intentional spaces. */
+[data-op-pilot="3"] .opChoiceWord { word-break: keep-all; overflow-wrap: normal; }
