@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/test_story_asset_paths.cjs
+      - run: node --test tests/test_story_asset_paths.cjs tests/test_story_asset_reachability.cjs
       - name: Check for new or restored versioned paths
         run: node tools/check_story_asset_paths.cjs --base "$(git rev-parse HEAD^1)"
+      - name: Check story image reachability
+        run: node tools/check_story_asset_reachability.cjs --base "$(git rev-parse HEAD^1)"

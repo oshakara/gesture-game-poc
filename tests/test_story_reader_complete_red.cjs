@@ -8,7 +8,7 @@ const root = resolve(__dirname, "..");
 const read = path => readFileSync(resolve(root, path));
 const { reading, ordering, pages, legacyPages } = vm.runInNewContext([
   read("js/story-order-data.js").toString("utf8"), read("js/story-order-en.js").toString("utf8"),
-  "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,pages:storyReadingPages,legacyPages:legacyStoryReadingPages})",
+  "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,pages:storyReadingPages,legacyPages:baselineStoryReadingPages})",
 ].join("\n"));
 
 const red = [

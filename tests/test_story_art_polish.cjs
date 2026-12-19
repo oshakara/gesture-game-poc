@@ -47,24 +47,6 @@ const revised = [
     null
   ],
   [
-    "maya",
-    "queen",
-    "order",
-    "images/story-order/maya-queen-polish-v2.webp",
-    "images/story-order/maya-queen.webp",
-    "2d9ca25cf9e610aef8b88c423003ee42f61e91f5fb6b0d8f942262331163df44",
-    null
-  ],
-  [
-    "kachikachi",
-    "grief",
-    "order",
-    "images/story-order/kachikachi-grief-polish-v2.webp",
-    "images/story-order/kachikachi-grief.webp",
-    "e027c64063424dab36ffa58b73b35dd7959b8837d250355a24d01ea9e4e4a9d7",
-    null
-  ],
-  [
     "snow-white",
     "wake-prince",
     "order",
@@ -74,48 +56,12 @@ const revised = [
     null
   ],
   [
-    "kamo",
-    "quilt",
-    "order",
-    "images/story-order/kamo-quilt-polish-v2.webp",
-    "images/story-order/kamo-quilt-age.webp",
-    "242efe1edf065500274d8daef9bc0fbb769d9e55a0909d1d0a9b48cef99c8dd1",
-    null
-  ],
-  [
     "aladdin",
     "ring-journey",
     "reader",
     "images/story-reader/aladdin-ring-journey-polish-v2.webp",
     "images/story-reader/aladdin-ring-journey-v1.webp",
     "f830ef200837943ba77b560fd9f152df44644fa3fbdd46af0e347c005480e1e2",
-    null
-  ],
-  [
-    "tengu",
-    "wash",
-    "order",
-    "images/story-order/tengu-wash-polish-v2.webp",
-    "images/story-order/tengu-wash.webp",
-    "3db0d64aec4d4481ff59c46211d1c863fc8e501ddeea44b661874f9a555e85f0",
-    null
-  ],
-  [
-    "issun",
-    "encounter",
-    "order",
-    "images/story-order/issun-encounter-polish-v2.webp",
-    "images/story-order/issun-encounter.webp",
-    "7010fbbab32e335e1fa81dcaff4bec711dd7aecdf9ef412db085398b948d97b6",
-    null
-  ],
-  [
-    "issun",
-    "mallet",
-    "order",
-    "images/story-order/issun-mallet-polish-v2.webp",
-    "images/story-order/issun-mallet.webp",
-    "acd97959a025e947f45ac1ba0e76b2af4b43548f5fddbdad2a6572e7d5566503",
     null
   ],
   [
@@ -233,24 +179,6 @@ const revised = [
     ]
   ],
   [
-    "ant-grasshopper",
-    "ask",
-    "order",
-    "images/story-order/ant-grasshopper-ask-polish-v2.webp",
-    "images/story-order/ant-grasshopper-ask.webp",
-    "dc11652bae216371d6428c47dd17cc8607224410f2c12c4395ed44d49e70517c",
-    null
-  ],
-  [
-    "kachikachi",
-    "fire",
-    "order",
-    "images/story-order/kachikachi-fire-polish-v2.webp",
-    "images/story-order/kachikachi-fire.webp",
-    "b91cd9803af1c933f63f5d9e3c00ce9055661e99bd6abb7bbcf0b68fc50e06ef",
-    null
-  ],
-  [
     "kachikachi",
     "paste",
     "order",
@@ -269,48 +197,12 @@ const revised = [
     null
   ],
   [
-    "kasa",
-    "market",
-    "order",
-    "images/story-order/kasa-market-polish-v2.webp",
-    "images/story-order/kasa-market.webp",
-    "528847327a7244e6e6c599ad622f004908d2fbce66d5b9eb5bdd982508e7702c",
-    null
-  ],
-  [
-    "tortoise",
-    "finish",
-    "order",
-    "images/story-order/tortoise-finish-polish-v2.webp",
-    "images/story-order/tortoise-finish.webp",
-    "55aba8ba441453e862bad6105fa630efd5a3c38bb41cdc49b627271d43bccbe6",
-    null
-  ],
-  [
     "tortoise",
     "near",
     "order",
     "images/story-order/tortoise-near-polish-v2.webp",
     "images/story-order/tortoise-near-clear.webp",
     "fc15ebe731ecee15b1d0a11697cb3719e86449825b7fedad2a72c1476b43d8fe",
-    null
-  ],
-  [
-    "kasa",
-    "mochi",
-    "order",
-    "images/story-order/kasa-mochi-polish-v2.webp",
-    "images/story-order/kasa-mochi.webp",
-    "218d288217507e312683072953bda7b3c94781dc00151670b979d5fcd92529a3",
-    null
-  ],
-  [
-    "hanasaka",
-    "fail",
-    "order",
-    "images/story-order/hanasaka-fail-polish-v2.webp",
-    "images/story-order/hanasaka-fail.webp",
-    "243119ccb15b1af0c396536a46dd8c42987dc300cb6266ed813e2516ad84295a",
     null
   ],
   [
@@ -335,66 +227,12 @@ const revised = [
     ]
   ],
   [
-    "tiger-persimmon",
-    "prowl",
-    "order",
-    "images/story-order/tiger-persimmon-prowl-polish-v2.webp",
-    "images/story-order/tiger-persimmon-prowl.webp",
-    "9d15a89f05f84a5db1011fb3a7e9f11ebbbb1315107452f2d7576d43aa42df59",
-    null
-  ],
-  [
-    "tiger-persimmon",
-    "rider",
-    "order",
-    "images/story-order/tiger-persimmon-rider-polish-v2.webp",
-    "images/story-order/tiger-persimmon-rider.webp",
-    "31f5e7218b577f741f529c996c555e01babfaf27764c5f7c586268aaf76aebef",
-    null
-  ],
-  [
-    "tiger-persimmon",
-    "flee",
-    "order",
-    "images/story-order/tiger-persimmon-flee-polish-v2.webp",
-    "images/story-order/tiger-persimmon-flee.webp",
-    "ca19ad629ad3ef0f5332188aafe090e37afef73c11ae80d13158667decdaed33",
-    null
-  ],
-  [
-    "pear-immortal",
-    "empty",
-    "order",
-    "images/story-order/pear-immortal-empty-polish-v2.webp",
-    "images/story-order/pear-immortal-empty.webp",
-    "3183f5722dcbd81b26ce272418f16d0170475201cfa369d2d690adf180a0a37b",
-    null
-  ],
-  [
-    "sun-wukong",
-    "heaven",
-    "order",
-    "images/story-order/sun-wukong-heaven-polish-v2.webp",
-    "images/story-order/sun-wukong-heaven-clear.webp",
-    "36d80daf43e77b11efcf8fe524086fa4cb20f23d201e51df4eb1ee9d136ce47e",
-    null
-  ],
-  [
     "north-wind-cloth",
     "stick",
     "order",
     "images/story-order/north-wind-cloth-stick-polish-v2.webp",
     "images/story-order/north-wind-cloth-stick-clear.webp",
     "b4b9ce885661f3b8209559f48acc994ec63a40fc68c8995d8edd7670a378a087",
-    null
-  ],
-  [
-    "kachikachi",
-    "boats",
-    "order",
-    "images/story-order/kachikachi-boats-polish-v2.webp",
-    "images/story-order/kachikachi-boats.webp",
-    "61042aa7ac8cbfc0bcebb242a980b9bd959eb493f46e7082a755cdc6d326b0dc",
     null
   ],
   [
@@ -437,15 +275,6 @@ const revised = [
     null
   ],
   [
-    "chikara",
-    "monster",
-    "order",
-    "images/story-order/chikara-monster-polish-v2.webp",
-    "images/story-order/chikara-monster-clear.webp",
-    "b5922ddb648da1cc4aecfb89bae6856b68a483df127e98c54b8148e183c1091b",
-    null
-  ],
-  [
     "rapunzel",
     "tears",
     "order",
@@ -482,60 +311,6 @@ const revised = [
     null
   ],
   [
-    "thumbelina",
-    "pad",
-    "order",
-    "images/story-order/thumbelina-pad-polish-v2.webp",
-    "images/story-order/thumbelina-pad-clear.webp",
-    "13981cf8bfe5c16f5c1d5cab901305db81ece0ebfc54af089d038928c9b6b19b",
-    null
-  ],
-  [
-    "tengu",
-    "peek",
-    "order",
-    "images/story-order/tengu-peek-polish-v2.webp",
-    "images/story-order/tengu-peek.webp",
-    "a45859adcc8e60b9259bb59d9564f4e9cb5ac17add6cec6ec5e43572236a0df3",
-    null
-  ],
-  [
-    "tengu",
-    "swap",
-    "order",
-    "images/story-order/tengu-swap-polish-v2.webp",
-    "images/story-order/tengu-swap.webp",
-    "66b640fa373e1a48518534839ba04da82e2f6ac0ebb32bc48467a7aae3f66d7f",
-    null
-  ],
-  [
-    "gruff",
-    "goal",
-    "order",
-    "images/story-order/gruff-goal-polish-v2.webp",
-    "images/story-order/gruff-goal.webp",
-    "c7c4798c050d8336c897dfa47545154a40e00e3c6a645b46bb104731a7730ad7",
-    null
-  ],
-  [
-    "gruff",
-    "small",
-    "order",
-    "images/story-order/gruff-small-polish-v2.webp",
-    "images/story-order/gruff-small.webp",
-    "3f8aa39ae19980e9df21ec4a5c143798faf64109e4adf0ce3f12362b70bacf89",
-    null
-  ],
-  [
-    "gruff",
-    "middle",
-    "order",
-    "images/story-order/gruff-middle-polish-v2.webp",
-    "images/story-order/gruff-middle.webp",
-    "62d00eaa5517c1e045c2737db48abf69043bd7371733f3a1275b7eeaf4e50433",
-    null
-  ],
-  [
     "gruff",
     "troll",
     "order",
@@ -551,24 +326,6 @@ const revised = [
     "images/story-order/lion-mouse-spare-polish-v2.webp",
     "images/story-order/lion-mouse-spare.webp",
     "b5d703874a48e35bcbf21df73d75f16b5f74b845cc45d5375785a19b555da4c2",
-    null
-  ],
-  [
-    "lion-mouse",
-    "net",
-    "order",
-    "images/story-order/lion-mouse-net-polish-v2.webp",
-    "images/story-order/lion-mouse-net.webp",
-    "7b9ddea405a48e0fcd6801764312986a2f8bebac4c7a39f9232ff26c2abbafc0",
-    null
-  ],
-  [
-    "lion-mouse",
-    "gnaw",
-    "order",
-    "images/story-order/lion-mouse-gnaw-polish-v2.webp",
-    "images/story-order/lion-mouse-gnaw-clear.webp",
-    "3787d1c3b11a9c5e8fb2145c7047d754d6bf46082afbd116b94a46b3e139d261",
     null
   ],
   [
@@ -615,10 +372,33 @@ test('pancake escape uses its stable scene path with byte-identical adopted art'
       ja: storyReadingPages(story, 'ja').find(p => p.id === 'escape').image,
       en: storyReadingPages(story, 'en').find(p => p.id === 'escape').image,
       orderPlayable: STORY_ORDER_STORIES.some(s => s.id === story.id),
-      hasOverride: Object.hasOwn(STORY_POLISHED_SHARED_ART, 'pancake/escape'),
+      hasOverride: Object.hasOwn(STORY_SCENE_ART, 'pancake/escape'),
     };
   })()`, context);
   assert.deepEqual({...resolved}, {
     shared: stable, ja: stable, en: stable, orderPlayable: false, hasOverride: false
   });
+});
+
+test('migrated folktale scenes resolve one canonical image in both modes', () => {
+  const scenes = ["kachikachi/grief", "kachikachi/fire", "kachikachi/boats", "kasa/market", "kasa/mochi",
+    "tengu/wash", "tengu/peek", "tengu/swap", "issun/encounter", "issun/mallet", "gruff/goal", "gruff/small", "gruff/middle",
+    "maya/queen", "kamo/quilt", "ant-grasshopper/ask", "tortoise/finish", "hanasaka/fail", "tiger-persimmon/prowl", "tiger-persimmon/rider", "tiger-persimmon/flee", "pear-immortal/empty", "sun-wukong/heaven", "chikara/monster", "thumbelina/pad", "lion-mouse/net", "lion-mouse/gnaw"];
+  const resolved = vm.runInContext(`(() => {
+    return ${JSON.stringify(scenes)}.map(key => {
+      const [id, scene] = key.split('/');
+      const story = STORY_READING_STORIES.find(s => s.id === id);
+      return [
+        storySceneImagePath(story, scene),
+        ...["ja", "en"].map(locale => storyReadingPages(story, locale).find(p => p.id === scene).image),
+        Object.hasOwn(STORY_SCENE_ART, key),
+      ];
+    });
+  })()`, context);
+  for (const [i, key] of scenes.entries()) {
+    const stable = "images/story-order/" + key.replace("/", "-") + ".webp";
+    assert.deepEqual(Array.from(resolved[i]), [stable, stable, stable, false], key);
+    const bytes = readFileSync(resolve(root, stable));
+    assert.equal(bytes.subarray(8, 12).toString(), "WEBP", key);
+  }
 });

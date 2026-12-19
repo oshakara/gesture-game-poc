@@ -7,9 +7,9 @@ const { createHash } = require("node:crypto");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
-const { reading, ordering, en, pages, legacyPages, imagePath, drafts, edition, descriptions } = vm.runInNewContext(
+const { reading, ordering, en, pages, baselinePages, imagePath, drafts, edition, descriptions } = vm.runInNewContext(
   [src("story-order-data.js"), src("story-order-en.js"),
-    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,legacyPages:legacyStoryReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE, edition:STORY_POLISHED_READER_ART, descriptions:{...STORY_POLISHED_SHARED_ALT,...STORY_POLISHED_READER_ALT}})"].join("\n")
+    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,baselinePages:baselineStoryReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE, edition:STORY_SCENE_ART, descriptions:{...STORY_POLISHED_SHARED_ALT,...STORY_POLISHED_READER_ALT}})"].join("\n")
 );
 
 test("all 64 tales are readable; ordering has precisely the 45 approved tales", () => {
@@ -42,7 +42,7 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
     for (const lang of ["ja", "en"]) {
       const localized = lang === "ja" ? story : en[story.id];
       const locale = lang === "ja" ? 0 : 1;
-      const chapter = legacyPages(story, lang);
+      const chapter = baselinePages(story, lang);
       assert.equal(chapter.map(page => page.id).join(), order.join(), story.id);
       for (const page of chapter) {
         const proposed = draft?.new?.[page.id]?.[locale];
@@ -50,7 +50,7 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
         if (lang === "ja") assert.doesNotMatch(page.caption + page.alt, /\p{Script=Han}/u, story.id);
         const key = story.id + "/" + page.id;
         if (proposed) {
-          assert.equal(page.image, edition[key] ?? `images/story-reader/${story.id}-${page.id}-v1.webp`, story.id);
+          assert.equal(page.image, edition[key]?.reader, story.id);
           const data = readFileSync(resolve(root, page.image));
           assert.equal(data.subarray(0, 4).toString(), "RIFF");
           assert.equal(data.subarray(8, 12).toString(), "WEBP");
@@ -60,7 +60,7 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
             newImages.add(page.image);
           }
         } else {
-          assert.equal(page.image, edition[key] ?? imagePath(story, page.id));
+          assert.equal(page.image, edition[key]?.reader ?? imagePath(story, page.id));
           assert.ok(existsSync(resolve(root, page.image)), page.image);
         }
         totals[lang]++;
