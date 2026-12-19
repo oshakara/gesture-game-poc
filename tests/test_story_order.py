@@ -229,7 +229,13 @@ class StoryOrderTests(unittest.TestCase):
             page.route("**/js/story-order-data.js*", serve_cached_data)
         page.goto(self.url, wait_until="networkidle")
         tile = page.locator('.gameTile[data-game="story-order"]')
-        self.assertEqual(tile.locator('img').evaluate("img=>img.naturalWidth>0"), True)
+        art = tile.locator("img")
+        self.assertEqual(art.evaluate_all("images => images.map(img => img.getAttribute('src'))"),
+                         ["images/story/egg.png", "images/story/chick.png"])
+        self.assertTrue(art.evaluate_all("""async images => {
+            await Promise.all(images.map(img => img.decode()));
+            return images.every(img => img.naturalWidth > 0);
+        }"""))
         tile.click()
         self.assertEqual(page.locator("#soIntro").is_visible(), True)
         self.assertEqual(page.locator("#soPlay").is_hidden(), True)
