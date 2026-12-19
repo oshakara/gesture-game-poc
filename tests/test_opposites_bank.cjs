@@ -39,6 +39,20 @@ for (const language of ["ja", "en"]) test(language + ": 300 seeded rounds are un
       for (const alternate of q.options.filter(label => label !== q.answer)) {
         assert.notEqual(alternate, "あつい");
         assert(pairs.some(candidate => candidate.group === pair.group && candidate[language].includes(alternate)));
+        const avoid = {
+          "width-thin": ["book-thickness"],
+          "book-thickness": ["width-thin", "weather"],
+          weather: ["book-thickness"],
+          outing: ["enter-exit", "bus"],
+          "enter-exit": ["outing", "bus"],
+          bus: ["outing", "enter-exit"],
+          posture: ["sleep", "elevator"],
+          sleep: ["posture", "elevator"],
+          elevator: ["posture", "sleep"],
+        };
+        for (const id of avoid[pair.id] || []) {
+          assert(!pairs.find(other => other.id === id)[language].includes(alternate), pair.id + " vs " + id);
+        }
       }
       if (!covered.has(q.id)) covered.set(q.id, new Set());
       covered.get(q.id).add(q.word);

@@ -40,6 +40,10 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     return { id, group, ja: [a, b], en: [ea, eb], context: { ja: jaContext, en: enContext } };
   });
   const roundSize = 10;
+  const relatedAxes = [
+    ["outing", "enter-exit", "bus"],
+    ["posture", "sleep", "elevator"],
+  ];
 
   function shuffle(list, random) {
     const result = list.slice();
@@ -63,8 +67,11 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     return bank.slice(0, roundSize).map((pair, i) => {
       const side = Math.floor(random() * 2);
       const blocked = new Set([...pair.ja, ...pair.en]);
-      const alternatives = shuffle(pairs.filter(other => other.group === pair.group && other !== pair), random)
-        .map(other => shuffle(other[language], random).find(label => label !== "あつい" && !blocked.has(label)))
+      const safeAxes = pairs.filter(other => other.group === pair.group && other !== pair &&
+        ![...other.ja, ...other.en].some(label => blocked.has(label)) &&
+        !relatedAxes.some(ids => ids.includes(pair.id) && ids.includes(other.id)));
+      const alternatives = shuffle(safeAxes, random)
+        .map(other => shuffle(other[language], random).find(label => label !== "あつい"))
         .filter(Boolean);
       const options = [...new Set(alternatives)].slice(0, 2);
       options.splice(locations[i], 0, pair[language][1 - side]);
