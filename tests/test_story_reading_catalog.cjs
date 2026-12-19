@@ -210,8 +210,8 @@ test("long-form batches retain legacy scenes and change only the intended Reader
   assert.equal(total, 407);
   for (const [id, beats] of Object.entries({
     peach: { river: /どんぶらこ/, dumplings: /きびだんご/, oni: /たからものを かえしました/ },
-    urashima: { shore: /うみへ かえして/, gift: /けっして あけないで/, strangers: /なんびゃくねん/, smoke: /おじいさん/ },
-    kaguya: { gold: /きんが でる/, "false-branch": /にせもの/, farewell: /ありがとう/, return: /はごろも/ },
+    urashima: { shore: /うみへ かえして/, homesick: /うちが こいしく/, gift: /けっして あけないで/, strangers: /なんびゃくねん.*みっか/, open: /あけては いけない/, smoke: /おじいさん/ },
+    kaguya: { find: /ちいさな おんなのこ/, gold: /きんが でる/, "false-branch": /にせもの/, farewell: /ありがとう/, return: /はごろも.*くもの うえの のりもの/ },
     "snow-white": { "wake-prince": /おうじさま.*めを さましました/ },
     red: { hug: /おなかから たすけだしました/ },
     "three-pigs": { straw: /わら/, wood: /きの いた/, "build-brick": /れんが/, "safe-pot": /なべに おちました/, safe: /にげていきました/ },
@@ -219,6 +219,15 @@ test("long-form batches retain legacy scenes and change only the intended Reader
     const chapter = pages(reading.find(story => story.id === id));
     for (const [scene, wording] of Object.entries(beats)) assert.match(chapter.find(page => page.id === scene).caption, wording, id);
   }
+  const kaguya = reading.find(story => story.id === "kaguya");
+  const urashima = reading.find(story => story.id === "urashima");
+  const caption = (story, page, locale) => pages(story, locale).find(item => item.id === page).caption;
+  assert.doesNotMatch(caption(kaguya, "find", "ja"), /てのひら/);
+  assert.doesNotMatch(caption(kaguya, "find", "en"), /palm/);
+  assert.match(caption(kaguya, "return", "en"), /hagoromo robe.*carriage on a cloud/);
+  assert.match(caption(urashima, "strangers", "en"), /hundreds of years.*three days/);
+  assert.doesNotMatch(caption(urashima, "open", "ja"), /てがかり/);
+  assert.doesNotMatch(caption(urashima, "open", "en"), /clue/);
   const snow = pages(reading.find(story => story.id === "snow-white"));
   assert.doesNotMatch(snow.map(page => page.caption).join(), /キス|くちづけ|かけら/);
 });
