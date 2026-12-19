@@ -276,7 +276,9 @@ class StoryReader(unittest.TestCase):
         cover.click()
         page.locator("#srNext").click()
         page.locator("#srNext").click()
-        expect(page.locator("#srProgress")).to_have_text("3 / 6")
+        page.locator("#srNext").click()
+        page.locator("#srNext").click()
+        expect(page.locator("#srProgress")).to_have_text("5 / 11")
         expect(page.locator("#srArtPlaceholder")).to_be_hidden()
         expect(page.locator("#srImage")).to_have_attribute(
             "src", "images/story-reader/urashima-welcome-v1.webp")
@@ -298,7 +300,7 @@ class StoryReader(unittest.TestCase):
           history.replaceState(state, "");
         }""")
         page.reload()
-        expect(page.locator("#srProgress")).to_have_text("4 / 6")
+        expect(page.locator("#srProgress")).to_have_text("7 / 11")
         expect(page.locator("#srImage")).to_be_visible()
         expect(page.locator("#srArtPlaceholder")).to_be_hidden()
         self.assertGreater(page.locator("#srImage").evaluate(
@@ -339,32 +341,38 @@ class StoryReader(unittest.TestCase):
                     expect(page.locator("#srPrevious")).to_be_disabled()
                     expect(page.locator("#srPrevious")).to_have_accessible_name("まえへ（まえのページ）")
                     expect(page.locator("#srNext")).to_have_text("つぎの ページ")
-                    for i, scene in enumerate(["home", "trip", "friends", "oni", "return"], 1):
+                    for i, scene in enumerate([None, "home", None, None, None, "trip", "friends", None, None, "oni", "return"], 1):
                         img = page.locator("#srImage")
-                        art_scene = {"home": "home-dark-hair", "oni": "oni-surrender-v3"}.get(scene, scene + "-jinbaori")
-                        expect(img).to_have_attribute("src", f"images/story-order/peach-{art_scene}.webp")
-                        self.assertGreater(img.evaluate("async el => { await el.decode(); return el.naturalWidth; }"), 0)
-                        expect(page.locator("#srProgress")).to_contain_text(f"{i} / 5")
+                        placeholder = page.locator("#srArtPlaceholder")
+                        if scene is None:
+                            expect(placeholder).to_be_visible()
+                            expect(img).to_be_hidden()
+                        else:
+                            expect(placeholder).to_be_hidden()
+                            art_scene = {"home": "home-dark-hair", "oni": "oni-surrender-v3"}.get(scene, scene + "-jinbaori")
+                            expect(img).to_have_attribute("src", f"images/story-order/peach-{art_scene}.webp")
+                            self.assertGreater(img.evaluate("async el => { await el.decode(); return el.naturalWidth; }"), 0)
+                        expect(page.locator("#srProgress")).to_contain_text(f"{i} / 11")
                         expect(page.locator("#srCaption")).not_to_be_empty()
                         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
                         for id_ in ["srPrevious", "srNext", "gameHome"]:
                             self.assertGreaterEqual(page.locator("#" + id_).bounding_box()["height"], 44)
                         controls = page.locator(".readerControls").bounding_box()
                         self.assertLessEqual(controls["y"] + controls["height"], height)
-                        if i < 5:
+                        if i < 11:
                             page.locator("#srNext").tap()
                     expect(page.locator("#srNext")).to_have_text("つぎの おはなし")
                     expect(page.locator("#srProgress")).to_contain_text("おしまい")
                     page.locator('#srLanguages [data-language="en"]').tap()
                     expect(page.locator("#srBookTitle")).to_contain_text("Momotaro")
-                    expect(page.locator("#srProgress")).to_contain_text("5 / 5")
+                    expect(page.locator("#srProgress")).to_contain_text("11 / 11")
                     expect(page.locator("#game-story-reader")).to_have_attribute("lang", "en")
                     expect(page.locator("#srCaption")).to_contain_text("treasure")
                     expect(page.locator("#srPrevious")).to_have_accessible_name("Back to previous page")
                     expect(page.locator("#srNext")).to_have_text("Next story")
                     page.locator("#srPrevious").tap()
                     expect(page.locator("#srNext")).to_have_text("Next page")
-                    expect(page.locator("#srProgress")).to_contain_text("4 / 5")
+                    expect(page.locator("#srProgress")).to_contain_text("10 / 11")
                     page.locator("#gameHome").tap()
                     expect(opener).to_be_focused()
                     page.locator("#gameHome").tap()
