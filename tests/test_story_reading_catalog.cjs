@@ -7,9 +7,9 @@ const { createHash } = require("node:crypto");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
-const { reading, ordering, en, pages, imagePath, drafts, edition, descriptions } = vm.runInNewContext(
+const { reading, ordering, en, pages, imagePath, drafts, edition, descriptions, legacyPages, expansions } = vm.runInNewContext(
   [src("story-order-data.js"), src("story-order-en.js"),
-    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE, edition:STORY_POLISHED_READER_ART, descriptions:{...STORY_POLISHED_SHARED_ALT,...STORY_POLISHED_READER_ALT}})"].join("\n")
+    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE, edition:STORY_POLISHED_READER_ART, legacyPages:legacyStoryReadingPages, expansions:STORY_READER_EXPANDED_DRAFTS, descriptions:{...STORY_POLISHED_SHARED_ALT,...STORY_POLISHED_READER_ALT}})"].join("\n")
 );
 
 test("all 64 tales are readable; ordering has precisely the 45 approved tales", () => {
@@ -24,7 +24,7 @@ test("all 64 tales are readable; ordering has precisely the 45 approved tales", 
   assert.ok(ordering.every(story => reading.includes(story)));
 });
 
-test("all sixty-four tales are bilingual and all 51 new illustrations use distinct reader-only URLs", () => {
+test("the earlier 64-title Reader data and its 51 reader-only illustrations stay intact", () => {
   assert.equal(Object.keys(drafts).length, 42);
   for (const id of Object.keys(drafts)) assert.ok(reading.some(story => story.id === id), id);
   const newImages = new Set();
@@ -42,7 +42,7 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
     for (const lang of ["ja", "en"]) {
       const localized = lang === "ja" ? story : en[story.id];
       const locale = lang === "ja" ? 0 : 1;
-      const chapter = pages(story, lang);
+      const chapter = legacyPages(story, lang);
       assert.equal(chapter.map(page => page.id).join(), order.join(), story.id);
       for (const page of chapter) {
         const proposed = draft?.new?.[page.id]?.[locale];
@@ -160,4 +160,62 @@ test("Rapunzel is reading-only; both languages retain blindness, twins and recov
     const localized = lang === "en" ? en.rapunzel : story;
     for (const count of [3, 4]) assert.doesNotMatch(localized.cutCaptions[count].cut, thorn);
   }
+});
+
+
+test("first long-form batch changes only three Reader books, never ordering data", () => {
+  assert.equal(Object.keys(expansions).join(), "snow-white,red,three-pigs");
+  const target = {
+    "snow-white": [12, 5, "mirror,cottage,apple,coffin,wake-prince,wedding"],
+    red: [11, 6, "basket,flowers,grandma,bed,snore,hug"],
+    "three-pigs": [11, 6, "straw,wood,straw-falls,blow,brick,safe-pot,safe"],
+  };
+  let total = 0;
+  for (const story of reading) {
+    const {id} = story;
+    for (const lang of ["ja", "en"]) {
+      const chapter = pages(story, lang);
+      const previous = legacyPages(story, lang);
+      if (lang === "ja") total += chapter.length;
+      if (!Object.hasOwn(target, id)) {
+        assert.deepEqual(chapter, previous, id);
+        continue;
+      }
+      const [count, pictures, legacyIds] = target[id];
+      assert.equal(chapter.length, count, id);
+      assert.equal(chapter.filter(page => page.image).length, pictures, id);
+      assert.equal(chapter.filter(page => previous.some(old => old.id === page.id)).map(page => page.id).join(), legacyIds, id);
+      assert.equal(new Set(chapter.map(page => page.id)).size, count, id);
+      for (const page of chapter) {
+        assert.ok(page.alt.trim() && page.caption.trim(), page.id);
+        if (page.image) {
+          const old = previous.find(item => item.id === page.id);
+          assert.equal(page.image, old.image, page.id);
+          assert.equal(page.alt, old.alt, page.id);
+          assert.ok(existsSync(resolve(root, page.image)), page.image);
+        } else {
+          assert.equal(page.image, null, page.id);
+        }
+        if (lang === "ja") {
+          assert.doesNotMatch(page.caption + page.alt, /\p{Script=Han}/u);
+          assert.ok([...page.caption.replace(/\s/g, "")].length <= 60, page.id);
+        }
+      }
+    }
+    assert.equal(pages(story, "ja").map(page => page.id).join(), pages(story, "en").map(page => page.id).join(), id);
+  }
+  assert.equal(total, 386);
+  for (const [id, beats] of Object.entries({
+    "snow-white": { forest: /うらやましくて.*かわいそうに おもい.*にがしました/, disguise: /もりで くらしている/, "wake-prince": /おうじさま.*めを さましました/ },
+    red: { flowers: /」と おおかみが いいました/, hug: /おなかから たすけだしました/ },
+    "three-pigs": { straw: /わら/, wood: /きの いた/, brick: /なんども/, "build-brick": /れんが/, "safe-pot": /なべに おちました/, safe: /にげていきました/ },
+  })) {
+    const chapter = pages(reading.find(story => story.id === id));
+    for (const [scene, wording] of Object.entries(beats)) assert.match(chapter.find(page => page.id === scene).caption, wording, id);
+  }
+  const snow = pages(reading.find(story => story.id === "snow-white"));
+  assert.doesNotMatch(snow.map(page => page.caption).join(), /キス|くちづけ|かけら|めいじました|いきていると/);
+  const englishSnow = pages(reading.find(story => story.id === "snow-white"), "en");
+  assert.match(englishSnow.find(page => page.id === "forest").caption, /jealous.*felt sorry.*let her go/);
+  assert.match(englishSnow.find(page => page.id === "disguise").caption, /lived in the woods/);
 });

@@ -1217,7 +1217,65 @@ function storySceneImagePath(story, sceneId) {
 // Reader review drafts are independent of the 3/4/5-card quiz. A new scene
 // has bilingual narration and a prospective picture description, but no URL
 // until the structure has been reviewed and the illustration actually exists.
+// Longer, reader-only drafts. Lossless legacy scene IDs preserve resume.
+// A true last field reuses the matching published illustration; new artwork
+// is deliberately withheld until the complete narration and scene plan pass review.
+const STORY_READER_EXPANDED_DRAFTS = {
+  "snow-white": [
+    ["garden","しらゆきひめが おしろの にわに います。","Snow White stands in the palace garden.","むかし、しらゆきひめという おひめさまが いました。おしろの おきさきは、ふしぎな かがみを もっていました。","Once there was a princess named Snow White. The queen in her palace had a magic mirror."],
+    ["mirror","おきさきは かがみを みて、かおを くもらせています。","The queen frowns at the mirror.","「かがみよ、いちばん うつくしいのは だあれ？」「しらゆきひめです」と かがみは こたえました。","'Mirror, who is the fairest of all?' 'Snow White,' the mirror answered.",true],
+    ["forest","もりの わかれみちで、かりゅうどが おくの みちを さします。","At a fork in the woods, the huntsman points down a path.","おきさきは ひめが うらやましくて、もりへ つれていけと いいました。かりゅうどは かわいそうに おもい、ひめを にがしました。","The queen was jealous and told a huntsman to take Snow White into the woods. He felt sorry for Snow White and let her go."],
+    ["cottage","ひめが ちいさな いえの ベッドを かぞえます。","Snow White counts the little beds inside the cottage.","もりの おくに、ちいさな いえが ありました。ひめが はいると、ベッドが ななつ ならんでいました。","Deep in the woods, Snow White found a little cottage. Inside, seven small beds stood in a row."],
+    ["welcome","めを さました ひめを、ななにんの こびとが むかえます。","Seven dwarfs welcome Snow White as she wakes up.","こびとたちが しごとから かえると、ひめは ぐっすり。「ここで いっしょに くらそう」と いいました。","When the dwarfs came home from work, Snow White was fast asleep. 'You can stay here with us,' they said."],
+    ["disguise","おきさきが ふるい ふくに きがえます。かごに りんごが あります。","The queen dresses in old clothes. There is an apple in her basket.","かがみは ひめが もりで くらしていると いいました。おきさきは りんごうりに ばけ、どくりんごを もって いきました。","The mirror told the queen that Snow White lived in the woods. The queen dressed as an apple seller and set off with a poisoned apple."],
+    ["apple","もりの いえの まどで、ひめが りんごを うけとります。","Snow White takes the apple at the cottage window.","「あまい りんごだよ」と おきさきが いいました。ひめは りんごを うけとりました。","'It's a sweet apple,' said the queen. Snow White took it.",true],
+    ["apple-bite","いえの まどべで、ひめの てから りんごが おちます。","By the cottage window, an apple falls from Snow White's hand.","ひめが ひとくち かじると、りんごが てから おちました。","Snow White took a bite, and the apple fell from her hand."],
+    ["search","こびとたちが、めを とじた ひめを かこんでいます。","The dwarfs gather around Snow White, whose eyes are closed.","かえってきた こびとたちは「ひめさま！」と よびました。でも、ひめは めを あけません。","When the dwarfs came home, they called, 'Snow White!' But she did not open her eyes."],
+    ["coffin","こびとたちが、ひめの ねている ガラスの はこを かこみます。","The dwarfs stand around the glass coffin where Snow White rests.","こびとたちは、ひめを そっと ガラスの はこに ねかせました。","The dwarfs gently laid Snow White in a glass coffin.",true],
+    ["wake-prince","ガラスの はこで ひめが めを あけます。そばに おうじが います。","Snow White opens her eyes in the glass coffin. The prince is beside her.","あるひ、おうじさまが やってきて、しらゆきひめは めを さましました。","One day, a prince came by, and Snow White woke up.",true],
+    ["wedding","はなで かざった おしろで、ひめと おうじが おいわいを します。","Snow White and the prince celebrate in a palace decorated with flowers.","やがて、ひめと おうじさまは けっこんしました。おいわいには、ななにんの こびとも やってきました。","Later, Snow White and the prince got married. All seven dwarfs came to celebrate.",true],
+  ],
+  "red": [
+    ["basket","おかあさんが、あかずきんに かごを わたします。","Her mother gives Little Red Riding Hood a basket.","あかい ずきんの おんなのこは、あかずきんと よばれていました。あるひ、おかあさんが かごを わたしました。","A girl who loved her red hood was called Little Red Riding Hood. One day, her mother gave her a basket.",true],
+    ["path","かごを もった あかずきんが、もりへ あるいていきます。","Little Red Riding Hood walks toward the woods with her basket.","「おばあちゃんに パンを とどけてね。みちくさは だめよ」と、おかあさんは いいました。","'Take this bread to Grandma,' said her mother. 'And don't stop along the way.'"],
+    ["meet-wolf","きの かげから おおかみが かおを だします。","A wolf pokes his head out from behind a tree.","「どこへ いくんだい？」おおかみが ききました。「もりの むこうの、おばあちゃんちよ」","'Where are you going?' asked a wolf. 'To Grandma's house, on the other side of the woods.'"],
+    ["flowers","あかずきんが はなを つみ、おおかみは おくの みちを はしります。","Little Red Riding Hood picks flowers while the wolf runs down another path.","「おばあちゃんは はなを よろこぶよ」と おおかみが いいました。あかずきんが はなを つむと、おおかみは さきへ かけだしました。","'Grandma would love those flowers,' said the wolf. When the girl went to pick them, he ran ahead.",true],
+    ["grandma","おおかみが おばあちゃんの いえの とぐちに たっています。","The wolf stands at the door of Grandma's house.","おおかみは あかずきんの こえを まねして いえに はいり、おばあちゃんを のみこみました。","The wolf copied the girl's voice, got into the house, and swallowed Grandma.",true],
+    ["bed","ねまきの ぼうしを かぶった おおかみが ベッドに います。","The wolf wears a nightcap in Grandma's bed.","おおかみは ぼうしを かぶって ベッドへ。「おばあちゃん、パンを もってきたよ」と、あかずきんが きました。","The wolf put on a nightcap and got into bed. 'Grandma, I brought you some bread!' called Little Red Riding Hood.",true],
+    ["ears","あかずきんが くびを かしげます。ふとんから おおきな みみが でています。","The girl tilts her head. Big ears stick out above the blanket.","「おばあちゃんの みみ、おおきいね」「よく きこえるようにさ」「めも おおきいね」「よく みえるようにさ」","'Grandma, what big ears you have!' 'All the better to hear you with.' 'And what big eyes!' 'All the better to see you with.'"],
+    ["mouth","ベッドの そばで、あかずきんが びっくりしています。","Little Red Riding Hood looks surprised beside the bed.","「おくちも おおきいね」「おまえを のみこむためさ！」おおかみは あかずきんも のみこみました。","'And what a big mouth you have!' 'All the better to swallow you with!' And the wolf swallowed her too."],
+    ["snore","ねむる おおかみの いびきに、かりゅうどが みみを すまします。","A huntsman listens to the sleeping wolf snore.","おおかみは「ぐう、ぐう」と いびきを かきはじめました。とおりかかった かりゅうどが、たちどまりました。","The wolf began to snore. A huntsman who was passing by stopped to listen.",true],
+    ["hug","あかずきんと おばあちゃんが だきあい、かりゅうどが みまもります。","The girl hugs Grandma while the huntsman watches.","かりゅうどは ふたりを おおかみの おなかから たすけだしました。「おばあちゃん！」ふたりは だきあいました。","The huntsman rescued them both from the wolf's belly. 'Grandma!' The two hugged each other tight.",true],
+    ["promise","おばあちゃんと あかずきんが、テーブルで パンを わけます。","Grandma and Little Red Riding Hood share bread at the table.","おおかみは もどってきませんでした。パンを わけながら、あかずきんは みちくさを しないと やくそくしました。","The wolf never came back. As they shared the bread, Little Red Riding Hood promised not to stop along the way again."],
+  ],
+  "three-pigs": [
+    ["departure","さんびきの こぶたが、いえの まえで おかあさんに てを ふります。","The three pigs wave to their mother outside their home.","さんびきの こぶたは、おかあさんと くらしていました。あるひ、じぶんの いえを たてに でかけました。","Three little pigs lived with their mother. One day they set off to build homes of their own."],
+    ["straw","いちばん うえの こぶたは、わらで いえを つくります。","The oldest pig builds a house with straw.","いちばん うえの こぶたは、わらで いえを たてました。「できた。これで おひるねできるぞ」","The oldest pig built a house of straw. 'Done! Now I can take a nap.'",true],
+    ["wood","にばんめの こぶたは、きの いたを いえに はめます。","The second pig fits a wooden plank into the house.","にばんめの こぶたは、きの いたで いえを たてました。「これなら すぐに できるぞ」","The second pig built a house with wooden planks. 'This won't take long.'",true],
+    ["build-brick","いちばん したの こぶたが、れんがを ひとつずつ つみます。","The youngest pig stacks the bricks one by one.","いちばん したの こぶたは、れんがを つみました。「じかんは かかるけど、じょうぶな いえに するんだ」","The youngest pig stacked up bricks. 'It will take a while, but my house will be strong.'"],
+    ["wolf-knocks","おおかみが わらの いえの とを たたきます。","The wolf knocks on the straw house door.","おおかみが わらの いえに きて、「あけろ」と いいました。「いやだよ！」と こぶたは こたえました。","A wolf came to the straw house. 'Open the door!' he cried. 'No!' said the pig."],
+    ["straw-falls","わらが とびちり、こぶたが きの いえへ にげます。","Straw flies as the first pig runs to the wooden house.","おおかみは、ふうーっ！ わらが とびちりました。こぶたは きの いえへ にげました。","The wolf huffed and puffed, and straw flew everywhere! The pig ran to the wooden house.",true],
+    ["blow","きの いたが とび、こぶたが にひき にげます。","Wooden planks fly, and two little pigs run away.","おおかみが おいかけてきて、ふうーっ！ きの いえも くずれ、にひきは れんがの いえへ にげました。","The wolf followed and huffed and puffed again! The wooden house fell, and both pigs ran to the brick house.",true],
+    ["brick","おおかみが れんがの いえに いきを ふきます。いえは びくともしません。","The wolf blows at the brick house. It does not budge.","おおかみは なんども いきを ふきました。でも、れんがの いえは びくともしません。","The wolf blew at the brick house again and again. It didn't budge.",true],
+    ["chimney","やねに のぼった おおかみが、えんとつを のぞきます。","The wolf climbs onto the roof and peers into the chimney.","「えんとつから はいってやる！」おおかみは やねに のぼりました。","'I'll get in through the chimney!' The wolf climbed up onto the roof."],
+    ["safe-pot","おおきな なべから ゆげが のぼります。","Steam rises from a big pot.","えんとつの したでは、おおきな なべが ぐつぐつ。「どぼん！」おおかみは なべに おちました。","A big pot bubbled below the chimney. Splash! The wolf fell into it."],
+    ["safe","れんがの いえに さんびきが います。おおかみが はなれていきます。","The three pigs are safe in their brick house while the wolf runs off.","おおかみは とびだして にげていきました。さんびきは れんがの いえで なかよく くらしました。","The wolf jumped out and ran away. The three little pigs lived happily together in the brick house.",true],
+  ],
+};
+
 function storyReadingPages(story, language = "ja") {
+  const draft = STORY_READER_EXPANDED_DRAFTS[story.id];
+  if (!draft) return legacyStoryReadingPages(story, language);
+  const previous = new Map(legacyStoryReadingPages(story, language).map(page => [page.id, page]));
+  return draft.map(([id, jaAlt, enAlt, jaCaption, enCaption, reuse]) => {
+    const approved = reuse ? previous.get(id) : null;
+    const alt = approved?.alt ?? (language === "en" ? enAlt : jaAlt);
+    const caption = language === "en" ? enCaption : jaCaption;
+    return { id, image: approved?.image ?? null, alt, caption };
+  });
+}
+
+function legacyStoryReadingPages(story, language = "ja") {
   const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
   const draft = STORY_READER_STRUCTURE[story.id];
   const locale = language === "en" ? 1 : 0;
