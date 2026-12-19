@@ -122,6 +122,68 @@ class AndroidAppHeight(unittest.TestCase):
                 page.wait_for_function(cap + " === ''", timeout=2500)
                 self.assertAlmostEqual(button.bounding_box()["y"], original["y"], delta=1)
 
+    def test_late_css_only_fold_height_after_reload(self):
+        page = self.open("#story-reader", width=780, height=716, stale_units=True)
+        page.locator(".readerShelf button").first.tap()
+        page.locator("#srCoverStart").tap()
+        page.reload()
+        buttons = page.locator(".readerControls")
+        expect(buttons).to_be_visible()
+        cap = "document.documentElement.style.getPropertyValue('--android-app-height')"
+        self.assertEqual(page.evaluate(cap), "")
+        expected = buttons.bounding_box()
+        self.assertLessEqual(expected["y"] + expected["height"], 716)
+        page.evaluate("""() => new Promise(resolve => setTimeout(() => {
+          document.documentElement.style.setProperty('--fixture-dvh', '772.26px');
+          resolve();
+        }, 250))""")
+        page.wait_for_function(cap + " === '716px'", timeout=2500)
+        bounds = buttons.bounding_box()
+        self.assertAlmostEqual(bounds["y"] + bounds["height"],
+                               expected["y"] + expected["height"], delta=1)
+        self.assertLessEqual(page.evaluate(
+            "document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight"), 1)
+        self.change(page, {"scale": 1.2}, "")
+        self.change(page, {"scale": 1, "offsetLeft": 3}, "", "scroll")
+        self.change(page, {"offsetLeft": 0}, "716px", "scroll")
+        page.evaluate("""() => {
+            const input = document.createElement('input');
+            input.style.position = 'fixed';
+            document.body.append(input);
+            input.focus();
+        }""")
+        self.change(page, {"height": 716}, "")
+        page.evaluate("document.activeElement.remove()")
+        self.change(page, {"width": 772}, "")
+        self.change(page, {"width": 780}, "716px")
+        page.evaluate("document.documentElement.style.removeProperty('--fixture-dvh')")
+        page.wait_for_function(cap + " === ''", timeout=2500)
+        page.locator("#gameHome").click()
+        expect(page.locator(".readerShelf button").first).to_be_visible()
+        self.assertGreater(page.evaluate(
+            "document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight"), 0)
+
+    def test_wide_nonsquare_landscape_and_plain_browser_are_not_capped(self):
+        for width, height, installed in ((850, 443, True), (780, 716, False),
+                                         (650, 519, True), (649, 640, True)):
+            page = self.open("#season", width=width, height=height,
+                             installed=installed, stale_units=True)
+            page.evaluate("document.documentElement.style.setProperty('--fixture-dvh', '906px')")
+            self.change(page, {"height": height}, "")
+
+    def test_switches_between_outer_and_near_square_inner_viewports(self):
+        page = self.open("#season", width=390, height=800, stale_units=True)
+        page.evaluate("document.documentElement.style.setProperty('--fixture-dvh', '906px')")
+        self.change(page, {"width": 390, "height": 800}, "800px")
+        page.set_viewport_size({"width": 780, "height": 716})
+        self.change(page, {"width": 390, "height": 800}, "")
+        self.change(page, {"width": 780, "height": 716}, "716px")
+        page.set_viewport_size({"width": 650, "height": 520})
+        self.change(page, {"width": 650, "height": 520}, "520px")
+        page.set_viewport_size({"width": 390, "height": 800})
+        self.change(page, {"width": 780, "height": 716}, "")
+        self.change(page, {"width": 390, "height": 800}, "800px")
+
     def test_season_intro_fits_when_only_visible_height_crosses_breakpoint(self):
         for height in (500, 560):
             with self.subTest(layout_height=height):
