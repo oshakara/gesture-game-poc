@@ -41,6 +41,7 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   });
   const roundSize = 10;
   const relatedAxes = [
+    ["book-thickness", "width-thin", "weather"],
     ["outing", "enter-exit", "bus"],
     ["posture", "sleep", "elevator"],
   ];

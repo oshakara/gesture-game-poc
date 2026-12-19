@@ -40,9 +40,9 @@ for (const language of ["ja", "en"]) test(language + ": 300 seeded rounds are un
         assert.notEqual(alternate, "あつい");
         assert(pairs.some(candidate => candidate.group === pair.group && candidate[language].includes(alternate)));
         const avoid = {
-          "width-thin": ["book-thickness"],
+          "width-thin": ["book-thickness", "weather"],
           "book-thickness": ["width-thin", "weather"],
-          weather: ["book-thickness"],
+          weather: ["book-thickness", "width-thin"],
           outing: ["enter-exit", "bus"],
           "enter-exit": ["outing", "bus"],
           bus: ["outing", "enter-exit"],
