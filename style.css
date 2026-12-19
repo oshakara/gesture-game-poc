@@ -721,8 +721,8 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   }
 }
 #lFeedback { align-self: end; padding-bottom: clamp(4px, calc(var(--app-dvh) * 0.8), 8px); }
-#lFeedback .jp { font-family: var(--font-reading); font-weight: 700; font-size: clamp(1.1rem, 4.4dvh, 1.55rem); line-height: 1.15; }
-#lFeedback .en { font-size: clamp(.8rem, 2.8dvh, 1.1rem); }
+#lFeedback .jp { font-family: var(--font-reading); font-weight: 700; font-size: clamp(1.1rem, calc(var(--app-dvh) * 4.4), 1.55rem); line-height: 1.15; }
+#lFeedback .en { font-size: clamp(.8rem, calc(var(--app-dvh) * 2.8), 1.1rem); }
 
 .btn.answer {
   flex: 1;
