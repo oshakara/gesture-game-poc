@@ -27,7 +27,7 @@ test('Momotaro uses the same costume in both modes and retains older image bytes
   const legacyFriends = read(image('friends-clear'));
   assert.equal(createHash('sha256').update(legacyFriends).digest('hex'), '89bf5c6f4ac416f7d1a605e027ed24fe1edb1641d9d5e284e4e206cd33f844cf');
   for (const locale of ['ja', 'en']) {
-    const pages = model.pages(book, locale);
+    const pages = model.pages(book, locale).filter(page => page.image);
     assert.equal(JSON.stringify(pages.map(page => page.id)), JSON.stringify(cuts[5]));
     for (const page of pages) {
       const version = page.id === 'home' ? 'home-dark-hair' :

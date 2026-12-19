@@ -100,7 +100,7 @@ test("expanded books refer to the same characters consistently in English", () =
 
 test("reader accepts a longer sequence without changing the quiz cuts", () => {
   const base = reading[0];
-  const expanded = { ...base, reading: [...base.cuts[5], "extra"],
+  const expanded = { ...base, id: "test-book", reading: [...base.cuts[5], "extra"],
     scenes: { ...base.scenes, extra: ["えの せつめい。", "おしまい。"] } };
   assert.equal(pages(expanded).length, 6);
   assert.equal(pages(expanded).at(-1).caption, "おしまい。");
@@ -134,8 +134,8 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
     assert.ok(reading.every(story => pages(story).every(page => !page.image?.endsWith(filename))), filename);
     assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => !imagePath(story, id).endsWith(filename))), filename);
   }
-  assert.equal(pages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");
-  assert.match(pages(kaguya)[2].caption, /にせもの/);
+  assert.equal(legacyPages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");
+  assert.match(legacyPages(kaguya)[2].caption, /にせもの/);
   assert.match(pages(kaguya).at(-1).caption, /はごろも/);
   assert.match(pages(kaguya, "en").at(-1).caption, /hagoromo robe/);
   assert.equal(kintaro.cuts[4].join(), "sumo,bridge,invite,depart");
@@ -163,9 +163,12 @@ test("Rapunzel is reading-only; both languages retain blindness, twins and recov
 });
 
 
-test("first long-form batch changes only three Reader books, never ordering data", () => {
-  assert.equal(Object.keys(expansions).join(), "snow-white,red,three-pigs");
+test("long-form batches retain legacy scenes and change only the intended Reader books", () => {
+  assert.equal(Object.keys(expansions).join(), "peach,urashima,kaguya,snow-white,red,three-pigs");
   const target = {
+    peach: [11, 5, "home,trip,friends,oni,return"],
+    urashima: [11, 6, "shore,ride,welcome,gift,strangers,smoke"],
+    kaguya: [15, 5, "find,grow,task,moon,return"],
     "snow-white": [12, 5, "mirror,cottage,apple,coffin,wake-prince,wedding"],
     red: [11, 6, "basket,flowers,grandma,bed,snore,hug"],
     "three-pigs": [11, 6, "straw,wood,straw-falls,blow,brick,safe-pot,safe"],
@@ -204,8 +207,11 @@ test("first long-form batch changes only three Reader books, never ordering data
     }
     assert.equal(pages(story, "ja").map(page => page.id).join(), pages(story, "en").map(page => page.id).join(), id);
   }
-  assert.equal(total, 386);
+  assert.equal(total, 407);
   for (const [id, beats] of Object.entries({
+    peach: { river: /どんぶらこ/, dumplings: /きびだんご/, oni: /たからものを かえしました/ },
+    urashima: { shore: /うみへ かえして/, gift: /けっして あけないで/, strangers: /なんびゃくねん/, smoke: /おじいさん/ },
+    kaguya: { gold: /きんが でる/, "false-branch": /にせもの/, farewell: /ありがとう/, return: /はごろも/ },
     "snow-white": { "wake-prince": /おうじさま.*めを さましました/ },
     red: { hug: /おなかから たすけだしました/ },
     "three-pigs": { straw: /わら/, wood: /きの いた/, "build-brick": /れんが/, "safe-pot": /なべに おちました/, safe: /にげていきました/ },
