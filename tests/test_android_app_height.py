@@ -238,6 +238,32 @@ class AndroidAppHeight(unittest.TestCase):
                             self.assertAlmostEqual(old, new, delta=1)
                     page.context.close()
 
+    def test_left_right_answer_label_sizes_stay_stable_on_compact_phone(self):
+        page = self.open("#leftright", width=320, height=480, stale_all_units=True)
+        page.reload()
+        page.evaluate("document.fonts.ready")
+        page.locator("#lStart").click()
+        page.evaluate("""() => {
+          // Keep enough time to measure the same answer before automatic advance.
+          const schedule = window.setTimeout;
+          window.setTimeout = (fn, ms, ...args) =>
+            schedule(fn, ms === 650 || ms === 1000 ? 10000 : ms, ...args);
+          try { document.querySelector('#lAnswers button').click(); }
+          finally { window.setTimeout = schedule; }
+        }""")
+        expect(page.locator("#lEn")).not_to_have_text("")
+        measure = """() => ['#lJp', '#lEn'].map(id =>
+          parseFloat(getComputedStyle(document.querySelector(id)).fontSize))"""
+        before = page.evaluate(measure)
+        page.evaluate("""() => document.documentElement.style.setProperty(
+          '--fixture-size', '536.26px')""")
+        page.wait_for_function("""() => document.documentElement.style.getPropertyValue(
+          '--android-app-height') === '480px'""")
+        after = page.evaluate(measure)
+        for old, new in zip(before, after):
+            self.assertAlmostEqual(old, new, delta=0.05)
+        expect(page.locator("#lEn")).not_to_have_text("")
+
     def test_tab_still_uses_native_viewport_relative_card_sizing(self):
         page = self.open("", width=780, height=716, installed=False, stale_all_units=True)
         art = page.locator(".tileArt").first
