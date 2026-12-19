@@ -207,3 +207,31 @@ test("Reader wave 3 retains 17 published assets, adds 17 explicit placeholders a
     }
   }
 });
+
+test("Wave 3 captions preserve the speaker, fitting scene and reason for using breadcrumbs in both languages", () => {
+  const revised = [
+  [
+    "cinderella",
+    "fit",
+    "おねえさんたちには きつい くつが、シンデレラには ぴったり。つかいは、さがしていた ひとだと わかりました。",
+    "The slipper was too tight for her stepsisters, but it fit Cinderella perfectly. The messenger knew she was the person he had been sent to find."
+  ],
+  [
+    "bremen",
+    "cat",
+    "ねずみを とれなくなった ねこも いました。ろばと いぬは「いっしょに おんがくを やろう」と さそいました。",
+    "They met a cat who could no longer catch mice. 'Come make music with us,' said the donkey and the dog."
+  ],
+  [
+    "hansel-gretel",
+    "trail",
+    "とに かぎが かかっていて、こんどは こいしを ひろえませんでした。ヘンゼルは かわりに、みちに パンくずを おとしました。",
+    "This time the door was locked, so Hansel could not gather any pebbles. On the way into the woods, he dropped breadcrumbs instead."
+  ]
+];
+  for (const [book, id, japanese, english] of revised) {
+    const story = reading.find(item => item.id === book);
+    assert.equal(pages(story, "ja").find(item => item.id === id).caption, japanese);
+    assert.equal(pages(story, "en").find(item => item.id === id).caption, english);
+  }
+});
