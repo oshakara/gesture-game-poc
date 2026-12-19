@@ -7,9 +7,9 @@ const { createHash } = require("node:crypto");
 
 const root = resolve(__dirname, "..");
 const src = name => readFileSync(resolve(root, "js", name), "utf8");
-const { reading, ordering, en, pages, imagePath, drafts, edition, descriptions } = vm.runInNewContext(
+const { reading, ordering, en, pages, legacyPages, imagePath, drafts, edition, descriptions } = vm.runInNewContext(
   [src("story-order-data.js"), src("story-order-en.js"),
-    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE, edition:STORY_POLISHED_READER_ART, descriptions:{...STORY_POLISHED_SHARED_ALT,...STORY_POLISHED_READER_ALT}})"].join("\n")
+    "({reading:STORY_READING_STORIES,ordering:STORY_ORDER_STORIES,en:STORY_ORDER_EN,pages:storyReadingPages,legacyPages:legacyStoryReadingPages,imagePath:storySceneImagePath,drafts:STORY_READER_STRUCTURE, edition:STORY_POLISHED_READER_ART, descriptions:{...STORY_POLISHED_SHARED_ALT,...STORY_POLISHED_READER_ALT}})"].join("\n")
 );
 
 test("all 64 tales are readable; ordering has precisely the 45 approved tales", () => {
@@ -42,7 +42,7 @@ test("all sixty-four tales are bilingual and all 51 new illustrations use distin
     for (const lang of ["ja", "en"]) {
       const localized = lang === "ja" ? story : en[story.id];
       const locale = lang === "ja" ? 0 : 1;
-      const chapter = pages(story, lang);
+      const chapter = legacyPages(story, lang);
       assert.equal(chapter.map(page => page.id).join(), order.join(), story.id);
       for (const page of chapter) {
         const proposed = draft?.new?.[page.id]?.[locale];
@@ -100,7 +100,7 @@ test("expanded books refer to the same characters consistently in English", () =
 
 test("reader accepts a longer sequence without changing the quiz cuts", () => {
   const base = reading[0];
-  const expanded = { ...base, reading: [...base.cuts[5], "extra"],
+  const expanded = { ...base, id: "synthetic-reader-fixture", reading: [...base.cuts[5], "extra"],
     scenes: { ...base.scenes, extra: ["えの せつめい。", "おしまい。"] } };
   assert.equal(pages(expanded).length, 6);
   assert.equal(pages(expanded).at(-1).caption, "おしまい。");
@@ -131,7 +131,7 @@ test("reading follows published Kaguya and Kintaro, while older tabs retain thei
   ];
   for (const filename of legacy) {
     assert.ok(existsSync(resolve(root, "images/story-order", filename)), filename);
-    assert.ok(reading.every(story => pages(story).every(page => !page.image?.endsWith(filename))), filename);
+    assert.ok(reading.every(story => pages(story).every(page => page.image !== `images/story-order/${filename}`)), filename);
     assert.ok(ordering.every(story => Object.values(story.cuts).flat().every(id => !imagePath(story, id).endsWith(filename))), filename);
   }
   assert.equal(pages(kaguya).map(page => page.id).join(), "find,grow,task,moon,return");

@@ -1218,7 +1218,46 @@ function storySceneImagePath(story, sceneId) {
 // Reader review drafts are independent of the 3/4/5-card quiz. A new scene
 // has bilingual narration and a prospective picture description, but no URL
 // until the structure has been reviewed and the illustration actually exists.
+// Momotaro structure from reviewed #156, isolated from other draft books.
+// Six new stable art paths; the five approved pictures are kept exactly.
+const STORY_READER_FULL_PEACH = [
+    ["river","おばあさんが かわで おおきな ももを みつけます。","An old woman spots a giant peach in the river.","おばあさんが かわで せんたくを していると、どんぶらこ。おおきな ももが ながれてきました。","An old woman was washing clothes in the river. Along came a giant peach, bobbing on the water."],
+    ["home","ももから あかちゃんが でてきます。","A baby comes out of a peach.","おばあさんが ももを もちかえり、ふたりで たべようと すると、ぱかっ。なかから あかちゃんが でてきました。","She took the peach home to share with her husband. It popped open, and out came a baby.",true],
+    ["grow","おとこのこが たきぎを はこびます。","A boy carries firewood.","ふたりは、あかちゃんを ももたろうと なづけました。ももたろうは げんきで ちからもちに そだちました。","The couple named the baby Momotaro. He grew into a strong, lively boy."],
+    ["trouble","おにが むらから たからものを もちさります。","Ogres carry treasure away from the village.","おにが むらに きて、たからものを うばいました。「ぼくが とりかえして きます」と ももたろうは いいました。","Ogres came to the village and stole its treasures. 'I'll get them back,' said Momotaro."],
+    ["dumplings","おばあさんが きびだんごの つつみを わたします。","The old woman hands over a bundle of millet dumplings.","おばあさんは きびだんごを つくり、ももたろうに わたしました。「きを つけて いっておいで」","The old woman made millet dumplings for Momotaro to take. 'Take care on your way,' she said."],
+    ["trip","ももたろうが いえから はなれて あるきます。","Momotaro walks away from home.","ももたろうは きびだんごを もって、おにがしまへ むかいました。","With the dumplings packed, Momotaro set off for Ogre Island.",true],
+    ["friends","いぬ、さる、きじに きびだんごを わけます。","Momotaro shares dumplings with a dog, a monkey, and a pheasant.","みちで いぬと さると きじに あい、きびだんごを わけました。さんびきは ももたろうの なかまに なりました。","On the way, he shared his dumplings with a dog, a monkey, and a pheasant. All three joined him.",true],
+    ["island","ふねが おにがしまに ちかづきます。","A boat nears Ogre Island.","みんなは ふねで おにがしまへ わたりました。しまには おにの おおきな もんが ありました。","They sailed to Ogre Island. There stood the ogres' huge gate."],
+    ["gate","さるが もんを あけ、きじが うえを とびます。","The monkey opens the gate as the pheasant flies overhead.","きじが もんの うえを とびこえ、さるは かべを のぼりました。さるが なかから もんを あけました。","The pheasant flew over the gate, and the monkey climbed the wall. The monkey opened the gate from inside."],
+    ["oni","おにが たからものを さしだします。","An ogre hands over the treasure.","ももたろうたちは おにに たちむかいました。おには こうさんして、ぬすんだ たからものを かえしました。","Momotaro and his friends stood up to the ogres. The ogres gave in and handed back the stolen treasure.",true],
+    ["return","おじいさんと おばあさんが ももたろうを むかえます。","The old couple welcomes Momotaro home.","ももたろうたちは たからものを むらへ もちかえりました。おじいさんと おばあさんは えがおで むかえました。","Momotaro and his friends brought the treasure back to the village. The old couple welcomed them with smiles.",true],
+  ];
+const STORY_READER_FULL_PEACH_ART = {
+  "river": "images/story-reader/peach-river.webp",
+  "grow": "images/story-reader/peach-grow.webp",
+  "trouble": "images/story-reader/peach-trouble.webp",
+  "dumplings": "images/story-reader/peach-dumplings.webp",
+  "island": "images/story-reader/peach-island.webp",
+  "gate": "images/story-reader/peach-gate.webp"
+};
+
 function storyReadingPages(story, language = "ja") {
+  const legacy = legacyStoryReadingPages(story, language);
+  if (story.id !== "peach") return legacy;
+  const previous = new Map(legacy.map(page => [page.id, page]));
+  return STORY_READER_FULL_PEACH.map(([id, jaAlt, enAlt, jaCaption, enCaption, reuse]) => {
+    const approved = reuse ? previous.get(id) : null;
+    return {
+      id,
+      image: approved?.image ?? STORY_READER_FULL_PEACH_ART[id],
+      alt: approved?.alt ?? (language === "en" ? enAlt : jaAlt),
+      caption: language === "en" ? enCaption : jaCaption,
+    };
+  });
+}
+
+function legacyStoryReadingPages(story, language = "ja") {
   const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
   const draft = STORY_READER_STRUCTURE[story.id];
   const locale = language === "en" ? 1 : 0;
