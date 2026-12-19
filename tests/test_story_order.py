@@ -282,9 +282,12 @@ class StoryOrderTests(unittest.TestCase):
                     # fox art and does not expose the new shared alt-text global.
                     body = Path("js/story-order-data.js").read_text(encoding="utf-8")
                     body = body.replace("STORY_POLISHED_SHARED_ALT", "STORY_LOCAL_SHARED_ALT")
-                    body = body.replace(
-                        '  "fox-stork/lesson": "images/story-order/fox-stork-lesson-polish-v2.webp",\n', ""
-                    )
+                    body += """
+if (!Object.hasOwn(STORY_SCENE_ART, "fox-stork/lesson")) {
+  throw new Error("Cached-order fixture could not remove the shared art override");
+}
+delete STORY_SCENE_ART["fox-stork/lesson"];
+"""
                 route.fulfill(content_type="text/javascript", body=body)
 
             page.route("**/js/story-order-data.js*", serve_cached_data)
@@ -1088,7 +1091,17 @@ class StoryOrderTests(unittest.TestCase):
         page.locator("#soStart").tap()
         img = page.locator('#soPool [data-scene="lesson"] img')
         self.assertEqual(img.count(), 1, errors)
-        self.assertNotIn("polish-v2", img.get_attribute("src"))
+        if os.getenv("ASOBI_CACHED_ORDER_DATA"):
+            # A real historical script may select its then-current stable alias.
+            self.assertIn(img.get_attribute("src"), {
+                "images/story-order/fox-stork-lesson.webp",
+                "images/story-order/fox-stork-lesson-clear.webp",
+            })
+        else:
+            self.assertEqual(
+                page.evaluate('Object.hasOwn(STORY_SCENE_ART, "fox-stork/lesson")'), False
+            )
+            self.assertEqual(img.get_attribute("src"), "images/story-order/fox-stork-lesson.webp")
         self.assertEqual(img.evaluate(
             "async el => { await el.decode(); return el.naturalWidth; }"), 360)
         self.assertIn("てを ひろげ", img.locator("..").get_attribute("aria-label"))
