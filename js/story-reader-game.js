@@ -1,5 +1,9 @@
 (() => {
   const get = id => document.getElementById(id);
+  // Dedicated title artwork is independent of the shelf thumbnail and body scenes.
+  const coverImageByStory = new Map([
+    ["peach", "images/story-reader/covers/momotaro-v1.webp"],
+  ]);
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
@@ -182,7 +186,7 @@
     coverLabel.textContent = t.newStory;
     coverTitle.textContent = titleOf(story);
     coverStart.textContent = t.start;
-    const art = storySceneImagePath(story, story.cuts[5][0]);
+    const art = coverImageByStory.get(story.id) ?? storySceneImagePath(story, story.cuts[5][0]);
     if (coverArt.getAttribute("src") !== art) {
       coverArt.hidden = !art;
       if (art) coverArt.src = art;
