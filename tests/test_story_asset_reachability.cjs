@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {resolve} = require("node:path");
-const {inspectPaths, staticIntroPaths, storyReferences} = require("../tools/check_story_asset_reachability.cjs");
+const {inspectPaths, newlyUnreferencedPaths, staticIntroPaths, storyReferences} = require("../tools/check_story_asset_reachability.cjs");
 
 test("unreferenced new assets fail without a revision suffix or mutable allowlist", () => {
   const old = "images/story-order/pancake-escape-polish-v2.webp";
@@ -28,4 +28,17 @@ test("current ordering, Reader body, shelf and shell resolve known story assets"
   assert.ok(paths.has("images/story-order/peach-home.webp"));
   assert.ok([...paths].some(path => path.startsWith("images/story-reader/covers/")));
   assert.ok([...paths].some(path => /^images\/story-reader\/[^/]+\.webp$/.test(path)));
+});
+
+test("warn only when this PR strands a previously referenced, still tracked story image", () => {
+  const retained = "images/story-order/retained-canonical.webp";
+  const removed = "images/story-order/removed.webp";
+  const stillLive = "images/story-order/still-live.webp";
+  const legacy = "images/story-reader/old-compatible.webp";
+  const current = new Set([stillLive, "images/story-order/new-reference.webp"]);
+  const previous = new Set([retained, removed, stillLive]);
+  const tracked = new Set([retained, stillLive, legacy, ...current]);
+
+  assert.deepEqual(newlyUnreferencedPaths(tracked, previous, current), [retained]);
+  assert.deepEqual(newlyUnreferencedPaths(tracked, current, current), []);
 });
