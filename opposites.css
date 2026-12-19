@@ -1,0 +1,92 @@
+/* Opposite words and the compact ninth home tile. */
+[data-game="opposites"] {
+  --paper: #f7eafa;
+  --fill: #e1cbf0;
+  --wash: #f0dff6;
+  --stroke: #704c7a;
+  --faint: #b993c6;
+}
+.gameTiles > .oppositeTileRow { grid-column: 1 / -1; }
+.gameTile.oppositeTile {
+  --stroke: #704c7a;
+  --wash: #f0dff6;
+  --fill: #e1cbf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 3px 8px;
+}
+.oppositeTile svg { width: clamp(48px, 14vw, 70px); height: 36px; flex-shrink: 0; }
+
+/* At the shortest common phone height, budget the new 46px row before
+   adjusting the decorative art. Never shrink the targets below 44px. */
+@media (max-width: 649px) and (max-height: 520px) {
+  body:not([data-game]) .gamePicker .tileArt {
+    height: clamp(35px, calc(10.7dvh - 12px), 46px);
+  }
+  body:not([data-game]) .gamePicker .gameTile:not(.oppositeTile) { gap: 3px; padding-block: 4px; }
+}
+
+.opposites {
+  width: min(100%, 520px);
+  gap: 10px;
+  align-self: start;
+  text-align: center;
+}
+.opIntro, .opResults, .opPromptCard {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-radius: 20px;
+  padding: clamp(10px, 2.7vw, 18px);
+}
+.opIntroTitle, .opResults h2, .opPrompt { font-size: clamp(1.45rem, 6vw, 2.1rem); font-weight: 700; }
+.opIntro .chips { justify-content: center; gap: 8px; }
+.opIntro .chips button[aria-pressed="true"] { background: var(--fill); }
+.opExample { font-size: clamp(1rem, 4.4vw, 1.15rem); font-weight: 700; }
+.opExample > span { display: inline-block; white-space: nowrap; }
+.opHelper { color: var(--soft); line-height: 1.5; }
+.opposites #opQuiz { display: grid; justify-items: center; gap: 8px; width: 100%; }
+.opPromptCard { width: 100%; gap: 2px; }
+.opPromptCard h2 { font-size: clamp(1rem, 4.5vw, 1.24rem); }
+.opCount, .opContext { font-size: .9rem; line-height: 1.35; }
+.opCount { color: var(--soft); font-variant-numeric: tabular-nums; }
+.opContext { color: var(--stroke); margin-top: 4px; }
+.opChoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.opChoices .btn {
+  min-width: 0;
+  min-height: 48px;
+  padding: 7px 3px;
+  font-size: clamp(.9rem, 4vw, 1.1rem);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+}
+.opChoices .btn:disabled { opacity: 1; cursor: default; }
+.opChoices [data-mark="correct"] { background: #dff3e3; border-color: #265d39; }
+.opChoices [data-mark="incorrect"] { background: #f8e2d6; border-color: #8d4c38; }
+.opFeedback {
+  width: 100%;
+  min-height: 0;
+  color: #683629;
+  background: #fff1e8;
+  border-radius: 14px;
+}
+.opFeedback:empty, .opFeedback:not([data-correct]) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.opFeedback[data-correct] { padding: 6px 10px; }
+.opFeedback[data-correct="true"] { color: #224d30; background: #e5f1e7; }
+.opFeedback p:first-child { font-size: 1.18rem; font-weight: 700; }
+.opposites #opAdvance { min-height: 44px; }
+
+/* Give the question and response room when there is no height pressure. */
+@media (min-height: 600px) {
+  .opIntro, .opResults { gap: 14px; padding-block: 22px; }
+  .opposites #opQuiz { gap: 14px; }
+  .opPromptCard { gap: 6px; padding-block: 20px; }
+  .opPrompt { font-size: clamp(2.1rem, 9.2vw, 2.38rem); }
+  .opChoices { gap: 8px; }
+  .opChoices .btn { min-height: 58px; padding-block: 10px; }
+  .opFeedback[data-correct] { padding-block: 10px; }
+}
