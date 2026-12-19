@@ -1178,7 +1178,30 @@ function storySceneImagePath(story, sceneId) {
 // Reader review drafts are independent of the 3/4/5-card quiz. A new scene
 // has bilingual narration and a prospective picture description, but no URL
 // until the structure has been reviewed and the illustration actually exists.
+// Reader-only complete chapter overrides, keyed by story ID, then stable scene ID.
+// Keep existing production structure and ordering data intact. Add only complete books;
+// a null image is useful in private structure QA but must not ship in an expansion.
+const STORY_READER_EXPANSIONS = Object.freeze({
+});
+
 function storyReadingPages(story, language = "ja") {
+  const baseline = baselineStoryReadingPages(story, language);
+  if (!Object.hasOwn(STORY_READER_EXPANSIONS, story.id)) return baseline;
+
+  const chapter = STORY_READER_EXPANSIONS[story.id];
+  const previous = new Map(baseline.map(page => [page.id, page]));
+  const locale = language === "en" ? "en" : "ja";
+  return chapter.order.map(id => {
+    const scene = chapter.scenes[id];
+    const caption = scene[locale];
+    const approved = previous.get(id);
+    if (approved) return { ...approved, caption };
+    const image = STORY_SCENE_ART[story.id + "/" + id]?.reader ?? null;
+    return { id, image, alt: scene.alt[locale], caption };
+  });
+}
+
+function baselineStoryReadingPages(story, language = "ja") {
   const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
   const draft = STORY_READER_STRUCTURE[story.id];
   const locale = language === "en" ? 1 : 0;
