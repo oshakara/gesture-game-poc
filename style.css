@@ -15,7 +15,9 @@
 }
 
 :root {
-  --gap: clamp(8px, 1.6dvh, 18px);
+  /* Responsive sizing follows the corrected Android app height when present. */
+  --app-dvh: calc(var(--android-app-height, 100dvh) / 100);
+  --gap: clamp(8px, calc(var(--app-dvh) * 1.6), 18px);
   --ink: #302a32;
   --soft: #615763;
   --surface: #fffdf8;
@@ -143,7 +145,7 @@ body:not([data-game]) .gamePicker { padding-block-end: 0; }
 }
 .gamePicker h1 {
   font: 700 clamp(1.5rem, 6vw, 2rem) / 1.3 var(--font-reading);
-  margin: 8px 0 clamp(14px, 3dvh, 26px);
+  margin: 8px 0 clamp(14px, calc(var(--app-dvh) * 3), 26px);
 }
 .gameTiles {
   display: grid;
@@ -155,9 +157,9 @@ body:not([data-game]) .gamePicker { padding-block-end: 0; }
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: clamp(6px, 1.5dvh, 12px);
+  gap: clamp(6px, calc(var(--app-dvh) * 1.5), 12px);
   height: 100%;
-  padding: clamp(8px, 2dvh, 16px) 4px;
+  padding: clamp(8px, calc(var(--app-dvh) * 2), 16px) 4px;
   border: 2px solid var(--stroke);
   border-radius: 20px;
   background: var(--wash);
@@ -174,7 +176,7 @@ body:not([data-game]) .gamePicker { padding-block-end: 0; }
   place-items: center;
   position: relative;
   width: min(96%, 176px);
-  height: clamp(90px, 23dvh, 160px);
+  height: clamp(90px, calc(var(--app-dvh) * 23), 160px);
 }
 .tileArt img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .storyTileArt > span {
@@ -252,8 +254,8 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 1.2dvh, 12px);
-  padding: clamp(14px, 2.6dvh, 28px) 16px;
+  gap: clamp(6px, calc(var(--app-dvh) * 1.2), 12px);
+  padding: clamp(14px, calc(var(--app-dvh) * 2.6), 28px) 16px;
 }
 
 .pop { animation: pop .28s ease-out backwards; }
@@ -380,16 +382,16 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .quizIntro {
   width: 100%;
-  min-height: clamp(221px, 43dvh, 350px);
+  min-height: clamp(221px, calc(var(--app-dvh) * 43), 350px);
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: clamp(6px, 1.6dvh, 12px);
+  gap: clamp(6px, calc(var(--app-dvh) * 1.6), 12px);
 }
 .quizIntro img {
   display: block;
   width: min(100%, 190px);
-  height: clamp(106px, 28dvh, 230px);
+  height: clamp(106px, calc(var(--app-dvh) * 28), 230px);
   object-fit: contain;
 }
 .quizIntro h2 {
@@ -399,7 +401,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .introMirror {
   position: relative;
   width: clamp(134px, 42vw, 187px);
-  height: clamp(112px, 26dvh, 186px);
+  height: clamp(112px, calc(var(--app-dvh) * 26), 186px);
 }
 .introMirror::before {
   content: "";
@@ -441,7 +443,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 
 .visual {
-  width: clamp(110px, min(56vw, 27dvh), 250px);
+  width: clamp(110px, min(56vw, calc(var(--app-dvh) * 27)), 250px);
   aspect-ratio: 1;
   display: flex;
   align-items: center;
@@ -521,8 +523,8 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: clamp(8px, 1.6dvh, 16px) 2px;
-  min-height: clamp(130px, 22dvh, 230px);
+  padding: clamp(8px, calc(var(--app-dvh) * 1.6), 16px) 2px;
+  min-height: clamp(130px, calc(var(--app-dvh) * 22), 230px);
   container-type: inline-size;
 }
 .storyCard.back {
@@ -551,26 +553,26 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 
 .storyCard .storyCover {
   display: block;
-  width: min(70%, 15dvh);
+  width: min(70%, calc(var(--app-dvh) * 15));
   max-height: 72%;
   aspect-ratio: 1;
   object-fit: contain;
 }
 
 .storyCard .art {
-  width: min(78%, 17dvh);
+  width: min(78%, calc(var(--app-dvh) * 17));
   aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: min(15vw, 11dvh, 5.2rem);
-  font-size: min(55cqi, 11dvh); /* Sized to the card, whichever layout it is in */
+  font-size: min(15vw, calc(var(--app-dvh) * 11), 5.2rem);
+  font-size: min(55cqi, calc(var(--app-dvh) * 11)); /* Sized to the card, whichever layout it is in */
   line-height: 1;
 }
 
 @media (max-height: 600px) {
   .storyGrid[data-n="3"] .art,
-  .storyGrid[data-n="4"] .art { width: min(78%, 13dvh); }
+  .storyGrid[data-n="4"] .art { width: min(78%, calc(var(--app-dvh) * 13)); }
 }
 .storyCard .art img { width: 100%; height: 100%; object-fit: contain; }
 #game-story .stage { position: relative; }
@@ -616,14 +618,14 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
    rows use two-line labels. Only compact the cards after the first draw. */
 @media (orientation: portrait) and (max-height: 700px) {
   .storyCard:not(.back) {
-    min-height: clamp(112px, 23dvh, 130px);
-    padding-block: clamp(5px, calc(4dvh - 14.2px), 8px);
+    min-height: clamp(112px, calc(var(--app-dvh) * 23), 130px);
+    padding-block: clamp(5px, calc(calc(var(--app-dvh) * 4) - 14.2px), 8px);
   }
   .storyGrid[data-n="3"] .art,
-  .storyGrid[data-n="4"] .art { width: min(78%, 17dvh, max(48px, calc(25dvh - 72px), calc(41dvh - 168px))); }
-  .storyGrid[data-n="5"] .art { width: min(78%, 17dvh, max(13.5dvh, calc(38dvh - 147px))); }
+  .storyGrid[data-n="4"] .art { width: min(78%, calc(var(--app-dvh) * 17), max(48px, calc(calc(var(--app-dvh) * 25) - 72px), calc(calc(var(--app-dvh) * 41) - 168px))); }
+  .storyGrid[data-n="5"] .art { width: min(78%, calc(var(--app-dvh) * 17), max(calc(var(--app-dvh) * 13.5), calc(calc(var(--app-dvh) * 38) - 147px))); }
   .storyCard .jp {
-    font-size: clamp(1rem, 19.6cqi, clamp(1.375rem, calc(2.3dvh + 11px), 1.5rem));
+    font-size: clamp(1rem, 19.6cqi, clamp(1.375rem, calc(calc(var(--app-dvh) * 2.3) + 11px), 1.5rem));
     line-height: 1.4;
   }
 }
@@ -668,7 +670,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 [data-quiz-ui] .mark.isCorrect { background: var(--green); color: #365230; }
 [data-quiz-ui] .mark.isIncorrect { background: var(--red); color: #743d2f; }
-.figBox { height: clamp(138px, 35dvh, 336px); aspect-ratio: 10 / 13; }
+.figBox { height: clamp(138px, calc(var(--app-dvh) * 35), 336px); aspect-ratio: 10 / 13; }
 .fig { width: 100%; height: 100%; }
 .fig > * { width: 100%; height: 100%; display: block; object-fit: contain; }
 .fig.flip > img { transform: scaleX(-1); }
@@ -680,11 +682,11 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   display: grid;
   grid-template: "figure" 1fr / minmax(0, 1fr);
   justify-items: center;
-  min-height: calc(34px + clamp(138px, 35dvh, 336px) + 2 * clamp(54px, 10.6dvh, 82px));
+  min-height: calc(34px + clamp(138px, calc(var(--app-dvh) * 35), 336px) + 2 * clamp(54px, calc(var(--app-dvh) * 10.6), 82px));
   padding-block: 0;
 }
 #lFig, #lFeedback { grid-area: figure; }
-#lFig { height: min(clamp(163px, 43dvh, 390px), 108cqi); }
+#lFig { height: min(clamp(163px, calc(var(--app-dvh) * 43), 390px), 108cqi); }
 #lFig .flagArt { container-type: size; }
 /* The tallest/widest flag pose sets the cap for every person; leave the
    painted soles on the same line, even when a younger character is shorter. */
@@ -696,7 +698,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 #lHardQuestion {
   grid-area: figure;
   align-self: end;
-  padding: 0 6px clamp(8px, 1.7dvh, 14px);
+  padding: 0 6px clamp(8px, calc(var(--app-dvh) * 1.7), 14px);
   color: var(--ink);
   font-size: clamp(.84rem, 4.2vw, 1.12rem);
   font-weight: 700;
@@ -718,7 +720,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
     align-self: center;
   }
 }
-#lFeedback { align-self: end; padding-bottom: clamp(4px, .8dvh, 8px); }
+#lFeedback { align-self: end; padding-bottom: clamp(4px, calc(var(--app-dvh) * 0.8), 8px); }
 #lFeedback .jp { font-family: var(--font-reading); font-weight: 700; font-size: clamp(1.1rem, 4.4dvh, 1.55rem); line-height: 1.15; }
 #lFeedback .en { font-size: clamp(.8rem, 2.8dvh, 1.1rem); }
 
@@ -748,7 +750,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .quizFinished .cardCount,
 .quizFinished .mark,
 [data-quiz-ui] .quizFinished .cardCount { display: none; }
-.quizResult { padding: clamp(22px, 5dvh, 50px) 0; }
+.quizResult { padding: clamp(22px, calc(var(--app-dvh) * 5), 50px) 0; }
 .quizResult h2 { font-size: clamp(1.8rem, 8vw, 2.6rem); margin-bottom: 0.5em; }
 .quizResult p { font-size: clamp(1.05rem, 5vw, 1.5rem); font-weight: bold; }
 .scoreStars {
@@ -776,7 +778,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 /* The silhouette can fully overlap the blank glass while the child solves.
    When revealing the reflection, give both figures their own column without
    resizing the card or moving the choice buttons. */
-#mCard { gap: 0; padding-block: clamp(9px, 1.95dvh, 19px); }
+#mCard { gap: 0; padding-block: clamp(9px, calc(var(--app-dvh) * 1.95), 19px); }
 #mCard .cardCount { z-index: 3; top: 8px; }
 /* A larger verdict in the card gutter leaves the reflection and choices in place. */
 #mCard #mMark {
@@ -786,7 +788,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   font-size: clamp(1.28rem, 6vw, 1.65rem);
 }
 .mirrorScene {
-  --scene-height: clamp(128px, calc(41dvh - 66px), 290px);
+  --scene-height: clamp(128px, calc(calc(var(--app-dvh) * 41) - 66px), 290px);
   /* Largest alpha footprint, measured about the torso axis:
      236px on one side, 429px high. The prompt can fill more of the
      stage than the two smaller figures in the answer comparison. */
@@ -812,7 +814,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   bottom: 3px;
   transform: translateX(-50%);
   width: min(31%, 96px);
-  height: clamp(7px, 1.5dvh, 12px);
+  height: clamp(7px, calc(var(--app-dvh) * 1.5), 12px);
   background: #d9c9e2;
   border-radius: 50%;
 }
@@ -825,7 +827,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 }
 .mirrorFrame {
   z-index: 1;
-  top: clamp(8px, 2.2dvh, 14px);
+  top: clamp(8px, calc(var(--app-dvh) * 2.2), 14px);
   width: min(68%, 218px);
   height: 78%;
   display: grid;
@@ -898,7 +900,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(7px, 2vw, 13px); width: min(100%, 440px); }
 .option {
   min-width: 0;
-  height: clamp(88px, calc(22.8dvh - 20.4px), 180px);
+  height: clamp(88px, calc(calc(var(--app-dvh) * 22.8) - 20.4px), 180px);
   background: var(--surface);
   border: 2px solid var(--action);
   border-radius: 14px;
@@ -943,16 +945,16 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   padding: 5px 4px;
   border-radius: 16px;
 }
-.tileArt { height: clamp(46px, 10.7dvh, 106px); }
+.tileArt { height: clamp(46px, calc(var(--app-dvh) * 10.7), 106px); }
 .tileName { font-size: clamp(.92rem, 4.4vw, 1.18rem); }
-.gamePicker h1 { margin-block: 4px clamp(10px, 2dvh, 18px); }
+.gamePicker h1 { margin-block: 4px clamp(10px, calc(var(--app-dvh) * 2), 18px); }
 @media (max-height: 520px) and (max-width: 649px) {
   .gamePicker { padding-block: 5px; }
 }
 @media (min-width: 650px) {
   .gamePicker { width: min(100%, 760px); }
   .gameTiles { grid-template-columns: repeat(8,minmax(0,1fr)); }
-  .tileArt { height: clamp(90px, 13dvh, 126px); }
+  .tileArt { height: clamp(90px, calc(var(--app-dvh) * 13), 126px); }
   .gameTile { padding-block: 8px; }
 }
 
@@ -965,7 +967,7 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   }
   body:not([data-game]) .gamePicker h1 {
     margin-block-start: max(0px, calc(4px - var(--home-inset-extra) / 2));
-    margin-block-end: max(6px, calc(clamp(10px, 2dvh, 18px) - var(--home-inset-extra) / 4));
+    margin-block-end: max(6px, calc(clamp(10px, calc(var(--app-dvh) * 2), 18px) - var(--home-inset-extra) / 4));
   }
   body:not([data-game]) .gameTiles {
     row-gap: max(6px, calc(clamp(7px, 2vw, 12px) - var(--home-inset-extra) / 12));
@@ -981,14 +983,14 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
     /* Reserve room for the heading, labels, row gaps and system insets before
        dividing the remaining height between the four rows. Keep a usable
        illustration on very short screens and allow their content to scroll. */
-    --home-picker-art-space: calc(100dvh - 290px - max(12px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+    --home-picker-art-space: calc(calc(var(--app-dvh) * 100) - 290px - max(12px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
     height: clamp(46px, calc(var(--home-picker-art-space) / 4), clamp(82px, 22vw, 96px));
   }
 }
 
 @media (display-mode: standalone) and (min-height: 521px) and (max-width: 649px) and (orientation: portrait) {
   body:not([data-game]) .gamePicker { padding-block-start: 12px; }
-  body:not([data-game]) .gamePicker h1 { margin-block-end: min(16px, 2.2dvh); }
+  body:not([data-game]) .gamePicker h1 { margin-block-end: min(16px, calc(var(--app-dvh) * 2.2)); }
 }
 
 /* The exact-profile trial shares the normal mirror layout, but not its front/back rig. */

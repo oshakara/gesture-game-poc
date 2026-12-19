@@ -196,7 +196,7 @@ body[data-game="story-reader"]:has(.readerBook:not([hidden])) main {
 .readerCover {
   display: grid;
   justify-items: center;
-  gap: clamp(8px, 1.8dvh, 16px);
+  gap: clamp(8px, calc(var(--app-dvh) * 1.8), 16px);
   width: min(100%, 480px);
   margin: 8px auto 0;
   padding: clamp(12px, 3vw, 24px);
@@ -222,7 +222,7 @@ body[data-game="story-reader"]:has(.readerBook:not([hidden])) main {
 }
 .readerCover img {
   display: block;
-  width: min(100%, clamp(88px, 30dvh, 240px));
+  width: min(100%, clamp(88px, calc(var(--app-dvh) * 30), 240px));
   height: auto;
   object-fit: contain;
 }

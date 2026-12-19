@@ -20,16 +20,16 @@
   font-size: clamp(.78rem, 3.6vw, .92rem);
 }
 .presentationCard {
-  min-height: clamp(245px, 53dvh, 370px);
+  min-height: clamp(245px, calc(var(--app-dvh) * 53), 370px);
   padding-inline: clamp(12px, 4vw, 24px);
 }
 #game-presentation:has(#prPrompt:not([hidden])) {
   /* An optional lower panel may extend this stack but cannot shift the prompt. */
   justify-content: flex-start;
-  padding-block-start: clamp(0px, calc(6dvh - 34px), 20px);
-  --gap: clamp(12px, 2.75dvh, 20px);
-  --pr-card-gap: clamp(10px, 2.5dvh, 21px);
-  --pr-card-pad: clamp(13px, 2.7dvh, 23px);
+  padding-block-start: clamp(0px, calc(calc(var(--app-dvh) * 6) - 34px), 20px);
+  --gap: clamp(12px, calc(var(--app-dvh) * 2.75), 20px);
+  --pr-card-gap: clamp(10px, calc(var(--app-dvh) * 2.5), 21px);
+  --pr-card-pad: clamp(13px, calc(var(--app-dvh) * 2.7), 23px);
 }
 .presentationStage:has(#prPrompt:not([hidden])) {
   flex: none;
@@ -41,7 +41,7 @@
 }
 .presentationArtFrame {
   --pr-art-width: clamp(132px, 43vw, 192px);
-  --pr-art-height: clamp(79px, 18dvh, 136px);
+  --pr-art-height: clamp(79px, calc(var(--app-dvh) * 18), 136px);
   width: var(--pr-art-width);
   height: var(--pr-art-height);
   position: relative;
@@ -81,7 +81,7 @@
   width: min(100%, 440px);
   border-radius: 12px;
   background: color-mix(in srgb, var(--surface) 87%, var(--wash));
-  padding: clamp(9px, 1.7dvh, 15px) clamp(14px, 4.8vw, 22px);
+  padding: clamp(9px, calc(var(--app-dvh) * 1.7), 15px) clamp(14px, 4.8vw, 22px);
   text-align: left;
 }
 .presentationFollowups p { font-size: .83rem; color: var(--stroke); font-weight: 700; }
@@ -93,7 +93,7 @@
   word-break: keep-all;
   text-wrap: pretty;
 }
-.presentationFollowups li + li { margin-top: clamp(7px, 1.55dvh, 13px); }
+.presentationFollowups li + li { margin-top: clamp(7px, calc(var(--app-dvh) * 1.55), 13px); }
 #game-presentation .actions:has(#prStart[hidden]):has(#prRestart[hidden]) { display: none; }
 #prPlaying {
   width: 100%;
@@ -144,7 +144,7 @@
   }
   #prReset:not([hidden]) {
     position: absolute;
-    inset-block-start: clamp(7px, 1.7dvh, 10px);
+    inset-block-start: clamp(7px, calc(var(--app-dvh) * 1.7), 10px);
     inset-inline-end: 8px;
     z-index: 1;
   }
@@ -159,7 +159,7 @@
     --pr-card-pad: 7px;
   }
   #game-presentation:has(#prPrompt:not([hidden])) .presentationArtFrame {
-    --pr-art-height: clamp(65px, 15dvh, 78px);
+    --pr-art-height: clamp(65px, calc(var(--app-dvh) * 15), 78px);
   }
   .presentationFollowups { padding-inline: 11px; }
 }
@@ -194,6 +194,6 @@
   #game-presentation:has(#prIntro:not([hidden])) #prTag { grid-column: 1 / -1; }
   #game-presentation:has(#prIntro:not([hidden])) .presentationArtFrame {
     --pr-art-width: min(100%, 95px);
-    --pr-art-height: clamp(64px, 17dvh, 85px);
+    --pr-art-height: clamp(64px, calc(var(--app-dvh) * 17), 85px);
   }
 }
