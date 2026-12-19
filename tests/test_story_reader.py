@@ -287,7 +287,7 @@ class StoryReader(unittest.TestCase):
         self.assertEqual(page.evaluate("history.state.asobiReaderScene"), "welcome")
         page.locator('#srLanguages [data-language="en"]').click()
         expect(page.locator("#srArtPlaceholder")).to_be_hidden()
-        expect(page.locator("#srCaption")).to_contain_text("Dragon Palace")
+        expect(page.locator("#srCaption")).to_contain_text("Princess Otohime")
         page.reload()
         expect(page.locator("#srArtPlaceholder")).to_be_hidden()
         expect(page.locator("#srImage")).to_have_attribute(
