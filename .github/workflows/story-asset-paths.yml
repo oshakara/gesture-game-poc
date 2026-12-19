@@ -1,0 +1,22 @@
+name: Story asset paths
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  story-asset-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_story_asset_paths.cjs
+      - name: Check for new or restored versioned paths
+        run: node tools/check_story_asset_paths.cjs --base "$(git rev-parse HEAD^1)"
