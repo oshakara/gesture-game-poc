@@ -212,9 +212,9 @@ test("long-form batches retain legacy scenes and change only the intended Reader
     peach: { river: /どんぶらこ/, dumplings: /きびだんご/, oni: /たからものを かえしました/ },
     urashima: { shore: /うみへ かえして/, homesick: /うちが こいしく/, gift: /けっして あけないで/, strangers: /なんびゃくねん.*みっか/, open: /あけては いけない/, smoke: /おじいさん/ },
     kaguya: { find: /ちいさな おんなのこ/, gold: /きんが でる/, "false-branch": /にせもの/, farewell: /ありがとう/, return: /はごろも.*くもの うえの のりもの/ },
-    "snow-white": { "wake-prince": /おうじさま.*めを さましました/ },
-    red: { hug: /おなかから たすけだしました/ },
-    "three-pigs": { straw: /わら/, wood: /きの いた/, "build-brick": /れんが/, "safe-pot": /なべに おちました/, safe: /にげていきました/ },
+    "snow-white": { forest: /うらやましくて.*かわいそうに おもい.*にがしました/, disguise: /もりで くらしている/, "wake-prince": /おうじさま.*めを さましました/ },
+    red: { flowers: /」と おおかみが いいました/, hug: /おなかから たすけだしました/ },
+    "three-pigs": { straw: /わら/, wood: /きの いた/, brick: /なんども/, "build-brick": /れんが/, "safe-pot": /なべに おちました/, safe: /にげていきました/ },
   })) {
     const chapter = pages(reading.find(story => story.id === id));
     for (const [scene, wording] of Object.entries(beats)) assert.match(chapter.find(page => page.id === scene).caption, wording, id);
@@ -229,5 +229,8 @@ test("long-form batches retain legacy scenes and change only the intended Reader
   assert.doesNotMatch(caption(urashima, "open", "ja"), /てがかり/);
   assert.doesNotMatch(caption(urashima, "open", "en"), /clue/);
   const snow = pages(reading.find(story => story.id === "snow-white"));
-  assert.doesNotMatch(snow.map(page => page.caption).join(), /キス|くちづけ|かけら/);
+  assert.doesNotMatch(snow.map(page => page.caption).join(), /キス|くちづけ|かけら|めいじました|いきていると/);
+  const englishSnow = pages(reading.find(story => story.id === "snow-white"), "en");
+  assert.match(englishSnow.find(page => page.id === "forest").caption, /jealous.*felt sorry.*let her go/);
+  assert.match(englishSnow.find(page => page.id === "disguise").caption, /lived in the woods/);
 });
