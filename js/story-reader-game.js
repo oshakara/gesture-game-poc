@@ -87,7 +87,7 @@
       title.classList.add("readerLongWord");
     }
     button.append(cover, title);
-    button.addEventListener("click", () => openBook(item));
+    button.addEventListener("click", () => openCover(item));
     card.append(button);
     return card;
   }
@@ -142,17 +142,17 @@
     return true;
   }
 
-  function openBook(item, nextCover = false) {
+  function openCover(item, replaceBook = false) {
     if (closing || !inReader()) return;
     const entry = {
       ...history.state,
       asobiReaderBook: item.id,
-      asobiReaderPage: nextCover ? null : 0,
-      asobiReaderScene: nextCover ? null : storyReadingPages(item, language)[0].id,
-      asobiReaderCover: nextCover,
+      asobiReaderPage: null,
+      asobiReaderScene: null,
+      asobiReaderCover: true,
     };
     // The hash still identifies the app's reader. History distinguishes shelf and book.
-    if (nextCover) history.replaceState(entry, "");
+    if (replaceBook) history.replaceState(entry, "");
     else history.pushState(entry, "");
     readEntry(entry);
   }
@@ -298,7 +298,7 @@
   function advanceStory() {
     if (onCover || closing) return;
     const item = followingStory();
-    if (item) openBook(item, true);
+    if (item) openCover(item, true);
   }
   next.addEventListener("click", () => {
     if (index === pages.length - 1) advanceStory();

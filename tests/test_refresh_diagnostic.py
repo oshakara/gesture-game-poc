@@ -108,11 +108,38 @@ class RefreshDiagnostic(unittest.TestCase):
         self.assertEqual(page.locator("#refreshDiagnostic").count(), 0)
         self.assertIsNone(self.read(page))
 
+    def test_reader_cover_keeps_book_id_but_not_page_or_scene_after_reload(self):
+        page = self.open(width=320, height=480)
+        self.turn_on(page)
+        page.locator("#gamePicker [data-game=story-reader]").click()
+        page.locator("#refreshDiagGame").click()
+        page.get_by_role("button", name="こうしんまえを きろく").click()
+        shelf = [e for e in self.read(page)["events"] if e["event"] == "before-pull"][-1]
+        self.assertEqual((shelf["phase"], shelf["book"], shelf["page"], shelf["scene"]),
+                         ("shelf", None, None, None))
+        page.locator(".readerShelf button").first.tap()
+        page.locator("#srCoverStart").wait_for()
+        page.locator("#refreshDiagGame").click()
+        page.get_by_role("button", name="こうしんまえを きろく").click()
+        before = [e for e in self.read(page)["events"] if e["event"] == "before-pull"][-1]
+        self.assertEqual((before["phase"], before["page"], before["scene"]), ("cover", None, None))
+        self.assertTrue(before["book"])
+        self.assertIsNotNone(before["buttons"])
+        page.reload()
+        page.locator("#srCoverStart").wait_for()
+        self.assertTrue(page.locator("#refreshDiagnostic").is_hidden())
+        page.locator("#refreshDiagGame").click()
+        page.get_by_role("button", name="こうしんごを きろく").click()
+        after = [e for e in self.read(page)["events"] if e["event"] == "after-pull"][-1]
+        self.assertEqual((after["phase"], after["book"], after["page"], after["scene"], after["language"], after["nav"]),
+                         ("cover", before["book"], None, None, before["language"], "reload"))
+
     def test_open_reader_page_two_survives_without_external_requests_or_auto_export(self):
         page = self.open(width=320, height=480)
         self.turn_on(page)
         page.locator("#gamePicker [data-game=story-reader]").click()
         page.locator(".readerShelf button").first.tap()
+        page.locator("#srCoverStart").tap()
         page.locator("#srNext").tap()
         self.assertTrue(page.locator("#srBook").is_visible())
         page.add_init_script("""window.exportsForTest = [];

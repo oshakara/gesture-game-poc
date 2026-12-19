@@ -218,7 +218,8 @@
       const reader = route === "story-reader";
       const season = route === "season";
       const book = reader && Boolean(document.querySelector("#srBook:not([hidden])"));
-      const entry = book ? history.state : null;
+      const cover = reader && Boolean(document.querySelector("#srCover:not([hidden])"));
+      const entry = book || cover ? history.state : null;
       const readerLang = reader ? document.getElementById("game-story-reader")?.lang : null;
       const language = readerLang === "ja" || readerLang === "en" ? readerLang : null;
       const item = entry && typeof STORY_READING_STORIES !== "undefined"
@@ -227,18 +228,18 @@
       // The app resolves old numeric entries via the five-card cut; mirror that here.
       const structure = item && typeof STORY_READER_STRUCTURE !== "undefined" ? STORY_READER_STRUCTURE[item.id] : null;
       const pages = item ? (structure?.order ?? item.reading ?? item.cuts[5]) : [];
-      const requestedScene = item ? (entry.asobiReaderScene ?? item.cuts[5][entry.asobiReaderPage]) : null;
+      const requestedScene = item && book ? (entry.asobiReaderScene ?? item.cuts[5][entry.asobiReaderPage]) : null;
       const index = Math.max(0, pages.indexOf(requestedScene));
       const intro = season && Boolean(document.querySelector("#season-start:not([hidden])"));
       const safe = getComputedStyle(inset);
       const viewport = Object.fromEntries(Object.entries(units).map(([u, e]) => [u, n(e.getBoundingClientRect().height)]));
       const data = {
         route: reader ? "reader" : season ? "season" : route ? "other-game" : "home",
-        phase: book ? "book" : reader ? "shelf" : intro ? "intro" : season ? "play" : null,
+        phase: book ? "book" : cover ? "cover" : reader ? "shelf" : intro ? "intro" : season ? "play" : null,
         language,
-        book: pages.length ? item.id : null,
-        scene: pages[index] ?? null,
-        page: pages.length ? index + 1 : null,
+        book: item?.id ?? null,
+        scene: book ? pages[index] ?? null : null,
+        page: book && pages.length ? index + 1 : null,
         layout: [window.innerWidth, window.innerHeight, root.clientWidth, root.clientHeight],
         visual: visual ? [visual.width, visual.height, visual.offsetLeft, visual.offsetTop, visual.scale].map(n) : null,
         css: viewport,
@@ -248,8 +249,8 @@
         rootScroll: scroll(document.scrollingElement),
         inner: scroll(book ? document.querySelector(".readerPage") : null),
         header: box(".top"),
-        card: box(book ? ".readerPage" : season ? "#season-card" : "nosuch-element"),
-        buttons: box(book ? ".readerControls" : intro ? "#season-start" : "nosuch-element"),
+        card: box(book ? ".readerPage" : cover ? "#srCover" : season ? "#season-card" : "nosuch-element"),
+        buttons: box(book ? ".readerControls" : cover ? "#srCoverStart" : intro ? "#season-start" : "nosuch-element"),
         standalone: standalone.matches
       };
       const shape = JSON.stringify(data);
