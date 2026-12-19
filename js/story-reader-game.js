@@ -3,6 +3,29 @@
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
+  // Create the divider in the reader, so it also works with a cached HTML shell.
+  const cover = document.createElement("article");
+  cover.id = "srCover";
+  cover.className = "readerCover";
+  cover.hidden = true;
+  cover.setAttribute("aria-labelledby", "srCoverTitle");
+  const coverLabel = document.createElement("p");
+  coverLabel.className = "readerCoverLabel";
+  const coverTitle = document.createElement("h3");
+  coverTitle.id = "srCoverTitle";
+  coverTitle.tabIndex = -1;
+  const coverArt = document.createElement("img");
+  coverArt.id = "srCoverArt";
+  coverArt.width = 240;
+  coverArt.height = 240;
+  coverArt.alt = "";
+  coverArt.addEventListener("error", () => { coverArt.hidden = true; });
+  const coverStart = document.createElement("button");
+  coverStart.type = "button";
+  coverStart.id = "srCoverStart";
+  coverStart.className = "btn primary";
+  cover.append(coverLabel, coverTitle, coverArt, coverStart);
+  book.before(cover);
   let artPlaceholder = get("srArtPlaceholder");
   if (!artPlaceholder) {
     // An already-cached HTML shell may predate the reader's placeholder.
@@ -25,18 +48,18 @@
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
       language: "おはなしの ことば", previous: "まえへ", previousPage: "まえへ（まえのページ）", next: "つぎの ページ",
       nextStory: "つぎの おはなし", shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
-      end: "おしまい", artPending: "えは じゅんびちゅう",
+      end: "おしまい", newStory: "あたらしい おはなし", start: "はじめる", artPending: "えは じゅんびちゅう",
     },
     en: {
       title: "Read a Story",
       grownup: "Ask a grown-up to read with you. You can turn the pages!",
       language: "Story language", previous: "Back", previousPage: "Back to previous page", next: "Next page",
       nextStory: "Next story", shelf: "Story list", regions: { japan: "Stories from Japan", world: "Stories from around the world" }, progress: (n, total) => `${n} / ${total}`,
-      end: "The end", artPending: "Illustration pending",
+      end: "The end", newStory: "New story", start: "Start", artPending: "Illustration pending",
     },
   };
   const preference = "asobi.storyReader.language.v1";
-  let language = "ja", story = null, pages = [], index = 0;
+  let language = "ja", story = null, pages = [], index = 0, onCover = false;
   try { if (localStorage.getItem(preference) === "en") language = "en"; } catch { /* Storage is optional. */ }
 
   const titleOf = item => language === "en" ? STORY_ORDER_EN[item.id].title : item.title;
@@ -100,6 +123,14 @@
     if (!inReader() || !item) return false;
     story = item;
     pages = storyReadingPages(story, language);
+    onCover = entry.asobiReaderCover === true;
+    if (onCover) {
+      index = 0;
+      paintCover();
+      if (focus) focusTop(coverTitle);
+      return true;
+    }
+    cover.hidden = true;
     // Previously saved numeric entries were positions in the five-card cut.
     const initial = entry.asobiReaderScene ?? item.cuts[5][entry.asobiReaderPage];
     index = Math.max(0, pages.findIndex(page => page.id === initial));
@@ -111,16 +142,17 @@
     return true;
   }
 
-  function openBook(item, replace = false) {
+  function openBook(item, nextCover = false) {
     if (closing || !inReader()) return;
     const entry = {
       ...history.state,
       asobiReaderBook: item.id,
-      asobiReaderPage: 0,
-      asobiReaderScene: storyReadingPages(item, language)[0].id,
+      asobiReaderPage: nextCover ? null : 0,
+      asobiReaderScene: nextCover ? null : storyReadingPages(item, language)[0].id,
+      asobiReaderCover: nextCover,
     };
     // The hash still identifies the app's reader. History distinguishes shelf and book.
-    if (replace) history.replaceState(entry, "");
+    if (nextCover) history.replaceState(entry, "");
     else history.pushState(entry, "");
     readEntry(entry);
   }
@@ -133,7 +165,7 @@
 
   function flipPage(delta) {
     const destination = index + delta;
-    if (!story || closing || destination < 0 || destination >= pages.length) return;
+    if (!story || closing || onCover || destination < 0 || destination >= pages.length) return;
     index = destination;
     history.replaceState({ ...history.state, asobiReaderPage: index, asobiReaderScene: pages[index].id }, "");
     paintPage(true);
@@ -143,6 +175,24 @@
     homeLabel.textContent = story ? copy[language].shelf : gameChooserLabel;
     if (story) homeLabel.lang = language;
     else homeLabel.removeAttribute("lang");
+  }
+
+  function paintCover() {
+    const t = copy[language];
+    coverLabel.textContent = t.newStory;
+    coverTitle.textContent = titleOf(story);
+    coverStart.textContent = t.start;
+    const art = storySceneImagePath(story, story.cuts[5][0]);
+    if (coverArt.getAttribute("src") !== art) {
+      coverArt.hidden = !art;
+      if (art) coverArt.src = art;
+      else coverArt.removeAttribute("src");
+    }
+    book.hidden = true;
+    list.hidden = true;
+    nextStory.hidden = true;
+    cover.hidden = false;
+    updateHomeLabel();
   }
 
   function paintPage(announce = false) {
@@ -166,7 +216,13 @@
       artPlaceholder.replaceChildren(label, scene);
     }
     caption.textContent = page.caption;
-    progress.textContent = t.progress(index + 1, pages.length) + (last ? "  " + t.end : "");
+    progress.textContent = t.progress(index + 1, pages.length);
+    if (last) {
+      const ending = document.createElement("strong");
+      ending.className = "readerEnd";
+      ending.textContent = t.end;
+      progress.append("  ", ending);
+    }
     status.textContent = announce ? `${progress.textContent}。 ${page.caption}` : "";
     const focused = announce ? document.activeElement : null;
     previous.disabled = index === 0;
@@ -186,7 +242,9 @@
     story = null;
     pages = [];
     index = 0;
+    onCover = false;
     book.hidden = true;
+    cover.hidden = true;
     nextStory.hidden = true;
     list.hidden = false;
     status.textContent = "";
@@ -208,7 +266,10 @@
     next.textContent = t.next;
     nextStory.textContent = t.nextStory;
     paintShelf();
-    if (story) {
+    if (onCover) {
+      pages = storyReadingPages(story, language);
+      paintCover();
+    } else if (story) {
       const scene = pages[index].id;
       pages = storyReadingPages(story, language);
       index = Math.max(0, pages.findIndex(page => page.id === scene));
@@ -223,7 +284,19 @@
     paintLanguage();
   });
   previous.addEventListener("click", () => flipPage(-1));
+  coverStart.addEventListener("click", () => {
+    if (!onCover || closing || !story) return;
+    const entry = {
+      ...history.state,
+      asobiReaderCover: false,
+      asobiReaderPage: 0,
+      asobiReaderScene: pages[0].id,
+    };
+    history.replaceState(entry, "");
+    readEntry(entry);
+  });
   function advanceStory() {
+    if (onCover || closing) return;
     const item = followingStory();
     if (item) openBook(item, true);
   }
