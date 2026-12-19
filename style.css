@@ -190,6 +190,20 @@ body:not([data-game]) .gamePicker { padding-block-end: 0; }
 .storyTileArt > span:nth-child(1) { left: 6%; transform: rotate(-11deg); }
 .storyTileArt > span:nth-child(2) { right: 6%; transform: rotate(11deg); }
 .storyTileArt > span:nth-child(3) { left: 29%; top: 23%; }
+/* Ordering uses the same original card frames, but upright with a turn cue. */
+.sequenceTileArt > span:nth-child(1), .sequenceTileArt > span:nth-child(2) {
+  top: 29%;
+  height: 68%;
+  width: 40%;
+  max-width: 66px;
+  transform: none;
+}
+.sequenceTileArt > span:nth-child(1) { left: auto; right: 52%; }
+.sequenceTileArt > span:nth-child(2) { left: 52%; right: auto; }
+.sequenceTileArt svg { position: absolute; inset: 1% auto auto; width: 34%; height: 27%; color: var(--stroke); }
+.readSpriteArt { overflow: hidden; }
+.readSpriteArt .bookOnly { transform: scale(1.33); }
+
 .mirrorTileArt {
   background: url("images/ui/mirror.svg") center 20% / 75% 86% no-repeat;
 }
