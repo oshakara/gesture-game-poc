@@ -1,5 +1,6 @@
 """Synthetic visual-viewport mismatch, not a native Android refresh test."""
 import os
+import re
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -21,7 +22,8 @@ class AndroidAppHeight(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None, legacy=False, stale_units=False):
+    def open(self, route, *, installed=True, agent="Android", width=390, height=800,
+             visible=None, legacy=False, stale_units=False, stale_all_units=False):
         page = self.browser.new_page(viewport={"width": width, "height": height},
                                      is_mobile=True, has_touch=True, user_agent=agent)
         self.addCleanup(page.close)
@@ -49,6 +51,19 @@ class AndroidAppHeight(unittest.TestCase):
             for stylesheet in ("style.css", "story-reader.css", "season.css", "presentation.css"):
                 page.route("**/" + stylesheet, replace_dvh)
             page.route("**/android-app-height.js", replace_dvh)
+        if stale_all_units:
+            def replace_units(request):
+                response = request.fetch()
+                body = re.sub(r"(?<![\w.])(\d*\.?\d+)dvh",
+                              lambda m: f"calc(var(--fixture-size, 100dvh) * {float(m[1]) / 100})",
+                              response.text())
+                if installed and request.request.url.endswith('.css'):
+                    # The JS shim sets matchMedia; also enable standalone rules in the stylesheet.
+                    body = body.replace("(display-mode: standalone)", "(min-width: 0px)")
+                request.fulfill(response=response, body=body)
+            for path in ("style.css", "story-reader.css", "season.css",
+                         "presentation.css", "story-order.css", "android-app-height.js"):
+                page.route("**/" + path, replace_units)
         if legacy:
             # Use an unsupported unit to simulate legacy CSS parsing in Chromium.
             page.add_init_script("""const supports = CSS.supports.bind(CSS);
@@ -183,6 +198,80 @@ class AndroidAppHeight(unittest.TestCase):
         page.set_viewport_size({"width": 390, "height": 800})
         self.change(page, {"width": 780, "height": 716}, "")
         self.change(page, {"width": 390, "height": 800}, "800px")
+
+    def test_late_raw_units_do_not_resize_game_cards_after_reload(self):
+        screens = [
+            ("", ".gameTile, .tileArt", ()),
+            ("#gesture", "#gCard, #gImg, #gDraw", ()),
+            ("#story", "#sIntro, #sGrid li, #sDraw", ("#sDraw",)),
+            ("#leftright", "#lCard, #lFig", ("#lStart",)),
+            ("#mirror", "#mCard, #mScene, #mFig, #mOptions button", ("#mStart",)),
+            ("#season", "#season-card, #season-art-slot, #season-start", ()),
+            ("#presentation", ".presentationCard, #prArtFrame, #prStart", ()),
+            ("#story-order", "#soIntro, .storyOrderCover, #soStart", ()),
+            ("#story-reader", ".readerPage, .readerPageArt, #srImage, #srNext",
+             (".readerShelf button", "#srCoverStart")),
+        ]
+        for width, height in ((780, 716), (390, 610)):
+            for route, selector, setup in screens:
+                with self.subTest(width=width, height=height, route=route):
+                    page = self.open(route, width=width, height=height, stale_all_units=True)
+                    page.emulate_media(reduced_motion="reduce")
+                    page.reload()
+                    page.evaluate("document.fonts.ready")
+                    for click in setup:
+                        page.locator(click).first.click()
+                    measure = """s => [...document.querySelectorAll(s)].flatMap(e => {
+                      const r = e.getBoundingClientRect();
+                      return r.width && r.height ? [[r.width, r.height, r.bottom]] : [];
+                    })"""
+                    before = page.evaluate(measure, selector)
+                    self.assertTrue(before)
+                    page.evaluate("""h => document.documentElement.style.setProperty(
+                      '--fixture-size', (h + 56.26) + 'px')""", height)
+                    page.wait_for_function("""h => document.documentElement.style.getPropertyValue(
+                      '--android-app-height') === h + 'px'""", arg=height)
+                    after = page.evaluate(measure, selector)
+                    self.assertEqual(len(after), len(before))
+                    for b, a in zip(before, after):
+                        for old, new in zip(b, a):
+                            self.assertAlmostEqual(old, new, delta=1)
+                    page.context.close()
+
+    def test_left_right_answer_label_sizes_stay_stable_on_compact_phone(self):
+        page = self.open("#leftright", width=320, height=480, stale_all_units=True)
+        page.reload()
+        page.evaluate("document.fonts.ready")
+        page.locator("#lStart").click()
+        page.evaluate("""() => {
+          // Keep enough time to measure the same answer before automatic advance.
+          const schedule = window.setTimeout;
+          window.setTimeout = (fn, ms, ...args) =>
+            schedule(fn, ms === 650 || ms === 1000 ? 10000 : ms, ...args);
+          try { document.querySelector('#lAnswers button').click(); }
+          finally { window.setTimeout = schedule; }
+        }""")
+        expect(page.locator("#lEn")).not_to_have_text("")
+        measure = """() => ['#lJp', '#lEn'].map(id =>
+          parseFloat(getComputedStyle(document.querySelector(id)).fontSize))"""
+        before = page.evaluate(measure)
+        page.evaluate("""() => document.documentElement.style.setProperty(
+          '--fixture-size', '536.26px')""")
+        page.wait_for_function("""() => document.documentElement.style.getPropertyValue(
+          '--android-app-height') === '480px'""")
+        after = page.evaluate(measure)
+        for old, new in zip(before, after):
+            self.assertAlmostEqual(old, new, delta=0.05)
+        expect(page.locator("#lEn")).not_to_have_text("")
+
+    def test_tab_still_uses_native_viewport_relative_card_sizing(self):
+        page = self.open("", width=780, height=716, installed=False, stale_all_units=True)
+        art = page.locator(".tileArt").first
+        before = art.bounding_box()["height"]
+        page.evaluate("document.documentElement.style.setProperty('--fixture-size', '772.26px')")
+        self.assertGreater(art.bounding_box()["height"], before + 7)
+        self.assertEqual(page.evaluate(
+            "document.documentElement.style.getPropertyValue('--android-app-height')"), "")
 
     def test_season_intro_fits_when_only_visible_height_crosses_breakpoint(self):
         for height in (500, 560):

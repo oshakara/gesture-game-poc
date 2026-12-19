@@ -44,10 +44,10 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
   display: grid;
   align-items: center;
 }
-.storyOrderIntro, .storyOrderPlay { width: 100%; display: grid; justify-items: center; gap: clamp(7px,1.8dvh,14px); text-align: center; }
+.storyOrderIntro, .storyOrderPlay { width: 100%; display: grid; justify-items: center; gap: clamp(7px,calc(var(--app-dvh) * 1.8),14px); text-align: center; }
 .storyOrderIntro h2 { font-size: clamp(1.16rem,6vw,1.7rem); }
 .storyOrderIntro > p, #soInstruction { font-weight: 700; font-size: clamp(.84rem,4.2vw,1rem); line-height: 1.5; }
-.storyOrderCover { width: clamp(72px,18dvh,114px); height: auto; aspect-ratio: 1; border: 2px solid var(--stroke); border-radius: 14px; object-fit: cover; }
+.storyOrderCover { width: clamp(72px,calc(var(--app-dvh) * 18),114px); height: auto; aspect-ratio: 1; border: 2px solid var(--stroke); border-radius: 14px; object-fit: cover; }
 .storyOrderIntro { gap: 8px; }
 .storyOrderSet { width: min(100%, 400px); display: grid; gap: 4px; }
 .storyOrderPickHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -211,7 +211,7 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 /* Only shorten the board on genuinely short screens. The available-height
    cap maintains the artwork width at 480px and still protects both rows. */
 @media (max-height: 510px) {
-  .storyOrderRow { width: min(100%, max(153px, calc(100dvh - 196px))); }
+  .storyOrderRow { width: min(100%, max(153px, calc(calc(var(--app-dvh) * 100) - 196px))); }
 }
 
 /* Keep the play board anchored when the explanation appears below it. */
@@ -291,7 +291,7 @@ body[data-game="story-order"]:has(#game-story-order[lang="en"]) .storyOrderEngli
 .storyOrderPlay:has(.storyOrderRow[data-count="4"], .storyOrderRow[data-count="5"]) {
   --storyBoardGap: 4px;
   --storyBoardReserve: 202px;
-  --storyWideCard: min(var(--storyCardCap,126px), calc((100dvh - var(--storyBoardReserve) + var(--storyNoEmptyFeedbackSpace, 0px) - var(--storyExtraInset)) / 4));
+  --storyWideCard: min(var(--storyCardCap,126px), calc((calc(var(--app-dvh) * 100) - var(--storyBoardReserve) + var(--storyNoEmptyFeedbackSpace, 0px) - var(--storyExtraInset)) / 4));
   gap: 4px;
 }
 .storyOrderRow:is([data-count="4"], [data-count="5"]) {
