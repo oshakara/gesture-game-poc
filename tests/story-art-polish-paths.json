@@ -14,7 +14,7 @@
     "kaguya/task": "images/story-order/kaguya-task-polish-v2.webp",
     "kaguya/return": "images/story-order/kaguya-return-polish-v2.webp",
     "north-wind-cloth/cloth": "images/story-order/north-wind-cloth-cloth-polish-v2.webp",
-    "pancake/escape": "images/story-order/pancake-escape-expression-v3.webp",
+    "pancake/escape": "images/story-order/pancake-escape.webp",
     "ant-grasshopper/ask": "images/story-order/ant-grasshopper-ask-polish-v2.webp",
     "kachikachi/fire": "images/story-order/kachikachi-fire-polish-v2.webp",
     "kachikachi/paste": "images/story-order/kachikachi-paste-polish-v2.webp",
@@ -91,6 +91,7 @@
     "ofuda/discovery": "images/story-reader/ofuda-discovery-gesture-eyes-v5.webp"
   },
   "legacy": {
+    "pancake-escape-expression-v3.webp": "b661f605aa069d40b380887cfd891d85488151f286fbaa03b53c0281575a0869",
     "bremen-flee-clear.webp": "56b90c32f6fe05f80a3080143636266d387a79ca47d8377c89a270e2ce6d955f",
     "kamo-lift.webp": "1edf7f6d4043a050f9df6b50f3002e3db57e18eea7e5c97e862c9b5bf299b8e8",
     "sarukani-settle.webp": "a52d17817b810ecc73aa37e2ad28553d0847f3382f9f90dec77db081ed2f52d1",
@@ -105,7 +106,6 @@
     "kaguya-task.webp": "19c9932cc845f084b0bc6adec4a3008244017247384c91f9654543eb404556c5",
     "kaguya-return-clear.webp": "1f25a453f1329cf99340ada19e49255632740d00148068e3f31c89e6a06c6e2e",
     "north-wind-cloth-cloth.webp": "dc7e98d85db83004e1a8460d55db183e24111669502d780853c0d3b0127de17a",
-    "pancake-escape.webp": "c23ba7768902e7e0dcbd0d5bcd51a0f79a912be72c7dc1ff117d0fdc2b8fa113",
     "ant-grasshopper-ask.webp": "dc11652bae216371d6428c47dd17cc8607224410f2c12c4395ed44d49e70517c",
     "kachikachi-fire.webp": "b91cd9803af1c933f63f5d9e3c00ce9055661e99bd6abb7bbcf0b68fc50e06ef",
     "kachikachi-paste-clear-v2.webp": "7ada51bf6e03f76e11e0d0d91a948d0076ca0678391c9db9803d425bd90d1be1",
