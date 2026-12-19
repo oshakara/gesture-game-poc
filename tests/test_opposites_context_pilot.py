@@ -21,6 +21,8 @@ class OppositeContextPilot(unittest.TestCase):
                                                 is_mobile=True, has_touch=True)
                         errors = []
                         page.on("pageerror", lambda error: errors.append(str(error)))
+                        page.add_init_script("""let seed=3;
+                            Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);""")
                         page.goto(f"http://127.0.0.1:{server.server_port}/gesture-game-poc/?opposites-pilot={wave}")
                         page.locator(".gameTile[href='#opposites']").tap()
                         page.locator(f'[data-op-language="{language}"]').tap()
@@ -66,6 +68,28 @@ class OppositeContextPilot(unittest.TestCase):
                         if wave == 3:
                             self.assertEqual(len({pair for pair, _ in seen}), 10)
                         self.assertIn("9", page.locator("#opScore").inner_text())
+                        if wave == 3:
+                            sweep = page.evaluate(r"""() => {
+                              const axes=new Set(), breaks=new Set();
+                              for(let i=0;i<150;i++) {
+                                if(i%10===0)document.querySelector("#opReplay").click();
+                                const p=document.querySelector("#opPromptArt").dataset;
+                                axes.add(p.opPair+"/"+p.opSide);
+                                for(const el of document.querySelectorAll(".opChoiceWord")) {
+                                  const t=el.firstChild;
+                                  for(const word of t.data.matchAll(/[^\s]+/g)) {
+                                    const r=document.createRange();
+                                    r.setStart(t,word.index); r.setEnd(t,word.index+word[0].length);
+                                    if(r.getClientRects().length>1) breaks.add(el.textContent);
+                                  }
+                                }
+                                document.querySelector("#opChoices button").click();
+                                document.querySelector("#opAdvance").click();
+                              }
+                              return {axes:axes.size,breaks:[...breaks]};
+                            }""")
+                            self.assertEqual(sweep, {"axes": 24, "breaks": []})
+
                         self.assertEqual(errors, [])
                         page.close()
             browser.close()
