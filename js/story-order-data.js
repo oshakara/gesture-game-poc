@@ -1,7 +1,6 @@
 // Original retellings. Each count is edited for the scenes it shows.
 const STORY_READING_STORIES = [
   { id: "peach", category: "japan", title: "ももたろう",
-    art: { home: "home-dark-hair", trip: "trip-jinbaori", friends: "friends-jinbaori", oni: "oni-jinbaori", return: "return-jinbaori" },
     cuts: {
       3: ["home", "oni", "return"],
       4: ["home", "friends", "oni", "return"],
@@ -19,7 +18,6 @@ const STORY_READING_STORIES = [
       return: ["たからものの はこを まえに、おとこのこと ふたりが むかいあう。","ももたろうは、おにがしまから たからものを もって、ふたりの ところへ かえりました。"],
     } },
   { id: "bremen", category: "world", sourceLabel: "グリム", title: "ブレーメンの おんがくたい",
-    art: { "stack": "stack-clear", "flee": "flee-clear" },
     cuts: {
       3: ["walk", "flee", "meal"],
       4: ["walk", "stack", "flee", "meal"],
@@ -39,7 +37,6 @@ const STORY_READING_STORIES = [
       meal: ["よんひきが テーブルを かこみ、なかよく パンを たべる。","よんひきは いえに はいって ごはんを たべました。その いえが きにいり、なかよく くらしました。"],
     } },
   { id: "urashima", category: "japan", title: "うらしまたろう",
-    art: { gift: "gift-clear" },
     cuts: {
       3: ["shore", "gift", "smoke"],
       4: ["shore", "ride", "gift", "smoke"],
@@ -74,7 +71,6 @@ const STORY_READING_STORIES = [
       mochi: ["いえの いりぐちで、おじいさんと おばあさんが おもちと おこめを みる。", "おじいさんと おばあさんは、おれいの おみやげに よろこび、ふたりで おしょうがつを むかえました。"],
     } },
   { id: "tortoise", category: "world", sourceLabel: "イソップ", title: "うさぎと かめ",
-    art: { "near": "near-clear" },
     cuts: {
       3: ["start-racers", "nap", "finish"],
       4: ["start-racers", "lead", "nap", "finish"],
@@ -108,7 +104,6 @@ const STORY_READING_STORIES = [
       hug: ["おんなのこが、おばあさんと だきあう。みどりの ぼうしの ひとが そばに いる。","とおりかかった りょうしは おおきな いびきを きき、ふたりを おおかみの おなかから たすけて くれて、ふたりは ぶじに あえました。"],
     } },
   { id:"cinderella", category:"world", sourceLabel:"ペロー", title:"シンデレラ",
-    art: { "fit": "fit-clear", "stairs": "stairs-clear" },
     cuts: {
       3: ["carriage", "stairs", "fit"],
       4: ["carriage", "dance", "stairs", "fit"],
@@ -129,7 +124,6 @@ const STORY_READING_STORIES = [
       fit: ["ふだんの ふくの おんなのこが、いえで ガラスの くつを はく。", "おしろの つかいが とどけた くつは、シンデレラに ぴったりでした。おうじさまには、おどった あいてが シンデレラだと わかりました。ふたりは けっこんしました。"],
     }},
   { id:"snow-white", category:"world", title:"しらゆきひめ",
-    art: { "wake-prince": "wake-prince-clear" },
     cuts: {
       3: ["cottage", "apple", "wake-prince"],
       4: ["cottage", "apple", "wake-prince", "wedding"],
@@ -180,7 +174,6 @@ const STORY_READING_STORIES = [
       double: ["むらさきの ふくの おじいさんが、りょうほうの ほっぺに こぶが ついて、びっくりする。", "おには、さきの おじいさんから とった こぶを、となりの おじいさんに つけました。こぶは ふたつに なりました。"],
     } },
   { id: "hanasaka", category: "japan", title: "はなさかじいさん",
-    art: { "burn": "burn-clear" },
     cuts: {
       3: ["treasure", "burn", "reward"],
       4: ["treasure", "burn", "reward", "fail"],
@@ -195,7 +188,6 @@ const STORY_READING_STORIES = [
       fail: ["はなが さかず、かぜで はいが とび、とのさまが かおを おおう。", "となりの おじいさんも まねを しましたが、はなは さきませんでした。かぜで はいが とのさまの かおに かかり、となりの おじいさんは つれて いかれました。"],
     } },
   { id:"kintaro", category:"japan", title:"きんたろう",
-    art: { bank: "bank-cedar-v2", bridge: "bridge-cedar-v2" },
     cuts: {
       3: ["sumo", "bridge", "depart"],
       4: ["sumo", "bridge", "invite", "depart"],
@@ -212,7 +204,6 @@ const STORY_READING_STORIES = [
       depart: ["かぶとを かぶった おとこのこが、あおい きものの おとなと ならんで すわる。", "みやこへ いった きんたろうは、おさむらいに なりました。"],
     }},
   { id:"kaguya", category:"japan", title:"かぐやひめ",
-    art: { "moon": "moon-clear", "return": "return-clear" },
     cuts: {
       3: ["find", "grow", "return"],
       4: ["find", "grow", "moon", "return"],
@@ -229,7 +220,6 @@ const STORY_READING_STORIES = [
       return: ["しろい はごろもを きた かぐやひめが、くもの うえの のりものに のって つきへ むかう。", "おむかえが きました。かぐやひめは おわかれを して、はごろもを きて つきへ かえりました。"],
     }},
   { id: "three-pigs", category: "world", title: "さんびきの こぶた",
-    art: { "blow": "blow-clear" },
     cuts: {
       3: ["straw", "blow", "safe-pot"],
       4: ["straw", "wood", "blow", "safe-pot"],
@@ -264,7 +254,6 @@ const STORY_READING_STORIES = [
       "out-tumble": ["かぶが ぬけた はずみで、みんなが うしろに たおれる。つちには あなが のこる。", "うんとこしょ、どっこいしょ。とうとう、かぶが すぽんと ぬけました。"],
     }},
   { id:"omusubi", category:"japan", title:"おむすびころりん",
-    art: { "down": "down-clear" },
     cuts: {
       3: ["roll", "welcome", "home"],
       4: ["roll", "welcome", "gift", "home"],
@@ -282,7 +271,6 @@ const STORY_READING_STORIES = [
       home: ["おじいさんが こづちを ふり、おこめと こばんが でる。おばあさんが そばに いる。", "いえで こづちを ふると、おこめと こばんが でてきました。ふたりは おおよろこび。"],
     }},
   { id: "northwind", category: "world", sourceLabel: "イソップ", title: "きたかぜと たいよう",
-    art: { "warmth": "warmth-clear" },
     cuts: {
       3: ["challenge", "gust", "off"],
       4: ["challenge", "gust", "warmth", "off"],
@@ -310,7 +298,6 @@ const STORY_READING_STORIES = [
       decline: ["アリたちは キリギリスに せを むけ、たべものを ほしている。", "アリたちは たべものを わけず、しごとに もどりました。"],
     }},
   { id:"tsuru", category:"japan", title:"つるの おんがえし",
-    art: { "rescue": "rescue-clear", "loom": "loom-clear", "peek": "peek-clear" },
     cuts: {
       3: ["rescue", "peek", "fly"],
       4: ["rescue", "loom", "peek", "fly"],
@@ -328,7 +315,6 @@ const STORY_READING_STORIES = [
       fly: ["おとこが てを あげて、そらへ とびたつ つるを みおくる。", "むすめは、たすけてもらった つるでした。おれいを つたえ、そらへ とんでいきました。"],
     }},
   { id:"suzume", category:"japan", title:"したきり すずめ",
-    art: { "choice": "choice-clear", "treasure": "treasure-clear", "monsters": "monsters-clear" },
     cuts: {
       3: ["paste", "treasure", "monsters"],
       4: ["paste", "choice", "treasure", "monsters"],
@@ -346,7 +332,6 @@ const STORY_READING_STORIES = [
       monsters: ["おばあさんの おおきい はこから、おばけが でてくる。", "おばあさんは おもい つづらを もらいました。あけると、おばけが とびだしました。"],
     }},
   { id: "jack-beanstalk", category: "world", sourceLabel: "ジェイコブズ", title: "ジャックと まめの き",
-    art: { "hen": "hen-clear-v2", "cut": "cut-clear-v2" },
     cuts: {
       3: ["trade", "harp", "cut"],
       4: ["trade", "climb", "harp", "cut"],
@@ -383,7 +368,6 @@ const STORY_READING_STORIES = [
       dance: ["あたらしい ふくを きた こびとが ふたり、よろこんで おどる。", "こびとたちは あたらしい ふくと くつを みつけ、きがえて おどりながら でて いきました。そのあとも くつやは うまく いきました。"],
     }},
   { id: "gruff", category: "world", sourceLabel: "ノルウェーの むかしばなし", title: "さんびきの やぎの がらがらどん",
-    art: { "troll": "troll-clear" },
     cuts: {3: ["goal", "troll", "pasture"], 4: ["goal", "small", "troll", "pasture"], 5: ["goal", "small", "middle", "troll", "pasture"]},
     cutCaptions: {
       3: {troll: "ちいさい やぎと まんなかの やぎは「もっと おおきい やぎが くるよ」と いいました。おおきい やぎは トロルを かわへ おとしました。"},
@@ -397,7 +381,6 @@ const STORY_READING_STORIES = [
       pasture: ["ちいさい やぎ、まんなかの やぎ、おおきい やぎが くさを たべる。", "さんびきとも ぶじに はしを わたりました。はしの むこうで、おなか いっぱい くさを たべました。"],
     }},
   { id: "seven-kids", category: "world", sourceLabel: "グリム", title: "おおかみと ななひきの こやぎ",
-    art: { "clock": "clock-clear" },
     cuts: {3: ["leave", "white-paw", "reunion"], 4: ["leave", "white-paw", "clock", "reunion"], 5: ["leave", "dark-paw", "white-paw", "clock", "reunion"]},
     cutCaptions: {
       3: {
@@ -434,7 +417,6 @@ const STORY_READING_STORIES = [
       free: ["ライオンと ねずみの そばに、きれた あみが おちて いる。", "ライオンは あみから ぬけだせました。ちいさな ねずみも、ライオンを たすける ことが できました。"],
     }},
   { id: "gold-silver-axe", category: "world", sourceLabel: "イソップ", title: "きんの おの ぎんの おの",
-    art: {"silver": "silver-clear", "reward": "reward-clear"},
     cuts: {
       3: ["drop", "gold", "reward"],
       4: ["drop", "gold", "silver", "reward"],
@@ -451,7 +433,6 @@ const STORY_READING_STORIES = [
       lie: ["みどりの ぼうしの べつの きこりが たちさる。きんの おのは かみさまの てに ある。", "はなしを きいた べつの きこりは、きんの おのが じぶんの ものだと うそを つきました。かみさまは、おのを わたしませんでした。"],
     }},
   { id:"sarukani", category:"japan", title:"さるかにばなし",
-    art: { "toss": "toss-clear" , "allies": "allies-clear"},
     cuts:{3:["trade","toss","settle"],4:["trade","toss","allies","settle"],5:["trade","grow","toss","allies","settle"]},
     cutCaptions:{
       3:{toss:"かにが そだてた きに、かきが なりました。さるが かたい かきを なげ、かには しんで しまいました。",settle:"こがにを たすけに、くり、はち、こんぶ、うすが きました。みんなで さるを こらしめました。"},
@@ -465,7 +446,6 @@ const STORY_READING_STORIES = [
       settle:["こがにと なかまたちの まえで、さるが おどろいて すわりこむ。","みんなで さるを こらしめ、こがには おやがにの かたきを とりました。"],
     }},
   { id:"bunbuku", category:"japan", title:"ぶんぶくちゃがま",
-    art: {"retire": "retire-clear"},
     cuts:{3:["buy","show","retire"],4:["buy","spring","show","retire"],5:["buy","spring","help","show","retire"]},
     cutCaptions:{
       3:{show:"ちゃがまは たぬきが ばけた すがたでした。やさしい くずやさんに ひきとって もらい、おれいに つなわたりを みせました。"},
@@ -515,7 +495,6 @@ const STORY_READING_STORIES = [
       late: ["ねこが、しまった もんの まえに たっている。", "はやく ついた じゅうにひきが じゅうにしに なりました。ねこは おくれて、なかまに はいれませんでした。"],
     }},
   { id: "hansel-gretel", category: "world", sourceLabel: "グリム", title: "ヘンゼルと グレーテル",
-    art: {"oven": "oven-clear"},
     cuts: {3: ["house", "oven", "home"], 4: ["crumbs", "house", "oven", "home"], 5: ["crumbs", "house", "cage", "oven", "home"]},
     cutCaptions: {
       3: {house: "もりに おいていかれた ふたりの パンくずを、とりが たべました。みちに まよった ふたりは おかしの いえを みつけました。", oven: "いえの まじょは ヘンゼルを とじこめました。グレーテルは まじょに かまどを のぞかせ、なかへ おして とびらを しめ、ヘンゼルを たすけました。"},
@@ -529,7 +508,6 @@ const STORY_READING_STORIES = [
       home: ["ふたりが おとうさんと だきあう。そばに たからものが ある。", "ふたりは たからものを もって、おとうさんの いえに かえりました。もう たべものに こまることは ありませんでした。"],
     }},
   { id: "rapunzel", category: "world", sourceLabel: "グリム", title: "ラプンツェル",
-    art: {"tower": "tower-clear"},
     cuts: {3: ["tower", "cut", "tears"], 4: ["tower", "climb", "cut", "tears"], 5: ["tower", "climb", "cut", "wander", "tears"]},
     cutCaptions: {
       3: {cut: "おうじが かみを つたって のぼると しり、まじょは かみを きって、おいだしました。おうじは めが みえなく なりました。"},
@@ -543,7 +521,6 @@ const STORY_READING_STORIES = [
       tears: ["ラプンツェルが なみだを ながし、おうじの そばに ふたごが いる。", "うたごえを たよりに、おうじは ラプンツェルと ふたごに あえました。ラプンツェルの なみだで、また めが みえる ように なりました。"],
     }},
   { id: "fox-stork", category: "world", sourceLabel: "イソップ", title: "きつねと つる",
-    art: { "lesson": "lesson-clear" },
     cuts: {
       3: ["invite", "dish", "jar"],
       4: ["invite", "dish", "jar", "lesson"],
@@ -561,7 +538,6 @@ const STORY_READING_STORIES = [
       lesson: ["きつねは ふきげんな かおで てを ひろげ、つるは つぼの そばで はなしを する。", "きつねは おこりました。つるは「じぶんが されて いやなことは、あいてにも しない ことです」と いいました。"],
     }},
   { id: "shepherd-wolf", category: "world", sourceLabel: "イソップ", title: "ひつじかいと おおかみ",
-    art: { "watch": "watch-clear" },
     cuts: {
       3: ["trick", "wolf", "ignored"],
       4: ["watch", "trick", "wolf", "ignored"],
@@ -579,7 +555,6 @@ const STORY_READING_STORIES = [
       ignored: ["おとこのこが しょんぼり すわる。そばに ひつじが いる。むらの ひとは せを むける。", "むらの ひとは また うそだと おもい、たすけに きませんでした。おおかみに おそわれ、たくさんの ひつじが しにました。"],
     }},
   { id:"kachikachi", category:"japan", title:"かちかちやま",
-    art: { "paste": "paste-clear-v2", "sink": "sink-clear" },
     cuts:{3:["grief","fire","sink"],4:["grief","fire","boats","sink"],5:["grief","fire","paste","boats","sink"]},
     cutCaptions:{
       3:{fire:"うさぎは、たぬきの せおった しばに「かちかち」と ひを つけました。つぎの ひには、くすりだと いって からい みそを ぬりました。",sink:"うさぎは きの ふねで、たぬきは つちの ふねで うみへ でました。つちの ふねは くずれ、たぬきは しずんで しまいました。"},
@@ -593,7 +568,6 @@ const STORY_READING_STORIES = [
       sink:["きの ふねは うかんだまま。つちの ふねは こわれて しずむ。","つちの ふねは みずを すって くずれました。たぬきは とうとう しずんで しまいました。"],
     }},
   { id:"warashibe", category:"japan", title:"わらしべちょうじゃ",
-    art: { "straw": "straw-clear" },
     cuts:{3:["straw","cloth","fields"],4:["straw","fruit","horse","fields"],5:["straw","fruit","cloth","horse","fields"]},
     cutCaptions:{
       3:{cloth:"わらに むすんだ あぶを ほしがった こどもから、みかんを みっつ もらいました。のどが かわいた ひとに みかんを わたすと、おれいに ぬのを もらいました。",fields:"ぬので もらった うまは、おいのりで いきかえりました。その うまを たんぼと おこめに かえ、ゆたかに くらしました。"},
@@ -614,7 +588,7 @@ const STORY_READING_STORIES = [
       alarm: ["ねこが とを ひっかく。ふたりの ねずみは あなに かくれて いる。", "ねこが とを ひっかきました。ふたりは びっくりして かくれました。"],
       leave: ["ちゃいろい ねずみが かばんと かさを もって、まちを はなれる。", "こんどは いえの ひとと いぬが きました。いなかの ねずみは、ごちそうよりも あんしんして すごせる いなかに かえりました。"],
     }},
-  {id: "ugly-duckling", category: "world", title: "みにくい あひるのこ", sourceLabel: "アンデルセン", art: { "winter": "winter-clear" }, cuts: {"3": ["hatch", "winter", "reflect"], "4": ["hatch", "leave", "winter", "reflect"], "5": ["hatch", "leave", "migrate", "winter", "reflect"]},
+  {id: "ugly-duckling", category: "world", title: "みにくい あひるのこ", sourceLabel: "アンデルセン", cuts: {"3": ["hatch", "winter", "reflect"], "4": ["hatch", "leave", "winter", "reflect"], "5": ["hatch", "leave", "migrate", "winter", "reflect"]},
     cutCaptions: {"3": {"winter": "いじめられた ひなは にげだしました。ふゆに いけが こおり、うごけない ひなを のうかの ひとが たすけました。"}, "4": {"winter": "あき、ひなは とんで いく ハクチョウを みました。ふゆに いけが こおり、うごけない ひなを のうかの ひとが たすけました。"}}, scenes: {
       hatch: ["おおきな たまごから、はいいろの ひなが でてくる。", "アヒルの すで、さいごに おおきな たまごが われました。うまれた ひなは、ほかの ひなより おおきくて、はいいろでした。"],
       leave: ["はいいろの ひなが、アヒルから にげていく。", "ほかの とりたちに つつかれたり、からかわれたりして、ひなは にげだしました。"],
@@ -626,7 +600,6 @@ const STORY_READING_STORIES = [
     "id": "three-bears",
     "category": "world",
     "title": "さんびきの くま",
-    art: { "sleep": "sleep-clear", "escape": "escape-clear" },
     "cuts": {
       "3": [
         "enter",
@@ -680,7 +653,6 @@ const STORY_READING_STORIES = [
   },
   {
     "id": "mitten",
-    art: { "bear": "bear-clear-v2" },
     "category": "world",
     "title": "てぶくろ",
     "cuts": {
@@ -735,7 +707,6 @@ const STORY_READING_STORIES = [
     }
   },
   { id:"ofuda", category:"japan", title:"さんまいの おふだ",
-    art: {"escape": "escape-clear", "river": "river-clear", "sand": "sand-clear"},
     cuts:{3:["papers","river","temple"],4:["papers","escape","river","temple"],5:["papers","escape","river","sand","temple"]},
     cutCaptions:{
       3:{river:"こぞうは おふだに へんじを まかせ、やまんばの いえから にげました。つぎの おふだで かわを だし、ゆくてを ふさぎました。",temple:"さいごの おふだで すなの やまを だし、こぞうは おてらに にげこみました。おしょうさんは やまんばを のみに ばけさせ、のみこみました。"},
@@ -762,7 +733,6 @@ const STORY_READING_STORIES = [
       feast:["ちからたろうたちと じいさま、ばあさまが、おおきな かまの ごはんを かこむ。","むらの ひとたちは、おれいに おおきな かまで ごはんを たきました。ちからたろうは、じいさまたちを よんで くらしました。"],
     }},
   { id: "midas", category: "world", sourceLabel: "オウィディウス", title: "おうさまの みみは ろばの みみ",
-    art: {"ears": "ears-clear", "reeds": "reeds-clear", "reveal": "reveal-clear"},
     cuts: {3: ["ears", "hole", "reveal"], 4: ["contest", "ears", "hole", "reveal"], 5: ["contest", "ears", "hole", "reeds", "reveal"]},
     cutCaptions: {
       3: {ears: "くらべっこで パンの ふえを えらぶと、アポロンは ミダスおうを ろばの みみに しました。かみを きる ひとが みつけました。"},
@@ -789,7 +759,6 @@ const STORY_READING_STORIES = [
       free: ["はなが もとに もどった おくさんが、ほほに てを あてて わらう。きこりも にっこりする。", "おくさんは おきさきさまより、はなを もとに もどしてと たのみました。さいごの おねがいで、ソーセージは とれました。"],
     }},
   { id: "puss-in-boots", category: "world", sourceLabel: "ペロー", title: "ながぐつを はいた ねこ",
-    art: {"river": "river-clear"},
     cuts: {
       3: ["boots", "ogre", "castle"],
       4: ["boots", "river", "ogre", "castle"],
@@ -827,7 +796,6 @@ const STORY_READING_STORIES = [
       boy: ["おとこのこに なった ピノキオと ゼペットさんが ならぶ。いすに きの にんぎょうが ある。", "ピノキオは はたらいて おとうさんの せわを し、こまった ようせいも たすけました。ある あさ、ほんとうの おとこのこに なって いました。"],
     }},
   {id: "aladdin", category: "world", title: "アラジンと まほうの ランプ", sourceLabel: "アラビアンナイト", cuts: {"3": ["cave", "recover", "return"], "4": ["cave", "trade", "recover", "return"], "5": ["cave", "spirit", "trade", "recover", "return"]},
-    art: {"cave": "cave-clear"},
     cutCaptions: {"3": {"cave": "アラジンは ゆびわの まじんに たすけられ、どうくつを でました。ランプの まじんの ちからで、ひめと けっこんしました。", "recover": "ランプを ぬすんだ まほうつかいが、ひめと きゅうでんを とおくへ はこばせました。ゆびわの まじんが たすけ、ふたりは ランプを とりもどしました。"}, "4": {"trade": "アラジンと ひめは けっこんしました。まほうつかいは ランプを だましとり、ひめと きゅうでんを とおくへ はこばせました。"}}, scenes: {
       cave: ["アラジンが どうくつで ふるい ランプに てを のばす。", "まほうつかいに だまされ、アラジンは どうくつに とじこめられました。ゆびわの まじんに たすけられ、ランプを もちかえりました。"],
       spirit: ["おかあさんが ランプを こすると、まじんが あらわれる。", "おかあさんが ランプを こすると、まじんが あらわれました。まじんは アラジンの おねがいを かなえました。"],
@@ -900,7 +868,7 @@ const STORY_READING_STORIES = [
     }
   },
   {
-    "id": "snow-queen", art: { "tears": "tears-clear" },
+    "id": "snow-queen",
     "category": "world",
     "title": "ゆきの じょおう",
     "cuts": {
@@ -956,7 +924,6 @@ const STORY_READING_STORIES = [
     }
   },
   { id:"tengu", category:"japan", title:"てんぐの かくれみの",
-    art: { "ash": "ash-clear-v2" },
     cuts:{3:["peek","cup","wash"],4:["peek","swap","cup","wash"],5:["peek","swap","cup","ash","wash"]},
     cutCaptions:{
       3:{peek:"おとこは あなの あいた きを のぞいて、とおくが みえる ふりを しました。てんぐは それを ほしがり、かくれみのと かさを くれました。",wash:"おとこが はいを ぬると、めだまだけが うかびました。みんなが みずを かけて はいを ながし、おとこが みえるように なりました。"},
@@ -982,10 +949,10 @@ const STORY_READING_STORIES = [
       quilt:["おぼうさんたちが おおきな ふとんを ひろげて そらを みあげる。","こうやさんの うえで ごんべえが たすけを よぶと、おぼうさんたちは おおきな ふとんを ひろげました。"],
       land:["ごんべえが ふとんに おちる。おぼうさんたちの あたまが ぶつかり、ひばなが でる。","ごんべえが かもを つかまえるうちに、ささえが なくなりました。ごんべえは したの ふとんに おちました。"],
     }},
-  {"id": "hamelin", art: { "hill": "hill-clear" }, "category": "world", "title": "ハーメルンの ふえふきおとこ", "sourceLabel": "ブラウニング", "scenes": {"rats": ["ねずみたちが パンに むらがり、ちょうちょうが こまって いる。", "ハーメルンの まちに ねずみが ふえて、みんな こまって いました。"], "promise": ["ちょうちょうが ふえふきの おとこに おかねの ふくろを さしだす。", "ふえふきの おとこが、ねずみを おいはらえると いいました。ちょうちょうは、おれいを はらうと やくそくしました。"], "river": ["おとこが ふえを ふくと、ねずみが かわに はいって いく。", "おとこが ふえを ふくと、ねずみは あとを ついていき、かわに はいって いきました。"], "refuse": ["ちょうちょうが おかねの ふくろを ひきよせ、ふえふきに かおを そむける。", "ねずみが いなくなると、ちょうちょうは やくそくした おれいを はらいませんでした。"], "hill": ["ふえふきと こどもたちが やまの なかへ はいっていき、ひとりが そとに のこる。", "おとこが また ふえを ふくと、こどもたちは やまへ ついていきました。いりぐちは とじ、ついていけない ひとりだけが のこりました。"]}, "cutCaptions": {"3": {"river": "ちょうちょうは、ねずみを おいはらう おれいを やくそくしました。おとこが ふえを ふくと、ねずみは かわへ ついていきました。", "hill": "ちょうちょうが おれいを はらわないので、おとこは また ふえを ふきました。こどもたちが ついていくと、やまの いりぐちが とじました。"}, "4": {"river": "ちょうちょうは、ねずみを おいはらう おれいを やくそくしました。おとこが ふえを ふくと、ねずみは かわへ ついていきました。"}}, "cuts": {"3": ["rats", "river", "hill"], "4": ["rats", "river", "refuse", "hill"], "5": ["rats", "promise", "river", "refuse", "hill"]}},
+  {"id": "hamelin", "category": "world", "title": "ハーメルンの ふえふきおとこ", "sourceLabel": "ブラウニング", "scenes": {"rats": ["ねずみたちが パンに むらがり、ちょうちょうが こまって いる。", "ハーメルンの まちに ねずみが ふえて、みんな こまって いました。"], "promise": ["ちょうちょうが ふえふきの おとこに おかねの ふくろを さしだす。", "ふえふきの おとこが、ねずみを おいはらえると いいました。ちょうちょうは、おれいを はらうと やくそくしました。"], "river": ["おとこが ふえを ふくと、ねずみが かわに はいって いく。", "おとこが ふえを ふくと、ねずみは あとを ついていき、かわに はいって いきました。"], "refuse": ["ちょうちょうが おかねの ふくろを ひきよせ、ふえふきに かおを そむける。", "ねずみが いなくなると、ちょうちょうは やくそくした おれいを はらいませんでした。"], "hill": ["ふえふきと こどもたちが やまの なかへ はいっていき、ひとりが そとに のこる。", "おとこが また ふえを ふくと、こどもたちは やまへ ついていきました。いりぐちは とじ、ついていけない ひとりだけが のこりました。"]}, "cutCaptions": {"3": {"river": "ちょうちょうは、ねずみを おいはらう おれいを やくそくしました。おとこが ふえを ふくと、ねずみは かわへ ついていきました。", "hill": "ちょうちょうが おれいを はらわないので、おとこは また ふえを ふきました。こどもたちが ついていくと、やまの いりぐちが とじました。"}, "4": {"river": "ちょうちょうは、ねずみを おいはらう おれいを やくそくしました。おとこが ふえを ふくと、ねずみは かわへ ついていきました。"}}, "cuts": {"3": ["rats", "river", "hill"], "4": ["rats", "river", "refuse", "hill"], "5": ["rats", "promise", "river", "refuse", "hill"]}},
   {"id": "swan-lake", "category": "world", "title": "はくちょうの みずうみ", "sourceLabel": "1895ねんの バレエ", "scenes": {"swan": ["おうじが みずうみの ほとりで、かんむりを つけた ハクチョウを みる。", "おうじは、ハクチョウたちを おって、みずうみに きました。"], "promise": ["みずうみで おうじと しろい ふくの おひめさまが てを とりあう。", "オデットひめは、まほうで ひるは ハクチョウの すがたに なるのでした。おうじは、オデットひめだけを ずっと あいすると やくそくしました。"], "trick": ["おうじが くろい ふくの オディールの てを とる。まどに しろい ハクチョウが いる。", "おうじは オディールを オデットひめと まちがえました。けっこんを やくそくしてから、まちがいに きづきました。"], "forgive": ["みずうみに もどった おうじが、オデットひめの まえで ひざを つく。", "おうじは みずうみに もどり、オデットひめに あやまりました。ふたりは さいごまで はなれないことに しました。"], "beyond": ["くもの なかで、おうじと オデットひめが ならんで いる。", "ふたりは みずうみで いのちを おとしました。まほうは とけ、バレエの さいごには、ふたりが また めぐりあいます。"]}, "cutCaptions": {"3": {"promise": "みずうみで おうじは、ひるは ハクチョウに なる オデットひめに あいました。おうじは ひめだけを あいすると やくそくしました。", "beyond": "おうじは ひめに あやまり、ふたりは いっしょに みずうみで いのちを おとしました。まほうが とけ、ふたりは また めぐりあいました。"}, "4": {"promise": "みずうみで おうじは、ひるは ハクチョウに なる オデットひめに あいました。おうじは ひめだけを あいすると やくそくしました。"}}, "cuts": {"3": ["promise", "trick", "beyond"], "4": ["promise", "trick", "forgive", "beyond"], "5": ["swan", "promise", "trick", "forgive", "beyond"]}},
   {"id": "pancake", "category": "world", "title": "にげだした パンケーキ", "sourceLabel": "ノルウェーの むかしばなし", "scenes": {"pan": ["おかあさんが フライパンで パンケーキを やく。こどもたちが みている。", "おなかを すかせた こどもたちの ために、おかあさんが パンケーキを やきました。"], "escape": ["パンケーキが とぐちから ころがりだす。", "たべられたくない パンケーキは、フライパンから とびだし、そとへ ころがって いきました。"], "hen": ["メンドリの まえを、パンケーキが ころがって いく。", "パンケーキは メンドリや ほかの とりに あいましたが、つかまらずに ころがって いきました。"], "brook": ["パンケーキが こがわの そばで とまる。ブタが はなを さしだす。", "こがわに つくと、パンケーキは わたれませんでした。ブタは「はなに のれば、はこんで あげる」と いいました。"], "gulp": ["ブタが はなの さきから パンケーキを ぱくりと たべる。", "パンケーキが ブタの はなに のると、ブタは ひとくちで のみこんで しまいました。"]}, "cutCaptions": {"3": {"escape": "おかあさんが、こどもたちに パンケーキを やきました。ところが、パンケーキは フライパンを とびだし、そとへ ころがりました。", "brook": "どうぶつから にげた パンケーキは、こがわで とまりました。ブタは「はなに のれば、はこんで あげる」と いいました。"}, "4": {"escape": "おかあさんが、こどもたちに パンケーキを やきました。ところが、パンケーキは フライパンを とびだし、そとへ ころがりました。"}}, "cuts": {"3": ["escape", "brook", "gulp"], "4": ["escape", "hen", "brook", "gulp"], "5": ["pan", "escape", "hen", "brook", "gulp"]}},
-  {"id": "north-wind-cloth", art: { "stick": "stick-clear" }, "category": "world", "title": "きたかぜが くれた テーブルかけ", "sourceLabel": "ノルウェーの むかしばなし", "scenes": {"flour": ["きたかぜが、おとこのこの もつ こなを ふきとばす。", "きたかぜが、たべものを つくる こなを ふきとばしました。おとこのこは、かえして もらいに きたかぜの ところへ いきました。"], "cloth": ["テーブルかけの うえに、パンや くだものが あらわれる。", "きたかぜは、こなの かわりに、たべものを だす テーブルかけを くれました。かえりに やどで ひろげると、ごちそうが あらわれました。"], "swap": ["おとこのこが ねむる あいだに、やどの おんなの ひとが テーブルかけを とりかえる。", "ねている あいだに、やどの おかみさんが ふつうの テーブルかけと すりかえました。いえでは なにも でませんでした。"], "stick": ["ぼうが ひとりでに うごく。テーブルかけを もった やどの あるじの そばに、ひつじが いる。", "やどの あるじは、おかねを だす ひつじも とりました。きたかぜの ぼうが うごきだすと、あるじは ふたつを かえしました。"], "home": ["おとこのこが テーブルかけと ぼうを もち、ひつじを つれて おかあさんの ところへ かえる。", "おとこのこは、テーブルかけと ひつじを とりもどし、ぼうも もって おかあさんの ところへ かえりました。"]}, "cutCaptions": {"3": {"cloth": "きたかぜが くれた テーブルかけを ひろげると、ごちそうが でました。やどで ねている あいだに、ふつうの ぬのと すりかえられました。", "home": "おかねを だす ひつじも、とられました。きたかぜの ぼうが うごきだすと、やどの あるじは ふたつを かえし、おとこのこは いえに かえりました。"}, "4": {"home": "おかねを だす ひつじも、とられました。きたかぜの ぼうが うごきだすと、やどの あるじは ふたつを かえし、おとこのこは いえに かえりました。"}}, "cuts": {"3": ["flour", "cloth", "home"], "4": ["flour", "cloth", "swap", "home"], "5": ["flour", "cloth", "swap", "stick", "home"]}},
+  {"id": "north-wind-cloth", "category": "world", "title": "きたかぜが くれた テーブルかけ", "sourceLabel": "ノルウェーの むかしばなし", "scenes": {"flour": ["きたかぜが、おとこのこの もつ こなを ふきとばす。", "きたかぜが、たべものを つくる こなを ふきとばしました。おとこのこは、かえして もらいに きたかぜの ところへ いきました。"], "cloth": ["テーブルかけの うえに、パンや くだものが あらわれる。", "きたかぜは、こなの かわりに、たべものを だす テーブルかけを くれました。かえりに やどで ひろげると、ごちそうが あらわれました。"], "swap": ["おとこのこが ねむる あいだに、やどの おんなの ひとが テーブルかけを とりかえる。", "ねている あいだに、やどの おかみさんが ふつうの テーブルかけと すりかえました。いえでは なにも でませんでした。"], "stick": ["ぼうが ひとりでに うごく。テーブルかけを もった やどの あるじの そばに、ひつじが いる。", "やどの あるじは、おかねを だす ひつじも とりました。きたかぜの ぼうが うごきだすと、あるじは ふたつを かえしました。"], "home": ["おとこのこが テーブルかけと ぼうを もち、ひつじを つれて おかあさんの ところへ かえる。", "おとこのこは、テーブルかけと ひつじを とりもどし、ぼうも もって おかあさんの ところへ かえりました。"]}, "cutCaptions": {"3": {"cloth": "きたかぜが くれた テーブルかけを ひろげると、ごちそうが でました。やどで ねている あいだに、ふつうの ぬのと すりかえられました。", "home": "おかねを だす ひつじも、とられました。きたかぜの ぼうが うごきだすと、やどの あるじは ふたつを かえし、おとこのこは いえに かえりました。"}, "4": {"home": "おかねを だす ひつじも、とられました。きたかぜの ぼうが うごきだすと、やどの あるじは ふたつを かえし、おとこのこは いえに かえりました。"}}, "cuts": {"3": ["flour", "cloth", "home"], "4": ["flour", "cloth", "swap", "home"], "5": ["flour", "cloth", "swap", "stick", "home"]}},
   { id:"yuki-onna", category:"japan", title:"ゆきおんな",
     cuts: {
       3: ["secret", "family", "mist"],
@@ -1203,13 +1170,9 @@ const STORY_READER_ONLY_IDS = new Set([
 ]);
 const STORY_ORDER_STORIES = STORY_READING_STORIES.filter(story => !STORY_READER_ONLY_IDS.has(story.id));
 
-// Shared scene art defaults to its stable story/scene path. Historical maps
-// still contain published aliases; normalize each only after checking both modes.
 function storySceneImagePath(story, sceneId) {
-  const polished = STORY_POLISHED_SHARED_ART[story.id + "/" + sceneId];
-  if (polished) return polished;
-  const fileId = story.art?.[sceneId] ?? sceneId;
-  return `images/story-order/${story.id}-${fileId}.webp`;
+  return STORY_SCENE_ART[story.id + "/" + sceneId]?.shared
+    ?? `images/story-order/${story.id}-${sceneId}.webp`;
 }
 
 // Reader review drafts are independent of the 3/4/5-card quiz. A new scene
@@ -1222,11 +1185,11 @@ function storyReadingPages(story, language = "ja") {
   return (draft?.order ?? story.reading ?? story.cuts[5]).map(id => {
     const newScene = draft?.new?.[id]?.[locale];
     const key = story.id + "/" + id;
-    const image = STORY_POLISHED_READER_ART[key];
+    const image = STORY_SCENE_ART[key]?.reader;
     const imageAlt = STORY_POLISHED_READER_ALT[key]?.[locale] ?? STORY_POLISHED_SHARED_ALT[key]?.[locale];
     if (newScene) {
       const [alt, caption] = newScene;
-      return { id, image: image ?? STORY_READER_ART[story.id]?.[id] ?? null, alt: imageAlt ?? alt, caption };
+      return { id, image: image ?? null, alt: imageAlt ?? alt, caption };
     }
     const [alt, narration] = localized.scenes[id];
     return {
@@ -1552,194 +1515,144 @@ const STORY_READER_STRUCTURE = {
   }
 };
 
-// Reader-only illustrations. Existing quiz paths and story scene IDs are stable.
-const STORY_READER_ART = {
-  "urashima": {
-    "welcome": "images/story-reader/urashima-welcome-v1.webp"
-  },
-  "red": {
-    "grandma": "images/story-reader/red-grandma-v1.webp"
-  },
-  "cinderella": {
-    "wedding": "images/story-reader/cinderella-wedding-v1.webp"
-  },
-  "snow-white": {
-    "coffin": "images/story-reader/snow-white-coffin-v1.webp"
-  },
-  "issun": {
-    "needle": "images/story-reader/issun-needle-v1.webp"
-  },
-  "hanasaka": {
-    "burial": "images/story-reader/hanasaka-burial-v1.webp",
-    "lord-gift": "images/story-reader/hanasaka-lord-gift-v1.webp"
-  },
-  "three-pigs": {
-    "straw-falls": "images/story-reader/three-pigs-straw-falls-v1.webp",
-    "safe": "images/story-reader/three-pigs-safe-v1.webp"
-  },
-  "tsuru": {
-    "cloth": "images/story-reader/tsuru-cloth-v1.webp"
-  },
-  "jack-beanstalk": {
-    "gold": "images/story-reader/jack-beanstalk-gold-v1.webp"
-  },
-  "seven-kids": {
-    "rescue": "images/story-reader/seven-kids-rescue-v1.webp",
-    "well": "images/story-reader/seven-kids-well-v1.webp"
-  },
-  "sarukani": {
-    "ambush": "images/story-reader/sarukani-ambush-v1.webp"
-  },
-  "mouse-sumo": {
-    "eat": "images/story-reader/mouse-sumo-eat-v1.webp"
-  },
-  "zodiac": {
-    "zodiac-lineup": "images/story-reader/zodiac-zodiac-lineup-v1.webp"
-  },
-  "hansel-gretel": {
-    "pebbles": "images/story-reader/hansel-gretel-pebbles-v1.webp"
-  },
-  "warashibe": {
-    "horse-trade": "images/story-reader/warashibe-horse-trade-v1.webp"
-  },
-  "ugly-duckling": {
-    "welcome": "images/story-reader/ugly-duckling-welcome-v1.webp"
-  },
-  "three-bears": {
-    "discover": "images/story-reader/three-bears-discover-v1.webp"
-  },
-  "mitten": {
-    "frog": "images/story-reader/mitten-frog-v1.webp",
-    "hare": "images/story-reader/mitten-hare-v1.webp",
-    "wolf": "images/story-reader/mitten-wolf-v1.webp",
-    "boar": "images/story-reader/mitten-boar-v1.webp"
-  },
-  "ofuda": {
-    "discovery": "images/story-reader/ofuda-discovery-v1.webp"
-  },
-  "chikara": {
-    "village": "images/story-reader/chikara-village-v1.webp"
-  },
-  "puss-in-boots": {
-    "fields": "images/story-reader/puss-in-boots-fields-v1.webp"
-  },
-  "pinocchio": {
-    "toys": "images/story-reader/pinocchio-toys-v1.webp",
-    "donkey": "images/story-reader/pinocchio-donkey-v1.webp"
-  },
-  "aladdin": {
-    "escape-ring": "images/story-reader/aladdin-escape-ring-v1.webp",
-    "palace": "images/story-reader/aladdin-palace-v1.webp",
-    "carry-away": "images/story-reader/aladdin-carry-away-v1.webp",
-    "ring-journey": "images/story-reader/aladdin-ring-journey-v1.webp"
-  },
-  "thumbelina": {
-    "shelter": "images/story-reader/thumbelina-shelter-v1.webp",
-    "mole": "images/story-reader/thumbelina-mole-v1.webp"
-  },
-  "little-mermaid": {
-    "spare-prince": "images/story-reader/little-mermaid-spare-prince-v1.webp"
-  },
-  "snow-queen": {
-    "reindeer": "images/story-reader/snow-queen-reindeer-v1.webp"
-  },
-  "tengu": {
-    "burn": "images/story-reader/tengu-burn-v1.webp"
-  },
-  "north-wind-cloth": {
-    "ram": "images/story-reader/north-wind-cloth-ram-v1.webp",
-    "ram-swap": "images/story-reader/north-wind-cloth-ram-swap-v1.webp",
-    "stick-gift": "images/story-reader/north-wind-cloth-stick-gift-v1.webp"
-  },
-  "blue-bird": {
-    "give-bird": "images/story-reader/blue-bird-give-bird-v1.webp"
-  },
-  "seven-stars": {
-    "drought": "images/story-reader/seven-stars-drought-v1.webp"
-  },
-  "maya": {
-    "defend": "images/story-reader/maya-defend-v1.webp",
-    "thanks": "images/story-reader/maya-thanks-v1.webp"
-  },
-  "swan-lake": {
-    "spell": "images/story-reader/swan-lake-spell-v1.webp",
-    "lake": "images/story-reader/swan-lake-lake-v1.webp"
-  },
-  "yuki-onna": {
-    "morning": "images/story-reader/yuki-onna-morning-v1.webp"
-  },
-  "sun-wukong": {
-    "name": "images/story-reader/sun-wukong-name-v1.webp",
-    "palm": "images/story-reader/sun-wukong-palm-v1.webp",
-    "release": "images/story-reader/sun-wukong-release-v1.webp"
-  }
+// Scene images by story/scene and role. Unlisted shared scenes use their canonical file.
+// Reader-only additions require an explicit Reader image; other pages inherit shared artwork.
+const STORY_SCENE_ART = {
+  "aladdin/carry-away": {"reader": "images/story-reader/aladdin-carry-away-expression-v3.webp"},
+  "aladdin/cave": {"shared": "images/story-order/aladdin-cave-clear.webp"},
+  "aladdin/escape-ring": {"reader": "images/story-reader/aladdin-escape-ring-v1.webp"},
+  "aladdin/palace": {"reader": "images/story-reader/aladdin-palace-v1.webp"},
+  "aladdin/return": {"reader": "images/story-reader/aladdin-return-polish-v2.webp"},
+  "aladdin/ring-journey": {"reader": "images/story-reader/aladdin-ring-journey-polish-v2.webp"},
+  "blue-bird/give-bird": {"reader": "images/story-reader/blue-bird-give-bird-polish-v2.webp"},
+  "bremen/flee": {"shared": "images/story-order/bremen-flee-polish-v2.webp"},
+  "bremen/stack": {"shared": "images/story-order/bremen-stack-clear.webp"},
+  "bunbuku/retire": {"shared": "images/story-order/bunbuku-retire-clear.webp"},
+  "bunbuku/spring": {"shared": "images/story-order/bunbuku-spring-expression-v3.webp"},
+  "chikara/village": {"reader": "images/story-reader/chikara-village-polish-v2.webp"},
+  "cinderella/fit": {"shared": "images/story-order/cinderella-fit-clear.webp"},
+  "cinderella/stairs": {"shared": "images/story-order/cinderella-stairs-clear.webp"},
+  "cinderella/wedding": {"reader": "images/story-reader/cinderella-wedding-v1.webp"},
+  "fox-stork/lesson": {"shared": "images/story-order/fox-stork-lesson-polish-v2.webp"},
+  "fox-stork/return": {"shared": "images/story-order/fox-stork-return-gesture-eyes-v2.webp"},
+  "gold-silver-axe/reward": {"shared": "images/story-order/gold-silver-axe-reward-clear.webp"},
+  "gold-silver-axe/silver": {"shared": "images/story-order/gold-silver-axe-silver-eye-v3.webp"},
+  "gruff/troll": {"shared": "images/story-order/gruff-troll-polish-v2.webp"},
+  "hamelin/hill": {"shared": "images/story-order/hamelin-hill-clear.webp"},
+  "hanasaka/burial": {"reader": "images/story-reader/hanasaka-burial-v1.webp"},
+  "hanasaka/burn": {"shared": "images/story-order/hanasaka-burn-clear.webp"},
+  "hanasaka/lord-gift": {"reader": "images/story-reader/hanasaka-lord-gift-v1.webp"},
+  "hansel-gretel/oven": {"shared": "images/story-order/hansel-gretel-oven-clear.webp"},
+  "hansel-gretel/pebbles": {"reader": "images/story-reader/hansel-gretel-pebbles-v1.webp"},
+  "issun/needle": {"reader": "images/story-reader/issun-needle-v1.webp"},
+  "jack-beanstalk/cut": {"shared": "images/story-order/jack-beanstalk-cut-clear-v2.webp"},
+  "jack-beanstalk/gold": {"reader": "images/story-reader/jack-beanstalk-gold-v1.webp"},
+  "jack-beanstalk/hen": {"shared": "images/story-order/jack-beanstalk-hen-clear-v2.webp"},
+  "kachikachi/paste": {"shared": "images/story-order/kachikachi-paste-polish-v2.webp"},
+  "kachikachi/sink": {"shared": "images/story-order/kachikachi-sink-clear.webp"},
+  "kaguya/moon": {"shared": "images/story-order/kaguya-moon-polish-v2.webp"},
+  "kaguya/return": {"shared": "images/story-order/kaguya-return-polish-v2.webp"},
+  "kaguya/task": {"shared": "images/story-order/kaguya-task-polish-v2.webp"},
+  "kamo/lift": {"shared": "images/story-order/kamo-lift-age-v3.webp"},
+  "kintaro/bank": {"shared": "images/story-order/kintaro-bank-cedar-v2.webp"},
+  "kintaro/bridge": {"shared": "images/story-order/kintaro-bridge-cedar-v2.webp"},
+  "lion-mouse/sleep": {"shared": "images/story-order/lion-mouse-sleep-gesture-eyes-v2.webp"},
+  "lion-mouse/spare": {"shared": "images/story-order/lion-mouse-spare-gaze-v3.webp"},
+  "little-mermaid/spare-prince": {"reader": "images/story-reader/little-mermaid-spare-prince-v1.webp"},
+  "maya/defend": {"reader": "images/story-reader/maya-defend-v1.webp"},
+  "maya/thanks": {"reader": "images/story-reader/maya-thanks-v1.webp"},
+  "midas/ears": {"shared": "images/story-order/midas-ears-clear.webp"},
+  "midas/reeds": {"shared": "images/story-order/midas-reeds-clear.webp"},
+  "midas/reveal": {"shared": "images/story-order/midas-reveal-clear.webp"},
+  "mitten/bear": {"shared": "images/story-order/mitten-bear-clear-v2.webp"},
+  "mitten/boar": {"reader": "images/story-reader/mitten-boar-v1.webp"},
+  "mitten/frog": {"reader": "images/story-reader/mitten-frog-v1.webp"},
+  "mitten/hare": {"reader": "images/story-reader/mitten-hare-v1.webp"},
+  "mitten/wolf": {"reader": "images/story-reader/mitten-wolf-v1.webp"},
+  "mouse-sumo/eat": {"reader": "images/story-reader/mouse-sumo-eat-polish-v2.webp"},
+  "north-wind-cloth/cloth": {"shared": "images/story-order/north-wind-cloth-cloth-polish-v2.webp"},
+  "north-wind-cloth/ram": {"reader": "images/story-reader/north-wind-cloth-ram-v1.webp"},
+  "north-wind-cloth/ram-swap": {"reader": "images/story-reader/north-wind-cloth-ram-swap-v1.webp"},
+  "north-wind-cloth/stick": {"shared": "images/story-order/north-wind-cloth-stick-polish-v2.webp"},
+  "north-wind-cloth/stick-gift": {"reader": "images/story-reader/north-wind-cloth-stick-gift-v1.webp"},
+  "north-wind-cloth/swap": {"shared": "images/story-order/north-wind-cloth-swap-gesture-eyes-v6.webp"},
+  "northwind/warmth": {"shared": "images/story-order/northwind-warmth-clear.webp"},
+  "ofuda/discovery": {"reader": "images/story-reader/ofuda-discovery-gesture-eyes-v5.webp"},
+  "ofuda/escape": {"shared": "images/story-order/ofuda-escape-gesture-eyes-v5.webp"},
+  "ofuda/river": {"shared": "images/story-order/ofuda-river-polish-v2.webp"},
+  "ofuda/sand": {"shared": "images/story-order/ofuda-sand-polish-v2.webp"},
+  "ofuda/temple": {"shared": "images/story-order/ofuda-temple-polish-v2.webp"},
+  "omusubi/down": {"shared": "images/story-order/omusubi-down-clear.webp"},
+  "peach/friends": {"shared": "images/story-order/peach-friends-jinbaori.webp"},
+  "peach/home": {"shared": "images/story-order/peach-home-dark-hair.webp"},
+  "peach/oni": {"shared": "images/story-order/peach-oni-surrender-v3.webp"},
+  "peach/return": {"shared": "images/story-order/peach-return-jinbaori.webp"},
+  "peach/trip": {"shared": "images/story-order/peach-trip-jinbaori.webp"},
+  "pinocchio/donkey": {"reader": "images/story-reader/pinocchio-donkey-v1.webp"},
+  "pinocchio/nose": {"shared": "images/story-order/pinocchio-nose-eye-v2.webp"},
+  "pinocchio/rescue": {"shared": "images/story-order/pinocchio-rescue-polish-v2.webp"},
+  "pinocchio/sea": {"shared": "images/story-order/pinocchio-sea-polish-v2.webp"},
+  "pinocchio/toys": {"reader": "images/story-reader/pinocchio-toys-v1.webp"},
+  "puss-in-boots/fields": {"reader": "images/story-reader/puss-in-boots-fields-v1.webp"},
+  "puss-in-boots/river": {"shared": "images/story-order/puss-in-boots-river-clear.webp"},
+  "rapunzel/tears": {"shared": "images/story-order/rapunzel-tears-matte-v3.webp"},
+  "rapunzel/tower": {"shared": "images/story-order/rapunzel-tower-clear.webp"},
+  "red/grandma": {"reader": "images/story-reader/red-grandma-v1.webp"},
+  "sarukani/allies": {"shared": "images/story-order/sarukani-allies-gesture-eyes-v4.webp"},
+  "sarukani/ambush": {"reader": "images/story-reader/sarukani-ambush-v1.webp"},
+  "sarukani/settle": {"shared": "images/story-order/sarukani-settle-gesture-eyes-v3.webp"},
+  "sarukani/toss": {"shared": "images/story-order/sarukani-toss-clear.webp"},
+  "seven-kids/clock": {"shared": "images/story-order/seven-kids-clock-clear.webp"},
+  "seven-kids/rescue": {"reader": "images/story-reader/seven-kids-rescue-polish-v2.webp"},
+  "seven-kids/well": {"reader": "images/story-reader/seven-kids-well-polish-v2.webp"},
+  "seven-stars/drought": {"reader": "images/story-reader/seven-stars-drought-v1.webp"},
+  "shepherd-wolf/watch": {"shared": "images/story-order/shepherd-wolf-watch-gesture-eyes-v6.webp"},
+  "snow-queen/reindeer": {"reader": "images/story-reader/snow-queen-reindeer-v1.webp"},
+  "snow-queen/tears": {"shared": "images/story-order/snow-queen-tears-matte-v4.webp"},
+  "snow-white/coffin": {"reader": "images/story-reader/snow-white-coffin-v1.webp"},
+  "snow-white/wake-prince": {"shared": "images/story-order/snow-white-wake-prince-polish-v2.webp"},
+  "sun-wukong/name": {"reader": "images/story-reader/sun-wukong-name-v1.webp"},
+  "sun-wukong/palm": {"reader": "images/story-reader/sun-wukong-palm-v1.webp"},
+  "sun-wukong/release": {"reader": "images/story-reader/sun-wukong-release-polish-v2.webp"},
+  "suzume/choice": {"shared": "images/story-order/suzume-choice-gesture-eyes-v4.webp"},
+  "suzume/monsters": {"shared": "images/story-order/suzume-monsters-clear.webp"},
+  "suzume/paste": {"shared": "images/story-order/suzume-paste-gesture-eyes-v6.webp"},
+  "suzume/treasure": {"shared": "images/story-order/suzume-treasure-clear.webp"},
+  "swan-lake/lake": {"reader": "images/story-reader/swan-lake-lake-v1.webp"},
+  "swan-lake/spell": {"reader": "images/story-reader/swan-lake-spell-polish-v2.webp"},
+  "tengu/ash": {"shared": "images/story-order/tengu-ash-clear-v2.webp"},
+  "tengu/burn": {"reader": "images/story-reader/tengu-burn-v1.webp"},
+  "three-bears/discover": {"reader": "images/story-reader/three-bears-discover-v1.webp"},
+  "three-bears/escape": {"shared": "images/story-order/three-bears-escape-clear.webp"},
+  "three-bears/sleep": {"shared": "images/story-order/three-bears-sleep-clear.webp"},
+  "three-pigs/blow": {"shared": "images/story-order/three-pigs-blow-eye-v3.webp"},
+  "three-pigs/safe": {"reader": "images/story-reader/three-pigs-safe-v1.webp"},
+  "three-pigs/safe-pot": {"shared": "images/story-order/three-pigs-safe-pot-expression-v3.webp"},
+  "three-pigs/straw-falls": {"reader": "images/story-reader/three-pigs-straw-falls-v1.webp"},
+  "three-pigs/wood": {"reader": "images/story-reader/three-pigs-wood-polish-v2.webp"},
+  "three-wishes/choice": {"reader": "images/story-reader/three-wishes-choice-polish-v2.webp"},
+  "thumbelina/mole": {"reader": "images/story-reader/thumbelina-mole-v1.webp"},
+  "thumbelina/nurse": {"shared": "images/story-order/thumbelina-nurse-concern-v3.webp"},
+  "thumbelina/shelter": {"reader": "images/story-reader/thumbelina-shelter-v1.webp"},
+  "tortoise/near": {"shared": "images/story-order/tortoise-near-polish-v2.webp"},
+  "tsuru/cloth": {"reader": "images/story-reader/tsuru-cloth-v1.webp"},
+  "tsuru/fly": {"shared": "images/story-order/tsuru-fly-expression-v3.webp"},
+  "tsuru/loom": {"shared": "images/story-order/tsuru-loom-gesture-eyes-v5.webp"},
+  "tsuru/peek": {"shared": "images/story-order/tsuru-peek-expression-v3.webp"},
+  "tsuru/rescue": {"shared": "images/story-order/tsuru-rescue-eye-v3.webp"},
+  "ugly-duckling/welcome": {"reader": "images/story-reader/ugly-duckling-welcome-v1.webp"},
+  "ugly-duckling/winter": {"shared": "images/story-order/ugly-duckling-winter-polish-v2.webp"},
+  "urashima/gift": {"shared": "images/story-order/urashima-gift-gesture-eyes-v6.webp"},
+  "urashima/welcome": {"reader": "images/story-reader/urashima-welcome-v1.webp"},
+  "warashibe/horse-trade": {"reader": "images/story-reader/warashibe-horse-trade-polish-v2.webp"},
+  "warashibe/straw": {"shared": "images/story-order/warashibe-straw-clear.webp"},
+  "yuki-onna/mist": {"shared": "images/story-order/yuki-onna-mist-matte-v4.webp"},
+  "yuki-onna/morning": {"reader": "images/story-reader/yuki-onna-morning-v1.webp"},
+  "yuki-onna/tell": {"shared": "images/story-order/yuki-onna-tell-expression-v3.webp"},
+  "zodiac/leap": {"shared": "images/story-order/zodiac-leap-surprise-v3.webp"},
+  "zodiac/zodiac-lineup": {"reader": "images/story-reader/zodiac-zodiac-lineup-v1.webp"},
 };
 
-// Older shared overrides are retained until their scene paths are normalized.
-// An art correction for the same scene should update the active stable file.
-const STORY_POLISHED_SHARED_ART = {
-  "snow-queen/tears": "images/story-order/snow-queen-tears-matte-v4.webp",
-  "lion-mouse/sleep": "images/story-order/lion-mouse-sleep-gesture-eyes-v2.webp",
-  "fox-stork/return": "images/story-order/fox-stork-return-gesture-eyes-v2.webp",
-  "suzume/paste": "images/story-order/suzume-paste-gesture-eyes-v6.webp",
-  "pinocchio/nose": "images/story-order/pinocchio-nose-eye-v2.webp",
-  "ofuda/escape": "images/story-order/ofuda-escape-gesture-eyes-v5.webp",
-  "north-wind-cloth/swap": "images/story-order/north-wind-cloth-swap-gesture-eyes-v6.webp",
-  "shepherd-wolf/watch": "images/story-order/shepherd-wolf-watch-gesture-eyes-v6.webp",
-  "urashima/gift": "images/story-order/urashima-gift-gesture-eyes-v6.webp",
-  "tsuru/loom": "images/story-order/tsuru-loom-gesture-eyes-v5.webp",
-  "peach/oni": "images/story-order/peach-oni-surrender-v3.webp",
-  "zodiac/leap": "images/story-order/zodiac-leap-surprise-v3.webp",
-  "sarukani/allies": "images/story-order/sarukani-allies-gesture-eyes-v4.webp",
-  "yuki-onna/tell": "images/story-order/yuki-onna-tell-expression-v3.webp",
-  "thumbelina/nurse": "images/story-order/thumbelina-nurse-concern-v3.webp",
-  "tsuru/fly": "images/story-order/tsuru-fly-expression-v3.webp",
-  "yuki-onna/mist": "images/story-order/yuki-onna-mist-matte-v4.webp",
-  "bunbuku/spring": "images/story-order/bunbuku-spring-expression-v3.webp",
-  "three-pigs/safe-pot": "images/story-order/three-pigs-safe-pot-expression-v3.webp",
-  "gold-silver-axe/silver": "images/story-order/gold-silver-axe-silver-eye-v3.webp",
-  "suzume/choice": "images/story-order/suzume-choice-gesture-eyes-v4.webp",
-  "three-pigs/blow": "images/story-order/three-pigs-blow-eye-v3.webp",
-  "tsuru/rescue": "images/story-order/tsuru-rescue-eye-v3.webp",
-  "bremen/flee": "images/story-order/bremen-flee-polish-v2.webp",
-  "kamo/lift": "images/story-order/kamo-lift-age-v3.webp",
-  "sarukani/settle": "images/story-order/sarukani-settle-gesture-eyes-v3.webp",
-  "snow-white/wake-prince": "images/story-order/snow-white-wake-prince-polish-v2.webp",
-  "kaguya/moon": "images/story-order/kaguya-moon-polish-v2.webp",
-  "kaguya/task": "images/story-order/kaguya-task-polish-v2.webp",
-  "kaguya/return": "images/story-order/kaguya-return-polish-v2.webp",
-  "north-wind-cloth/cloth": "images/story-order/north-wind-cloth-cloth-polish-v2.webp",
-  "kachikachi/paste": "images/story-order/kachikachi-paste-polish-v2.webp",
-  "tortoise/near": "images/story-order/tortoise-near-polish-v2.webp",
-  "north-wind-cloth/stick": "images/story-order/north-wind-cloth-stick-polish-v2.webp",
-  "fox-stork/lesson": "images/story-order/fox-stork-lesson-polish-v2.webp",
-  "ofuda/river": "images/story-order/ofuda-river-polish-v2.webp",
-  "ofuda/sand": "images/story-order/ofuda-sand-polish-v2.webp",
-  "ofuda/temple": "images/story-order/ofuda-temple-polish-v2.webp",
-  "rapunzel/tears": "images/story-order/rapunzel-tears-matte-v3.webp",
-  "ugly-duckling/winter": "images/story-order/ugly-duckling-winter-polish-v2.webp",
-  "pinocchio/sea": "images/story-order/pinocchio-sea-polish-v2.webp",
-  "pinocchio/rescue": "images/story-order/pinocchio-rescue-polish-v2.webp",
-  "gruff/troll": "images/story-order/gruff-troll-polish-v2.webp",
-  "lion-mouse/spare": "images/story-order/lion-mouse-spare-gaze-v3.webp",
-  "tsuru/peek": "images/story-order/tsuru-peek-expression-v3.webp"
-};
-const STORY_POLISHED_READER_ART = {
-  "ofuda/discovery": "images/story-reader/ofuda-discovery-gesture-eyes-v5.webp",
-  "aladdin/carry-away": "images/story-reader/aladdin-carry-away-expression-v3.webp",
-  "chikara/village": "images/story-reader/chikara-village-polish-v2.webp",
-  "aladdin/ring-journey": "images/story-reader/aladdin-ring-journey-polish-v2.webp",
-  "warashibe/horse-trade": "images/story-reader/warashibe-horse-trade-polish-v2.webp",
-  "swan-lake/spell": "images/story-reader/swan-lake-spell-polish-v2.webp",
-  "blue-bird/give-bird": "images/story-reader/blue-bird-give-bird-polish-v2.webp",
-  "sun-wukong/release": "images/story-reader/sun-wukong-release-polish-v2.webp",
-  "seven-kids/rescue": "images/story-reader/seven-kids-rescue-polish-v2.webp",
-  "seven-kids/well": "images/story-reader/seven-kids-well-polish-v2.webp",
-  "three-pigs/wood": "images/story-reader/three-pigs-wood-polish-v2.webp",
-  "three-wishes/choice": "images/story-reader/three-wishes-choice-polish-v2.webp",
-  "mouse-sumo/eat": "images/story-reader/mouse-sumo-eat-polish-v2.webp",
-  "aladdin/return": "images/story-reader/aladdin-return-polish-v2.webp"
-};
 const STORY_POLISHED_READER_ALT = {
   "seven-kids/rescue": [
     "おおかみは ねむっている。おかあさんやぎは、こやぎたちを むかえる。",
