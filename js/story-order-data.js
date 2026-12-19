@@ -1182,6 +1182,22 @@ function storySceneImagePath(story, sceneId) {
 // Keep existing production structure and ordering data intact. Add only complete books;
 // a null image is useful in private structure QA but must not ship in an expansion.
 const STORY_READER_EXPANSIONS = Object.freeze({
+  "red": {
+    "order": ["basket", "path", "meet-wolf", "flowers", "grandma", "bed", "ears", "mouth", "snore", "hug", "promise"],
+    "scenes": {
+      "basket": {"ja": "あかい ずきんの おんなのこは、あかずきんと よばれていました。あるひ、おかあさんが かごを わたしました。", "en": "A girl who loved her red hood was called Little Red Riding Hood. One day, her mother gave her a basket."},
+      "path": {"ja": "「おばあちゃんに パンを とどけてね。みちくさは だめよ」と、おかあさんは いいました。", "en": "'Take this bread to Grandma,' said her mother. 'And don't stop along the way.'", "alt": {"ja": "かごを もった あかずきんが、もりへ あるいていきます。", "en": "Little Red Riding Hood walks toward the woods with her basket."}},
+      "meet-wolf": {"ja": "「どこへ いくんだい？」おおかみが ききました。「もりの むこうの、おばあちゃんちよ」", "en": "'Where are you going?' asked a wolf. 'To Grandma's house, on the other side of the woods.'", "alt": {"ja": "きの かげから おおかみが かおを だします。", "en": "A wolf pokes his head out from behind a tree."}},
+      "flowers": {"ja": "「おばあちゃんは はなを よろこぶよ」と おおかみが いいました。あかずきんが はなを つむと、おおかみは さきへ かけだしました。", "en": "'Grandma would love those flowers,' said the wolf. When the girl went to pick them, he ran ahead."},
+      "grandma": {"ja": "おおかみは あかずきんの こえを まねして いえに はいり、おばあちゃんを のみこみました。", "en": "The wolf copied the girl's voice, got into the house, and swallowed Grandma."},
+      "bed": {"ja": "おおかみは ぼうしを かぶって ベッドへ。「おばあちゃん、パンを もってきたよ」と、あかずきんが きました。", "en": "The wolf put on a nightcap and got into bed. 'Grandma, I brought you some bread!' called Little Red Riding Hood."},
+      "ears": {"ja": "「おばあちゃんの みみ、おおきいね」「よく きこえるようにさ」「めも おおきいね」「よく みえるようにさ」", "en": "'Grandma, what big ears you have!' 'All the better to hear you with.' 'And what big eyes!' 'All the better to see you with.'", "alt": {"ja": "あかずきんが くびを かしげます。ふとんから おおきな みみが でています。", "en": "The girl tilts her head. Big ears stick out above the blanket."}},
+      "mouth": {"ja": "「おくちも おおきいね」「おまえを のみこむためさ！」おおかみは あかずきんも のみこみました。", "en": "'And what a big mouth you have!' 'All the better to swallow you with!' And the wolf swallowed her too.", "alt": {"ja": "ベッドの そばで、あかずきんが びっくりしています。", "en": "Little Red Riding Hood looks surprised beside the bed."}},
+      "snore": {"ja": "おおかみは「ぐう、ぐう」と いびきを かきはじめました。とおりかかった かりゅうどが、たちどまりました。", "en": "The wolf began to snore. A huntsman who was passing by stopped to listen."},
+      "hug": {"ja": "かりゅうどは ふたりを おおかみの おなかから たすけだしました。「おばあちゃん！」ふたりは だきあいました。", "en": "The huntsman rescued them both from the wolf's belly. 'Grandma!' The two hugged each other tight."},
+      "promise": {"ja": "おおかみは もどってきませんでした。パンを わけながら、あかずきんは みちくさを しないと やくそくしました。", "en": "The wolf never came back. As they shared the bread, Little Red Riding Hood promised not to stop along the way again.", "alt": {"ja": "おばあちゃんと あかずきんが、テーブルで パンを わけます。", "en": "Grandma and Little Red Riding Hood share bread at the table."}}
+    }
+  }
 });
 
 function storyReadingPages(story, language = "ja") {
@@ -1620,7 +1636,12 @@ const STORY_SCENE_ART = {
   "puss-in-boots/river": {"shared": "images/story-order/puss-in-boots-river-clear.webp"},
   "rapunzel/tears": {"shared": "images/story-order/rapunzel-tears-matte-v3.webp"},
   "rapunzel/tower": {"shared": "images/story-order/rapunzel-tower-clear.webp"},
+  "red/ears": {"reader": "images/story-reader/red-ears.webp"},
   "red/grandma": {"reader": "images/story-reader/red-grandma-v1.webp"},
+  "red/meet-wolf": {"reader": "images/story-reader/red-meet-wolf.webp"},
+  "red/mouth": {"reader": "images/story-reader/red-mouth.webp"},
+  "red/path": {"reader": "images/story-reader/red-path.webp"},
+  "red/promise": {"reader": "images/story-reader/red-promise.webp"},
   "sarukani/allies": {"shared": "images/story-order/sarukani-allies-gesture-eyes-v4.webp"},
   "sarukani/ambush": {"reader": "images/story-reader/sarukani-ambush-v1.webp"},
   "sarukani/settle": {"shared": "images/story-order/sarukani-settle-gesture-eyes-v3.webp"},
@@ -1673,7 +1694,7 @@ const STORY_SCENE_ART = {
   "yuki-onna/morning": {"reader": "images/story-reader/yuki-onna-morning-v1.webp"},
   "yuki-onna/tell": {"shared": "images/story-order/yuki-onna-tell-expression-v3.webp"},
   "zodiac/leap": {"shared": "images/story-order/zodiac-leap-surprise-v3.webp"},
-  "zodiac/zodiac-lineup": {"reader": "images/story-reader/zodiac-zodiac-lineup-v1.webp"},
+  "zodiac/zodiac-lineup": {"reader": "images/story-reader/zodiac-zodiac-lineup-v1.webp"}
 };
 
 const STORY_POLISHED_READER_ALT = {
