@@ -88,6 +88,9 @@ class ReaderCoverArt(unittest.TestCase):
             "bremen": "bremen.webp",
             "hansel-gretel": "hansel-gretel.webp",
             "cinderella": "cinderella.webp",
+            "northwind": "northwind.webp",
+            "tortoise": "tortoise.webp",
+            "sarukani": "sarukani.webp",
         }
         dimensions = "async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; }"
         with sync_playwright() as pw:
