@@ -21,7 +21,7 @@ class AndroidAppHeight(unittest.TestCase):
         cls.browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
         cls.addClassCleanup(cls.browser.close)
 
-    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None, legacy=False):
+    def open(self, route, *, installed=True, agent="Android", width=390, height=800, visible=None, legacy=False, stale_units=False):
         page = self.browser.new_page(viewport={"width": width, "height": height},
                                      is_mobile=True, has_touch=True, user_agent=agent)
         self.addCleanup(page.close)
@@ -39,6 +39,16 @@ class AndroidAppHeight(unittest.TestCase):
                 synthetic.dispatchEvent(new Event(event || "resize"));
             }};
         }})();""")
+        if stale_units:
+            # Model a late CSS-only unit change; neither the synthetic visual viewport nor
+            # the real browser window is resized. The same unit feeds the app and its probe.
+            def replace_dvh(request):
+                response = request.fetch()
+                request.fulfill(response=response, body=response.text().replace(
+                    "100dvh", "var(--fixture-dvh, 100dvh)"))
+            for stylesheet in ("style.css", "story-reader.css", "season.css", "presentation.css"):
+                page.route("**/" + stylesheet, replace_dvh)
+            page.route("**/android-app-height.js", replace_dvh)
         if legacy:
             # Use an unsupported unit to simulate legacy CSS parsing in Chromium.
             page.add_init_script("""const supports = CSS.supports.bind(CSS);
@@ -80,6 +90,37 @@ class AndroidAppHeight(unittest.TestCase):
             "document.documentElement.style.getPropertyValue('--android-app-height') === '760px'")
         start = page.locator("#season-start").bounding_box()
         self.assertLessEqual(start["y"] + start["height"], 760)
+
+    def test_late_css_only_height_change_after_reload_is_capped(self):
+        for route, control in (("#story-reader", ".readerControls"), ("#season", "#season-start"),
+                               ("#presentation", "#prStart")):
+            with self.subTest(route=route):
+                page = self.open(route, width=443, height=850, stale_units=True)
+                if route == "#story-reader":
+                    page.locator(".readerShelf button").first.tap()
+                    page.locator("#srCoverStart").tap()
+                page.reload()
+                button = page.locator(control)
+                expect(button).to_be_visible()
+                cap = "document.documentElement.style.getPropertyValue('--android-app-height')"
+                self.assertEqual(page.evaluate(cap), "")
+                original = button.bounding_box()
+                self.assertLessEqual(original["y"] + original["height"], 850)
+                # Apply wait-free signals only after reload/settling: no resize input at all.
+                page.evaluate("""() => new Promise(resolve => setTimeout(() => {
+                  document.documentElement.style.setProperty('--fixture-dvh', '906.26px');
+                  resolve();
+                }, 250))""")
+                page.wait_for_function(cap + " === '850px'", timeout=2500)
+                self.assertEqual(page.evaluate("window.visualViewport.height"), 850)
+                self.assertLessEqual(page.evaluate(
+                    "document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight"), 1)
+                adjusted = button.bounding_box()
+                self.assertAlmostEqual(adjusted["y"] + adjusted["height"],
+                                       original["y"] + original["height"], delta=1)
+                page.evaluate("document.documentElement.style.removeProperty('--fixture-dvh')")
+                page.wait_for_function(cap + " === ''", timeout=2500)
+                self.assertAlmostEqual(button.bounding_box()["y"], original["y"], delta=1)
 
     def test_season_intro_fits_when_only_visible_height_crosses_breakpoint(self):
         for height in (500, 560):
