@@ -67,7 +67,12 @@ test("fables keep old art bytes and share revised paths in both locales", () => 
     assert.equal(imagePath(story, scene), active);
     assert.equal(quiz.includes(story), id !== "rapunzel");
     const original = readFileSync(resolve(root, "images/story-order", `${id}-${scene}.webp`));
-    assert.equal(createHash("sha256").update(original).digest("hex"), old_sha256);
+    const compatibility = polish.normalizedShared?.[key];
+    if (compatibility) {
+      assert.deepEqual(original, readFileSync(resolve(root, compatibility)), key);
+    } else {
+      assert.equal(createHash("sha256").update(original).digest("hex"), old_sha256);
+    }
     const revised = readFileSync(resolve(root, new_file));
     assert.notDeepEqual(revised, original);
     assert.equal(revised.subarray(0, 4).toString(), "RIFF");

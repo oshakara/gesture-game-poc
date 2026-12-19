@@ -47,30 +47,12 @@ const revised = [
     null
   ],
   [
-    "maya",
-    "queen",
-    "order",
-    "images/story-order/maya-queen-polish-v2.webp",
-    "images/story-order/maya-queen.webp",
-    "2d9ca25cf9e610aef8b88c423003ee42f61e91f5fb6b0d8f942262331163df44",
-    null
-  ],
-  [
     "snow-white",
     "wake-prince",
     "order",
     "images/story-order/snow-white-wake-prince-polish-v2.webp",
     "images/story-order/snow-white-wake-prince-clear.webp",
     "f8912fb8cc7e129539d3bd978ea8abf98a3541e85c2ab2fbe1f93f1fcfec2af5",
-    null
-  ],
-  [
-    "kamo",
-    "quilt",
-    "order",
-    "images/story-order/kamo-quilt-polish-v2.webp",
-    "images/story-order/kamo-quilt-age.webp",
-    "242efe1edf065500274d8daef9bc0fbb769d9e55a0909d1d0a9b48cef99c8dd1",
     null
   ],
   [
@@ -197,15 +179,6 @@ const revised = [
     ]
   ],
   [
-    "ant-grasshopper",
-    "ask",
-    "order",
-    "images/story-order/ant-grasshopper-ask-polish-v2.webp",
-    "images/story-order/ant-grasshopper-ask.webp",
-    "dc11652bae216371d6428c47dd17cc8607224410f2c12c4395ed44d49e70517c",
-    null
-  ],
-  [
     "kachikachi",
     "paste",
     "order",
@@ -225,29 +198,11 @@ const revised = [
   ],
   [
     "tortoise",
-    "finish",
-    "order",
-    "images/story-order/tortoise-finish-polish-v2.webp",
-    "images/story-order/tortoise-finish.webp",
-    "55aba8ba441453e862bad6105fa630efd5a3c38bb41cdc49b627271d43bccbe6",
-    null
-  ],
-  [
-    "tortoise",
     "near",
     "order",
     "images/story-order/tortoise-near-polish-v2.webp",
     "images/story-order/tortoise-near-clear.webp",
     "fc15ebe731ecee15b1d0a11697cb3719e86449825b7fedad2a72c1476b43d8fe",
-    null
-  ],
-  [
-    "hanasaka",
-    "fail",
-    "order",
-    "images/story-order/hanasaka-fail-polish-v2.webp",
-    "images/story-order/hanasaka-fail.webp",
-    "243119ccb15b1af0c396536a46dd8c42987dc300cb6266ed813e2516ad84295a",
     null
   ],
   [
@@ -270,51 +225,6 @@ const revised = [
       "もどってきた きゅうでんの かいだんの まえで、アラジンと おひめさまが よろこぶ。そばに ランプの まじんが いる。",
       "Aladdin and the princess celebrate at the foot of the returned palace steps, with the lamp spirit beside them."
     ]
-  ],
-  [
-    "tiger-persimmon",
-    "prowl",
-    "order",
-    "images/story-order/tiger-persimmon-prowl-polish-v2.webp",
-    "images/story-order/tiger-persimmon-prowl.webp",
-    "9d15a89f05f84a5db1011fb3a7e9f11ebbbb1315107452f2d7576d43aa42df59",
-    null
-  ],
-  [
-    "tiger-persimmon",
-    "rider",
-    "order",
-    "images/story-order/tiger-persimmon-rider-polish-v2.webp",
-    "images/story-order/tiger-persimmon-rider.webp",
-    "31f5e7218b577f741f529c996c555e01babfaf27764c5f7c586268aaf76aebef",
-    null
-  ],
-  [
-    "tiger-persimmon",
-    "flee",
-    "order",
-    "images/story-order/tiger-persimmon-flee-polish-v2.webp",
-    "images/story-order/tiger-persimmon-flee.webp",
-    "ca19ad629ad3ef0f5332188aafe090e37afef73c11ae80d13158667decdaed33",
-    null
-  ],
-  [
-    "pear-immortal",
-    "empty",
-    "order",
-    "images/story-order/pear-immortal-empty-polish-v2.webp",
-    "images/story-order/pear-immortal-empty.webp",
-    "3183f5722dcbd81b26ce272418f16d0170475201cfa369d2d690adf180a0a37b",
-    null
-  ],
-  [
-    "sun-wukong",
-    "heaven",
-    "order",
-    "images/story-order/sun-wukong-heaven-polish-v2.webp",
-    "images/story-order/sun-wukong-heaven-clear.webp",
-    "36d80daf43e77b11efcf8fe524086fa4cb20f23d201e51df4eb1ee9d136ce47e",
-    null
   ],
   [
     "north-wind-cloth",
@@ -365,15 +275,6 @@ const revised = [
     null
   ],
   [
-    "chikara",
-    "monster",
-    "order",
-    "images/story-order/chikara-monster-polish-v2.webp",
-    "images/story-order/chikara-monster-clear.webp",
-    "b5922ddb648da1cc4aecfb89bae6856b68a483df127e98c54b8148e183c1091b",
-    null
-  ],
-  [
     "rapunzel",
     "tears",
     "order",
@@ -410,15 +311,6 @@ const revised = [
     null
   ],
   [
-    "thumbelina",
-    "pad",
-    "order",
-    "images/story-order/thumbelina-pad-polish-v2.webp",
-    "images/story-order/thumbelina-pad-clear.webp",
-    "13981cf8bfe5c16f5c1d5cab901305db81ece0ebfc54af089d038928c9b6b19b",
-    null
-  ],
-  [
     "gruff",
     "troll",
     "order",
@@ -434,24 +326,6 @@ const revised = [
     "images/story-order/lion-mouse-spare-polish-v2.webp",
     "images/story-order/lion-mouse-spare.webp",
     "b5d703874a48e35bcbf21df73d75f16b5f74b845cc45d5375785a19b555da4c2",
-    null
-  ],
-  [
-    "lion-mouse",
-    "net",
-    "order",
-    "images/story-order/lion-mouse-net-polish-v2.webp",
-    "images/story-order/lion-mouse-net.webp",
-    "7b9ddea405a48e0fcd6801764312986a2f8bebac4c7a39f9232ff26c2abbafc0",
-    null
-  ],
-  [
-    "lion-mouse",
-    "gnaw",
-    "order",
-    "images/story-order/lion-mouse-gnaw-polish-v2.webp",
-    "images/story-order/lion-mouse-gnaw-clear.webp",
-    "3787d1c3b11a9c5e8fb2145c7047d754d6bf46082afbd116b94a46b3e139d261",
     null
   ],
   [
@@ -508,11 +382,12 @@ test('pancake escape uses its stable scene path with byte-identical adopted art'
 
 test('migrated folktale scenes resolve one canonical image in both modes', () => {
   const scenes = ["kachikachi/grief", "kachikachi/fire", "kachikachi/boats", "kasa/market", "kasa/mochi",
-    "tengu/wash", "tengu/peek", "tengu/swap", "issun/encounter", "issun/mallet", "gruff/goal", "gruff/small", "gruff/middle"];
+    "tengu/wash", "tengu/peek", "tengu/swap", "issun/encounter", "issun/mallet", "gruff/goal", "gruff/small", "gruff/middle",
+    "maya/queen", "kamo/quilt", "ant-grasshopper/ask", "tortoise/finish", "hanasaka/fail", "tiger-persimmon/prowl", "tiger-persimmon/rider", "tiger-persimmon/flee", "pear-immortal/empty", "sun-wukong/heaven", "chikara/monster", "thumbelina/pad", "lion-mouse/net", "lion-mouse/gnaw"];
   const resolved = vm.runInContext(`(() => {
     return ${JSON.stringify(scenes)}.map(key => {
       const [id, scene] = key.split('/');
-      const story = STORY_ORDER_STORIES.find(s => s.id === id);
+      const story = STORY_READING_STORIES.find(s => s.id === id);
       return [
         storySceneImagePath(story, scene),
         ...["ja", "en"].map(locale => storyReadingPages(story, locale).find(p => p.id === scene).image),
