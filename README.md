@@ -116,28 +116,6 @@ Cards use a neutral surface, a color for each game, and a shared blue primary
 button. Red and green are reserved for answer feedback, with matching text.
 See [the self-hosted font notes](fonts/README.md) to check glyph coverage.
 
-### Updating an existing illustration
-
-Keep one stable filename for each illustration's role. For a correction to the
-same scene or cover, edit the current file in place; do not add `-v2`, `-v3`
-or other revision suffixes. Git records the older bytes. Use a separate
-semantic name or folder only for artwork that is intentionally different
-(e.g. a title cover or a reading-only scene). Never overwrite art belonging
-to a different role.
-
-For shared scenes the stable default is `images/story-order/<story>-<scene>.webp`.
-Some legacy scenes still use a shared override or `story.art` alias; migrate
-these one scene at a time and remove redundant mappings when the default
-is sufficient. Reader-only art has its own override and separate cover
-lookup: verify both Japanese and English, both game modes where the story
-is playable, and the shelf/cover fallback before changing a reference.
-
-When migrating a published path, leave compatibility assets for the older
-open tabs in the migration PR. Audit open branches and runtime references
-before cleaning unused paths in a separate PR. Check the newly deployed image
-after reload/revalidation; ordinary HTTP cache expiry does not require a
-permanent new filename.
-
 ## Tests
 
 The tests drive the page in Chromium and are only needed for development. They
