@@ -212,7 +212,7 @@ body[data-game="story-reader"]:has(.readerBook:not([hidden])) main {
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.readerCoverLabel, .readerEnd {
+.readerEnd {
   padding: 2px 9px;
   border-radius: 1em;
   background: var(--wash);
