@@ -55,6 +55,8 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     return result;
   }
 
+  const cardFor = (pair, side, language) => ({ id: pair.id, side, label: pair[language][side] });
+
   function deal(language, random = Math.random) {
     const seenLabels = new Set();
     // Don't put both senses of あつい or both EN thick/thin axes in a round.
@@ -71,13 +73,21 @@ presence|noun|なか|そと|inside|outside|はこ|A box
       const safeAxes = pairs.filter(other => other.group === pair.group && other !== pair &&
         ![...other.ja, ...other.en].some(label => blocked.has(label)) &&
         !relatedAxes.some(ids => ids.includes(pair.id) && ids.includes(other.id)));
-      const alternatives = shuffle(safeAxes, random)
-        .map(other => shuffle(other[language], random).find(label => label !== "あつい"))
-        .filter(Boolean);
-      const options = [...new Set(alternatives)].slice(0, 2);
-      options.splice(locations[i], 0, pair[language][1 - side]);
-      return { id: pair.id, word: pair[language][side], answer: pair[language][1 - side],
-        options, context: pair.context[language] };
+      const options = [];
+      const seen = new Set();
+      for (const other of shuffle(safeAxes, random)) {
+        const alternate = shuffle([0, 1], random).map(end => cardFor(other, end, language))
+          .find(card => card.label !== "あつい" && !seen.has(card.label));
+        if (!alternate) continue;
+        seen.add(alternate.label);
+        options.push(alternate);
+        if (options.length === 2) break;
+      }
+      const answerIndex = locations[i];
+      const answerCard = cardFor(pair, 1 - side, language);
+      options.splice(answerIndex, 0, answerCard);
+      return { id: pair.id, prompt: cardFor(pair, side, language), answer: answerCard.label,
+        answerIndex, options, context: pair.context[language] };
     });
   }
 
@@ -88,6 +98,21 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   if (!section) return;
   const languages = [...$("opLanguages").querySelectorAll("button")];
   const choices = [...$("opChoices").querySelectorAll("button")];
+  function showArt(slot, card) {
+    const drawing = window.ASOBI_OPPOSITES_ART?.[card.id]?.[card.side];
+    slot.dataset.opPair = card.id;
+    slot.dataset.opSide = card.side;
+    slot.replaceChildren();
+    if (typeof drawing !== "string" || !drawing.trim()) return;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 120 100");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    // Only original, bundled artwork from our fixed pair registry goes here.
+    svg.innerHTML = drawing;
+    slot.append(svg);
+  }
+
   const copy = {
     ja: {
       title: "はんたいことば", intro: "「おおきい」の はんたいは「ちいさい」。",
@@ -129,7 +154,8 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     const q = questions[index];
     answered = false;
     $("opCount").textContent = (index + 1) + " / " + questions.length;
-    $("opPrompt").textContent = q.word;
+    $("opPrompt").textContent = q.prompt.label;
+    showArt($("opPromptArt"), q.prompt);
     $("opContext").textContent = q.context;
     $("opContext").hidden = !q.context;
     $("opFeedback").removeAttribute("data-correct");
@@ -137,7 +163,9 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     $("opResultLabel").textContent = "";
     $("opAnswer").textContent = "";
     choices.forEach((button, i) => {
-      button.textContent = q.options[i];
+      const card = q.options[i];
+      button.querySelector(".opChoiceWord").textContent = card.label;
+      showArt(button.querySelector(".opArt"), card);
       button.disabled = false;
       delete button.dataset.mark;
     });
@@ -156,10 +184,10 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     if (answered || !questions[index] || $("opQuiz").hidden) return;
     answered = true;
     const q = questions[index];
-    const correct = q.options[choiceIndex] === q.answer;
+    const correct = choiceIndex === q.answerIndex;
     if (correct) score++;
     choices.forEach((pick, i) => {
-      if (q.options[i] === q.answer) pick.dataset.mark = "correct";
+      if (i === q.answerIndex) pick.dataset.mark = "correct";
       else if (i === choiceIndex) pick.dataset.mark = "incorrect";
       pick.disabled = true;
     });
@@ -187,4 +215,6 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   $("opStart").addEventListener("click", start);
   $("opReplay").addEventListener("click", start);
   updateIntro();
+  showArt($("opExampleBig"), { id: "size", side: 0 });
+  showArt($("opExampleSmall"), { id: "size", side: 1 });
 })();
