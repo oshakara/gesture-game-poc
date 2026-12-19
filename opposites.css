@@ -52,17 +52,39 @@
 .opPromptCard h2 { font-size: clamp(1rem, 4.5vw, 1.24rem); }
 .opCount, .opContext { font-size: .9rem; line-height: 1.35; }
 .opCount { color: var(--soft); font-variant-numeric: tabular-nums; }
-.opContext { color: var(--stroke); margin-top: 4px; }
+.opContext { color: var(--stroke); margin-bottom: 3px; overflow-wrap: normal; }
+.opArt { display: block; line-height: 0; }
+.opArt:empty, .opExampleArt:not(:has(svg)) { display: none; }
+.opArt svg { display: block; width: 100%; height: 100%; }
+.opExampleArt { display: flex; gap: 12px; align-items: center; justify-content: center; }
+.opExampleArt .opArt { width: 54px; height: 45px; }
+.opPromptFace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 24px);
+  width: 100%;
+}
+.opPromptWords { min-width: 0; }
+.opPromptArt { flex: 0 0 auto; width: clamp(88px, 25vw, 115px); aspect-ratio: 6/5; }
 .opChoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
 .opChoices .btn {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  justify-items: center;
+  gap: 3px;
   min-width: 0;
-  min-height: 48px;
-  padding: 7px 3px;
+  min-height: 46px;
+  padding: 4px 3px 7px;
   font-size: clamp(.9rem, 4vw, 1.1rem);
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.22;
 }
+.opChoices .opArt { width: min(100%, 70px); aspect-ratio: 6/5; }
+.opChoices .btn:not(:has(svg)) { align-content: center; }
+.opChoiceWord { align-self: start; }
 .opChoices .btn:disabled { opacity: 1; cursor: default; }
 .opChoices [data-mark="correct"] { background: #dff3e3; border-color: #265d39; }
 .opChoices [data-mark="incorrect"] { background: #f8e2d6; border-color: #8d4c38; }
@@ -84,8 +106,11 @@
   .opIntro, .opResults { gap: 14px; padding-block: 22px; }
   .opposites #opQuiz { gap: 14px; }
   .opPromptCard { gap: 6px; padding-block: 20px; }
-  .opPrompt { font-size: clamp(2.1rem, 9.2vw, 2.38rem); }
+  .opPrompt { font-size: clamp(1.9rem, 8vw, 2.38rem); }
+  .opPromptArt { width: clamp(132px, 30vw, 162px); }
+  .opExampleArt .opArt { width: 72px; height: 60px; }
   .opChoices { gap: 8px; }
-  .opChoices .btn { min-height: 58px; padding-block: 10px; }
+  .opChoices .btn { min-height: 58px; gap: 6px; padding-block: 8px 10px; }
+  .opChoices .opArt { width: min(100%, 105px); }
   .opFeedback[data-correct] { padding-block: 10px; }
 }

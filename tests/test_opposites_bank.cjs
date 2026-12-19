@@ -24,19 +24,30 @@ for (const language of ["ja", "en"]) test(language + ": 300 seeded rounds are un
     const questions = deal(language, rng(seed));
     assert.equal(questions.length, 10);
     assert.equal(new Set(questions.map(q => q.id)).size, 10);
-    assert.equal(new Set(questions.map(q => q.word)).size, 10);
+    assert.equal(new Set(questions.map(q => q.prompt.label)).size, 10);
     assert(!(questions.some(q => q.id === "book-thickness") && questions.some(q => q.id === "weather")));
     const places = [0, 0, 0];
     for (const q of questions) {
       const pair = pairs.find(p => p.id === q.id), [a, b] = pair[language];
-      assert.deepEqual([q.word, q.answer].sort(), [a, b].sort());
+      const word = q.prompt.label;
+      const labels = q.options.map(card => card.label);
+      assert.deepEqual([word, q.answer].sort(), [a, b].sort());
+      assert.equal(q.prompt.label, pair[language][q.prompt.side]);
+      assert.equal(q.prompt.id, pair.id);
+      for (const card of q.options) {
+        const origin = pairs.find(source => source.id === card.id);
+        assert(origin);
+        assert.equal(card.label, origin[language][card.side]);
+      }
+      assert.equal(q.options[q.answerIndex].id, q.prompt.id);
+      assert.equal(q.options[q.answerIndex].side, 1 - q.prompt.side);
       assert.equal(q.context, pair.context[language]);
       assert.equal(q.options.length, 3);
-      assert.equal(new Set(q.options).size, 3);
-      assert(!q.options.includes(q.word));
-      assert.equal(q.options.filter(label => label === q.answer).length, 1);
-      places[q.options.indexOf(q.answer)]++;
-      for (const alternate of q.options.filter(label => label !== q.answer)) {
+      assert.equal(new Set(labels).size, 3);
+      assert(!labels.includes(word));
+      assert.equal(labels.filter(label => label === q.answer).length, 1);
+      places[q.answerIndex]++;
+      for (const alternate of labels.filter(label => label !== q.answer)) {
         assert.notEqual(alternate, "あつい");
         assert(pairs.some(candidate => candidate.group === pair.group && candidate[language].includes(alternate)));
         const avoid = {
@@ -55,7 +66,7 @@ for (const language of ["ja", "en"]) test(language + ": 300 seeded rounds are un
         }
       }
       if (!covered.has(q.id)) covered.set(q.id, new Set());
-      covered.get(q.id).add(q.word);
+      covered.get(q.id).add(word);
     }
     assert.deepEqual(places, [4, 3, 3]);
   }
