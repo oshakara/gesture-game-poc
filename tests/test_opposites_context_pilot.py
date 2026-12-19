@@ -1,0 +1,58 @@
+import os
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+from test_games import StaticFiles
+
+
+class OppositeContextPilot(unittest.TestCase):
+    def test_mobile_entry_ja_en_including_feedback(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), StaticFiles)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            for language in ("ja", "en"):
+                with self.subTest(language=language):
+                    page = browser.new_page(viewport={"width": 320, "height": 480},
+                                            is_mobile=True, has_touch=True)
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.goto(f"http://127.0.0.1:{server.server_port}/gesture-game-poc/?opposites-pilot=1")
+                    page.locator(".gameTile[href='#opposites']").tap()
+                    page.locator(f'[data-op-language="{language}"]').tap()
+                    page.locator("#opStart").tap()
+                    page.evaluate("document.fonts.ready")
+                    seen = set()
+                    for i in range(10):
+                        self.assertEqual(page.locator("#opCount").inner_text(), f"{i+1} / 10")
+                        prompt = page.locator("#opPromptArt")
+                        pair = prompt.get_attribute("data-op-pair")
+                        side = prompt.get_attribute("data-op-side")
+                        seen.add((pair, side))
+                        self.assertTrue(prompt.locator("svg").is_visible())
+                        picks = page.locator("#opChoices button")
+                        self.assertEqual(picks.count(), 3)
+                        self.assertEqual(picks.locator(f'[data-op-pair="{pair}"] svg').count(), 3)
+                        right = page.locator(f'#opChoices button:has([data-op-side="{1-int(side)}"])')
+                        self.assertEqual(right.count(), 1)
+                        for pick in picks.all():
+                            box = pick.bounding_box()
+                            self.assertGreaterEqual(box["height"], 44)
+                            self.assertLessEqual(box["x"] + box["width"], 321)
+                        wrong = picks.filter(has=page.locator(f"[data-op-art-key]:not([data-op-art-key=plain])")).first
+                        (wrong if i == 0 else right).tap()
+                        self.assertEqual(right.get_attribute("data-mark"), "correct")
+                        button = page.locator("#opAdvance")
+                        self.assertTrue(button.is_visible())
+                        rect = button.bounding_box()
+                        self.assertLessEqual(rect["y"] + rect["height"], 481)
+                        self.assertLessEqual(page.evaluate("document.scrollingElement.scrollHeight"), 481)
+                        button.tap()
+                    self.assertEqual(len(seen), 10)
+                    self.assertIn("9", page.locator("#opScore").inner_text())
+                    self.assertEqual(errors, [])
+                    page.close()
+            browser.close()
