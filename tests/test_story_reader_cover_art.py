@@ -79,9 +79,9 @@ class ReaderCoverArt(unittest.TestCase):
         self.addCleanup(server.shutdown)
         url = f"http://127.0.0.1:{server.server_port}{PROJECT_PATH}#story-reader"
         filenames = {
-            "red": "little-red-riding-hood-v1.webp",
-            "snow-white": "snow-white-v1.webp",
-            "three-pigs": "three-little-pigs-v1.webp",
+            "red": "little-red-riding-hood.webp",
+            "snow-white": "snow-white.webp",
+            "three-pigs": "three-little-pigs.webp",
             "kaguya": "kaguya.webp",
             "urashima": "urashima.webp",
             "kintaro": "kintaro.webp",

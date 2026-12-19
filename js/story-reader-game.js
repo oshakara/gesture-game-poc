@@ -3,9 +3,9 @@
   // The shelf and title page share dedicated art, separate from body scenes.
   const coverImageByStory = new Map([
     ["peach", "images/story-reader/covers/momotaro-v1.webp"],
-    ["red", "images/story-reader/covers/little-red-riding-hood-v1.webp"],
-    ["snow-white", "images/story-reader/covers/snow-white-v1.webp"],
-    ["three-pigs", "images/story-reader/covers/three-little-pigs-v1.webp"],
+    ["red", "images/story-reader/covers/little-red-riding-hood.webp"],
+    ["snow-white", "images/story-reader/covers/snow-white.webp"],
+    ["three-pigs", "images/story-reader/covers/three-little-pigs.webp"],
     ["kaguya", "images/story-reader/covers/kaguya.webp"],
     ["urashima", "images/story-reader/covers/urashima.webp"],
     ["kintaro", "images/story-reader/covers/kintaro.webp"],
