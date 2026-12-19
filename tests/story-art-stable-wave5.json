@@ -1,0 +1,50 @@
+{
+  "gruff/troll": {
+    "stable": "images/story-order/gruff-troll.webp",
+    "adopted": "images/story-order/gruff-troll-polish-v2.webp",
+    "sha256": "25d1addcda5c7fe956538a8afc8428c327b9419993006f0e6a564111174142ff",
+    "priorCanonicalSha256": "17a04e7ad040fab829eb904922b77cde30b8c1b5b63a0fd79bc193cdc8e262ed"
+  },
+  "ofuda/river": {
+    "stable": "images/story-order/ofuda-river.webp",
+    "adopted": "images/story-order/ofuda-river-polish-v2.webp",
+    "sha256": "60c644245c4838c5c763b480906c829b93d3eac585929f003522a38009d6725d",
+    "priorCanonicalSha256": "fae69dbda77fc7e00d1a5ed600b0246969b18ce3fb5d1f7f0ac1e6e4d620bbb5"
+  },
+  "ofuda/sand": {
+    "stable": "images/story-order/ofuda-sand.webp",
+    "adopted": "images/story-order/ofuda-sand-polish-v2.webp",
+    "sha256": "09a8ff9f901b8495ab38158a2ac279654d3e15c0971bc236755ad312832f963e",
+    "priorCanonicalSha256": "e2c75df6fc49e7cd3a0bdc33ff193b633d809a666b1fc0fe46a941840facf8fc"
+  },
+  "sarukani/allies": {
+    "stable": "images/story-order/sarukani-allies.webp",
+    "adopted": "images/story-order/sarukani-allies-gesture-eyes-v4.webp",
+    "sha256": "3346a4159013204b4ee8c0fb62761dca4f4c6ef6c54013132712a89e825e6af2",
+    "priorCanonicalSha256": "520cbcf17f5824d807f62ac94b4452a4eb3451090e6e89142a9b1e554d02a2fb"
+  },
+  "snow-white/wake-prince": {
+    "stable": "images/story-order/snow-white-wake-prince.webp",
+    "adopted": "images/story-order/snow-white-wake-prince-polish-v2.webp",
+    "sha256": "3d171f0302cc2e32aae3efc6a4a14f81396449ea869b0cce5c585ea020d46a0a",
+    "priorCanonicalSha256": "f7cfacc5eb8f56e769793c0be420e217f3180704c0d3ad78330aae1ad32c5a0c"
+  },
+  "tsuru/loom": {
+    "stable": "images/story-order/tsuru-loom.webp",
+    "adopted": "images/story-order/tsuru-loom-gesture-eyes-v5.webp",
+    "sha256": "705eb5edb8ee4c97fc23a2411833c749de78b9715a9e269f5abb4896cc1e0fba",
+    "priorCanonicalSha256": "1d044de0481ad1f5787a577fce5b0c9db9372a5c5130d03b0a0a6409e662c819"
+  },
+  "tsuru/rescue": {
+    "stable": "images/story-order/tsuru-rescue.webp",
+    "adopted": "images/story-order/tsuru-rescue-eye-v3.webp",
+    "sha256": "bf8949244bfb8362b5486818abdaf184cd8f720dc3ce5ecdd2f81bb011fd904e",
+    "priorCanonicalSha256": "83d76cca3576538f8165d7a7ba89bba651bbcfa814e5348cdcdca13fae2cdab0"
+  },
+  "ugly-duckling/winter": {
+    "stable": "images/story-order/ugly-duckling-winter.webp",
+    "adopted": "images/story-order/ugly-duckling-winter-polish-v2.webp",
+    "sha256": "c72bba81cd9c16c12a45a05e38d35e8bd3a4f41ae0b2fff243b863030b8a4d0b",
+    "priorCanonicalSha256": "8b11f4551a125a0e18dd22ed2798ef742915af5e7dfcd7f1425ea7ac40dbd4fd"
+  }
+}

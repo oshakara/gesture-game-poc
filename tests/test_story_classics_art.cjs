@@ -1,9 +1,9 @@
+const { assertSharedCompatibility } = require("./story-art-stable-compat.js");
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const {createHash} = require('node:crypto');
 
 const root = path.join(__dirname, '..');
 const data = fs.readFileSync(path.join(root, 'js/story-order-data.js'), 'utf8');
@@ -19,17 +19,17 @@ const revisions = [
   ["cinderella", "stairs", "7a8deeb3e5dbcee2327b470248072c87316b11437c8fe83a6221d02fd42ed010"],
 ];
 
-test('classics use new art URLs while open tabs retain original bytes', () => {
+test('classics use new art URLs with compatible scene art for older open tabs', () => {
   for (const [id, scene, oldSha] of revisions) {
     const asset = `images/story-order/${id}-${scene}`;
     const old = fs.readFileSync(path.join(root, asset + '.webp'));
     const revised = fs.readFileSync(path.join(root, asset + '-clear.webp'));
-    assert.equal(createHash('sha256').update(old).digest('hex'), oldSha, asset);
+    assertSharedCompatibility(id + "/" + scene, old, oldSha, root);
     assert.notDeepEqual(revised, old, asset);
     const readerPath = vm.runInContext(`storyReadingPages(STORY_READING_STORIES.find(s => s.id === '${id}'))
       .find(s => s.id === '${scene}').image`, context);
     const orderingPath = vm.runInContext(`storySceneImagePath(STORY_ORDER_STORIES.find(s => s.id === '${id}'), '${scene}')`, context);
-    const expected = {"bremen/flee": "images/story-order/bremen-flee-polish-v2.webp", "snow-white/wake-prince": "images/story-order/snow-white-wake-prince-polish-v2.webp", "tortoise/near": "images/story-order/tortoise-near-polish-v2.webp"};
+    const expected = {"bremen/flee": "images/story-order/bremen-flee-polish-v2.webp", "snow-white/wake-prince": "images/story-order/snow-white-wake-prince.webp", "tortoise/near": "images/story-order/tortoise-near-polish-v2.webp"};
     assert.equal(readerPath, expected[id + "/" + scene] ?? asset + "-clear.webp");
     assert.equal(orderingPath, readerPath);
   }

@@ -1,7 +1,7 @@
+const { assertSharedCompatibility } = require("./story-art-stable-compat.js");
 const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
-const { createHash } = require("node:crypto");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const test = require("node:test");
@@ -58,7 +58,7 @@ const replacements = [
   }
 ];
 
-test("fables keep old art bytes and share revised paths in both locales", () => {
+test("fables keep compatible art and share revised paths in both locales", () => {
   for (const { story: id, scene, old_sha256, new_file } of replacements) {
     const story = catalog.find(item => item.id === id);
     assert.ok(story);
@@ -71,7 +71,7 @@ test("fables keep old art bytes and share revised paths in both locales", () => 
     if (compatibility) {
       assert.deepEqual(original, readFileSync(resolve(root, compatibility)), key);
     } else {
-      assert.equal(createHash("sha256").update(original).digest("hex"), old_sha256);
+      assertSharedCompatibility(key, original, old_sha256, root);
     }
     const revised = readFileSync(resolve(root, new_file));
     assert.notDeepEqual(revised, original);

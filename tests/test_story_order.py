@@ -183,6 +183,12 @@ LEGACY_STORY_ORDER_ART_SHA256 = {
 LEGACY_STORY_ORDER_ART_SHA256.update(json.loads(
     Path(__file__).with_name("story-art-polish-paths.json").read_text(encoding="utf-8")
 )["legacy"])
+LEGACY_STORY_ORDER_ART_SHA256.update({
+    Path(item["adopted"]).name: item["sha256"]
+    for item in json.loads(
+        Path(__file__).with_name("story-art-stable-wave5.json").read_text(encoding="utf-8")
+    ).values()
+})
 LEGACY_STORY_ORDER_ART = set(LEGACY_STORY_ORDER_ART_SHA256)
 
 # Original stable filenames kept while the published catalog uses older aliases.
@@ -197,7 +203,6 @@ RETAINED_STORY_ORDER_ORIGINALS = {
     "fox-stork-lesson.webp",
     "gold-silver-axe-reward.webp",
     "gold-silver-axe-silver.webp",
-    "gruff-troll.webp",
     "hamelin-hill.webp",
     "hanasaka-burn.webp",
     "hansel-gretel-oven.webp",
@@ -216,8 +221,6 @@ RETAINED_STORY_ORDER_ORIGINALS = {
     "north-wind-cloth-stick.webp",
     "northwind-warmth.webp",
     "ofuda-escape.webp",
-    "ofuda-river.webp",
-    "ofuda-sand.webp",
     "omusubi-down.webp",
     "peach-friends.webp",
     "peach-home.webp",
@@ -226,12 +229,10 @@ RETAINED_STORY_ORDER_ORIGINALS = {
     "peach-trip.webp",
     "puss-in-boots-river.webp",
     "rapunzel-tower.webp",
-    "sarukani-allies.webp",
     "sarukani-toss.webp",
     "seven-kids-clock.webp",
     "shepherd-wolf-watch.webp",
     "snow-queen-tears.webp",
-    "snow-white-wake-prince.webp",
     "suzume-choice.webp",
     "suzume-monsters.webp",
     "suzume-treasure.webp",
@@ -240,10 +241,7 @@ RETAINED_STORY_ORDER_ORIGINALS = {
     "three-bears-sleep.webp",
     "three-pigs-blow.webp",
     "tortoise-near.webp",
-    "tsuru-loom.webp",
     "tsuru-peek.webp",
-    "tsuru-rescue.webp",
-    "ugly-duckling-winter.webp",
     "urashima-gift.webp",
     "warashibe-straw.webp",
 }

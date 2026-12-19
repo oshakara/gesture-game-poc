@@ -2,7 +2,7 @@
   "tsuru/rescue": {
     "mode": "order",
     "old": "images/story-order/tsuru-rescue-clear.webp",
-    "new": "images/story-order/tsuru-rescue-eye-v3.webp",
+    "new": "images/story-order/tsuru-rescue.webp",
     "old_sha256": "2ca3f7f1cc85300b81a3f64d33a9bec1bb3a51870a253bf27ba667c558b5cfc9"
   },
   "tsuru/peek": {
@@ -100,7 +100,7 @@
   "sarukani/allies": {
     "mode": "order",
     "old": "images/story-order/sarukani-allies-clear.webp",
-    "new": "images/story-order/sarukani-allies-gesture-eyes-v4.webp",
+    "new": "images/story-order/sarukani-allies.webp",
     "old_sha256": "6856b682059133c38f7b22d0978645567435a035ee23a166efcd5a5870e7add7",
     "prior": "images/story-order/sarukani-allies-support-v3.webp",
     "prior_sha256": "db376f536add23d218eea9dba77783e9ed57a3fc0a7a1074b7e89375694cd70e"

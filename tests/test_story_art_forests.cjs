@@ -1,3 +1,4 @@
+const { assertSharedCompatibility } = require("./story-art-stable-compat.js");
 const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
@@ -44,7 +45,7 @@ const revisions = [
   ]
 ];
 const hash = path => createHash("sha256").update(readFileSync(resolve(root, path))).digest("hex");
-test("forest-wave cards use verified art in both modes without changing old files", () => {
+test("forest-wave cards use verified art in both modes while checking compatibility URLs", () => {
   for (const [storyId, sceneId, oldSha, newSha] of revisions) {
     const story = reading.find(s => s.id === storyId);
     assert.ok(ordering.includes(story), storyId);
@@ -56,7 +57,7 @@ test("forest-wave cards use verified art in both modes without changing old file
     for (const lang of ["ja", "en"]) {
       assert.equal(pages(story, lang).find(page => page.id === sceneId).image, polish.reader[key] ?? active);
     }
-    assert.equal(hash(before), oldSha);
+    assertSharedCompatibility(key, readFileSync(resolve(root, before)), oldSha, root);
     assert.equal(hash(after), newSha);
   }
 });
