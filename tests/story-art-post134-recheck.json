@@ -70,13 +70,13 @@
   "gruff/small": {
     "mode": "order",
     "old": "images/story-order/gruff-small-polish-v2.webp",
-    "new": "images/story-order/gruff-small-gaze-v3.webp",
+    "new": "images/story-order/gruff-small.webp",
     "old_sha256": "89e97226a24697554b00996d73e6e7782a9cdcd8cabeef45d69cee4ac511e6f4"
   },
   "gruff/middle": {
     "mode": "order",
     "old": "images/story-order/gruff-middle-polish-v2.webp",
-    "new": "images/story-order/gruff-middle-gaze-v3.webp",
+    "new": "images/story-order/gruff-middle.webp",
     "old_sha256": "f9ae1789badd1290ba9ca7d7f67ea053d1d988f1366ec4f1216d42c73de7e384"
   },
   "lion-mouse/spare": {

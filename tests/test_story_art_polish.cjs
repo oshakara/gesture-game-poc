@@ -83,33 +83,6 @@ const revised = [
     null
   ],
   [
-    "tengu",
-    "wash",
-    "order",
-    "images/story-order/tengu-wash-polish-v2.webp",
-    "images/story-order/tengu-wash.webp",
-    "3db0d64aec4d4481ff59c46211d1c863fc8e501ddeea44b661874f9a555e85f0",
-    null
-  ],
-  [
-    "issun",
-    "encounter",
-    "order",
-    "images/story-order/issun-encounter-polish-v2.webp",
-    "images/story-order/issun-encounter.webp",
-    "7010fbbab32e335e1fa81dcaff4bec711dd7aecdf9ef412db085398b948d97b6",
-    null
-  ],
-  [
-    "issun",
-    "mallet",
-    "order",
-    "images/story-order/issun-mallet-polish-v2.webp",
-    "images/story-order/issun-mallet.webp",
-    "acd97959a025e947f45ac1ba0e76b2af4b43548f5fddbdad2a6572e7d5566503",
-    null
-  ],
-  [
     "kaguya",
     "moon",
     "order",
@@ -446,51 +419,6 @@ const revised = [
     null
   ],
   [
-    "tengu",
-    "peek",
-    "order",
-    "images/story-order/tengu-peek-polish-v2.webp",
-    "images/story-order/tengu-peek.webp",
-    "a45859adcc8e60b9259bb59d9564f4e9cb5ac17add6cec6ec5e43572236a0df3",
-    null
-  ],
-  [
-    "tengu",
-    "swap",
-    "order",
-    "images/story-order/tengu-swap-polish-v2.webp",
-    "images/story-order/tengu-swap.webp",
-    "66b640fa373e1a48518534839ba04da82e2f6ac0ebb32bc48467a7aae3f66d7f",
-    null
-  ],
-  [
-    "gruff",
-    "goal",
-    "order",
-    "images/story-order/gruff-goal-polish-v2.webp",
-    "images/story-order/gruff-goal.webp",
-    "c7c4798c050d8336c897dfa47545154a40e00e3c6a645b46bb104731a7730ad7",
-    null
-  ],
-  [
-    "gruff",
-    "small",
-    "order",
-    "images/story-order/gruff-small-polish-v2.webp",
-    "images/story-order/gruff-small.webp",
-    "3f8aa39ae19980e9df21ec4a5c143798faf64109e4adf0ce3f12362b70bacf89",
-    null
-  ],
-  [
-    "gruff",
-    "middle",
-    "order",
-    "images/story-order/gruff-middle-polish-v2.webp",
-    "images/story-order/gruff-middle.webp",
-    "62d00eaa5517c1e045c2737db48abf69043bd7371733f3a1275b7eeaf4e50433",
-    null
-  ],
-  [
     "gruff",
     "troll",
     "order",
@@ -578,8 +506,9 @@ test('pancake escape uses its stable scene path with byte-identical adopted art'
   });
 });
 
-test('migrated Japanese scenes resolve one canonical image in both modes', () => {
-  const scenes = ["kachikachi/grief", "kachikachi/fire", "kachikachi/boats", "kasa/market", "kasa/mochi"];
+test('migrated folktale scenes resolve one canonical image in both modes', () => {
+  const scenes = ["kachikachi/grief", "kachikachi/fire", "kachikachi/boats", "kasa/market", "kasa/mochi",
+    "tengu/wash", "tengu/peek", "tengu/swap", "issun/encounter", "issun/mallet", "gruff/goal", "gruff/small", "gruff/middle"];
   const resolved = vm.runInContext(`(() => {
     return ${JSON.stringify(scenes)}.map(key => {
       const [id, scene] = key.split('/');
