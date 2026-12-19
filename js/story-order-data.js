@@ -1206,7 +1206,8 @@ const STORY_READER_ONLY_IDS = new Set([
 ]);
 const STORY_ORDER_STORIES = STORY_READING_STORIES.filter(story => !STORY_READER_ONLY_IDS.has(story.id));
 
-// Revisions use new filenames while old tabs can still load their original art.
+// Shared scene art defaults to its stable story/scene path. Historical maps
+// still contain published aliases; normalize each only after checking both modes.
 function storySceneImagePath(story, sceneId) {
   const polished = STORY_POLISHED_SHARED_ART[story.id + "/" + sceneId];
   if (polished) return polished;
@@ -1677,7 +1678,8 @@ const STORY_READER_ART = {
   }
 };
 
-// Published image files are immutable; revision URLs are scoped per scene and mode.
+// Older shared overrides are retained until their scene paths are normalized.
+// An art correction for the same scene should update the active stable file.
 const STORY_POLISHED_SHARED_ART = {
   "snow-queen/tears": "images/story-order/snow-queen-tears-matte-v4.webp",
   "lion-mouse/sleep": "images/story-order/lion-mouse-sleep-gesture-eyes-v2.webp",
@@ -1716,7 +1718,6 @@ const STORY_POLISHED_SHARED_ART = {
   "kaguya/task": "images/story-order/kaguya-task-polish-v2.webp",
   "kaguya/return": "images/story-order/kaguya-return-polish-v2.webp",
   "north-wind-cloth/cloth": "images/story-order/north-wind-cloth-cloth-polish-v2.webp",
-  "pancake/escape": "images/story-order/pancake-escape-expression-v3.webp",
   "ant-grasshopper/ask": "images/story-order/ant-grasshopper-ask-polish-v2.webp",
   "kachikachi/fire": "images/story-order/kachikachi-fire-polish-v2.webp",
   "kachikachi/paste": "images/story-order/kachikachi-paste-polish-v2.webp",

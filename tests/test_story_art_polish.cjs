@@ -168,8 +168,8 @@ const revised = [
     "escape",
     "order",
     "images/story-order/pancake-escape-polish-v2.webp",
-    "images/story-order/pancake-escape.webp",
-    "c23ba7768902e7e0dcbd0d5bcd51a0f79a912be72c7dc1ff117d0fdc2b8fa113",
+    "images/story-order/pancake-escape-expression-v3.webp",
+    "b661f605aa069d40b380887cfd891d85488151f286fbaa03b53c0281575a0869",
     null
   ],
   [
@@ -581,7 +581,7 @@ const revised = [
     null
   ]
 ];
-test('illustration review swaps versioned files without altering published URLs', () => {
+test('illustration paths load their intended art in both languages', () => {
   for (const [id, scene, use, current, previous, hash, alt] of revised) {
     const old = readFileSync(resolve(root, previous));
     assert.equal(createHash('sha256').update(old).digest('hex'), hash, previous);
@@ -601,4 +601,24 @@ test('illustration review swaps versioned files without altering published URLs'
       if (alt) assert.equal(p.alt, alt[i]);
     }
   }
+});
+
+test('pancake escape uses its stable scene path with byte-identical adopted art', () => {
+  const stable = 'images/story-order/pancake-escape.webp';
+  const bytes = readFileSync(resolve(root, stable));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),
+    'b661f605aa069d40b380887cfd891d85488151f286fbaa03b53c0281575a0869');
+  const resolved = vm.runInContext(`(() => {
+    const story = STORY_READING_STORIES.find(s => s.id === 'pancake');
+    return {
+      shared: storySceneImagePath(story, 'escape'),
+      ja: storyReadingPages(story, 'ja').find(p => p.id === 'escape').image,
+      en: storyReadingPages(story, 'en').find(p => p.id === 'escape').image,
+      orderPlayable: STORY_ORDER_STORIES.some(s => s.id === story.id),
+      hasOverride: Object.hasOwn(STORY_POLISHED_SHARED_ART, 'pancake/escape'),
+    };
+  })()`, context);
+  assert.deepEqual({...resolved}, {
+    shared: stable, ja: stable, en: stable, orderPlayable: false, hasOverride: false
+  });
 });
