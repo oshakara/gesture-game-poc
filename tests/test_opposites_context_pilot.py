@@ -39,6 +39,16 @@ class OppositeContextPilot(unittest.TestCase):
                             self.assertEqual(picks.locator(f'[data-op-pair="{pair}"] svg').count(), 3)
                             right = page.locator(f'#opChoices button:has([data-op-side="{1-int(side)}"])')
                             self.assertEqual(right.count(), 1)
+                            if wave == 3:
+                                split = picks.locator(".opChoiceWord").evaluate_all("""labels => labels.some(el => {
+                                  const text = el.firstChild;
+                                  return [...text.data.matchAll(/[^\\s]+/g)].some(m => {
+                                    const r = document.createRange();
+                                    r.setStart(text,m.index); r.setEnd(text,m.index + m[0].length);
+                                    return r.getClientRects().length > 1;
+                                  });
+                                })""")
+                                self.assertFalse(split, "Choice words should not be split internally at 320px")
                             for pick in picks.all():
                                 box = pick.bounding_box()
                                 self.assertGreaterEqual(box["height"], 44)
@@ -53,8 +63,8 @@ class OppositeContextPilot(unittest.TestCase):
                             self.assertLessEqual(page.evaluate("document.scrollingElement.scrollHeight"), 481)
                             button.tap()
                         self.assertEqual(len(seen), 10)
-                    if wave == 3:
-                        self.assertEqual(len({pair for pair, _ in seen}), 10)
+                        if wave == 3:
+                            self.assertEqual(len({pair for pair, _ in seen}), 10)
                         self.assertIn("9", page.locator("#opScore").inner_text())
                         self.assertEqual(errors, [])
                         page.close()
