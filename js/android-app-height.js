@@ -31,10 +31,14 @@
       holder.remove();
     }
     const active = document.activeElement;
+    // An unfolded display can be slightly wider than it is tall even in portrait.
+    // Keep the existing fallback for elongated phones in landscape.
+    const portraitOrNearSquare = viewport.width < viewport.height ||
+      (viewport.width >= 650 && viewport.height >= viewport.width * 0.8);
     let next = "";
     if (standalone.matches && Math.abs(viewport.scale - 1) < 0.01 &&
         Math.abs(viewport.offsetTop) < 1 && Math.abs(viewport.offsetLeft) < 1 &&
-        viewport.width < viewport.height &&
+        portraitOrNearSquare &&
         Math.abs(viewport.width - root.clientWidth) < 2 &&
         !(active && (active.isContentEditable || active.matches("textarea") ||
           (active.matches("input") && keyboardInput.test(active.type))))) {
