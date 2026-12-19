@@ -337,13 +337,13 @@ class StoryReader(unittest.TestCase):
         self.addCleanup(page.close)
         page.goto(self.url + "#story-reader")
         cover = page.locator('#srList [data-story="urashima"] img')
-        expected_cover = page.evaluate("""() => {
-          const story = STORY_READING_STORIES.find(s => s.id === 'urashima');
-          return storySceneImagePath(story, story.cuts[5][0]);
-        }""")
+        expected_cover = "images/story-reader/covers/urashima-v1.webp"
         expect(cover).to_have_attribute("src", expected_cover)
         cover.click()
+        expect(page.locator("#srCoverArt")).to_have_attribute("src", expected_cover)
         page.locator("#srCoverStart").click()
+        expect(page.locator("#srImage")).to_have_attribute(
+            "src", "images/story-order/urashima-shore.webp")
         page.locator("#srNext").click()
         page.locator("#srNext").click()
         expect(page.locator("#srProgress")).to_have_text("3 / 6")
