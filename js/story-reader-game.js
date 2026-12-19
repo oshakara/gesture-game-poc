@@ -9,6 +9,9 @@
     ["kaguya", "images/story-reader/covers/kaguya.webp"],
     ["urashima", "images/story-reader/covers/urashima.webp"],
     ["kintaro", "images/story-reader/covers/kintaro.webp"],
+    ["bremen", "images/story-reader/covers/bremen.webp"],
+    ["hansel-gretel", "images/story-reader/covers/hansel-gretel.webp"],
+    ["cinderella", "images/story-reader/covers/cinderella.webp"],
   ]);
   const coverImagePath = item => coverImageByStory.get(item.id) ?? storySceneImagePath(item, item.cuts[5][0]);
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
