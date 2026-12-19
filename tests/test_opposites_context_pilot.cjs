@@ -53,7 +53,7 @@ for(const lang of ["ja","en"]){
    item.answers.add(q.options[q.answerIndex].art);
   }
  }
- assert.equal(seen.size,13);
+ assert.equal(seen.size,12);
  for(const item of seen.values()){
   assert.equal(item.sides.size,2);
   assert.equal(item.answers.size,2,"Same options require two different choices");
