@@ -167,11 +167,11 @@ presence|noun|なか|そと|inside|outside|はこ|A box
         +pilotPath("M60 "+(y-13)+"q-4-8-9-8 1 6 9 8q4-8 9-8-1 6-9 8",c.blue));
     }
     if (id === "light") {
-      const bright=axis===0, dim=axis===2, blue=extra==="blue", striped=extra==="striped";
-      return pilotSvg(pilotRect(10,9,100,83,8,bright?"#ffe5b2":dim?"#b994aa":"#524976")
+      const bright=axis===0, blue=extra==="blue", striped=extra==="striped";
+      return pilotSvg(pilotRect(10,9,100,83,8,bright?"#ffe5b2":"#524976")
         +pilotPath("M19 74h83","none",'stroke="'+(bright?"#b48c69":"#82779b")+'" stroke-width="2.5"')
-        +pilotPath("M60 14v12m-13 12 6-12h14l6 12Z",bright?"#f8cd63":dim?"#bc986d":"#6a5d83")
-        +(bright||dim?pilotPath(bright?"M51 43l-7 11m16-9v12m9-14 7 11":"M60 43v6","none",'stroke="#c78f46" stroke-width="2.5"'):"")
+        +pilotPath("M60 14v12m-13 12 6-12h14l6 12Z",bright?"#f8cd63":"#6a5d83")
+        +(bright?pilotPath("M51 43l-7 11m16-9v12m9-14 7 11","none",'stroke="#c78f46" stroke-width="2.5"'):"")
         +pilotRect(44,56,32,17,6,blue?(bright?"#7da8df":"#586d9b"):(bright?c.main:"#875e7f"))
         +(striped?pilotPath("M54 61v7m6-7v7m6-7v7","none",'stroke="'+(bright?"#fff0cb":"#ad8ca3")+'" stroke-width="2"'):""));
     }
@@ -204,7 +204,6 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     ["up-down","せんと ボール","The line and the ball","せんに ふれる","On the line"],
     ["space","みち","A path","ふつう","Medium"],
     ["height","たなの たかさ","Height of the shelf","まんなか","Middle"],
-    ["light","へやの あかるさ","How bright the room is","うすぐらい","Dim"],
     ["depth","プール","A swimming pool","ふつう","Medium"],
     ["weight","はこの おもさ","Weight of the box","ふつう","Medium"],
     ["width-thin","ひもの ふとさ","Thickness of the cord","ふつう","Medium"],
