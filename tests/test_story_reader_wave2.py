@@ -32,6 +32,9 @@ class ReaderLongformWave2(unittest.TestCase):
                     self.assertEqual(tile.locator("img").evaluate(
                         "async e => { await e.decode(); return e.naturalWidth; }"), 360)
                     tile.click()
+                    cover_start = page.locator("#srCoverStart")
+                    if cover_start.is_visible():
+                        cover_start.click()
                     expect(page.locator("#srProgress")).to_have_text(f"1 / {total}")
                     expect(page.locator("#srCaption")).not_to_be_empty()
                     page.evaluate("""([scene, index]) => {
