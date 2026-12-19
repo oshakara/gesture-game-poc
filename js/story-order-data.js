@@ -1218,7 +1218,45 @@ function storySceneImagePath(story, sceneId) {
 // Reader review drafts are independent of the 3/4/5-card quiz. A new scene
 // has bilingual narration and a prospective picture description, but no URL
 // until the structure has been reviewed and the illustration actually exists.
+// Red structure from the reviewed #153 draft, isolated from its other books.
+// The five new paths are stable names; six already published pictures are reused.
+const STORY_READER_FULL_RED = [
+    ["basket","おかあさんが、あかずきんに かごを わたします。","Her mother gives Little Red Riding Hood a basket.","あかい ずきんの おんなのこは、あかずきんと よばれていました。あるひ、おかあさんが かごを わたしました。","A girl who loved her red hood was called Little Red Riding Hood. One day, her mother gave her a basket.",true],
+    ["path","かごを もった あかずきんが、もりへ あるいていきます。","Little Red Riding Hood walks toward the woods with her basket.","「おばあちゃんに パンを とどけてね。みちくさは だめよ」と、おかあさんは いいました。","'Take this bread to Grandma,' said her mother. 'And don't stop along the way.'"],
+    ["meet-wolf","きの かげから おおかみが かおを だします。","A wolf pokes his head out from behind a tree.","「どこへ いくんだい？」おおかみが ききました。「もりの むこうの、おばあちゃんちよ」","'Where are you going?' asked a wolf. 'To Grandma's house, on the other side of the woods.'"],
+    ["flowers","あかずきんが はなを つみ、おおかみは おくの みちを はしります。","Little Red Riding Hood picks flowers while the wolf runs down another path.","「おばあちゃんは はなを よろこぶよ」と おおかみが いいました。あかずきんが はなを つむと、おおかみは さきへ かけだしました。","'Grandma would love those flowers,' said the wolf. When the girl went to pick them, he ran ahead.",true],
+    ["grandma","おおかみが おばあちゃんの いえの とぐちに たっています。","The wolf stands at the door of Grandma's house.","おおかみは あかずきんの こえを まねして いえに はいり、おばあちゃんを のみこみました。","The wolf copied the girl's voice, got into the house, and swallowed Grandma.",true],
+    ["bed","ねまきの ぼうしを かぶった おおかみが ベッドに います。","The wolf wears a nightcap in Grandma's bed.","おおかみは ぼうしを かぶって ベッドへ。「おばあちゃん、パンを もってきたよ」と、あかずきんが きました。","The wolf put on a nightcap and got into bed. 'Grandma, I brought you some bread!' called Little Red Riding Hood.",true],
+    ["ears","あかずきんが くびを かしげます。ふとんから おおきな みみが でています。","The girl tilts her head. Big ears stick out above the blanket.","「おばあちゃんの みみ、おおきいね」「よく きこえるようにさ」「めも おおきいね」「よく みえるようにさ」","'Grandma, what big ears you have!' 'All the better to hear you with.' 'And what big eyes!' 'All the better to see you with.'"],
+    ["mouth","ベッドの そばで、あかずきんが びっくりしています。","Little Red Riding Hood looks surprised beside the bed.","「おくちも おおきいね」「おまえを のみこむためさ！」おおかみは あかずきんも のみこみました。","'And what a big mouth you have!' 'All the better to swallow you with!' And the wolf swallowed her too."],
+    ["snore","ねむる おおかみの いびきに、かりゅうどが みみを すまします。","A huntsman listens to the sleeping wolf snore.","おおかみは「ぐう、ぐう」と いびきを かきはじめました。とおりかかった かりゅうどが、たちどまりました。","The wolf began to snore. A huntsman who was passing by stopped to listen.",true],
+    ["hug","あかずきんと おばあちゃんが だきあい、かりゅうどが みまもります。","The girl hugs Grandma while the huntsman watches.","かりゅうどは ふたりを おおかみの おなかから たすけだしました。「おばあちゃん！」ふたりは だきあいました。","The huntsman rescued them both from the wolf's belly. 'Grandma!' The two hugged each other tight.",true],
+    ["promise","おばあちゃんと あかずきんが、テーブルで パンを わけます。","Grandma and Little Red Riding Hood share bread at the table.","おおかみは もどってきませんでした。パンを わけながら、あかずきんは みちくさを しないと やくそくしました。","The wolf never came back. As they shared the bread, Little Red Riding Hood promised not to stop along the way again."],
+  ];
+const STORY_READER_FULL_RED_ART = {
+  "path": "images/story-reader/red-path.webp",
+  "meet-wolf": "images/story-reader/red-meet-wolf.webp",
+  "ears": "images/story-reader/red-ears.webp",
+  "mouth": "images/story-reader/red-mouth.webp",
+  "promise": "images/story-reader/red-promise.webp"
+};
+
 function storyReadingPages(story, language = "ja") {
+  const legacy = legacyStoryReadingPages(story, language);
+  if (story.id !== "red") return legacy;
+  const previous = new Map(legacy.map(page => [page.id, page]));
+  return STORY_READER_FULL_RED.map(([id, jaAlt, enAlt, jaCaption, enCaption, reuse]) => {
+    const approved = reuse ? previous.get(id) : null;
+    return {
+      id,
+      image: approved?.image ?? STORY_READER_FULL_RED_ART[id],
+      alt: approved?.alt ?? (language === "en" ? enAlt : jaAlt),
+      caption: language === "en" ? enCaption : jaCaption,
+    };
+  });
+}
+
+function legacyStoryReadingPages(story, language = "ja") {
   const localized = language === "en" ? STORY_ORDER_EN[story.id] : story;
   const draft = STORY_READER_STRUCTURE[story.id];
   const locale = language === "en" ? 1 : 0;
