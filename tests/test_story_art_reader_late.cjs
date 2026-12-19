@@ -54,7 +54,12 @@ test("reader-late revised illustrations are shared and every replaced image keep
       assert.equal(pages(story, lang).find(page => page.id === sceneId).image, polish.reader[key] ?? active);
     }
     const bytes = readFileSync(resolve(root, "images/story-order", `${storyId}-${sceneId}.webp`));
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), oldSha);
+    const compatibility = polish.normalizedShared?.[key];
+    if (compatibility) {
+      assert.deepEqual(bytes, readFileSync(resolve(root, compatibility)), key);
+    } else {
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), oldSha);
+    }
     assert.equal(readFileSync(resolve(root, path)).subarray(8,12).toString(), "WEBP");
   }
 });
