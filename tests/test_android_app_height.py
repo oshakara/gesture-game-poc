@@ -4,7 +4,7 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from test_games import StaticFiles
 
 
@@ -100,13 +100,32 @@ class AndroidAppHeight(unittest.TestCase):
                 choices.first.tap()
 
     def test_reader_keeps_controls_visible_and_long_list_scrolls(self):
-        page = self.open("#story-reader")
-        self.change(page, {"height": 760}, "760px")
-        self.assertGreater(page.evaluate("document.scrollingElement.scrollHeight"), 900)
-        page.locator(".readerShelf button").first.click()
-        controls = page.locator(".readerControls").bounding_box()
-        self.assertLessEqual(controls["y"] + controls["height"], 760)
-        self.assertEqual(page.locator(".readerPage").evaluate("e => getComputedStyle(e).overflowY"), "auto")
+        for width, height, visible in ((320, 520, 480), (443, 850, 794)):
+            with self.subTest(width=width, height=height, visible=visible):
+                page = self.open("#story-reader", width=width, height=height)
+                self.change(page, {"height": visible}, f"{visible}px")
+                self.assertGreater(page.evaluate("document.scrollingElement.scrollHeight"), 900)
+                page.locator(".readerShelf button").first.tap()
+
+                cover = page.locator("#srCover")
+                start = page.locator("#srCoverStart")
+                expect(cover).to_be_visible()
+                expect(page.locator("#srBook")).to_be_hidden()
+                expect(page.locator("#srCoverTitle")).to_be_in_viewport()
+                bounds = start.bounding_box()
+                self.assertGreaterEqual(bounds["y"], 0)
+                self.assertGreaterEqual(bounds["height"], 44)
+                self.assertLessEqual(bounds["y"] + bounds["height"], visible)
+                self.assertLessEqual(page.evaluate(
+                    "document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight"
+                ), 1)
+                start.tap()
+
+                expect(cover).to_be_hidden()
+                controls = page.locator(".readerControls").bounding_box()
+                self.assertLessEqual(controls["y"] + controls["height"], visible)
+                paper = page.locator(".readerPage")
+                self.assertEqual(paper.evaluate("e => getComputedStyle(e).overflowY"), "auto")
 
     def test_no_dvh_support_keeps_vh_fallbacks_for_shell_and_book(self):
         page = self.open("#season", visible=760, legacy=True)
@@ -114,6 +133,7 @@ class AndroidAppHeight(unittest.TestCase):
         self.change(page, {"height": 760}, "")
         page.goto(self.url + "#story-reader")
         page.locator(".readerShelf button").first.click()
+        page.locator("#srCoverStart").click()
         self.assertEqual(page.locator("body").evaluate("e => getComputedStyle(e).height"), "800px")
 
     def test_select_focus_does_not_remove_the_cap(self):
