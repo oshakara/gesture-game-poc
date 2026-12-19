@@ -74,6 +74,23 @@ class OppositeWords(unittest.TestCase):
         page.locator("#opReplay").tap()
         self.assertEqual(page.locator("#opCount").inner_text(), "1 / 10")
 
+
+    def test_intro_example_keeps_the_japanese_phrases_intact_at_320px(self):
+        page = self.open_page(320, 480)
+        page.evaluate("document.fonts.ready")
+        example = page.locator("#opExample")
+        self.assertEqual(example.locator("span").all_text_contents(),
+                         ["「おおきい」の はんたいは", "「ちいさい」。"])
+        self.assertEqual(example.evaluate("""root => [...root.querySelectorAll('span')].map(span => {
+          const range = document.createRange();
+          range.selectNodeContents(span);
+          const rects = [...range.getClientRects()];
+          const bounds = root.getBoundingClientRect();
+          return rects.length === 1 && rects[0].left >= bounds.left - 1 &&
+                 rects[0].right <= bounds.right + 1;
+        })"""), [True, True])
+        self.assertTrue(page.locator("#opStart").is_visible())
+
     def test_english_switch_fold_keyboard_and_back(self):
         page = self.open_page(710, 740)
         page.get_by_role("button", name="English", exact=True).press("Enter")
