@@ -104,7 +104,7 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   function pilotArt(id, axis, extra = "plain") {
     const c=pilotColors;
     if (id === "book-thickness") {
-      const thick=axis===0 ? 24 : 9, x=extra==="wide" ? 14 : 23, w=extra==="wide" ? 72 : 55, y=74-thick;
+      const thick=[24,9,16][axis], x=extra==="wide" ? 14 : 23, w=extra==="wide" ? 72 : 55, y=74-thick;
       return pilotSvg(pilotLine("M12 89h97")
         +pilotPath("M"+x+" "+y+"l"+w+" -14 16 12-"+w+" 14Z",extra==="blue"?c.blue:c.main)
         +pilotPath("M"+x+" "+y+"l16 12v"+thick+"l-16 -12Z",extra==="blue"?"#66a79e":"#d47f69")
@@ -112,26 +112,26 @@ presence|noun|なか|そと|inside|outside|はこ|A box
         +pilotPath("M"+(x+24)+" "+(y+2)+"l18 -4 9 5-18 4Z",c.gold));
     }
     if (id === "right-left") {
-      const [x,y]=extra==="top"?[60,23]:extra==="center"?[60,53]:[axis===0?95:25,53];
+      const [x,y]=extra==="top"?[60,23]:extra==="center"||axis===2?[60,53]:[axis===0?95:25,53];
       return pilotSvg(pilotRect(10,10,100,72,8,c.cream)+pilotLine("M22 53h76M60 24v43M60 82v9m-17 0h34")
         +'<g transform="translate('+x+' '+y+')">'+pilotPath("M0-11l3.6 7.2 8 1.1-5.8 5.7 1.4 8L0 7.3l-7.2 3.8 1.4-8-5.8-5.7 8-1.1Z",c.gold)+'</g>');
     }
     if (id === "quantity") {
-      const apples=(axis===0?[[32,44],[59,44],[87,44],[32,67],[59,67],[87,67]]:[[43,57],[77,57]]);
+      const apples=[[[32,44],[59,44],[87,44],[32,67],[59,67],[87,67]],[[43,57],[77,57]],[[43,43],[77,43],[43,66],[77,66]]][axis];
       return pilotSvg(pilotRect(12,21,96,59,9,c.cream)+apples.map(([x,y]) =>
         '<g transform="translate('+x+' '+y+')">'+pilotPath("M0-7C-13-14 -14 3 -6 8Q-2 10 0 7Q3 10 7 8C16 3 12-14 0-7Z",extra==="green"?c.blue:c.main)
         +pilotPath("M0-7q0-6 3-8m-3 7q4-8 8-5","none",'stroke-width="2.1"')
         +(extra==="spotted"?'<g fill="#8b453c" stroke="none"><circle cx="-4" cy="0" r="1.6"/><circle cx="4" cy="4" r="1.6"/></g>':"")+'</g>').join(""));
     }
     if (id === "length") {
-      const end=axis===0?103:53;
+      const end=[103,53,78][axis];
       const whole="M17 58Q "+((end+17)/2)+" 45 "+end+" 58";
       return pilotSvg(pilotLine("M14 75h92")
         +pilotPath(whole,"none",'stroke-width="9"')
         +pilotPath(whole,"none",'stroke="'+(extra==="blue"?c.blue:c.main)+'" stroke-width="5"'+(extra==="striped"?' stroke-dasharray="5 4"':"")));
     }
     if (id === "size") {
-      const r=axis===0?27:13;
+      const r=[27,13,20][axis];
       return pilotSvg(pilotLine("M15 83h90")+'<circle cx="60" cy="'+(82-r)+'" r="'+r+'" fill="'+(extra==="blue"?c.blue:c.main)+'"/>'
         +(extra==="spotted"?'<g fill="#8b453c" stroke="none"><circle cx="54" cy="'+(82-r)+'" r="2.4"/><circle cx="65" cy="'+(77-r)+'" r="2.4"/><circle cx="64" cy="'+(87-r)+'" r="2.4"/></g>':""));
     }
@@ -139,26 +139,26 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     if (id === "vertical-horizontal") {
       const blue=extra==="blue", stripe=extra==="striped";
       return pilotSvg(pilotRect(12,9,96,82,10,c.cream)
-        +'<g transform="translate(60 50)'+(axis===0?' rotate(90)':'')+'">'
+        +'<g transform="translate(60 50)'+([' rotate(90)','',' rotate(45)'][axis])+'">'
         +pilotRect(-32,-8,64,16,7,blue?"#7da8df":c.main)
         +(stripe?pilotPath("M-20-5v10m13-10v10m13-10v10m13-10v10","none",'stroke="#fff0cb" stroke-width="3"'):"")
         +'</g>');
     }
     if (id === "up-down") {
-      const [x,y]=extra==="touch"?[60,50]:extra==="edge"?[22,50]:[60,axis===0?25:75];
+      const [x,y]=extra==="touch"?[60,50]:extra==="edge"?[22,50]:[60,[25,75,50][axis]];
       return pilotSvg(pilotRect(10,8,100,84,9,c.cream)
         +pilotPath("M22 50h76","none",'stroke="#977d75" stroke-width="3.5"')
         +'<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+c.gold+'"/>');
     }
     if (id === "space") {
-      const wide=axis===0, x=wide?21:40, w=120-2*x, yellow=extra==="yellow";
+      const x=[21,40,30][axis], w=120-2*x, yellow=extra==="yellow";
       return pilotSvg(pilotRect(10,10,100,82,9,"#dbe9cc")
         +pilotRect(x,13,w,76,1,yellow?"#ecc971":"#e9bf9f")
         +pilotPath("M"+(x+4)+" 16v70m"+(w-8)+"-70v70","none",'stroke="#fff0cb" stroke-width="2.5"')
         +(extra==="dashed"?pilotPath("M60 21v60","none",'stroke="#a26961" stroke-width="3" stroke-dasharray="5 5"'):""));
     }
     if (id === "height") {
-      const y=axis===0?29:65, blue=extra==="blue", striped=extra==="striped";
+      const y=[29,65,47][axis], blue=extra==="blue", striped=extra==="striped";
       return pilotSvg(pilotRect(12,8,96,80,8,c.cream)
         +pilotLine("M20 29v50m0 0h80m-80-13h6m-6-13h6m-6-13h6m-6-13h6")
         +pilotRect(28,y,67,6,3,"#c49272")
@@ -167,11 +167,11 @@ presence|noun|なか|そと|inside|outside|はこ|A box
         +pilotPath("M60 "+(y-13)+"q-4-8-9-8 1 6 9 8q4-8 9-8-1 6-9 8",c.blue));
     }
     if (id === "light") {
-      const bright=axis===0, blue=extra==="blue", striped=extra==="striped";
-      return pilotSvg(pilotRect(10,9,100,83,8,bright?"#ffe5b2":"#524976")
+      const bright=axis===0, dim=axis===2, blue=extra==="blue", striped=extra==="striped";
+      return pilotSvg(pilotRect(10,9,100,83,8,bright?"#ffe5b2":dim?"#b994aa":"#524976")
         +pilotPath("M19 74h83","none",'stroke="'+(bright?"#b48c69":"#82779b")+'" stroke-width="2.5"')
-        +pilotPath("M60 14v12m-13 12 6-12h14l6 12Z",bright?"#f8cd63":"#6a5d83")
-        +(bright?pilotPath("M51 43l-7 11m16-9v12m9-14 7 11","none",'stroke="#c78f46" stroke-width="2.5"'):"")
+        +pilotPath("M60 14v12m-13 12 6-12h14l6 12Z",bright?"#f8cd63":dim?"#bc986d":"#6a5d83")
+        +(bright||dim?pilotPath(bright?"M51 43l-7 11m16-9v12m9-14 7 11":"M60 43v6","none",'stroke="#c78f46" stroke-width="2.5"'):"")
         +pilotRect(44,56,32,17,6,blue?(bright?"#7da8df":"#586d9b"):(bright?c.main:"#875e7f"))
         +(striped?pilotPath("M54 61v7m6-7v7m6-7v7","none",'stroke="'+(bright?"#fff0cb":"#ad8ca3")+'" stroke-width="2"'):""));
     }
@@ -193,7 +193,74 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     ["light", ["へやの あかるさ","How bright the room is"], [["あおい いす","Blue seat","blue"],["しましまの いす","Striped seat","striped"]]],
   ];
   const pilotNeutral = new Set(["right-left", "up-down"]);
+
+  const neutralBank = [
+    ["book-thickness","ほんの あつさ","Thickness of the book","ふつう","Medium"],
+    ["right-left","ほしの ばしょ","Where the star is","まんなか","Center"],
+    ["quantity","りんごの かず","How many apples","ふつう","Medium"],
+    ["length","ひもの ながさ","Length of the string","ふつう","Medium"],
+    ["size","ボールの おおきさ","Size of the ball","ふつう","Medium"],
+    ["vertical-horizontal","ぼうの むき","Which way the stick goes","ななめ","Diagonal"],
+    ["up-down","せんと ボール","The line and the ball","せんに ふれる","On the line"],
+    ["space","みち","A path","ふつう","Medium"],
+    ["height","たなの たかさ","Height of the shelf","まんなか","Middle"],
+    ["light","へやの あかるさ","How bright the room is","うすぐらい","Dim"],
+    ["depth","プール","A swimming pool","ふつう","Medium"],
+    ["weight","はこの おもさ","Weight of the box","ふつう","Medium"],
+    ["width-thin","ひもの ふとさ","Thickness of the cord","ふつう","Medium"],
+  ];
+  // Test deliberately presents the same three illustrated states for both directions.
+  // Neither an outlier among the options nor a color/pattern match identifies the answer.
+  function neutralArt(id, state) {
+    const c=pilotColors;
+    if (id === "depth") {
+      const y=[81,57,69][state];
+      const water="M14 40H106v"+(y-40)+"H14Z";
+      return pilotSvg(pilotPath(water,"#8dc3e1")
+        +pilotPath("M14 38v"+(y-38)+"H106V38","none")
+        +pilotPath("M19 48q8 4 16 0t16 0 16 0 16 0 16 0","none",'stroke="#35749b" stroke-width="2"')
+        +pilotPath("M88 37v"+(y-39)+"m-6-"+(y-42)+"h12m-12 "+(y-42)+"h12","none",'stroke="#375162" stroke-width="2.1"'));
+    }
+    if (id === "weight") {
+      const y=[75,53,64][state], tip=y-20, step=(tip-20)/7;
+      const spring="M76 20"+Array.from({length:7},(_,i)=>"l"+(i===0?-4:i===6?4:i%2===0?-8:8)+" "+step).join("")+"v2";
+      return pilotSvg(pilotLine("M15 90h90M23 88V16h53")
+        +pilotPath("M68 19h16v43H68Z",c.cream)
+        +pilotPath("M72 30h8m-8 9h8m-8 9h8","none",'stroke-width="1.7"')
+        +pilotPath(spring,"none",'stroke="#8e5f88" stroke-width="2.2"')
+        +pilotRect(58,y-18,36,18,4,c.main)
+        +pilotPath("M75 "+(y-16)+"v6","none",'stroke="#fff0cb" stroke-width="2.1"'));
+    }
+    if (id === "width-thin") {
+      const w=[22,7,14][state], rope="M16 57Q37 29 60 56T104 56";
+      return pilotSvg(pilotLine("M15 83h90")
+        +pilotPath(rope,"none",'stroke-width="'+(w+3)+'"')
+        +pilotPath(rope,"none",'stroke="'+c.main+'" stroke-width="'+w+'"'));
+    }
+    return pilotArt(id,state);
+  }
+  function dealNeutralPilot(language, random) {
+    const seen = new Set();
+    const bank = shuffle(neutralBank, random).filter(([id]) => {
+      const pair=pairs.find(p => p.id===id);
+      const words=[...pair.ja,...pair.en];
+      if(words.some(w=>seen.has(w))) return false;
+      words.forEach(w=>seen.add(w));
+      return true;
+    }).slice(0,roundSize);
+    const positions=shuffle(Array.from({length:bank.length},(_,i)=>i%3),random);
+    return bank.map(([id,ja,en,middleJa,middleEn],i)=>{
+      const side=Math.floor(random()*2);
+      const pair=pairs.find(p=>p.id===id);
+      const card=end=>({...cardFor(pair,end,language), key:"plain", art:neutralArt(id,end)});
+      const prompt=card(side), answer=card(1-side);
+      const options=shuffle([card(side),{ id,side:null,key:"neutral", label:language==="ja"?middleJa:middleEn, art:neutralArt(id,2)}],random);
+      options.splice(positions[i],0,answer);
+      return {id,prompt,answer:answer.label,answerIndex:positions[i],options,context:language==="ja"?ja:en};
+    });
+  }
   function dealPilot(language, random = Math.random, wave = 1) {
+    if (wave === 3) return dealNeutralPilot(language, random);
     const locations=shuffle([0,1,2,0,1,2,0,1,2,0],random);
     const sequence=shuffle(wave===2?pilotCases2:pilotCases,random);
     const firstSides=sequence.map(() => Math.floor(random()*2));
@@ -297,7 +364,7 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   function start() {
     // Draft evaluation in the actual game UI; default behavior remains unchanged.
     const pilot = new URLSearchParams(window.location.search).get("opposites-pilot");
-    questions = pilot==="1" || pilot==="2" ? dealPilot(language, Math.random, Number(pilot)) : deal(language);
+    questions = ["1","2","3"].includes(pilot) ? dealPilot(language, Math.random, Number(pilot)) : deal(language);
     index = 0;
     score = 0;
     renderQuestion();
