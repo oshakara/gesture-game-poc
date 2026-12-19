@@ -91,7 +91,78 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     });
   }
 
-  if (typeof module === "object" && module.exports) module.exports = { pairs, deal };
+
+  // Draft only: every option shares the prompt's object and comparison context.
+  // The two distractors never flip the target axis: they depict neutral
+  // positions or retain the prompt's value and change another property.
+  const pilotInk = "#332a30";
+  const pilotPath = (d, fill = "none", attr = "") => '<path d="' + d + '" fill="' + fill + '" ' + attr + '/>';
+  const pilotRect = (x,y,w,h,r,fill,attr = "") => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+attr+'/>';
+  const pilotSvg = html => '<g stroke="'+pilotInk+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+html+'</g>';
+  const pilotLine = (d) => pilotPath(d,"none",'stroke="#ab8d84" stroke-width="2.3"');
+  const pilotColors = {main:"#ea937b", gold:"#f0c463", blue:"#8ec6be", cream:"#fffaed"};
+  function pilotArt(id, axis, extra = "plain") {
+    const c=pilotColors;
+    if (id === "book-thickness") {
+      const thick=axis===0 ? 24 : 9, x=extra==="wide" ? 14 : 23, w=extra==="wide" ? 72 : 55, y=74-thick;
+      return pilotSvg(pilotLine("M12 89h97")
+        +pilotPath("M"+x+" "+y+"l"+w+" -14 16 12-"+w+" 14Z",extra==="blue"?c.blue:c.main)
+        +pilotPath("M"+x+" "+y+"l16 12v"+thick+"l-16 -12Z",extra==="blue"?"#66a79e":"#d47f69")
+        +pilotPath("M"+(x+16)+" "+(y+12)+"l"+w+" -14v"+thick+"l-"+w+" 14Z",c.cream)
+        +pilotPath("M"+(x+24)+" "+(y+2)+"l18 -4 9 5-18 4Z",c.gold));
+    }
+    if (id === "right-left") {
+      const [x,y]=extra==="top"?[60,23]:extra==="center"?[60,53]:[axis===0?95:25,53];
+      return pilotSvg(pilotRect(10,10,100,72,8,c.cream)+pilotLine("M22 53h76M60 24v43M60 82v9m-17 0h34")
+        +'<g transform="translate('+x+' '+y+')">'+pilotPath("M0-11l3.6 7.2 8 1.1-5.8 5.7 1.4 8L0 7.3l-7.2 3.8 1.4-8-5.8-5.7 8-1.1Z",c.gold)+'</g>');
+    }
+    if (id === "quantity") {
+      const apples=(axis===0?[[32,44],[59,44],[87,44],[32,67],[59,67],[87,67]]:[[43,57],[77,57]]);
+      return pilotSvg(pilotRect(12,21,96,59,9,c.cream)+apples.map(([x,y]) =>
+        '<g transform="translate('+x+' '+y+')">'+pilotPath("M0-7C-13-14 -14 3 -6 8Q-2 10 0 7Q3 10 7 8C16 3 12-14 0-7Z",extra==="green"?c.blue:c.main)
+        +pilotPath("M0-7q0-6 3-8m-3 7q4-8 8-5","none",'stroke-width="2.1"')
+        +(extra==="spotted"?'<g fill="#8b453c" stroke="none"><circle cx="-4" cy="0" r="1.6"/><circle cx="4" cy="4" r="1.6"/></g>':"")+'</g>').join(""));
+    }
+    if (id === "length") {
+      const end=axis===0?103:53;
+      const whole="M17 58Q "+((end+17)/2)+" 45 "+end+" 58";
+      return pilotSvg(pilotLine("M14 75h92")
+        +pilotPath(whole,"none",'stroke-width="9"')
+        +pilotPath(whole,"none",'stroke="'+(extra==="blue"?c.blue:c.main)+'" stroke-width="5"'+(extra==="striped"?' stroke-dasharray="5 4"':"")));
+    }
+    if (id === "size") {
+      const r=axis===0?27:13;
+      return pilotSvg(pilotLine("M15 83h90")+'<circle cx="60" cy="'+(82-r)+'" r="'+r+'" fill="'+(extra==="blue"?c.blue:c.main)+'"/>'
+        +(extra==="spotted"?'<g fill="#8b453c" stroke="none"><circle cx="54" cy="'+(82-r)+'" r="2.4"/><circle cx="65" cy="'+(77-r)+'" r="2.4"/><circle cx="64" cy="'+(87-r)+'" r="2.4"/></g>':""));
+    }
+    throw new Error("Unknown pilot art: "+id);
+  }
+  const pilotCases = [
+    ["book-thickness", ["ほん","A book"], [["はばが ひろい","Wide","wide"],["あおい","Blue","blue"]]],
+    ["right-left", ["ほしの ばしょ","Where the star is"], [["うえ","Top","top"],["まんなか","Center","center"]]],
+    ["quantity", ["りんごの かず","How many apples"], [["みどり","Green","green"],["てんてん","Spotted","spotted"]]],
+    ["length", ["ひもの ながさ","Length of the string"], [["あおい","Blue","blue"],["しましま","Striped","striped"]]],
+    ["size", ["ボールの おおきさ","Size of the ball"], [["あおい","Blue","blue"],["てんてん","Spotted","spotted"]]],
+  ];
+  function dealPilot(language, random = Math.random) {
+    const locations=shuffle([0,1,2,0,1,2,0,1,2,0],random);
+    const sequence=shuffle(pilotCases,random);
+    const firstSides=sequence.map(() => Math.floor(random()*2));
+    return [...sequence,...sequence].map(([id,context,alternatives],index) => {
+      const side=(firstSides[index%sequence.length]+(index>=sequence.length?1:0))%2;
+      const pair=pairs.find(p => p.id===id);
+      const prompt={...cardFor(pair,side,language), key:"plain", art:pilotArt(id,side)};
+      const answer={...cardFor(pair,1-side,language), key:"plain", art:pilotArt(id,1-side)};
+      const options=shuffle(alternatives.map(([ja,en,key]) => ({
+        id, side:id==="right-left"?null:side, label:language==="ja"?ja:en, key, art:pilotArt(id,side,key),
+      })),random);
+      const answerIndex=locations[index];
+      options.splice(answerIndex,0,answer);
+      return {id,prompt,answer:answer.label,answerIndex,options,context:context[language==="ja"?0:1]};
+    });
+  }
+
+  if (typeof module === "object" && module.exports) module.exports = { pairs, deal, dealPilot };
   if (typeof document !== "object") return;
   const $ = id => document.getElementById(id);
   const section = $("game-opposites");
@@ -99,9 +170,10 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   const languages = [...$("opLanguages").querySelectorAll("button")];
   const choices = [...$("opChoices").querySelectorAll("button")];
   function showArt(slot, card) {
-    const drawing = window.ASOBI_OPPOSITES_ART?.[card.id]?.[card.side];
+    const drawing = card.art ?? window.ASOBI_OPPOSITES_ART?.[card.id]?.[card.side];
     slot.dataset.opPair = card.id;
-    slot.dataset.opSide = card.side;
+    slot.dataset.opSide = card.side ?? "neutral";
+    slot.dataset.opArtKey = card.key ?? "plain";
     slot.replaceChildren();
     if (typeof drawing !== "string" || !drawing.trim()) return;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -174,7 +246,9 @@ presence|noun|なか|そと|inside|outside|はこ|A box
   }
 
   function start() {
-    questions = deal(language);
+    // Draft evaluation in the actual game UI; default behavior remains unchanged.
+    const pilot = new URLSearchParams(window.location.search).get("opposites-pilot") === "1";
+    questions = (pilot ? dealPilot : deal)(language);
     index = 0;
     score = 0;
     renderQuestion();
