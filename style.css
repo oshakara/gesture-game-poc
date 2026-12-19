@@ -965,9 +965,9 @@ main { flex: 1; width: 100%; display: flex; justify-content: center; }
   body:not([data-game]) .gamePicker { align-self: flex-start; }
   body:not([data-game]) .gamePicker .tileArt {
     /* Reserve room for the heading, labels, row gaps and system insets before
-       dividing the remaining height between the four rows. Keep a usable
+       dividing the remaining height between the four illustrated rows. Keep a usable
        illustration on very short screens and allow their content to scroll. */
-    --home-picker-art-space: calc(100dvh - 290px - max(12px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+    --home-picker-art-space: calc(100dvh - 344px - max(12px, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
     height: clamp(46px, calc(var(--home-picker-art-space) / 4), clamp(82px, 22vw, 96px));
   }
 }

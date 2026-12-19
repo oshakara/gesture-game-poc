@@ -750,9 +750,9 @@ class Games(unittest.TestCase):
         tiles = self.page.locator(".gameTile")
         self.assertEqual([x.inner_text() for x in tiles.all()],
                          ["ジェスチャー", "おはなしづくり", "みぎ？ ひだり？", "かがみゲーム",
-                          "きせつカード", "はっぴょうゲーム", "おはなしならべ", "おはなしを よむ"])
+                          "きせつカード", "はっぴょうゲーム", "おはなしならべ", "おはなしを よむ", "はんたいことば"])
         self.assertTrue(self.page.is_hidden("#gameHome"))
-        for game in ["story", "leftright", "mirror", "gesture", "season", "presentation", "story-order"]:
+        for game in ["story", "leftright", "mirror", "gesture", "season", "presentation", "story-order", "opposites"]:
             self.open_game(game)
             self.assertEqual(self.visible_games(), ["game-" + game])
             self.assertEqual(self.page.url, self.url + "#" + game)
@@ -760,7 +760,7 @@ class Games(unittest.TestCase):
             self.assertTrue(self.page.is_visible("#gameHome"))
             self.assertTrue(self.page.get_by_role("button", name="はじめる").is_visible())
 
-        for game in ("gesture", "story", "leftright", "mirror", "season", "presentation", "story-order", "story-reader"):
+        for game in ("gesture", "story", "leftright", "mirror", "season", "presentation", "story-order", "story-reader", "opposites"):
             self.page.goto(self.url + "#" + game)
             self.page.locator(f"#game-{game}").wait_for(state="visible")
             self.assertEqual(self.visible_games(), ["game-" + game])
@@ -857,7 +857,7 @@ class Games(unittest.TestCase):
                 touch.wait_for_function("""() =>
                     [...document.querySelectorAll('.tileArt img')].every(i => i.naturalWidth > 0)""")
                 boxes = [tile.bounding_box() for tile in touch.locator(".gameTile").all()]
-                self.assertEqual(len(boxes), 8)
+                self.assertEqual(len(boxes), 9)
                 self.assertEqual(boxes[0]["y"], boxes[1]["y"])
                 self.assertEqual(boxes[2]["y"], boxes[3]["y"])
                 self.assertEqual(boxes[0]["x"], boxes[2]["x"])
@@ -921,7 +921,7 @@ class Games(unittest.TestCase):
         last = page.locator(".gameTile").last.bounding_box()
         self.assertLessEqual(last["y"] + last["height"], 457)
         self.assertGreaterEqual(last["height"], 44)
-        page.locator(".gameTile").last.tap()
+        page.locator('.gameTile[href="#story-reader"]').tap()
         page.locator("#game-story-reader").wait_for(state="visible")
 
     def test_picker_still_scrolls_to_last_tile_when_it_does_not_fit(self):
@@ -939,7 +939,7 @@ class Games(unittest.TestCase):
         box = last.bounding_box()
         self.assertLessEqual(box["y"] + box["height"], 361)
         last.tap()
-        page.locator("#game-story-reader").wait_for(state="visible")
+        page.locator("#game-opposites").wait_for(state="visible")
 
     def open_installed_picker_layout(self, width, height, top, bottom):
         page = self.browser.new_page(viewport={"width": width, "height": height},
@@ -993,14 +993,14 @@ class Games(unittest.TestCase):
                 page.reload()
                 after = metrics()
                 for state, height in ((before, initial), (resized, reduced), (after, reduced)):
-                    self.assertEqual((state["scroll"], state["range"], state["tiles"]), (0, 0, 8))
+                    self.assertEqual((state["scroll"], state["range"], state["tiles"]), (0, 0, 9))
                     self.assertLessEqual(state["end"] + bottom, height)
                     self.assertGreaterEqual(state["titleTop"], top)
                     self.assertLessEqual(state["titleTop"], top + 55)
                 for key in ("titleTop", "end", "artHeight"):
                     self.assertAlmostEqual(before[key], resized[key], delta=0.5)
                     self.assertAlmostEqual(before[key], after[key], delta=0.5)
-                page.locator(".gameTile").last.tap()
+                page.locator('.gameTile[href="#story-reader"]').tap()
                 page.locator("#game-story-reader").wait_for(state="visible")
 
     def test_installed_picker_has_no_layout_jump_at_previous_height_cutoff(self):
@@ -1036,7 +1036,7 @@ class Games(unittest.TestCase):
                 for key, tolerance in (("top", 0.5), ("end", 1.5), ("art", 0.5)):
                     self.assertAlmostEqual(measured[740][key], measured[739][key],
                                            delta=tolerance)
-                page.locator(".gameTile").last.tap()
+                page.locator('.gameTile[href="#story-reader"]').tap()
                 page.locator("#game-story-reader").wait_for(state="visible")
 
     def test_browser_picker_keeps_existing_viewport_fit(self):
@@ -1069,7 +1069,7 @@ class Games(unittest.TestCase):
         self.assertGreater(page.evaluate("window.scrollY"), 0)
         self.assertLessEqual(last.bounding_box()["y"] + last.bounding_box()["height"], height + 1)
         last.tap()
-        page.locator("#game-story-reader").wait_for(state="visible")
+        page.locator("#game-opposites").wait_for(state="visible")
 
     # ---------- Gesture game ----------
 
