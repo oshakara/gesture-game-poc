@@ -1,8 +1,11 @@
 (() => {
   const get = id => document.getElementById(id);
-  // Dedicated title artwork is independent of the shelf thumbnail and body scenes.
+  // The shelf and title page share dedicated art, separate from body scenes.
   const coverImageByStory = new Map([
     ["peach", "images/story-reader/covers/momotaro-v1.webp"],
+    ["red", "images/story-reader/covers/little-red-riding-hood-v1.webp"],
+    ["snow-white", "images/story-reader/covers/snow-white-v1.webp"],
+    ["three-pigs", "images/story-reader/covers/three-little-pigs-v1.webp"],
   ]);
   const coverImagePath = item => coverImageByStory.get(item.id) ?? storySceneImagePath(item, item.cuts[5][0]);
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");

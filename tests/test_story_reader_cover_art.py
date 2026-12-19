@@ -71,3 +71,66 @@ class ReaderCoverArt(unittest.TestCase):
             expect(page.locator("#srCover")).not_to_contain_text("あたらしい おはなし")
             expect(cover).to_have_attribute("src", dedicated)
             browser.close()
+
+    def test_three_new_covers_decode_on_shelf_and_through_both_entry_paths(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), StaticFiles)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_port}{PROJECT_PATH}#story-reader"
+        filenames = {
+            "red": "little-red-riding-hood-v1.webp",
+            "snow-white": "snow-white-v1.webp",
+            "three-pigs": "three-little-pigs-v1.webp",
+        }
+        dimensions = "async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; }"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+            for story, filename in filenames.items():
+                with self.subTest(story=story):
+                    page = browser.new_page(
+                        viewport={"width": 320, "height": 480}, is_mobile=True, has_touch=True
+                    )
+                    page.goto(url)
+                    tiles = page.locator("#srList [data-story]")
+                    tile = tiles.and_(page.locator(f'[data-story="{story}"]'))
+                    thumb = tile.locator("img")
+                    cover = page.locator("#srCoverArt")
+                    title = page.locator("#srCoverTitle")
+                    path = f"images/story-reader/covers/{filename}"
+                    localized_ja = tile.locator(".readerStoryName").inner_text()
+                    expect(thumb).to_have_attribute("src", path)
+                    tile.scroll_into_view_if_needed()
+                    self.assertEqual(thumb.evaluate(dimensions), [360, 360])
+
+                    tile.tap()
+                    expect(title).to_have_text(localized_ja)
+                    expect(cover).to_have_attribute("src", path)
+                    self.assertEqual(cover.evaluate(dimensions), [360, 360])
+                    start = page.locator("#srCoverStart")
+                    expect(start).to_be_in_viewport()
+                    start.tap()
+                    body_img = page.locator("#srImage")
+                    expect(body_img).to_be_visible()
+                    body_source = body_img.get_attribute("src")
+                    self.assertTrue(body_source)
+                    self.assertNotEqual(body_source, path)
+                    body_img.evaluate(dimensions)
+                    page.go_back()
+                    expect(tile).to_be_focused()
+
+                    ids = tiles.evaluate_all("tiles => tiles.map(tile => tile.dataset.story)")
+                    previous = ids[ids.index(story) - 1]
+                    predecessor = tiles.and_(page.locator(f'[data-story="{previous}"]'))
+                    predecessor.tap()
+                    start.tap()
+                    page.locator("#srNextStory").tap()
+                    expect(title).to_have_text(localized_ja)
+                    expect(cover).to_have_attribute("src", path)
+                    expect(page.locator("#srBook")).to_be_hidden()
+                    page.locator('#srLanguages [data-language="en"]').tap()
+                    expect(title).not_to_have_text(localized_ja)
+                    expect(cover).to_have_attribute("src", path)
+                    self.assertEqual(cover.evaluate(dimensions), [360, 360])
+                    page.close()
+            browser.close()
