@@ -1193,13 +1193,11 @@ function storyReadingPages(story, language = "ja") {
   const locale = language === "en" ? "en" : "ja";
   return chapter.order.map(id => {
     const scene = chapter.scenes[id];
-    const [alt, caption] = scene[locale];
-    if (scene.reuse === true) {
-      const approved = previous.get(id);
-      if (!approved) throw new Error("Missing Reader scene to reuse: " + story.id + "/" + id);
-      return { id, image: approved.image, alt: approved.alt, caption };
-    }
-    return { id, image: scene.image, alt, caption };
+    const caption = scene[locale];
+    const approved = previous.get(id);
+    if (approved) return { ...approved, caption };
+    const image = STORY_SCENE_ART[story.id + "/" + id]?.reader ?? null;
+    return { id, image, alt: scene.alt[locale], caption };
   });
 }
 
