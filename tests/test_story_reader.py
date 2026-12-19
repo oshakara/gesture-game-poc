@@ -60,6 +60,7 @@ class StoryReader(unittest.TestCase):
         page.route(self.url, serve_previous_markup)
         page.goto(self.url + "#story-reader")
         page.locator('#srList [data-story="mitten"]').click()
+        page.locator("#srCoverStart").click()
         image = page.locator("#srImage")
         expect(page.locator("#srArtPlaceholder")).to_be_hidden()
         expect(image).to_have_attribute("src", "images/story-order/mitten-drop.webp")
@@ -93,6 +94,7 @@ class StoryReader(unittest.TestCase):
           const placeholder = document.querySelector('#srArtPlaceholder');
           for (const button of list.querySelectorAll('[data-story]')) {
             button.click();
+            document.querySelector("#srCoverStart").click();
             const story = STORY_READING_STORIES.find(item => item.id === button.dataset.story);
             const expected = storyReadingPages(story);
             for (const [index, scene] of expected.entries()) {
@@ -167,6 +169,7 @@ class StoryReader(unittest.TestCase):
                         }
                         for (const button of list.querySelectorAll('[data-story]')) {
                           button.click();
+                          document.querySelector("#srCoverStart").click();
                           let count = 0;
                           while (++count <= 50) {
                             const visual = image.hidden ? placeholder : image;
@@ -220,7 +223,28 @@ class StoryReader(unittest.TestCase):
                 identifier)
             first_count, second_count = page_count(first), page_count(second)
             first_book = shelf.locator(f'[data-story="{first}"]')
+            first_title = first_book.inner_text()
             first_book.tap()
+            cover_title = page.locator("#srCoverTitle")
+            expect(cover_title).to_have_text(first_title)
+            expect(cover_title).to_be_focused()
+            expect(page.locator("#srBook")).to_be_hidden()
+            self.assertEqual(cover_title.evaluate("el => el.tagName"), "H3")
+            expect(page.locator("#srCoverArt")).to_have_attribute("alt", "")
+            cover_start = page.locator("#srCoverStart")
+            expect(cover_start).to_have_text("はじめる")
+            bounds = cover_start.bounding_box()
+            self.assertGreaterEqual(bounds["height"], 44)
+            self.assertLessEqual(bounds["y"] + bounds["height"], 480)
+            page.reload()
+            expect(cover_title).to_have_text(first_title)
+            expect(page.locator("#srBook")).to_be_hidden()
+            page.go_back()
+            expect(first_book).to_be_focused()
+            page.go_forward()
+            expect(cover_title).to_be_focused()
+            cover_start.tap()
+            expect(page.locator("#srBookTitle")).to_be_focused()
             expect(page.locator("#srProgress")).to_have_text(f"1 / {first_count}")
             page.locator("#srNext").tap()
             expect(page.locator("#srProgress")).to_have_text(f"2 / {first_count}")
@@ -272,6 +296,7 @@ class StoryReader(unittest.TestCase):
             expect(page.locator("#gamePicker")).to_be_visible()
             page.locator('a[data-game="story-reader"]').tap()
             books.last.tap()
+            page.locator("#srCoverStart").tap()
             expect(page.locator("#srNextStory")).to_be_hidden()
             for _ in range(page_count(books.last.get_attribute("data-story")) - 1):
                 page.locator("#srNext").tap()
@@ -292,6 +317,7 @@ class StoryReader(unittest.TestCase):
             label = books.nth(1).inner_text()
             second = books.nth(1).get_attribute("data-story")
             books.first.tap()
+            page.locator("#srCoverStart").tap()
             page.locator("#srNextStory").tap()
             expect(page.locator("#srCoverTitle")).to_have_text(label)
             expect(page.locator("#srCoverStart")).to_have_text("Start")
@@ -317,6 +343,7 @@ class StoryReader(unittest.TestCase):
         }""")
         expect(cover).to_have_attribute("src", expected_cover)
         cover.click()
+        page.locator("#srCoverStart").click()
         page.locator("#srNext").click()
         page.locator("#srNext").click()
         expect(page.locator("#srProgress")).to_have_text("3 / 6")
@@ -377,6 +404,7 @@ class StoryReader(unittest.TestCase):
                         expect(page.locator(f'#srList [data-story="{reader_only}"]')).to_be_visible()
                     opener = page.locator('#srList [data-story="peach"]')
                     opener.tap()
+                    page.locator("#srCoverStart").tap()
                     expect(page.locator("#srBookTitle")).to_have_text("ももたろう")
                     expect(page.locator("#srBookTitle")).to_be_focused()
                     expect(page.locator("#srPrevious")).to_be_disabled()
