@@ -82,9 +82,9 @@ class ReaderCoverArt(unittest.TestCase):
             "red": "little-red-riding-hood-v1.webp",
             "snow-white": "snow-white-v1.webp",
             "three-pigs": "three-little-pigs-v1.webp",
-            "kaguya": "kaguya-v1.webp",
-            "urashima": "urashima-v1.webp",
-            "kintaro": "kintaro-v1.webp",
+            "kaguya": "kaguya.webp",
+            "urashima": "urashima.webp",
+            "kintaro": "kintaro.webp",
         }
         dimensions = "async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; }"
         with sync_playwright() as pw:

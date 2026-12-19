@@ -337,7 +337,7 @@ class StoryReader(unittest.TestCase):
         self.addCleanup(page.close)
         page.goto(self.url + "#story-reader")
         cover = page.locator('#srList [data-story="urashima"] img')
-        expected_cover = "images/story-reader/covers/urashima-v1.webp"
+        expected_cover = "images/story-reader/covers/urashima.webp"
         expect(cover).to_have_attribute("src", expected_cover)
         cover.click()
         expect(page.locator("#srCoverArt")).to_have_attribute("src", expected_cover)

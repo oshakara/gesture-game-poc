@@ -6,9 +6,9 @@
     ["red", "images/story-reader/covers/little-red-riding-hood-v1.webp"],
     ["snow-white", "images/story-reader/covers/snow-white-v1.webp"],
     ["three-pigs", "images/story-reader/covers/three-little-pigs-v1.webp"],
-    ["kaguya", "images/story-reader/covers/kaguya-v1.webp"],
-    ["urashima", "images/story-reader/covers/urashima-v1.webp"],
-    ["kintaro", "images/story-reader/covers/kintaro-v1.webp"],
+    ["kaguya", "images/story-reader/covers/kaguya.webp"],
+    ["urashima", "images/story-reader/covers/urashima.webp"],
+    ["kintaro", "images/story-reader/covers/kintaro.webp"],
   ]);
   const coverImagePath = item => coverImageByStory.get(item.id) ?? storySceneImagePath(item, item.cuts[5][0]);
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
