@@ -1,7 +1,7 @@
 {
   "tsuru/loom": {
     "old": "images/story-order/tsuru-loom-clear.webp",
-    "new": "images/story-order/tsuru-loom-gesture-eyes-v5.webp",
+    "new": "images/story-order/tsuru-loom.webp",
     "sha": "463753851ddcbd37cd6b614402b78b3302bb9ff6b4e6762af878c57b2245b103",
     "mode": "order"
   },
@@ -67,7 +67,7 @@
   },
   "sarukani/allies": {
     "old": "images/story-order/sarukani-allies-support-v3.webp",
-    "new": "images/story-order/sarukani-allies-gesture-eyes-v4.webp",
+    "new": "images/story-order/sarukani-allies.webp",
     "sha": "db376f536add23d218eea9dba77783e9ed57a3fc0a7a1074b7e89375694cd70e",
     "mode": "order"
   },

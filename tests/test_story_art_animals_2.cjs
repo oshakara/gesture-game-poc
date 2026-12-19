@@ -1,7 +1,7 @@
+const { assertSharedCompatibility } = require("./story-art-stable-compat.js");
 const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { createHash } = require("node:crypto");
 const vm = require("node:vm");
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -27,7 +27,7 @@ test("fables and folktales wave 2 use the repaired image in both modes", () => {
     const revision = id === "jack-beanstalk" ? "clear-v2" : "clear";
     const revisedPath = `images/story-order/${id}-${scene}-${revision}.webp`;
     const original = readFileSync(join(root, originalPath));
-    assert.equal(createHash("sha256").update(original).digest("hex"), oldHash);
+    assertSharedCompatibility(id + "/" + scene, original, oldHash, root);
     const revised = readFileSync(join(root, revisedPath));
     assert.equal(revised.toString("ascii", 8, 12), "WEBP");
     const [sort] = ordering.filter(s => s.id === id);

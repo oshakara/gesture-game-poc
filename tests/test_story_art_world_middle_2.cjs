@@ -1,7 +1,7 @@
+const { assertSharedCompatibility } = require("./story-art-stable-compat.js");
 const polish = require("./story-art-polish-paths.json");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
-const { createHash } = require("node:crypto");
 const vm = require("node:vm");
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -55,7 +55,7 @@ const replacements = [
     "64d8203ce87da1053a7440c55ae8c6606d9445a09ab701187881c9ae827b5121"
   ]
 ];
-test("world story revisions are shared and every replaced image keeps its original bytes", () => {
+test("world story revisions are shared while checking compatibility URLs", () => {
   for (const [storyId, sceneId, filename, oldSha] of replacements) {
     const story = reading.find(s => s.id === storyId);
     const path = `images/story-order/${filename}`;
@@ -70,7 +70,7 @@ test("world story revisions are shared and every replaced image keeps its origin
     if (compatibility) {
       assert.deepEqual(bytes, readFileSync(resolve(root, compatibility)), key);
     } else {
-      assert.equal(createHash("sha256").update(bytes).digest("hex"), oldSha);
+      assertSharedCompatibility(key, bytes, oldSha, root);
     }
     assert.equal(readFileSync(resolve(root, path)).subarray(8,12).toString(), "WEBP");
   }
