@@ -12,6 +12,10 @@ function inspectPaths(current, base, used) {
   return [...new Set(current)].filter(path => isStoryImage(path) && !before.has(path) && !used.has(path)).sort();
 }
 
+function newlyUnreferencedPaths(tracked, previous, current) {
+  return [...previous].filter(path => tracked.has(path) && !current.has(path)).sort();
+}
+
 function staticIntroPaths(html) {
   // Only actual static img src attributes in the app shell; comments, script, and alt text do not count.
   return [...html.replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>/gi, "")
@@ -27,8 +31,7 @@ const run = (source) => runInNewContext(source, Object.create(null), {
   timeout: 4000, contextCodeGeneration: { strings: false, wasm: false },
 });
 
-function storyReferences(root) {
-  const source = path => readFileSync(resolve(root, path), "utf8");
+function referencesFrom(source) {
   const catalog = [source("js/story-order-data.js"), source("js/story-order-en.js")].join("\n");
   const reader = source("js/story-reader-game.js");
   const modePaths = run([
@@ -74,6 +77,18 @@ function storyReferences(root) {
   return new Set([...modePaths.paths, ...shelfPaths, ...staticIntroPaths(source("index.html"))].filter(isStoryImage));
 }
 
+function storyReferences(root) {
+  return referencesFrom(path => readFileSync(resolve(root, path), "utf8"));
+}
+
+function previousReferences(root, commit) {
+  // Read only the four known source blobs from the validated base commit.
+  // No checkout, index update, temporary worktree, or input from another branch.
+  return referencesFrom(path => execFileSync("git", ["show", commit + ":" + path], {
+    cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
+  }));
+}
+
 function gitPaths(root, args) {
   return execFileSync("git", args, {cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024})
     .split("\0").filter(Boolean);
@@ -93,9 +108,20 @@ function main(args) {
   for (const path of unreachable) console.error("New story image has no known app reference: " + path);
   for (const path of missing) console.error("Story image reference has no tracked file: " + path);
   if (unreachable.length || missing.length) return 1;
+  // Leaving a previous URL around may be intentional during a migration.
+  // Diagnose it, but do not require its deletion or fail existing hard checks.
+  try {
+    const previous = previousReferences(root, args[1]);
+    for (const path of newlyUnreferencedPaths(tracked, previous, used)) {
+      console.warn("Warning: previously referenced story image is still tracked but no longer used: " + JSON.stringify(path));
+    }
+  } catch (error) {
+    console.warn("Warning: could not evaluate previous story images for the informational check: " +
+      JSON.stringify(error.message));
+  }
   console.log("Story image reachability: " + used.size + " live paths; no unreferenced new images or missing references.");
   return 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { inspectPaths, staticIntroPaths, storyReferences };
+module.exports = { inspectPaths, newlyUnreferencedPaths, staticIntroPaths, storyReferences };
