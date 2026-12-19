@@ -9,7 +9,7 @@ const root = resolve(__dirname, '..');
 const read = file => readFileSync(resolve(root, file));
 const model = vm.runInNewContext([
   read('js/story-order-data.js'), read('js/story-order-en.js'),
-  '({books: STORY_READING_STORIES, games: STORY_ORDER_STORIES, path: storySceneImagePath, pages: storyReadingPages})',
+  '({books: STORY_READING_STORIES, games: STORY_ORDER_STORIES, path: storySceneImagePath, pages: baselineStoryReadingPages})',
 ].join('\n'));
 const image = name => 'images/story-order/peach-' + name + '.webp';
 

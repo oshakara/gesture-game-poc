@@ -1182,6 +1182,22 @@ function storySceneImagePath(story, sceneId) {
 // Keep existing production structure and ordering data intact. Add only complete books;
 // a null image is useful in private structure QA but must not ship in an expansion.
 const STORY_READER_EXPANSIONS = Object.freeze({
+  "peach": {
+    "order": ["river", "home", "grow", "trouble", "dumplings", "trip", "friends", "island", "gate", "oni", "return"],
+    "scenes": {
+      "river": {"ja": "おばあさんが かわで せんたくを していると、どんぶらこ。おおきな ももが ながれてきました。", "en": "An old woman was washing clothes in the river. Along came a giant peach, bobbing on the water.", "alt": {"ja": "おばあさんが かわで おおきな ももを みつけます。", "en": "An old woman spots a giant peach in the river."}},
+      "home": {"ja": "おばあさんが ももを もちかえり、ふたりで たべようと すると、ぱかっ。なかから あかちゃんが でてきました。", "en": "She took the peach home to share with her husband. It popped open, and out came a baby."},
+      "grow": {"ja": "ふたりは、あかちゃんを ももたろうと なづけました。ももたろうは げんきで ちからもちに そだちました。", "en": "The couple named the baby Momotaro. He grew into a strong, lively boy.", "alt": {"ja": "おとこのこが たきぎを はこびます。", "en": "A boy carries firewood."}},
+      "trouble": {"ja": "おにが むらに きて、たからものを うばいました。「ぼくが とりかえして きます」と ももたろうは いいました。", "en": "Ogres came to the village and stole its treasures. 'I'll get them back,' said Momotaro.", "alt": {"ja": "おにが むらから たからものを もちさります。", "en": "Ogres carry treasure away from the village."}},
+      "dumplings": {"ja": "おばあさんは きびだんごを つくり、ももたろうに わたしました。「きを つけて いっておいで」", "en": "The old woman made millet dumplings for Momotaro to take. 'Take care on your way,' she said.", "alt": {"ja": "おばあさんが きびだんごの つつみを わたします。", "en": "The old woman hands over a bundle of millet dumplings."}},
+      "trip": {"ja": "ももたろうは きびだんごを もって、おにがしまへ むかいました。", "en": "With the dumplings packed, Momotaro set off for Ogre Island."},
+      "friends": {"ja": "みちで いぬと さると きじに あい、きびだんごを わけました。さんびきは ももたろうの なかまに なりました。", "en": "On the way, he shared his dumplings with a dog, a monkey, and a pheasant. All three joined him."},
+      "island": {"ja": "みんなは ふねで おにがしまへ わたりました。しまには おにの おおきな もんが ありました。", "en": "They sailed to Ogre Island. There stood the ogres' huge gate.", "alt": {"ja": "ふねが おにがしまに ちかづきます。", "en": "A boat nears Ogre Island."}},
+      "gate": {"ja": "きじが もんの うえを とびこえ、さるは かべを のぼりました。さるが なかから もんを あけました。", "en": "The pheasant flew over the gate, and the monkey climbed the wall. The monkey opened the gate from inside.", "alt": {"ja": "さるが もんを あけ、きじが うえを とびます。", "en": "The monkey opens the gate as the pheasant flies overhead."}},
+      "oni": {"ja": "ももたろうたちは おにに たちむかいました。おには こうさんして、ぬすんだ たからものを かえしました。", "en": "Momotaro and his friends stood up to the ogres. The ogres gave in and handed back the stolen treasure."},
+      "return": {"ja": "ももたろうたちは たからものを むらへ もちかえりました。おじいさんと おばあさんは えがおで むかえました。", "en": "Momotaro and his friends brought the treasure back to the village. The old couple welcomed them with smiles."}
+    }
+  }
 });
 
 function storyReadingPages(story, language = "ja") {
@@ -1603,11 +1619,17 @@ const STORY_SCENE_ART = {
   "ofuda/escape": {"shared": "images/story-order/ofuda-escape-gesture-eyes-v5.webp"},
   "ofuda/temple": {"shared": "images/story-order/ofuda-temple-polish-v2.webp"},
   "omusubi/down": {"shared": "images/story-order/omusubi-down-clear.webp"},
+  "peach/dumplings": {"reader": "images/story-reader/peach-dumplings.webp"},
   "peach/friends": {"shared": "images/story-order/peach-friends-jinbaori.webp"},
+  "peach/gate": {"reader": "images/story-reader/peach-gate.webp"},
+  "peach/grow": {"reader": "images/story-reader/peach-grow.webp"},
   "peach/home": {"shared": "images/story-order/peach-home-dark-hair.webp"},
+  "peach/island": {"reader": "images/story-reader/peach-island.webp"},
   "peach/oni": {"shared": "images/story-order/peach-oni-surrender-v3.webp"},
   "peach/return": {"shared": "images/story-order/peach-return-jinbaori.webp"},
+  "peach/river": {"reader": "images/story-reader/peach-river.webp"},
   "peach/trip": {"shared": "images/story-order/peach-trip-jinbaori.webp"},
+  "peach/trouble": {"reader": "images/story-reader/peach-trouble.webp"},
   "pinocchio/donkey": {"reader": "images/story-reader/pinocchio-donkey-v1.webp"},
   "pinocchio/nose": {"shared": "images/story-order/pinocchio-nose-eye-v2.webp"},
   "pinocchio/rescue": {"shared": "images/story-order/pinocchio-rescue-polish-v2.webp"},
@@ -1665,7 +1687,7 @@ const STORY_SCENE_ART = {
   "yuki-onna/morning": {"reader": "images/story-reader/yuki-onna-morning-v1.webp"},
   "yuki-onna/tell": {"shared": "images/story-order/yuki-onna-tell-expression-v3.webp"},
   "zodiac/leap": {"shared": "images/story-order/zodiac-leap-surprise-v3.webp"},
-  "zodiac/zodiac-lineup": {"reader": "images/story-reader/zodiac-zodiac-lineup-v1.webp"},
+  "zodiac/zodiac-lineup": {"reader": "images/story-reader/zodiac-zodiac-lineup-v1.webp"}
 };
 
 const STORY_POLISHED_READER_ALT = {
