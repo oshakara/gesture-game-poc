@@ -23,13 +23,12 @@ class ReaderLongformWave1(unittest.TestCase):
         ]
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-            self.addCleanup(browser.close)
             for story, total, stable, numeric, restored_position in cases:
                 with self.subTest(story=story):
                     page = browser.new_page(viewport={"width": 320, "height": 480}, is_mobile=True, has_touch=True)
-                    self.addCleanup(page.close)
                     page.goto(url)
                     tile = page.locator(f'#srList [data-story="{story}"]')
+                    tile.scroll_into_view_if_needed()
                     self.assertEqual(tile.locator("img").evaluate(
                         "async e => { await e.decode(); return e.naturalWidth; }"), 360)
                     tile.click()
