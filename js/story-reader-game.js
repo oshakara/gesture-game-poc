@@ -4,6 +4,7 @@
   const coverImageByStory = new Map([
     ["peach", "images/story-reader/covers/momotaro-v1.webp"],
   ]);
+  const coverImagePath = item => coverImageByStory.get(item.id) ?? storySceneImagePath(item, item.cuts[5][0]);
   const root = get("game-story-reader"), list = get("srList"), book = get("srBook");
   const bookTitle = get("srBookTitle"), image = get("srImage"), caption = get("srCaption");
   const sheet = image.closest(".readerPage");
@@ -13,8 +14,6 @@
   cover.className = "readerCover";
   cover.hidden = true;
   cover.setAttribute("aria-labelledby", "srCoverTitle");
-  const coverLabel = document.createElement("p");
-  coverLabel.className = "readerCoverLabel";
   const coverTitle = document.createElement("h3");
   coverTitle.id = "srCoverTitle";
   coverTitle.tabIndex = -1;
@@ -28,7 +27,7 @@
   coverStart.type = "button";
   coverStart.id = "srCoverStart";
   coverStart.className = "btn primary";
-  cover.append(coverLabel, coverTitle, coverArt, coverStart);
+  cover.append(coverTitle, coverArt, coverStart);
   book.before(cover);
   let artPlaceholder = get("srArtPlaceholder");
   if (!artPlaceholder) {
@@ -52,14 +51,14 @@
       grownup: "おうちの ひとに よんでもらおう。えは じぶんで めくれるよ。",
       language: "おはなしの ことば", previous: "まえへ", previousPage: "まえへ（まえのページ）", next: "つぎの ページ",
       nextStory: "つぎの おはなし", shelf: "いちらんへ", regions: { japan: "にほんの おはなし", world: "せかいの おはなし" }, progress: (n, total) => `${n} / ${total}`,
-      end: "おしまい", newStory: "あたらしい おはなし", start: "はじめる", artPending: "えは じゅんびちゅう",
+      end: "おしまい", start: "はじめる", artPending: "えは じゅんびちゅう",
     },
     en: {
       title: "Read a Story",
       grownup: "Ask a grown-up to read with you. You can turn the pages!",
       language: "Story language", previous: "Back", previousPage: "Back to previous page", next: "Next page",
       nextStory: "Next story", shelf: "Story list", regions: { japan: "Stories from Japan", world: "Stories from around the world" }, progress: (n, total) => `${n} / ${total}`,
-      end: "The end", newStory: "New story", start: "Start", artPending: "Illustration pending",
+      end: "The end", start: "Start", artPending: "Illustration pending",
     },
   };
   const preference = "asobi.storyReader.language.v1";
@@ -83,7 +82,9 @@
     cover.loading = "lazy";
     cover.decoding = "async";
     cover.alt = "";
-    cover.src = storySceneImagePath(item, item.cuts[5][0]);
+    const art = coverImagePath(item);
+    if (art) cover.src = art;
+    else cover.hidden = true;
     const title = document.createElement("span");
     title.textContent = titleOf(item);
     title.className = "readerStoryName";
@@ -183,10 +184,9 @@
 
   function paintCover() {
     const t = copy[language];
-    coverLabel.textContent = t.newStory;
     coverTitle.textContent = titleOf(story);
     coverStart.textContent = t.start;
-    const art = coverImageByStory.get(story.id) ?? storySceneImagePath(story, story.cuts[5][0]);
+    const art = coverImagePath(story);
     if (coverArt.getAttribute("src") !== art) {
       coverArt.hidden = !art;
       if (art) coverArt.src = art;
