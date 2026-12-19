@@ -72,7 +72,7 @@ class ReaderCoverArt(unittest.TestCase):
             expect(cover).to_have_attribute("src", dedicated)
             browser.close()
 
-    def test_three_new_covers_decode_on_shelf_and_through_both_entry_paths(self):
+    def test_dedicated_covers_decode_on_shelf_and_through_both_entry_paths(self):
         server = ThreadingHTTPServer(("127.0.0.1", 0), StaticFiles)
         self.addCleanup(server.server_close)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -82,6 +82,9 @@ class ReaderCoverArt(unittest.TestCase):
             "red": "little-red-riding-hood-v1.webp",
             "snow-white": "snow-white-v1.webp",
             "three-pigs": "three-little-pigs-v1.webp",
+            "kaguya": "kaguya-v1.webp",
+            "urashima": "urashima-v1.webp",
+            "kintaro": "kintaro-v1.webp",
         }
         dimensions = "async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; }"
         with sync_playwright() as pw:
