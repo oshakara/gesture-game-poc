@@ -14,7 +14,7 @@ size|quality|おおきい|ちいさい|big|small
 space|quality|ひろい|せまい|wide|narrow
 weight|quality|おもい|かるい|heavy|light
 width-thin|quality|ふとい|ほそい|thick|thin
-`.trim().split("\n").map(line => {
+`.trim().split(String.fromCharCode(10)).map(line => {
     const [id, group, a, b, ea, eb] = line.split("|");
     return { id, ja: [a, b], en: [ea, eb] };
   });
