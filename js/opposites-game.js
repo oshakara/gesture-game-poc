@@ -31,41 +31,6 @@ width-thin|quality|ふとい|ほそい|thick|thin
 
   const cardFor = (pair, side, language) => ({ id: pair.id, side, label: pair[language][side] });
 
-  function deal(language, random = Math.random) {
-    const seenLabels = new Set();
-    // Don't put both senses of あつい or both EN thick/thin axes in a round.
-    const bank = shuffle(pairs, random).filter(pair => {
-      const both = [...pair.ja, ...pair.en];
-      if (both.some(label => seenLabels.has(label))) return false;
-      both.forEach(label => seenLabels.add(label));
-      return true;
-    });
-    const locations = shuffle(Array.from({ length: roundSize }, (_, i) => i % 3), random);
-    return bank.slice(0, roundSize).map((pair, i) => {
-      const side = Math.floor(random() * 2);
-      const blocked = new Set([...pair.ja, ...pair.en]);
-      const safeAxes = pairs.filter(other => other.group === pair.group && other !== pair &&
-        ![...other.ja, ...other.en].some(label => blocked.has(label)) &&
-        !relatedAxes.some(ids => ids.includes(pair.id) && ids.includes(other.id)));
-      const options = [];
-      const seen = new Set();
-      for (const other of shuffle(safeAxes, random)) {
-        const alternate = shuffle([0, 1], random).map(end => cardFor(other, end, language))
-          .find(card => card.label !== "あつい" && !seen.has(card.label));
-        if (!alternate) continue;
-        seen.add(alternate.label);
-        options.push(alternate);
-        if (options.length === 2) break;
-      }
-      const answerIndex = locations[i];
-      const answerCard = cardFor(pair, 1 - side, language);
-      options.splice(answerIndex, 0, answerCard);
-      return { id: pair.id, prompt: cardFor(pair, side, language), answer: answerCard.label,
-        answerIndex, options, context: pair.context[language] };
-    });
-  }
-
-
   // Artwork uses the same subject and palette for both poles and the middle state.
   const pilotInk = "#332a30";
   const pilotPath = (d, fill = "none", attr = "") => '<path d="' + d + '" fill="' + fill + '" ' + attr + '/>';
@@ -137,15 +102,6 @@ width-thin|quality|ふとい|ほそい|thick|thin
         +pilotPath("M51 "+(y-12)+"h18l-3 11H54Z",blue?"#7da8df":c.main)
         +(striped?pilotPath("M55 "+(y-8)+"h10m-9 3h8","none",'stroke="#fff0cb" stroke-width="1.8"'):"")
         +pilotPath("M60 "+(y-13)+"q-4-8-9-8 1 6 9 8q4-8 9-8-1 6-9 8",c.blue));
-    }
-    if (id === "light") {
-      const bright=axis===0, blue=extra==="blue", striped=extra==="striped";
-      return pilotSvg(pilotRect(10,9,100,83,8,bright?"#ffe5b2":"#524976")
-        +pilotPath("M19 74h83","none",'stroke="'+(bright?"#b48c69":"#82779b")+'" stroke-width="2.5"')
-        +pilotPath("M60 14v12m-13 12 6-12h14l6 12Z",bright?"#f8cd63":"#6a5d83")
-        +(bright?pilotPath("M51 43l-7 11m16-9v12m9-14 7 11","none",'stroke="#c78f46" stroke-width="2.5"'):"")
-        +pilotRect(44,56,32,17,6,blue?(bright?"#7da8df":"#586d9b"):(bright?c.main:"#875e7f"))
-        +(striped?pilotPath("M54 61v7m6-7v7m6-7v7","none",'stroke="'+(bright?"#fff0cb":"#ad8ca3")+'" stroke-width="2"'):""));
     }
     throw new Error("Unknown pilot art: "+id);
   }
@@ -238,7 +194,7 @@ width-thin|quality|ふとい|ほそい|thick|thin
 
   const copy = {
     ja: {
-      title: "はんたいことば", intro: "「おおきい」の はんたいは「ちいさい」。",
+      title: "はんたいことば", intro: ["「おおきい」の はんたいは", "「ちいさい」。"],
       helper: "まだ もじが よめないときは、おうちの ひとと いっしょに よもう。",
       scope: "12くみから 10もん",
       question: "はんたいの ことばは？", start: "はじめる",
@@ -247,7 +203,7 @@ width-thin|quality|ふとい|ほそい|thick|thin
       score: (n, total) => total + "もんの うち " + n + "もん せいかい",
     },
     en: {
-      title: "Opposite words", intro: "Big and small are opposites.",
+      title: "Opposite words", intro: ["Big and small", "are opposites."],
       helper: "Ask a grown-up to read the words with you if you need help.",
       scope: "10 questions from 12 pairs",
       question: "Which word means the opposite?", start: "Start",
@@ -266,7 +222,12 @@ width-thin|quality|ふとい|ほそい|thick|thin
     section.lang = language;
     $("opTitle").textContent = strings.title;
     $("opIntroTitle").textContent = strings.title;
-    $("opExample").textContent = strings.intro;
+    const exampleWords = strings.intro.map(text => {
+      const phrase = document.createElement("span");
+      phrase.textContent = text;
+      return phrase;
+    });
+    $("opExample").replaceChildren(exampleWords[0], " ", exampleWords[1]);
     $("opHelper").textContent = strings.helper;
     $("opScope").textContent = strings.scope;
     $("opQuestion").textContent = strings.question;

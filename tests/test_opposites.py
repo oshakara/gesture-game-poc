@@ -26,6 +26,25 @@ class OppositeContextPilot(unittest.TestCase):
                         page.goto(f"http://127.0.0.1:{server.server_port}/gesture-game-poc/")
                         page.locator(".gameTile[href='#opposites']").tap()
                         page.locator(f'[data-op-language="{language}"]').tap()
+                        example = page.locator("#opExample")
+                        self.assertTrue(example.is_visible())
+                        if language == "ja":
+                            self.assertEqual(example.locator("span").all_text_contents(),
+                                             ["「おおきい」の はんたいは", "「ちいさい」。"])
+                        intro_geometry = example.evaluate("""el => {
+                          const phrases = [...el.children].map(phrase => {
+                            const range = document.createRange();
+                            range.selectNodeContents(phrase);
+                            return [...range.getClientRects()].map(r => [r.left, r.right]);
+                          });
+                          return {phrases, width:document.documentElement.clientWidth};
+                        }""")
+                        self.assertEqual(len(intro_geometry["phrases"]), 2)
+                        for phrase in intro_geometry["phrases"]:
+                            self.assertEqual(len(phrase), 1, "Intro phrase should not split")
+                            left, right = phrase[0]
+                            self.assertGreaterEqual(left, 0)
+                            self.assertLessEqual(right, intro_geometry["width"])
                         page.locator("#opStart").tap()
                         page.evaluate("document.fonts.ready")
                         seen = set()
