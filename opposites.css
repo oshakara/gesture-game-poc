@@ -78,3 +78,14 @@
 .opFeedback[data-correct="true"] { color: #224d30; background: #e5f1e7; }
 .opFeedback p:first-child { font-size: 1.18rem; font-weight: 700; }
 .opposites #opAdvance { min-height: 44px; }
+
+/* Give the question and response room when there is no height pressure. */
+@media (min-height: 600px) {
+  .opIntro, .opResults { gap: 14px; padding-block: 22px; }
+  .opposites #opQuiz { gap: 14px; }
+  .opPromptCard { gap: 6px; padding-block: 20px; }
+  .opPrompt { font-size: clamp(2.1rem, 9.2vw, 2.38rem); }
+  .opChoices { gap: 8px; }
+  .opChoices .btn { min-height: 58px; padding-block: 10px; }
+  .opFeedback[data-correct] { padding-block: 10px; }
+}

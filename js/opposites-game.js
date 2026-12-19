@@ -2,40 +2,40 @@
 (function () {
   "use strict";
   const pairs = `
-age|noun|おとな|こども|adult|child
-up-down|place|うえ|した|above|below|ものの ばしょ|Where things are
 front-back|place|まえ|うしろ|front|back|ものの ばしょ|Where things are
-vertical-horizontal|place|たて|よこ|vertical|horizontal|せんの むき|Which way the line goes
 right-left|place|みぎ|ひだり|right|left|むき|Directions
-size|quality|おおきい|ちいさい|big|small
-length|quality|ながい|みじかい|long|short
-width-thin|quality|ふとい|ほそい|thick|thin|ひも|String
-quantity|quality|おおい|すくない|many|few|りんごの かず|How many apples
-weight|quality|おもい|かるい|heavy|light|にもつ|Bags you carry
+up-down|place|うえ|した|above|below|ものの ばしょ|Where things are
+vertical-horizontal|place|たて|よこ|vertical|horizontal|せんの むき|Which way the line goes
 book-thickness|quality|あつい|うすい|thick|thin|ほん|A book
-new-old|quality|あたらしい|ふるい|new|old|くつ|Shoes
-texture|quality|かたい|やわらかい|hard|soft
-strength|quality|つよい|よわい|strong|weak|かぜ|Wind
-speed|quality|はやい|おそい|fast|slow|かけっこ|A race
-height|quality|たかい|ひくい|high|low|たな|A shelf
-space|quality|ひろい|せまい|wide|narrow|みち|A road
-distance|quality|とおい|ちかい|far|near
 depth|quality|ふかい|あさい|deep|shallow|プール|A swimming pool
-weather|quality|あつい|さむい|hot|cold|てんき|Weather
+distance|quality|とおい|ちかい|far|near
+height|quality|たかい|ひくい|high|low|たな|A shelf
+length|quality|ながい|みじかい|long|short
 light|quality|あかるい|くらい|bright|dark|へや|A room
-posture|action|たつ|すわる|stand up|sit down
-sleep|action|ねる|おきる|go to sleep|wake up
-shoes|action|はく|ぬぐ|put on|take off|くつ|Shoes
-door|action|あける|しめる|open|close|ドア|A door
-enter-exit|action|はいる|でる|go in|come out|へや|A room
-outing|action|いく|かえる|go away|come back|おでかけ|Going out
+new-old|quality|あたらしい|ふるい|new|old|くつ|Shoes
+quantity|quality|おおい|すくない|many|few|りんごの かず|How many apples
+size|quality|おおきい|ちいさい|big|small
+space|quality|ひろい|せまい|wide|narrow|みち|A road
+speed|quality|はやい|おそい|fast|slow|かけっこ|A race
+strength|quality|つよい|よわい|strong|weak|かぜ|Wind
+texture|quality|かたい|やわらかい|hard|soft
+weather|quality|あつい|さむい|hot|cold|てんき|Weather
+weight|quality|おもい|かるい|heavy|light|にもつ|Bags you carry
+width-thin|quality|ふとい|ほそい|thick|thin|ひも|String
 bend|action|まげる|のばす|bend|straighten|ひじ|Your elbow
 bus|action|のる|おりる|get on|get off|バス|A bus
+door|action|あける|しめる|open|close|ドア|A door
 elevator|action|あがる|さがる|go up|go down|エレベーター|An elevator
+enter-exit|action|はいる|でる|go in|come out|へや|A room
 motion|action|うごく|とまる|move|stop|くるま|A car
-presence|noun|なか|そと|inside|outside|はこ|A box
+outing|action|いく|かえる|go out|come home|おでかけ|Going out
+posture|action|たつ|すわる|stand up|sit down
+shoes|action|はく|ぬぐ|put on|take off|くつ|Shoes
+sleep|action|ねる|おきる|go to sleep|wake up
+age|noun|おとな|こども|adult|child
 bookend|noun|はじめ|おわり|beginning|end|おはなし|A story
-`.trim().split("\n").map(line => {
+presence|noun|なか|そと|inside|outside|はこ|A box
+`.trim().split(String.fromCharCode(10)).map(line => {
     const [id, group, a, b, ea, eb, jaContext = "", enContext = ""] = line.split("|");
     return { id, group, ja: [a, b], en: [ea, eb], context: { ja: jaContext, en: enContext } };
   });
@@ -90,10 +90,10 @@ bookend|noun|はじめ|おわり|beginning|end|おはなし|A story
       score: (n, total) => total + "もんの うち " + n + "もん せいかい",
     },
     en: {
-      title: "Opposite words", intro: "The opposite of “big” is “small.”",
+      title: "Opposite words", intro: "Big and small are opposites.",
       helper: "Ask a grown-up to read the words with you if you need help.",
       question: "Which word means the opposite?", start: "Start",
-      correct: "That's right!", close: "Good try!", answer: word => "The answer is “" + word + ".”",
+      correct: "That's right!", close: "Good try!", answer: word => "The answer is: " + word + ".",
       next: "Next", done: "See results", finish: "You finished!", replay: "Play again",
       score: (n, total) => n + " out of " + total + " correct",
     },
