@@ -14,7 +14,7 @@ class OppositeContextPilot(unittest.TestCase):
         self.addCleanup(server.shutdown)
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-            for wave in (1, 2):
+            for wave in (1, 2, 3):
                 for language in ("ja", "en"):
                     with self.subTest(wave=wave, language=language):
                         page = browser.new_page(viewport={"width": 320, "height": 480},
@@ -53,6 +53,8 @@ class OppositeContextPilot(unittest.TestCase):
                             self.assertLessEqual(page.evaluate("document.scrollingElement.scrollHeight"), 481)
                             button.tap()
                         self.assertEqual(len(seen), 10)
+                    if wave == 3:
+                        self.assertEqual(len({pair for pair, _ in seen}), 10)
                         self.assertIn("9", page.locator("#opScore").inner_text())
                         self.assertEqual(errors, [])
                         page.close()
