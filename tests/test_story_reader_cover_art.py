@@ -85,6 +85,9 @@ class ReaderCoverArt(unittest.TestCase):
             "kaguya": "kaguya.webp",
             "urashima": "urashima.webp",
             "kintaro": "kintaro.webp",
+            "bremen": "bremen.webp",
+            "hansel-gretel": "hansel-gretel.webp",
+            "cinderella": "cinderella.webp",
         }
         dimensions = "async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; }"
         with sync_playwright() as pw:
