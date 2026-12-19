@@ -158,8 +158,6 @@ LEGACY_STORY_ORDER_ART_SHA256 = {
     "kintaro-bridge-cedar.webp": "b07870af0f3f07eafe4e48f11765465f1bbe4335c2d4049cc49fb8ec0b9f6c05",
     "kintaro-bridge.webp": "ad40128ac04613bb7749ea5e4931fa10f32173ca790ef58759570924e3b5f433",
     "kintaro-bank.webp": "36daf125a197fa987199cf54cf8d9709838aec943e6b86df63a1439dde156f8b",
-    "jack-beanstalk-cut-clear.webp": "40c0c6dfafaeb7f6f40283a811569f85578eae837a87bdf2366477878f9afa97",
-    "jack-beanstalk-hen-clear.webp": "424148daf4b1a7c596f217902ae779c7b3fe47514032a6b1b2d2aad77c37efd8",
     "kachikachi-paste-clear.webp": "0e51526349c3c0814f8057f08cc5883cb1674b67657ebb02e1871d9d36a01d63",
     "kamo-quilt-clear.webp": "dd71d37c45eee642589062640e54e1b3a33426b9acb15f9a5c7c97b889846b15",
     "mitten-bear-clear.webp": "8e7709f602a5e4099bef7c95de246d78e0fa7f0037c8a2468d8dc2f1641c7f58",
