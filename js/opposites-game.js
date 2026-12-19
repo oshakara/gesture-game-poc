@@ -135,6 +135,46 @@ presence|noun|なか|そと|inside|outside|はこ|A box
       return pilotSvg(pilotLine("M15 83h90")+'<circle cx="60" cy="'+(82-r)+'" r="'+r+'" fill="'+(extra==="blue"?c.blue:c.main)+'"/>'
         +(extra==="spotted"?'<g fill="#8b453c" stroke="none"><circle cx="54" cy="'+(82-r)+'" r="2.4"/><circle cx="65" cy="'+(77-r)+'" r="2.4"/><circle cx="64" cy="'+(87-r)+'" r="2.4"/></g>':""));
     }
+
+    if (id === "vertical-horizontal") {
+      const blue=extra==="blue", stripe=extra==="striped";
+      return pilotSvg(pilotRect(12,9,96,82,10,c.cream)
+        +'<g transform="translate(60 50)'+(axis===0?' rotate(90)':'')+'">'
+        +pilotRect(-32,-8,64,16,7,blue?"#7da8df":c.main)
+        +(stripe?pilotPath("M-20-5v10m13-10v10m13-10v10m13-10v10","none",'stroke="#fff0cb" stroke-width="3"'):"")
+        +'</g>');
+    }
+    if (id === "up-down") {
+      const [x,y]=extra==="touch"?[60,50]:extra==="edge"?[22,50]:[60,axis===0?25:75];
+      return pilotSvg(pilotRect(10,8,100,84,9,c.cream)
+        +pilotPath("M22 50h76","none",'stroke="#977d75" stroke-width="3.5"')
+        +'<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+c.gold+'"/>');
+    }
+    if (id === "space") {
+      const wide=axis===0, x=wide?21:40, w=120-2*x, yellow=extra==="yellow";
+      return pilotSvg(pilotRect(10,10,100,82,9,"#dbe9cc")
+        +pilotRect(x,13,w,76,1,yellow?"#ecc971":"#e9bf9f")
+        +pilotPath("M"+(x+4)+" 16v70m"+(w-8)+"-70v70","none",'stroke="#fff0cb" stroke-width="2.5"')
+        +(extra==="dashed"?pilotPath("M60 21v60","none",'stroke="#a26961" stroke-width="3" stroke-dasharray="5 5"'):""));
+    }
+    if (id === "height") {
+      const y=axis===0?29:65, blue=extra==="blue", striped=extra==="striped";
+      return pilotSvg(pilotRect(12,8,96,80,8,c.cream)
+        +pilotLine("M20 29v50m0 0h80m-80-13h6m-6-13h6m-6-13h6m-6-13h6")
+        +pilotRect(28,y,67,6,3,"#c49272")
+        +pilotPath("M51 "+(y-12)+"h18l-3 11H54Z",blue?"#7da8df":c.main)
+        +(striped?pilotPath("M55 "+(y-8)+"h10m-9 3h8","none",'stroke="#fff0cb" stroke-width="1.8"'):"")
+        +pilotPath("M60 "+(y-13)+"q-4-8-9-8 1 6 9 8q4-8 9-8-1 6-9 8",c.blue));
+    }
+    if (id === "light") {
+      const bright=axis===0, blue=extra==="blue", striped=extra==="striped";
+      return pilotSvg(pilotRect(10,9,100,83,8,bright?"#ffe5b2":"#524976")
+        +pilotPath("M19 74h83","none",'stroke="'+(bright?"#b48c69":"#82779b")+'" stroke-width="2.5"')
+        +pilotPath("M60 14v12m-13 12 6-12h14l6 12Z",bright?"#f8cd63":"#6a5d83")
+        +(bright?pilotPath("M51 43l-7 11m16-9v12m9-14 7 11","none",'stroke="#c78f46" stroke-width="2.5"'):"")
+        +pilotRect(44,56,32,17,6,blue?(bright?"#7da8df":"#586d9b"):(bright?c.main:"#875e7f"))
+        +(striped?pilotPath("M54 61v7m6-7v7m6-7v7","none",'stroke="'+(bright?"#fff0cb":"#ad8ca3")+'" stroke-width="2"'):""));
+    }
     throw new Error("Unknown pilot art: "+id);
   }
   const pilotCases = [
@@ -144,9 +184,18 @@ presence|noun|なか|そと|inside|outside|はこ|A box
     ["length", ["ひもの ながさ","Length of the string"], [["あおい","Blue","blue"],["しましま","Striped","striped"]]],
     ["size", ["ボールの おおきさ","Size of the ball"], [["あおい","Blue","blue"],["てんてん","Spotted","spotted"]]],
   ];
-  function dealPilot(language, random = Math.random) {
+
+  const pilotCases2 = [
+    ["vertical-horizontal", ["ぼうの むき","Which way the stick goes"], [["あおい","Blue","blue"],["しましま","Striped","striped"]]],
+    ["up-down", ["せんと ボール","The line and the ball"], [["せんの まんなか","On the line","touch"],["せんの はし","At the end","edge"]]],
+    ["space", ["みちの はば","Width of the path"], [["きいろい","Yellow","yellow"],["てんせん","Dashed","dashed"]]],
+    ["height", ["たなの たかさ","Height of the shelf"], [["あおい はち","Blue pot","blue"],["しましまの はち","Striped pot","striped"]]],
+    ["light", ["へやの あかるさ","How bright the room is"], [["あおい いす","Blue seat","blue"],["しましまの いす","Striped seat","striped"]]],
+  ];
+  const pilotNeutral = new Set(["right-left", "up-down"]);
+  function dealPilot(language, random = Math.random, wave = 1) {
     const locations=shuffle([0,1,2,0,1,2,0,1,2,0],random);
-    const sequence=shuffle(pilotCases,random);
+    const sequence=shuffle(wave===2?pilotCases2:pilotCases,random);
     const firstSides=sequence.map(() => Math.floor(random()*2));
     return [...sequence,...sequence].map(([id,context,alternatives],index) => {
       const side=(firstSides[index%sequence.length]+(index>=sequence.length?1:0))%2;
@@ -154,7 +203,7 @@ presence|noun|なか|そと|inside|outside|はこ|A box
       const prompt={...cardFor(pair,side,language), key:"plain", art:pilotArt(id,side)};
       const answer={...cardFor(pair,1-side,language), key:"plain", art:pilotArt(id,1-side)};
       const options=shuffle(alternatives.map(([ja,en,key]) => ({
-        id, side:id==="right-left"?null:side, label:language==="ja"?ja:en, key, art:pilotArt(id,side,key),
+        id, side:pilotNeutral.has(id)?null:side, label:language==="ja"?ja:en, key, art:pilotArt(id,side,key),
       })),random);
       const answerIndex=locations[index];
       options.splice(answerIndex,0,answer);
@@ -247,8 +296,8 @@ presence|noun|なか|そと|inside|outside|はこ|A box
 
   function start() {
     // Draft evaluation in the actual game UI; default behavior remains unchanged.
-    const pilot = new URLSearchParams(window.location.search).get("opposites-pilot") === "1";
-    questions = (pilot ? dealPilot : deal)(language);
+    const pilot = new URLSearchParams(window.location.search).get("opposites-pilot");
+    questions = pilot==="1" || pilot==="2" ? dealPilot(language, Math.random, Number(pilot)) : deal(language);
     index = 0;
     score = 0;
     renderQuestion();
